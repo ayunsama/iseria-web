@@ -3,8 +3,8 @@
   button.onclick = () => {
     const chat = ST.store.activeChat();
     const modal = document.createElement('dialog');
-    modal.style.cssText = 'padding:0;border:0;max-width:none;max-height:none;width:100vw;height:100dvh;background:#20150f;color:#efd5a2';
-    modal.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 10px;height:44px;font-size:13px"><span>满状态模拟 · 不消耗旅途资源</span><button class="btn btn-ghost" type="button">退出演武</button></div><iframe sandbox="allow-scripts" title="演武台" style="display:block;border:none;width:100%;height:calc(100% - 44px)"></iframe>';
+    modal.style.cssText = 'padding:0;border:0;max-width:none;max-height:none;width:100vw;height:100dvh;background:#0d0a0f;color:#efe5cf';
+    modal.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:48px;font-size:13px;background:linear-gradient(180deg,#1c1620,#120e15);border-bottom:1px solid rgba(217,176,92,0.34);color:#f4d68c;letter-spacing:0.04em"><span>演武台 · 满状态模拟（不消耗旅途资源）</span><button class="btn btn-ghost btn-sm" type="button">退出演武</button></div><iframe sandbox="allow-scripts" title="演武台" style="display:block;border:none;width:100%;height:calc(100% - 48px);background:#0d0a0f"></iframe>';
     const frame = modal.querySelector('iframe');
     const label = modal.querySelector('span');
     const timer = setTimeout(() => label.textContent = '加载超时，请退出后重试', 15000);
