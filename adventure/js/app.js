@@ -222,19 +222,54 @@
     });
   }
 
+  /* ---------------- 移动端「更多」抽屉与右侧栏折叠 ---------------- */
+  var MOB_DRAWER_VIEWS = { skills: 1, party: 1, heroes: 1, divine: 1, mainline: 1, codex: 1, settings: 1 };
+  var sideManualPref = null; /* null=随开局状态自动决定；true=手动收起；false=手动展开 */
+
+  function toggleMobDrawer(force) {
+    var drawer = $("#mobile-more-drawer"), bd = $("#mob-drawer-backdrop"), moreBtn = $("#nav-more");
+    if (!drawer || !bd) return;
+    var open = typeof force === "boolean" ? force : drawer.hidden;
+    drawer.hidden = !open;
+    bd.hidden = !open;
+    if (moreBtn) moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function syncSidePanelCollapse() {
+    var shouldCollapse = sideManualPref !== null ? sideManualPref : !S.started;
+    document.body.classList.toggle("is-side-collapsed", !!shouldCollapse);
+    var btn = $("#btn-side-toggle");
+    if (btn) {
+      btn.classList.toggle("is-active", !shouldCollapse);
+      btn.setAttribute("aria-pressed", shouldCollapse ? "false" : "true");
+      btn.setAttribute("data-tip", shouldCollapse ? "展开右侧状态栏" : "收起右侧状态栏");
+    }
+  }
+
   /* ---------------- 视图切换 ---------------- */
   function switchView(name) {
     S.view = name;
     $$(".view").forEach(function (v) { v.classList.toggle("is-active", v.getAttribute("data-view") === name); });
     $$(".rail-btn[data-view]").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-view") === name); });
+    $$(".mob-drawer-item[data-mob-view]").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-mob-view") === name); });
+    var moreBtn = $("#nav-more");
+    if (moreBtn) moreBtn.classList.toggle("is-active", !!MOB_DRAWER_VIEWS[name]);
+    toggleMobDrawer(false);
+    /* 同步归零视图与外层主舞台滚动条，避免切页后页面停在半腰 */
     var view = $("#view-" + name);
     if (view) view.scrollTop = 0;
+    var stage = $("#stage");
+    if (stage) stage.scrollTop = 0;
+    if (typeof window !== "undefined" && window.scrollTo) {
+      try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
+    }
     if (name === "map") renderMap();
     /* 主线每次进入都重渲染：章节解锁 / 任务列表随变量实时变化 */
     if (name === "mainline") renderMainline();
     if (name === "party") renderParty();
     /* 舆图页独占宽度：隐藏常驻右栏，让底图铺开 */
     document.body.classList.toggle("is-map-page", name === "map");
+    syncSidePanelCollapse();
     /* 设置页每次进入都重渲染：接口凭证（服务地址 / 密钥 / 模型）存在 IndexedDB 里，
        首次渲染可能早于 store 就绪，不重渲染会显示成空值。 */
     if (name === "settings") renderSettings();
@@ -336,6 +371,9 @@
     /* 未填写的字段一律显示「—」，绝不代玩家编造（0 与空串同样视为未填写） */
     function val(v) { return (v === 0 || v === "0" || v == null || v === "") ? '<span class="kv-empty">—</span>' : esc(String(v)); }
     var started = !!S.started;
+    /* 角色页主 CTA 按是否已建角动态切换文案 */
+    var recreateLabel = $("#btn-char-recreate span");
+    if (recreateLabel) recreateLabel.textContent = (started || p.name) ? "重新创建" : "创建角色";
     /* 生命/魔力/体力：选定职业后才由职业 HP 骰派生，否则视为尚未确定（显示占位），绝不代填 */
     /* 资源条是否显示真值：原来只认「已选职业」，但开场白（如勇者命格·战场觉醒）
        会直接给出 HP 61/61 而不选职业 —— 那会让玩家对着一个有血的角色看到「— / —」。
@@ -1078,6 +1116,7 @@
   function heroAwakened(h) {
     return !!(S.dlc.ifend && h.awaken) || (D.HERO_PC.spiritName === h.name && D.HERO_PC.spiritStatus !== "沉睡" && D.HERO_PC.resonance > 90);
   }
+  var HERO_EXTRA_IDS = { mabel: 1, alice: 1, claude: 1, gemini: 1, chatgpt: 1 };
   function renderHeroes() {
     // 图鉴模板仅提供立绘和基础资料，所有进度从当前角色读取。
     var pc = D.HERO_PC;
@@ -1088,25 +1127,45 @@
         resonance:bound ? pc.resonance : 0, state:bound ? "已缔结" : "未缔结"
       });
     });
+    var heroById = {};
+    heroes.forEach(function (h) { heroById[h.id] = h; });
+    var canonical = heroes.filter(function (h) { return !HERO_EXTRA_IDS[h.id]; });
+    var extras = heroes.filter(function (h) { return !!HERO_EXTRA_IDS[h.id]; });
     var eyebrow = $("#heroes-eyebrow");
-    if (eyebrow) eyebrow.textContent = "英灵图鉴 · " + heroes.length + " 柱残响" + (S.dlc.ifend ? "" : "（纪元英灵未觉醒）");
-    var grid = $("#hero-grid");
-    grid.innerHTML = heroes.map(function (h, i) {
+    if (eyebrow) eyebrow.textContent = "英灵图鉴 · " + canonical.length + " 柱正史英灵" + (extras.length ? " + " + extras.length + " 异界残响" : "") + (S.dlc.ifend ? "" : "（纪元英灵未觉醒）");
+    function heroCardHTML(h) {
       var img = heroArtOf(h);
       var art = '<div class="hero-art' + (img ? " has-img" : "") + (heroAwakened(h) ? " is-awakened" : "") + '" style="--hc1:' + h.c1 + ";--hc2:" + h.c2 + '">' +
-        (img ? '<img class="hero-portrait" src="' + img + '" alt="' + esc(h.name) + '" loading="lazy" onerror="this.parentNode.classList.remove(\'has-img\');this.remove();">' : "") +
+        (img ? '<img class="hero-portrait" src="' + img + '" alt="' + esc(h.name) + '" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-img\');this.remove();">' : "") +
         '<span class="hero-badge">' + esc(h.epithet) + '</span>' +
         (heroAwakened(h) ? '<span class="hero-awake">' + icon("i-spark") + "命格觉醒</span>" : "") +
         '<span class="hero-bond-chip">契约 ' + h.bond + '</span>' +
         '<span class="hero-monogram">' + esc(h.sig) + "</span></div>";
-      return '<article class="hero-card" id="hero-' + h.id + '">' + art +
+      return '<article class="hero-card" id="hero-' + h.id + '" data-hero-id="' + esc(h.id) + '">' + art +
         '<div class="hero-body"><div class="hero-name">' + esc(h.name) + '</div>' +
         '<div class="hero-title">' + esc(h.title) + " · " + esc(h.role) + "</div>" +
         '<div class="hero-bond-row"><div class="hero-bond-bar"><span class="hero-bond-fill" style="width:' + h.bond + '%"></span></div>' +
         '<div class="hero-bond-lbl"><span>残响之力 ' + h.resonance + '</span><span>' + esc(h.state) + "</span></div></div></div></article>";
-    }).join("");
-    $$(".hero-card", grid).forEach(function (card, i) {
-      card.addEventListener("click", function () { showHero(heroes[i]); });
+    }
+    var grid = $("#hero-grid");
+    var html =
+      '<div class="hero-section-head"><div><h2 class="hero-section-title">正史英灵</h2>' +
+      '<p class="hero-section-sub">与伊瑟利亚世界观一脉相承的传说英灵与守护残响</p></div>' +
+      '<span class="pill gold">' + canonical.length + ' 柱</span></div>' +
+      '<div class="hero-subgrid">' + canonical.map(heroCardHTML).join("") + '</div>';
+    if (extras.length) {
+      html +=
+        '<div class="hero-section-head is-extra"><div><h2 class="hero-section-title">混沌与异界残响</h2>' +
+        '<p class="hero-section-sub">打破第四面墙的混沌造物与联动伪英灵（彩蛋与高自由度拓展）</p></div>' +
+        '<span class="pill arcane">' + extras.length + ' 位</span></div>' +
+        '<div class="hero-subgrid">' + extras.map(heroCardHTML).join("") + '</div>';
+    }
+    grid.innerHTML = html;
+    $$(".hero-card", grid).forEach(function (card) {
+      card.addEventListener("click", function () {
+        var h = heroById[card.getAttribute("data-hero-id")];
+        if (h) showHero(h);
+      });
     });
   }
   function showHero(h) {
@@ -1260,8 +1319,8 @@
       topHtml =
         '<div class="panel divine-mine"><div class="panel-head"><h2 class="panel-title">' + icon("i-sun") + "所奉神明</h2></div>" +
         '<div class="empty-state"><div class="empty-title">尚未立下信仰</div>' +
-        '<p class="hint">信仰来自角色本身：创建器第 ① 步填写「信仰」，或剧情中正式皈依后写入 <code>主角.基础信息.信仰</code>。' +
-        "没有信仰就没有神明、没有信仰之池、也没有神术 —— 此处不预设任何东西。</p></div></div>";
+        '<p class="hint">可在创建旅人时择定所奉神明，或在冒险旅途中虔诚祈祷、正式皈依后缔结神圣契约。' +
+        "在立下信仰前，此处不会预设神明、信仰之池或任何神术。</p></div></div>";
     }
 
     /* ② 神术栏 —— 池 ↔ 术式放在一起：池是施法资源，点术式即向神祈求并扣池 */
@@ -1469,7 +1528,7 @@
       return {
         world: true, img: MAPD.WORLD_IMG || "world", w: 1000, h: MAP_WORLD_H,
         name: "世界舆图", meta: "伊瑟利亚 · 十一势力", pts: [], routes: [], polys: MAPD.WORLD,
-        desc: "自极北冻土到新大陆乌尔坎，十一股势力各据一方。点头选势力，进入其疆域细图。"
+        desc: "自极北冻土到新大陆乌尔坎，十一股势力各据一方。点选势力，进入其疆域细图。"
       };
     }
     var r = MAPD.REGIONS[S.mapRegion];
@@ -1539,15 +1598,22 @@
     var box = $("#map-filters");
     if (!box) return;
     var c = mapCtx();
-    var pool = c.world ? [] : c.pts;
+    /* 世界总览下尚无具体据点，隐藏空白类型过滤栏 */
+    if (c.world) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    var pool = c.pts;
     var all = !S.mapType;
-    var chips = ['<button class="mtab' + (all ? " is-active" : "") + '" data-type="__all" type="button">全部<span class="mtab-cnt">' + (pool.length || "—") + "</span></button>"];
+    var chips = ['<button class="mtab' + (all ? " is-active" : "") + '" data-type="__all" type="button">全部<span class="mtab-cnt">' + pool.length + "</span></button>"];
     MAP_TYPE_KEYS.forEach(function (k) {
       var n = pool.filter(function (p) { return p.t === k; }).length;
-      if (!n && !c.world) return;   /* 本区没有的类型不占位 */
+      if (!n) return;   /* 本区没有的类型不占位 */
       chips.push('<button class="mtab' + (S.mapType === k ? " is-active" : "") + '" data-type="' + k + '" type="button">' +
         '<i class="mtab-dot" style="background:' + mapPtColor(k) + '"></i>' + esc(mapPtTypeName(k)) +
-        (n ? '<span class="mtab-cnt">' + n + "</span>" : "") + "</button>");
+        '<span class="mtab-cnt">' + n + "</span></button>");
     });
     box.innerHTML = chips.join("");
     $$("#map-filters .mtab").forEach(function (b) {
@@ -1772,13 +1838,15 @@
     side.innerHTML = card +
       '<div class="divider"></div><div class="panel-title" style="font-size:13px">' + icon("i-map") + "本区地点 <span class=\"sup\">" + shown.length + " / " + pts.length + "</span></div>" +
       '<ul class="mini-list map-ptlist">' + (list || '<li class="sup">当前筛选下没有地点</li>') + "</ul>" +
-      '<button class="btn btn-gold btn-block" id="map-travel" type="button">' + icon("i-compass") + "<span>前往此地</span></button>";
+      '<button class="btn btn-gold btn-block" id="map-travel" type="button"' + (sel ? "" : " disabled") + '>' +
+      icon("i-compass") + "<span>" + (sel ? "前往「" + esc(sel.n) + "」" : "请先点选一处据点") + "</span></button>";
     $$("#map-side .mp-li").forEach(function (li) {
       li.addEventListener("click", function () { S.mapSel = li.getAttribute("data-pt"); renderMap(); });
     });
     var btn = $("#map-travel");
     if (btn) btn.addEventListener("click", function () {
-      var nm = sel ? sel.n : c.name;
+      if (!sel) return;
+      var nm = sel.n;
       if (ST.store.state.isSending) return ST.store.showToast("请等待本回合结束","warn");
       if (status(nm)==="已毁灭") return ST.store.showToast("据点已毁灭，请在冒险中另行探索遗址","warn");
       appendAction("前往「"+nm+"」");
@@ -2622,13 +2690,15 @@
       '<div class="set-hosts"><span class="set-hosts-lbl">快捷填入</span><span class="chip-row">' + hostChipsFor("main") + "</span></div>" +
       "</div>" +
 
-      /* Agent 专用接口：Agent / 审查 / 压缩都走次 API，未启用则回落主接口 */
+      /* Agent 专用接口：未启用次 API 时折叠表单与快捷填充，避免首屏视觉过载 */
       '<div class="panel"><div class="panel-head"><h2 class="panel-title">' + icon("i-spark") + "Agent 模式与次 API" +
-      '<span class="pill arcane" style="margin-left:auto">Agent 专用接口</span></h2></div>' +
-      '<p class="hint" style="margin:0 0 12px">Agent（世界书检索 + 输出审查 + 上下文压缩）调用的是 <b>次 API</b>，可以让它跑在更便宜的模型上、不占主模型额度；' +
-      "不启用次 API 时直接回落主接口。<b>次 API 的地址与密钥留空也会回落主接口</b>，所以只填主接口也能开 Agent。</p>" +
+      '<span class="pill arcane" style="margin-left:auto">' + (secCfg.enabled ? "已启用独立次 API" : "默认回落主接口") + "</span></h2></div>" +
+      '<p class="hint" style="margin:0 0 12px">Agent（世界书检索 / 审查 / 压缩）默认直接复用主接口，无需重复填写；如需为后台任务单独指定更便宜的模型，勾选下方开关展开配置。</p>' +
       '<div class="set-form">' +
-      '<label class="set-check set-field-wide"><input type="checkbox" id="ga-en" ' + (secCfg.enabled ? "checked" : "") + ' /><span>启用次 API（Agent / 审查 / 压缩跑在它上面）</span></label>' +
+      '<label class="set-check set-field-wide"><input type="checkbox" id="ga-en" ' + (secCfg.enabled ? "checked" : "") + ' /><span>启用独立次 API（勾选后展开配置）</span></label>' +
+      "</div>" +
+      '<div class="sec-api-collapse" id="ga-sec-body"' + (secCfg.enabled ? "" : " hidden") + '>' +
+      '<div class="set-form" style="margin-top:10px">' +
       '<label class="set-field set-field-wide"><span>次 API 服务地址<i class="set-req">任意 OpenAI 兼容端点，留空则用主接口地址</i></span>' +
       '<input id="ga-baseurl" type="text" list="ga-hosts" autocomplete="off" spellcheck="false" placeholder="https://api.deepseek.com/v1" value="' + esc(secCfg.baseUrl || "") + '" />' +
       '<datalist id="ga-hosts">' + hostOpts + "</datalist></label>" +
@@ -2646,11 +2716,13 @@
       '<button class="btn btn-ghost" id="ga-test" type="button">测试连接</button>' +
       '<span class="set-note" id="ga-note"></span>' +
       "</div>" +
+      '<div class="set-hosts"><span class="set-hosts-lbl">次 API 快捷填入</span><span class="chip-row">' + hostChipsFor("sec") + "</span></div>" +
+      "</div>" +
+      '<div class="divider" style="margin:12px 0"></div>' +
       '<label class="set-check"><input type="checkbox" id="ga-agent-en" ' + (agentCfg.enabled ? "checked" : "") + ' /><span>开启 Agent 模式（世界书改由 Agent 按剧情检索后注入）</span></label>' +
       '<label class="set-check"><input type="checkbox" id="ga-agent-review" ' + (agentCfg.review ? "checked" : "") + ' /><span>开启输出审查（按规则条目核查战斗轮 / 鉴定 / 输出格式）</span></label>' +
       '<div class="setting-row"><div class="setting-main"><div class="setting-name">新增世界书条目落点</div><div class="setting-desc">「历史之后（推荐）」任何新增都不打断已缓存的历史前缀，缓存命中率高；「紧跟头部世界书」仅在新增极少时才可能更省。</div></div>' +
       '<select id="ga-agent-placement"><option value="tail"' + (agentCfg.deltaPlacement !== "prefix" ? " selected" : "") + '>历史之后（推荐）</option><option value="prefix"' + (agentCfg.deltaPlacement === "prefix" ? " selected" : "") + '>紧跟头部世界书</option></select></div>' +
-      '<div class="set-hosts"><span class="set-hosts-lbl">快捷填入</span><span class="chip-row">' + hostChipsFor("sec") + "</span></div>" +
       "</div>" +
 
       '<div class="panel"><div class="panel-head"><h2 class="panel-title">' + icon("i-eye") + "外观与可读性</h2></div>" +
@@ -2676,7 +2748,7 @@
 
       '<div class="panel"><div class="panel-head"><h2 class="panel-title">' + icon("i-grid") + "世界书状态</h2></div>" +
       '<table class="stat-table">' +
-      "<tr><td>卡名 / 版本</td><td>伊瑟利亚大陆3.7</td></tr>" +
+      "<tr><td>卡名 / 版本</td><td>伊瑟利亚大陆 5.1</td></tr>" +
       "<tr><td>世界书条目</td><td>" + lbLabel + "</td></tr>" +
       "<tr><td>界面 / 正则</td><td>32 / 40</td></tr>" +
       "<tr><td>脚本</td><td>14 个</td></tr>" +
@@ -2888,7 +2960,14 @@
     keyEl.addEventListener("change", maybeAuto);
     modelEl.addEventListener("change", persist);
     if (agentModelEl) agentModelEl.addEventListener("change", persist);
-    [enEl, agEn, agReview].forEach(function (el) { if (el) el.addEventListener("change", persist); });
+    [agEn, agReview].forEach(function (el) { if (el) el.addEventListener("change", persist); });
+    if (enEl) {
+      enEl.addEventListener("change", function () {
+        var secBody = $("#ga-sec-body");
+        if (secBody) secBody.hidden = !enEl.checked;
+        persist();
+      });
+    }
 
     var eye = $("#ga-eye");
     if (eye) eye.addEventListener("click", function () {
@@ -2986,6 +3065,7 @@
     $("#feed-list").innerHTML = D.FEED.map(function (f) {
       return "<li><span>" + f.text + "</span><time>" + f.time + "</time></li>";
     }).join("");
+    syncSidePanelCollapse();
   }
 
   /* ---------------- 创建大厅 ---------------- */
@@ -4438,6 +4518,28 @@
     $("#btn-create-hall").addEventListener("click", openHall);
     $("#btn-char-recreate").addEventListener("click", openHall);
     $("#btn-settings-quick").addEventListener("click", function () { switchView("settings"); });
+    var sideToggle = $("#btn-side-toggle");
+    if (sideToggle) sideToggle.addEventListener("click", function () {
+      var curCollapsed = document.body.classList.contains("is-side-collapsed");
+      sideManualPref = !curCollapsed;
+      syncSidePanelCollapse();
+    });
+    // 移动端「更多」抽屉
+    var navMore = $("#nav-more");
+    if (navMore) navMore.addEventListener("click", function () { toggleMobDrawer(); });
+    var mobClose = $("#btn-mob-drawer-close");
+    if (mobClose) mobClose.addEventListener("click", function () { toggleMobDrawer(false); });
+    var mobBd = $("#mob-drawer-backdrop");
+    if (mobBd) mobBd.addEventListener("click", function () { toggleMobDrawer(false); });
+    $$(".mob-drawer-item[data-mob-view]").forEach(function (b) {
+      b.addEventListener("click", function () { switchView(b.getAttribute("data-mob-view")); });
+    });
+    var mobTheme = $("#mob-drawer-theme");
+    if (mobTheme) mobTheme.addEventListener("click", function () {
+      setTheme(S.theme === "parchment" ? "dark" : "parchment");
+      toggleMobDrawer(false);
+      toast({ type: "info", title: "主题已切换", msg: S.theme === "parchment" ? "已切换为羊皮纸手卷主题。" : "已切换为黑曜石魔典主题。", timeout: 2400 });
+    });
     $("#btn-notifications").addEventListener("click", function () { toggleNotif(); });
     $("#btn-notif-close").addEventListener("click", function () { toggleNotif(false); });
     $("#btn-notif-clear").addEventListener("click", function () { S.notifs = []; renderNotifCenter(); });
@@ -4482,7 +4584,7 @@
     $("#btn-hall-start").addEventListener("click", startGame);
     // 键盘
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { if (ultOverlay) closeUlt(); else if (!$("#modal-root").hidden) closeModal(); else if (!$("#notif-center").hidden) toggleNotif(false); else if (!$("#creation-hall").hidden) closeHall(); }
+      if (e.key === "Escape") { if (ultOverlay) closeUlt(); else if (!$("#modal-root").hidden) closeModal(); else if ($("#mobile-more-drawer") && !$("#mobile-more-drawer").hidden) toggleMobDrawer(false); else if (!$("#notif-center").hidden) toggleNotif(false); else if (!$("#creation-hall").hidden) closeHall(); }
     });
     // 点击空白关闭通知
     document.addEventListener("click", function (e) {
@@ -5283,20 +5385,18 @@
       }, 600);
       return;
     }
-    // 开场引导
+    // 开场轻提示（精简为单条温和提示，避免首屏通知堆叠）
     setTimeout(function () {
-      toast({ type: "arcane", title: "欢迎来到伊瑟利亚", msg: "在冒险页输入行动或点选选项推进剧情；右栏可投骰与调节紧张度。", timeout: 6000 });
+      toast({ type: "arcane", title: "欢迎来到伊瑟利亚", msg: "配置 AI 接口并挑选下方序章，即可踏入第五次魔王降世前夜的大陆。", timeout: 4200 });
     }, 700);
-    setTimeout(function () {
-      toast({ type: "warn", title: "纪元警报", msg: "预言中的第五次魔王降世迫在眉睫——主线章节会在世界推进中逐页解锁。", timeout: 6000 });
-    }, 1600);
   }
   /* 暴露给酒馆层（tavern-ui.js）复用 */
   window.APP = {
     toast: toast, openModal: openModal, closeModal: closeModal, confirmBox: confirmBox,
     switchView: switchView, enterChat: enterChat, applyGameVariables: applyGameVariables,
     sendOpeningTurn: sendOpeningTurn, openHall: openHall, closeHall: closeHall, renderHall: renderHall,
-    icon: icon, esc: esc, fmt: fmt, D: D, S: S,
+    icon: icon, esc: esc, fmt: fmt, D: D, S: S, setTheme: setTheme,
+    isStarted: function () { return !!S.started; },
     renderSkills: renderSkills, renderHud: renderHud, renderCharacter: renderCharacter, renderDivine: renderDivine,
     renderHeroes: renderHeroes,
     restoreCombat: restoreCombat, showCombatTag: showCombatTag, showDemon: showDemon, showUltimate: showUltimate, closeUlt: closeUlt, pickUlt: pickUlt,

@@ -41,9 +41,9 @@
   place-items: center;
   cursor: pointer;
   overflow: hidden;
-  background: radial-gradient(circle at 35% 25%, rgba(217, 176, 92, 0.24), rgba(16, 12, 20, 0.94));
+  background: var(--surface-placeholder);
   border: 1px solid var(--border-strong);
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5), 0 6px 16px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--surface-placeholder-shadow);
   transition: transform 0.2s var(--ease), border-color 0.2s;
 }
 
@@ -946,8 +946,16 @@ body.theme-parchment .hero-card {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: center 15%;
   transition: transform 0.45s var(--ease);
+}
+
+/* 头顶含高耳尖、双角或蝴蝶结发饰的角色焦点微调，避免切顶 */
+#hero-gemini .hero-portrait,
+#hero-asmode .hero-portrait,
+#hero-alice .hero-portrait,
+#hero-iris .hero-portrait {
+  object-position: center 6%;
 }
 
 .hero-card:hover .hero-portrait {
@@ -1519,6 +1527,18 @@ g[data-pt].is-sel .mp-halo {
   font-size: 0.74rem;
   color: var(--text-soft);
   backdrop-filter: blur(8px);
+}
+
+body.theme-parchment .map-zoom,
+body.theme-parchment .map-hint {
+  background: rgba(247, 240, 224, 0.92);
+  border-color: var(--border-med);
+  color: var(--text-main);
+  box-shadow: 0 4px 12px rgba(72, 48, 20, 0.14);
+}
+
+body.theme-parchment .mz-val {
+  color: var(--text-main);
 }
 
 .map-side {
@@ -3704,28 +3724,283 @@ body.theme-parchment .eq-card {
   }
 }
 
+/* ==========================================================================
+   Phase 1-3 架构优化组件样式：顶栏状态胶囊 / 新手引导 / 英灵分区 / 更多抽屉
+   ========================================================================== */
+.rail > .rail-btn.is-mob-more {
+  display: none;
+}
+
+.chip-v-empty,
+.hud-empty {
+  color: var(--ink-placeholder);
+}
+
+.api-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--badge-warn-border);
+  background: var(--badge-warn-bg);
+  color: var(--badge-warn-fg);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s var(--ease), filter 0.18s ease;
+}
+
+.api-status-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.api-status-pill.is-live {
+  border-color: var(--badge-ok-border);
+  background: var(--badge-ok-bg);
+  color: var(--badge-ok-fg);
+}
+
+.api-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  flex-shrink: 0;
+}
+
+/* 旅途启程三步引导条 */
+.tv-onboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, rgba(217, 176, 92, 0.09), rgba(217, 176, 92, 0.03));
+  border: 1px solid var(--border-med);
+}
+
+body.theme-parchment .tv-onboard {
+  background: linear-gradient(180deg, rgba(154, 109, 31, 0.1), rgba(245, 236, 218, 0.92));
+}
+
+.tv-ob-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.tv-ob-step.is-todo {
+  border-color: var(--badge-warn-border);
+}
+
+.tv-ob-step.is-done {
+  border-color: var(--badge-ok-border);
+}
+
+.tv-ob-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  background: rgba(217, 176, 92, 0.16);
+  border: 1px solid var(--border-med);
+}
+
+.tv-ob-step.is-done .tv-ob-num {
+  color: var(--badge-ok-fg);
+  background: var(--badge-ok-bg);
+  border-color: var(--badge-ok-border);
+}
+
+.tv-ob-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tv-ob-txt b {
+  font-size: 0.84rem;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.tv-ob-txt i {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--text-mute);
+  line-height: 1.35;
+}
+
+/* 英灵殿分区布局（十二柱正史英灵 / 混沌与异界残响） */
+#hero-grid.hero-grid {
+  display: block;
+}
+
+.hero-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero-section-head.is-extra {
+  margin-top: 28px;
+}
+
+.hero-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.hero-section-sub {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-mute);
+}
+
+.hero-subgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 16px;
+}
+
+/* 舆图据点列表防底部遮挡与禁用按钮态 */
+.map-ptlist {
+  padding-bottom: 16px;
+  margin-bottom: 12px;
+}
+
+#map-travel:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+}
+
+/* 移动端「更多」魔典目录抽屉 */
+.mob-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 6, 10, 0.62);
+  backdrop-filter: blur(4px);
+  z-index: 110;
+}
+
+.mob-drawer {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 70px;
+  z-index: 120;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.mob-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-display);
+  color: var(--gold-bright);
+}
+
+.mob-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mob-drawer-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 62px;
+  padding: 8px 4px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-soft);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.mob-drawer-item.is-active {
+  border-color: var(--border-strong);
+  color: var(--gold-bright);
+  background: var(--gold-glow);
+}
+
+.mob-drawer-item .ico {
+  width: 20px;
+  height: 20px;
+}
+
 @media (max-width: 720px) {
   :root {
     --topbar-h: 56px;
   }
 
   .app,
-  body.is-map-page .app {
+  body.is-map-page .app,
+  body.is-side-collapsed .app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto;
     grid-template-areas:
       "topbar"
       "stage"
       "sidepanel";
-    padding-bottom: 66px;
+    padding-bottom: 68px;
+  }
+
+  /* P0-1 修复：移动端 Toast 移至顶栏下方安全区，彻底消除压死底部导航栏 */
+  .toast-root {
+    top: calc(var(--topbar-h) + 8px);
+    bottom: auto;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: 36dvh;
+    overflow: hidden;
   }
 
   .topbar {
     padding: 0 10px;
-    gap: 8px;
+    gap: 6px;
   }
 
-  .brand-sub {
+  .brand-sub,
+  #btn-side-toggle {
     display: none;
   }
 
@@ -3737,7 +4012,12 @@ body.theme-parchment .eq-card {
     display: none;
   }
 
-  /* Bottom Dock Navigation Rail on Mobile */
+  .api-status-pill {
+    padding: 4px 9px;
+    font-size: 0.72rem;
+  }
+
+  /* 移动端 5 键等宽底栏（核心 4 键 + 更多抽屉），彻底杜绝 11 键溢出裁切 */
   .rail {
     position: fixed;
     top: auto;
@@ -3746,14 +4026,14 @@ body.theme-parchment .eq-card {
     right: 0;
     height: 62px;
     width: 100%;
-    flex-direction: row;
-    justify-content: flex-start;
-    padding: 6px 8px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
     gap: 4px;
     border-right: 0;
     border-top: 1px solid var(--border-med);
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: hidden;
     background: rgba(14, 11, 17, 0.97);
     backdrop-filter: blur(12px);
     z-index: 60;
@@ -3763,29 +4043,31 @@ body.theme-parchment .eq-card {
     background: rgba(244, 234, 214, 0.98);
   }
 
+  .rail > .rail-btn:not(.is-mob-primary):not(.is-mob-more),
+  .rail > .rail-sep {
+    display: none;
+  }
+
+  .rail > .rail-btn.is-mob-more {
+    display: flex;
+  }
+
   .rail-btn {
-    min-width: 54px;
-    width: auto;
-    min-height: 46px;
-    padding: 4px 8px;
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+    padding: 4px 4px;
     flex-shrink: 0;
   }
 
   .rail-btn.is-active::before {
-    left: 10px;
-    right: 10px;
-    top: -6px;
+    left: 12px;
+    right: 12px;
+    top: -4px;
     bottom: auto;
     width: auto;
     height: 3px;
     border-radius: 0 0 3px 3px;
-  }
-
-  .rail-sep {
-    width: 1px;
-    height: 28px;
-    margin: 0 4px;
-    flex-shrink: 0;
   }
 
   .rail [data-tip]:hover::after,
@@ -3803,8 +4085,35 @@ body.theme-parchment .eq-card {
   }
 
   .tv-pane {
-    padding: 16px 14px;
+    padding: 14px 12px;
     min-height: 320px;
+  }
+
+  /* 移动端触控热区优化与输入框防截断 */
+  .tv-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
+  .tv-inputbar {
+    gap: 6px;
+  }
+
+  .tv-input {
+    min-height: 42px;
+    font-size: 0.9rem;
+    padding: 8px 10px;
+  }
+
+  .tv-send {
+    min-height: 42px;
+    padding: 0 12px;
+    flex-shrink: 0;
+  }
+
+  .tv-onboard {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .view-title {
@@ -3812,10 +4121,24 @@ body.theme-parchment .eq-card {
   }
 
   .op-grid,
-  .hero-grid,
+  .hero-subgrid,
   .god-grid,
   .codex-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* 移动端开局卡片自适应高度，彻底修复底部文字裁切 */
+  .op-card {
+    height: auto;
+    min-height: 0;
+  }
+
+  .op-card-art {
+    height: 152px;
+  }
+
+  .op-card-desc {
+    -webkit-line-clamp: 2;
   }
 
   .attr-grid {
@@ -3855,5 +4178,10 @@ body.theme-parchment .eq-card {
   .map-canvas,
   #map-svg {
     min-height: 340px;
+  }
+
+  /* 移动端隐藏桌面滚轮提示条，避免压住右下角 + 缩放按钮 */
+  .map-hint {
+    display: none;
   }
 }

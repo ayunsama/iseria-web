@@ -48,6 +48,17 @@
   --danger: #d9534f;
   --warn: #dfa145;
 
+  /* 语义化组件 Token（双主题统一收敛） */
+  --surface-placeholder: radial-gradient(circle at 35% 25%, rgba(217, 176, 92, 0.24), rgba(16, 12, 20, 0.94));
+  --surface-placeholder-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5), 0 6px 16px rgba(0, 0, 0, 0.35);
+  --ink-placeholder: #a4947a;
+  --badge-warn-bg: rgba(223, 161, 69, 0.16);
+  --badge-warn-fg: #f4cc7c;
+  --badge-warn-border: rgba(223, 161, 69, 0.48);
+  --badge-ok-bg: rgba(70, 168, 116, 0.16);
+  --badge-ok-fg: #7de0a8;
+  --badge-ok-border: rgba(70, 168, 116, 0.48);
+
   /* Typography Stacks */
   --font-display: 'Cinzel', 'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
   --font-serif: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', Georgia, serif;
@@ -117,6 +128,17 @@ body.theme-parchment {
   --ok-bright: #31915d;
   --danger: #b8322c;
   --warn: #b06e14;
+
+  /* 羊皮纸主题语义化组件 Token（彻底消除深色残留块与低对比度灰字） */
+  --surface-placeholder: radial-gradient(circle at 35% 25%, rgba(214, 174, 102, 0.28), rgba(235, 222, 194, 0.96));
+  --surface-placeholder-shadow: inset 0 0 14px rgba(122, 86, 36, 0.14), 0 4px 12px rgba(72, 48, 20, 0.12);
+  --ink-placeholder: #624e38;
+  --badge-warn-bg: rgba(176, 110, 20, 0.14);
+  --badge-warn-fg: #7c4805;
+  --badge-warn-border: rgba(164, 100, 18, 0.45);
+  --badge-ok-bg: rgba(41, 122, 79, 0.14);
+  --badge-ok-fg: #1d5d3b;
+  --badge-ok-border: rgba(41, 122, 79, 0.42);
 
   --shadow-sm: 0 2px 8px rgba(72, 48, 20, 0.1);
   --shadow-md: 0 10px 26px rgba(72, 48, 20, 0.14);
@@ -358,14 +380,16 @@ body.no-motion .cursor-glow {
   min-height: 100dvh;
 }
 
-body.is-map-page .app {
+body.is-map-page .app,
+body.is-side-collapsed .app {
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
   grid-template-areas:
     "topbar topbar"
     "rail stage";
 }
 
-body.is-map-page .sidepanel {
+body.is-map-page .sidepanel,
+body.is-side-collapsed .sidepanel {
   display: none;
 }
 
@@ -1457,8 +1481,9 @@ body.theme-parchment .dice-face {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--gold-bright);
-  background: radial-gradient(circle at 30% 25%, rgba(217, 176, 92, 0.24), rgba(20, 15, 22, 0.9));
+  background: var(--surface-placeholder);
   border: 1px solid var(--border-strong);
+  box-shadow: var(--surface-placeholder-shadow);
 }
 
 .v-name {
@@ -1951,18 +1976,35 @@ body.theme-parchment .tv-toolbar {
 }
 
 .tv-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 0.76rem;
-  padding: 4px 10px;
+  font-weight: 600;
+  padding: 5px 11px;
   border-radius: var(--r-pill);
   border: 1px solid var(--border-subtle);
-  color: var(--text-mute);
-  background: rgba(0, 0, 0, 0.22);
+  color: var(--text-soft);
+  background: var(--bg-inset);
+  cursor: pointer;
+  transition: filter 0.18s ease, transform 0.18s ease;
 }
 
-.tv-conn.is-ok {
-  color: var(--ok-bright);
-  border-color: rgba(70, 168, 116, 0.42);
-  background: rgba(70, 168, 116, 0.12);
+.tv-conn:hover {
+  filter: brightness(1.08);
+}
+
+.tv-conn.is-ok,
+.tv-conn.is-live {
+  color: var(--badge-ok-fg);
+  border-color: var(--badge-ok-border);
+  background: var(--badge-ok-bg);
+}
+
+.tv-conn.is-demo {
+  color: var(--badge-warn-fg);
+  border-color: var(--badge-warn-border);
+  background: var(--badge-warn-bg);
 }
 
 .tv-conn.is-err {
@@ -2164,15 +2206,26 @@ body.theme-parchment .op-card {
 }
 
 .op-card-art {
+  display: block;
   width: 100%;
-  height: 132px;
-  object-fit: cover;
+  height: 142px;
+  flex-shrink: 0;
+  overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+}
+
+.op-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
   filter: saturate(0.95) contrast(1.04);
   transition: transform 0.4s var(--ease);
 }
 
-.op-card:hover .op-card-art {
+.op-card:hover .op-card-art img {
   transform: scale(1.04);
 }
 
@@ -2180,7 +2233,7 @@ body.theme-parchment .op-card {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 12px 13px 4px;
+  padding: 10px 13px 2px;
 }
 
 .op-card-ico {
@@ -2189,11 +2242,13 @@ body.theme-parchment .op-card {
 }
 
 .op-card-name {
+  display: block;
+  padding: 2px 13px 4px;
   font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   font-weight: 700;
   color: var(--gold-bright);
-  flex: 1;
+  line-height: 1.35;
 }
 
 .op-card-badge {
@@ -2203,14 +2258,20 @@ body.theme-parchment .op-card {
   border: 1px solid var(--border-med);
   color: var(--gold);
   background: rgba(217, 176, 92, 0.12);
+  margin-left: auto;
 }
 
 .op-card-desc {
-  padding: 2px 13px 10px;
+  padding: 2px 13px 0;
+  margin-bottom: 10px;
   font-size: 0.8rem;
   color: var(--text-soft);
   line-height: 1.55;
   flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .op-card-inv {

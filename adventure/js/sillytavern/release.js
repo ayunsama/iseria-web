@@ -8,7 +8,7 @@
       const meta = original[i===6 ? 7 : i];
       const content = {...meta,...row,id:'op'+(i+1),no:i+1,badge:'3.9 · '+(i+1),options:[],
         inventory:Object.keys(row.initial.主角.资产与能力.物品栏 || {}),art:meta.id};
-      if (i===7) Object.assign(content,{name:'圣剑召唤 · 最后的防线',desc:'圣光历1510年，莫尔加纳海峡。大陆联军在绝境长城防线举行召唤仪式。',art:'op4'});
+      if (i===7) Object.assign(content,{name:'圣剑召唤 · 最后的防线',desc:'圣光历1510年，莫尔加纳海峡。大陆联军在绝境长城防线举行召唤仪式。',art:'op7'});
       return content;
     });
     // 旧版手工选项、行囊和翼民剧情保留为单独入口。
