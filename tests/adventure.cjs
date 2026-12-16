@@ -21,6 +21,66 @@ await p.route('**/*',r=>{
 });
 await p.goto(local?require('url').pathToFileURL(dir).href:'https://test.local/');await p.waitForFunction(()=>window.ST?.store?.state.initialized);
 const assets=await p.evaluate(()=>ST.store.state.assets);check('载入世界书和预设',assets.worldbookEntries===369&&assets.preset,assets);
+const reliability=await p.evaluate(async()=>{
+ const s=ST.store,initial=s.activeChat(),save=ST.saveChat,settings=ST.saveSettings;
+ const results=[];
+ let release;
+ const gate=new Promise(r=>release=r);
+ ST.saveChat=async()=>gate;
+ const first=s.createChat('写入中');
+ const second=s.createChat('重复');
+ release();const ids=await Promise.all([first,second]);
+ results.push(ids.filter(Boolean).length===1);
+ ST.saveChat=save;
+ for(const id of ids.filter(Boolean))await s.removeChat(id);
+ s.selectChat(initial.id);
+ const before=s.state.settings;
+ ST.saveSettings=async()=>{};
+ await Promise.all([s.updateSettings({probeOne:1}),s.updateSettings({probeTwo:2})]);
+ results.push(s.state.settings.probeOne===1&&s.state.settings.probeTwo===2);
+ ST.saveSettings=async()=>{throw Error('disk')};
+ try{await s.updateSettings({probeOne:3})}catch{}
+ ST.saveSettings=async()=>{};
+ await s.updateSettings({probeTwo:4});
+ results.push(s.state.settings.probeOne===1&&s.state.settings.probeTwo===4);
+ s.state.settings=before;ST.saveSettings=settings;
+ const backup=await ST.exportAllData();
+ for(const change of [x=>x.chats[0].messages=[{id:'a',role:'user'},{id:'a',role:'assistant'}],x=>x.chats[0].variables.主角=[],x=>x.settings=[],x=>x.chats[0].messages=[{id:'m',role:'user',variablesAfter:4}]]){
+  const b=ST.clone(backup);change(b);let rejected=false;
+  try{await ST.importAllData(b)}catch{rejected=true}
+  results.push(rejected);
+  if(!rejected)await ST.importAllData(backup);
+ }
+ for(const reason of ['length','content_filter','stop']){
+  let rejected=false;
+  const body='data: '+JSON.stringify({choices:[{delta:{content:'回复'},finish_reason:reason}]})+'\n\ndata: [DONE]\n\n';
+  try{await ST.sendStream({call:async()=>({response:new Response(body)})},{onChunk(){}})}catch{rejected=true}
+  results.push(rejected===(reason!=='stop'));
+ }
+ return results;
+});
+['新建旅途写盘防连点','并发设置保留两次变更','设置写入失败后队列恢复','重复楼层标识拒绝导入','角色数组拒绝导入','空设置表拒绝覆盖','损坏楼层快照拒绝导入','长度截断拒绝提交','过滤截断拒绝提交','正常结束可提交'].forEach((name,i)=>check(name,reliability[i]));
+const locks=await p.evaluate(async()=>{
+ const s=ST.store,active=s.activeChat(),del=ST.deleteChat;
+ let unlock;const gate=new Promise(r=>unlock=r);
+ const restoring=s.restoreData(async()=>{await gate;throw Error('模拟下载失败')}).catch(()=>false);
+ const denied=!await s.createChat('恢复中禁止创建')&&!await s.setChatVariables(active.variables)&&s.activeChat()===active;
+ unlock();await restoring;
+ ST.deleteChat=async()=>{throw Error('删除失败')};
+ const kept=!await s.removeChat(active.id)&&s.activeChat()===active;
+ ST.deleteChat=del;
+ const temp=await s.createChat('写入恢复');
+ await s.removeChat(temp);s.selectChat(active.id);
+ const hung=()=>new Response(new ReadableStream({start(){}}),{status:503});
+ const http=async(timeout,signal)=>{
+  try{await ST.sendStream({timeout,call:async()=>({response:hung()})},{signal,onChunk(){}})}catch(e){return e.message}
+ };
+ const ctrl=new AbortController(),wait=http(5000,ctrl.signal);
+ setTimeout(()=>ctrl.abort(),10);
+ const abort=await Promise.race([wait,new Promise(r=>setTimeout(()=>r('超时'),500))]);
+ return [denied,kept,!!temp,abort==='已停止',(await http(25)).includes('503')];
+});
+['恢复期间禁止建档和覆盖','删除失败保留旅途','异常后写锁释放','HTTP错误正文支持停止','HTTP错误正文超时'].forEach((name,i)=>check(name,locks[i]));
 const txn=await p.evaluate(()=>{
  const v=ST.initialStatData(),h=v.主角.基础状态;
  h.信仰之池={当前:2,最大:20};
@@ -886,6 +946,25 @@ if(await p.locator('[data-chat-select]').count()){
  check('模拟联机失败保留行动',mp[0],mp);check('模拟房间写入失败解除忙碌',mp[1]);
  check('联机推进防连点且成功后仅清一次',mp[2]===5&&mp[3]===1&&mp[4]===1,mp);
 }
+const refreshChecks=await p.evaluate(async()=>{
+ const init=ST.initCloud, s=ST.store;
+ MP.__demo();const r=MP.state;r.versionSeen=-1;const room={...r.room,version:12},members=[{mine:true,role:'player',id:'p'}];
+ const alt=s.state.chats.find(c=>c.id!==s.activeChat().id),current=s.activeChat();
+ let calls=0;
+ const old={...ST.clone(alt),updatedAt:alt.updatedAt-1,name:'过时快照'};
+ ST.initCloud=()=>({database:{rpc:async()=>({data:{room,members}}),from:()=>({select(){return this},eq(){return this},async maybeSingle(){
+  calls++;return calls===1?{error:{message:'断线'}}:{data:{version:12,state:{chat:old}}};
+ }})}});
+ await MP.refresh(true);const pending=r.versionSeen!==12;
+ await MP.refresh(true);await MP.refresh(true);
+ const guard=s.activeChat()===current&&s.state.chats.includes(alt)&&(await ST.getChats()).find(c=>c.id===alt.id)?.name===alt.name;
+ let send;
+ ST.initCloud=()=>({database:{rpc:()=>new Promise(done=>send=done)}});
+ const delayed=MP.refresh(true);r.room=null;send({data:{room,members}});await delayed;
+ ST.initCloud=init;
+ return [pending&&calls===2&&r.versionSeen===12,guard,!r.room];
+});
+['拉取失败下次轮询重试','联机旧快照不覆盖非活动存档','离房后迟到响应不复活房间'].forEach((name,i)=>check(name,refreshChecks[i]));
 check('浏览器无异常',!errors.length,errors);
 await p.close();
 }

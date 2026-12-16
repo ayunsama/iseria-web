@@ -242,9 +242,10 @@
 
   async function refresh(silent) {
     if (!S.room) return null;
-    var res;
+    var res, roomId=S.room.id;
     try {
-      res = await rpc("mp_sync", { p_room: S.room.id });
+      res = await rpc("mp_sync", { p_room: roomId });
+      if(S.room?.id!==roomId || (res?.room && (res.room.id!==roomId || res.room.version<S.room.version)))return null;
     } catch (e) {
       if (!silent) S.err = String(e.message || e);
       emit();
@@ -258,35 +259,38 @@
       emit();
       return null;
     }
-    var prevVersion = S.room.version;
     S.room = res.room;
     S.members = res.members || [];
     S.me = pickMe(S.members);
     S.isHost = !!(S.me && S.me.role === "host");
     /* 版本变了：非房主拉一次世界快照（房主自己就是产出方，不用拉） */
-    if (S.room.version !== prevVersion && !S.isHost) await pullState();
-    S.versionSeen = S.room.version;
+    if (S.isHost) S.versionSeen = S.room.version;
+    else if(S.versionSeen!==S.room.version)await pullState();
     emit();
     return S.room;
   }
 
   async function pullState() {
     if (!S.room) return false;
+    const roomId=S.room.id, version=S.room.version;
     var r = await db().from("mp_rooms").select("state, version, turn_no").eq("id", S.room.id).maybeSingle();
-    if (r && r.error) return false;
+    if (r?.error || S.room?.id!==roomId || S.room.version!==version || r?.data?.version!==version)return false;
     var st = r && r.data && r.data.state;
     var chat = st && st.chat;
-    if (!chat || !chat.id) return false;
-    await applyChat(chat);
+    if (!chat?.id || !Array.isArray(chat.messages) || !chat.variables?.主角 || !chat.variables.世界 || !Number.isFinite(chat.updatedAt))return false;
+    await applyChat(chat,roomId,version);
+    if(S.room?.id!==roomId || S.room.version!==version)return false;
+    S.versionSeen=version;
     return true;
   }
 
   /** 把房主那边的世界快照落到本地：覆盖同 id 会话 → 重载 → 切过去 */
-  async function applyChat(chat) {
-    var cur = ST.store.activeChat();
+  async function applyChat(chat,roomId,version) {
+    var cur = ST.store.state.chats.find(c=>c.id===chat.id);
     if (cur && cur.id === chat.id && Number(cur.updatedAt || 0) >= Number(chat.updatedAt || 0)) return false;
-    await ST.saveChat(chat);
-    await ST.store.loadAll();
+    const current=()=>S.room?.id===roomId && S.room.version===version;
+    await ST.store.restoreData(()=>current()?ST.saveChat(chat):false);
+    if(!current())return false;
     await ST.store.selectChat(chat.id);
     return true;
   }
@@ -361,7 +365,7 @@
     var sheet = sheetFromVars((chat && chat.variables) || {});
     var res = await rpc("mp_join", { p_code: c, p_name: name, p_sheet: sheet });
     adopt(res);
-    S.versionSeen = S.room.version;
+    S.versionSeen = -1;
     await pullState();
     startLoop();
     emit();
@@ -636,7 +640,7 @@
       try {
         var res = await rpc("mp_join", { p_code: loc.code, p_name: await myName(), p_sheet: sheetFromVars((ST.store.activeChat() || {}).variables) });
         adopt(res);
-        S.versionSeen = S.room.version;
+        S.versionSeen = -1;
         await pullState();
         startLoop();
       } catch (e) {

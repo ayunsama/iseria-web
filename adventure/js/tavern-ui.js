@@ -663,10 +663,9 @@
             try {
               cloudStatus("正在恢复…", "ok");
               if (store.state.isSending) return store.showToast("请先停止生成","warn");
-              var r = await ST.cloudDownloadSave("main");
+              var r = await store.restoreData(()=>ST.cloudDownloadSave("main"));
               cloudStatus("恢复完成（云端快照时间：" + new Date(r.updatedAt || r.exportedAt).toLocaleString() + "）—— 正在刷新界面…", "ok");
               lastVarsKey = "";
-              await store.loadAll();
               setTimeout(function () { location.reload(); }, 800);
             } catch (e) { cloudStatus("恢复失败：" + (e && e.message || e), "err"); }
           });
@@ -700,9 +699,8 @@
           confirmAct("导入备份？","会覆盖本机的会话、设置、世界书和预设。需要保留现有旅途时，请取消并先导出全部数据。",async function(){
             if (store.state.isSending) return store.showToast("请先停止生成","warn");
             try {
-              await ST.importAllData(data);
+              await store.restoreData(()=>ST.importAllData(data));
               lastVarsKey=""; lastPanelKey="";
-              await store.loadAll();
               UI.toast({ type:"success", title:"已导入", msg:"数据已恢复。" });
             } catch(e) { UI.toast({type:"danger",title:"导入失败",msg:String(e.message||e)}); }
           });
@@ -1672,7 +1670,7 @@
         root.querySelectorAll("[data-f-branch]").forEach(function (b) { b.onclick = function () { store.branchFromMessage(b.getAttribute("data-f-branch")); UI.closeModal(); paint(); }; });
         root.querySelectorAll("[data-f-del]").forEach(function (b) { b.onclick = function () { var id=b.getAttribute("data-f-del"); confirmAct("回到这一层？", "后续楼层会被删除。如果要保留，请取消并选择「从此分支」。", function(){ store.rollbackTo(id); }); }; });
         document.getElementById("fh-new").addEventListener("click", async function () {
-          await store.createChat(null);
+          if(!await store.createChat(null))return;
           UI.closeModal(); lastVarsKey = ""; paint();
           UI.toast({ type: "info", title: "已新建会话" });
         });

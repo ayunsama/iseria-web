@@ -4123,7 +4123,8 @@
       if (!old || old.messages.length || old.customOpening) {
         var draft=ST.clone(S.hall);
         var dlc=ST.clone(S.dlc);
-        await store.createChat((draft.name||"旅人")+" · 新旅途");
+        const created=await store.createChat((draft.name||"旅人")+" · 新旅途");
+        if(!created || store.activeChat()?.id!==created)return;
         S.hall=draft; S.dlc=dlc;
       }
       await createHero();

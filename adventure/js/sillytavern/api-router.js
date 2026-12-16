@@ -105,7 +105,24 @@
     var response = callRes.response;
     if (!response.ok) {
       var errText = "";
-      try { errText = (await response.text()).slice(0, 300); } catch (e) { /* ignore */ }
+      // HTTP 错误正文也可能挂起，只读取有限的诊断信息，遵守取消和超时。
+      const reader=response.body?.getReader();
+      if(reader){
+        const decoder=new TextDecoder();
+        const cancel=()=>reader.cancel().catch(()=>{});
+        const timer=setTimeout(cancel,router.timeout||60000);
+        signal?.addEventListener("abort",cancel,{once:true});
+        try {
+          while(errText.length<300 && !signal?.aborted){
+            const part=await reader.read();
+            if(part.done)break;
+            errText+=decoder.decode(part.value.subarray(0,1200),{stream:true});
+          }
+          errText=errText.slice(0,300);
+        }catch(e){ /* 保留 HTTP 状态 */ }
+        finally {clearTimeout(timer);signal?.removeEventListener("abort",cancel);cancel();}
+      }
+      if(signal?.aborted)throw Error("已停止");
       if(args.definitions && [400,422].includes(response.status) && /tools?|function.call/i.test(errText))
         return streamOnce(router,{...args,definitions:null});
       throw new Error("HTTP " + response.status + (errText ? " · " + errText : ""));
@@ -114,6 +131,8 @@
     function accept(json) {
       if (json.error) throw new Error(json.error.message || "接口返回错误");
       var choice = (json.choices || [])[0] || {};
+      if (choice.finish_reason==="length") throw Error("模型回复达到长度上限，请调整输出长度后重试");
+      if (choice.finish_reason==="content_filter") throw Error("接口已过滤本次回复");
       const toolCalls=(choice.delta || choice.message)?.tool_calls;
       if(toolCalls?.length && args.onTools) args.onTools(toolCalls);
       var delta = (choice.delta || choice.message || {}).content || choice.text;

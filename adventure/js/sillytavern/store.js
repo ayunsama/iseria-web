@@ -117,7 +117,7 @@
       state.settings.api = Object.assign({}, ST.DEFAULT_SETTINGS.api, (res[2] && res[2].api) || {});
       state.chats = res[3];
       if (!state.chats.length) {
-        await createChat(state.settings.characterName + " · 序章");
+        await insertChat(state.settings.characterName + " · 序章");
       } else {
         var chosen;
         try { chosen = localStorage.getItem(lastChatKey); } catch (_) {}
@@ -132,6 +132,9 @@
     /* ---------------- 会话 ---------------- */
     async function createChat(name, options) {
       if (busy()) return;
+      return writeJourney(()=>insertChat(name,options));
+    }
+    async function insertChat(name,options){
       options = options || {};
       var s = state.settings || ST.DEFAULT_SETTINGS;
       var chat = {
@@ -158,7 +161,24 @@
       return ST.initialStatData();
     }
     // 只允许基于当前会话版本提交。持久化成功以后再发布新状态。
-    var saving = false;
+    var saving = false, restoring = false;
+    async function writeJourney(action) {
+      saving=true;
+      try { return await action(); }
+      catch(e){showToast("旅途写入失败："+(e.message||e),"danger");return false;}
+      finally {saving=false;}
+    }
+    // 从开始下载到重载完成保持独占，避免旧旅途在替换期间回写。
+    async function restoreData(action) {
+      if(busy())throw Error("请等待当前操作完成");
+      restoring=true;
+      try {
+        await settingsQueue;
+        const result=await action();
+        if(result!==false)await loadAll();
+        return result;
+      } finally {restoring=false;}
+    }
     async function updateActiveChat(patch, expected) {
       if (busy()) return false;
       var chat = activeChat();
@@ -188,10 +208,13 @@
     }
     async function removeChat(id) {
       if (busy()) return;
+      return writeJourney(async()=>{
       await ST.deleteChat(id);
       state.chats = state.chats.filter(function (c) { return c.id !== id; });
       if (state.activeChatId === id) activate(state.chats[0] ? state.chats[0].id : null);
       notify();
+      return true;
+      });
     }
     function setChatVariables(vars, expected, creation) {
       if(creation) {
@@ -263,27 +286,37 @@
       branch.ledgers=patch.ledgers;
       branch.compaction=patch.compaction;
       branch.messages=ST.clone(branch.messages);
+      return writeJourney(async()=>{
       await ST.saveChat(branch);
       state.chats = state.chats.concat([branch]);
       activate(branch.id);
       notify();
       showToast("已创建分支「" + branch.name + "」", "success");
       return branch.id;
+      });
     }
 
     /* ---------------- 设置 / 世界书 / 预设 ---------------- */
-    async function updateSettings(patch) {
-      if (!state.settings) return;
-      const next = Object.assign({},state.settings,patch);
-      await ST.saveSettings(next);
-      state.settings = next;
-      notify();
+    let settingsQueue=Promise.resolve();
+    function updateSettings(patch) {
+      if(restoring)return Promise.reject(Error("正在恢复存档，请稍后再保存设置"));
+      const task=settingsQueue.then(async()=>{
+        if(!state.settings)return;
+        const changes=typeof patch==="function"?patch(state.settings):patch;
+        const next=Object.assign({},state.settings,changes);
+        await ST.saveSettings(next);
+        state.settings=next;
+        notify();
+      });
+      settingsQueue=task.catch(()=>showToast("设置保存失败，已保留原设置","danger"));
+      return task;
     }
     function toggleLorebook(id) {
-      if (!state.settings) return;
-      var ids = new Set(state.settings.activeLorebookIds || []);
-      if (ids.has(id)) ids.delete(id); else ids.add(id);
-      updateSettings({ activeLorebookIds: Array.from(ids) });
+      return updateSettings(settings=>{
+        const ids=new Set(settings.activeLorebookIds||[]);
+        if(ids.has(id))ids.delete(id);else ids.add(id);
+        return {activeLorebookIds:Array.from(ids)};
+      }).catch(()=>false);
     }
     async function addLorebook(book) { await ST.saveLorebook(book); state.lorebooks = state.lorebooks.concat([book]); notify(); }
     async function updateLorebook(book) {
@@ -388,7 +421,7 @@
     }
     var streamController = null;
     function busy() {
-      if (saving) { showToast("正在保存，请稍候", "warn"); return true; }
+      if (saving || restoring) { showToast("正在保存，请稍候", "warn"); return true; }
       if (!state.isSending) return false;
       showToast("请先停止生成或等待当前回合结束", "warn");
       return true;
@@ -939,7 +972,7 @@
           var latest = state.chats.filter(function (c) { return c.id === chat.id; })[0];
           // 已回退或被重生成替换的楼层不能再写入书记官结果。
           if (latest!==chat) return;
-          if ((saving || state.isSending) && latest===activeChat()) return;
+          if (saving || restoring || (state.isSending && latest===activeChat())) return;
           /* 编剧账：与人物账同一次书记官调用产出，一并落库 */
           var sp = (res.delta && res.delta.screenplay) ? ST.mergeScreenplay((latest.ledgers || ledgers || {}).screenplay, res.delta.screenplay, turn) : null;
           var nextLedgers = Object.assign({}, latest.ledgers || ledgers, { characters: merged });
@@ -959,8 +992,10 @@
               if (cult.notes && cult.notes.length && console && console.debug) console.debug("[CULT] " + cult.notes.join("；"));
             } catch (e) { if (console && console.warn) console.warn("[CULT] 培养分配失败", e); }
           }
+          saving=true;
           try { await ST.saveChat(patched); }
           catch(e) { showToast("账本写入失败","warn"); return; }
+          finally { saving=false; }
           if (!state.chats.includes(latest)) return;
           state.chats = state.chats.map(function (c) { return c.id === patched.id ? patched : c; });
           notify();
@@ -1051,7 +1086,7 @@
     return {
       get state() { return state; },
       subscribe: subscribe,
-      loadAll: loadAll,
+      loadAll: loadAll, restoreData: restoreData,
       // 会话
       createChat: createChat, selectChat: selectChat, removeChat: removeChat,
       sendMessage: sendGameMessage,

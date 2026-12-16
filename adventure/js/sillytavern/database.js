@@ -17,7 +17,7 @@
   /* ---------------- 内存兜底 ---------------- */
   function createMemoryBackend() {
     var mem = {};
-    STORES.forEach(function (s) { mem[s] = {}; });
+    STORES.forEach(function (s) { mem[s] = Object.create(null); });
     function keyOf(store, rec) { return rec[KEYPATH[store]]; }
     return {
       kind: "memory",
@@ -38,7 +38,7 @@
       async put(store, rec) { mem[store][keyOf(store, rec)] = ST.clone(rec); },
       async del(store, key) { delete mem[store][key]; },
       async all(store) { return Object.keys(mem[store]).map(function (k) { return ST.clone(mem[store][k]); }); },
-      async clear(store) { mem[store] = {}; },
+      async clear(store) { mem[store] = Object.create(null); },
       async bulkPut(store, recs) { (recs || []).forEach(function (r) { mem[store][keyOf(store, r)] = ST.clone(r); }); },
       async count(store) { return Object.keys(mem[store]).length; }
     };
@@ -193,6 +193,10 @@
       throw new Error("备份格式或版本不支持");
     // 旧版没有 memories，恢复时不能沿用另一份存档的记忆。
     var data = Object.assign({ memories: [] }, backup);
+    const record=x=>x && typeof x==="object" && !Array.isArray(x);
+    const validVars=x=>record(x)&&record(x.主角)&&record(x.世界);
+    if(!Array.isArray(data.settings)||data.settings.length!==1||data.settings[0]?.key!=="settings")
+      throw Error("备份设置表缺失或异常，已保留本机数据");
     STORES.forEach(function (s) {
       var keys = new Set();
       if (!Array.isArray(data[s])) throw new Error("备份缺少数据表 " + s);
@@ -200,12 +204,15 @@
         var id = row && row[KEYPATH[s]];
         if (id == null || id === "" || keys.has(id)) throw new Error(s + " 记录标识缺失或重复");
         keys.add(id);
-        if (s === "chats" && (!Array.isArray(row.messages) || !row.variables || !row.variables.主角))
+        if (s === "chats" && (!Array.isArray(row.messages) || !validVars(row.variables)))
           throw new Error("会话数据不完整");
         if(s==="chats"){
-          const bases=new Map();
+          const bases=new Map(),ids=new Set();
           for(const m of row.messages){
             if(!m || typeof m!=="object") throw Error("楼层格式错误");
+            if(m.id!=null && ids.has(m.id))throw Error("备份楼层标识重复");
+            if(m.id!=null)ids.add(m.id);
+            if(m.variablesAfter!=null&&!validVars(m.variablesAfter))throw Error("备份楼层快照损坏");
             if(m.ledgerBase){
               const base=bases.get(m.ledgerBase);
               const delta=m.ledgerDelta;

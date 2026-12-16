@@ -144,7 +144,7 @@
     var payload = sel.data.payload;
     if (!payload || payload.kind !== "iseria-cloud-save" || !payload.data || payload.version>2) throw new Error("云端存档格式无法识别。");
     var backup = payload.data;
-    if (!Array.isArray(backup.chats) || !backup.chats.length || !Array.isArray(backup.settings))
+    if (!Array.isArray(backup.chats) || !backup.chats.length || !Array.isArray(backup.settings) || backup.settings.length!==1 || backup.settings[0]?.key!=="settings")
       throw new Error("云端快照没有完整会话，已保留本机存档");
     var local = await ST.getSettings();
     var settings = Object.assign({}, local || {}, portableSettings(backup.settings[0] || {}));
