@@ -511,16 +511,35 @@
         const n = newsMap[title] || {};
         const hg = n.后果;
         if (!hg || typeof hg !== 'object' || !hg.类型) continue;
-        if (String(n.是否过期) === '是') continue;
+        if (String(n.是否过期) === '是' || n.是否过期===true) continue;
         if (Object.prototype.hasOwnProperty.call(ws.已结算后果, title)) continue;
-        if (!applyConsequence(ws, hg, title, nowMonth)) continue;
+        const kind=String(hg.类型).trim();
+        if(kind==='产业停工')continue;
+        const linked=kind==='人物死亡' && ST.people
+          ? ST.people.resolve(statData,String(hg.人物ID||hg.目标).trim(),!!hg.人物ID) : [];
+        // 同名冲突与错误 ID 留待修正，不在世界史中提前判死。
+        if(!linked || (kind==='人物死亡' && hg.人物ID && !linked.length))continue;
+        if(!applyConsequence(ws,hg,title,nowMonth))continue;
+        if(linked.length){
+          for(const x of linked){
+            x.存亡='已故';
+            if(Object.hasOwn(x,'alive')) x.alive=false;
+          }
+        }
         ws.已结算后果[title] = floor;
       }
       // 防表膨胀：已结算后果超 500 条时删除最旧楼层记录
       const doneKeys = Object.keys(ws.已结算后果);
       if (doneKeys.length > 500) {
+        const excess = doneKeys.length - 500;
         doneKeys.sort((a, b) => (ws.已结算后果[a] || 0) - (ws.已结算后果[b] || 0));
-        for (let i = 0; i < doneKeys.length - 500; i++) delete ws.已结算后果[doneKeys[i]];
+        let removed=0;
+        for(const key of doneKeys){
+          if(removed>=excess)break;
+          if(Object.hasOwn(newsMap,key))continue;
+          delete ws.已结算后果[key];
+          removed++;
+        }
       }
 
   }

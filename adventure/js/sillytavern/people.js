@@ -36,12 +36,34 @@
     return v;
   }
   // 明确 ID 优先。旧档只补齐无歧义、无身份冲突的人物资料，敌人不参与关联。
+  function previous(box,key,x) {
+    const old=box?.[key];
+    if (!id(x) || id(old)===id(x)) return old;
+    const matches=Object.values(box||{}).filter(a=>id(a)===id(x));
+    if (matches.length===1) return matches[0];
+    if (!matches.length && !id(old)) return old;
+  }
+  // 只在目标唯一时把世界事件写回人物。敌方、召唤物与契约兽使用独立身份空间。
+  function resolve(v,target,strictID=false) {
+    const rows=[];
+    for(const box of [v.同伴,v.主要NPC,v.家族?.成员]){
+      for(const [key,x] of Object.entries(box||{})) if(valid(x)) rows.push({box,key,x});
+    }
+    const exact=rows.filter(r=>id(r.x)===target);
+    const hits=(exact.length||strictID)?exact:rows.filter(r=>names(r.key,r.x).includes(target));
+    if(!hits.length)return [];
+    const who=id(hits[0].x);
+    if(!who)return hits.length===1?[hits[0].x]:null;
+    if(hits.some(r=>id(r.x)!==who))return null;
+    const links=rows.filter(r=>id(r.x)===who);
+    return new Set(links.map(r=>r.box)).size===links.length?links.map(r=>r.x):null;
+  }
   function reconcile(v, before) {
     const rows = [];
     for (const box of ['同伴','主要NPC','家族']) {
       const entries = x => box==='家族' ? x?.家族?.成员 : x?.[box];
       for (const [key,x] of Object.entries(entries(v)||{})) {
-        if (valid(x)) rows.push({box,x,name:x.姓名||key,prior:entries(before)?.[key]});
+        if (valid(x)) rows.push({box,x,name:x.姓名||key,prior:previous(entries(before),key,x)});
       }
     }
     const seen = new Set();
@@ -55,9 +77,13 @@
         const known = links.filter(r=>r.x[field]!=null && r.x[field]!=='' && typeof r.x[field]!=='object');
         const changed = known.filter(r=>r.prior && r.x[field]!==r.prior[field]);
         const values = new Set((changed.length ? changed : known).map(r=>r.x[field]));
-        if (values.size!==1) continue;
+        if (values.size!==1) {
+          if(changed.length && id(row.x) && ['好感度','存亡'].includes(field))
+            throw Error('同一人物的'+field+'变更冲突，未保存本回合：'+row.name);
+          continue;
+        }
         for (const r of links) {
-          if (r.x[field]==null || r.x[field]==='' || (changed.length && id(row.x) && field==='好感度')) r.x[field]=[...values][0];
+          if (r.x[field]==null || r.x[field]==='' || (changed.length && id(row.x) && ['好感度','关系','存亡'].includes(field))) r.x[field]=[...values][0];
         }
       }
     }
@@ -97,5 +123,5 @@
     }
     return v;
   }
-  ST.people = {normalize,reconcile,dead,names,identify};
+  ST.people = {id,normalize,reconcile,dead,names,identify,previous,resolve};
 })(window.ST);

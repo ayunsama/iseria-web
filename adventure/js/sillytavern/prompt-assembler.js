@@ -413,6 +413,8 @@
       const context = ST.cardContext(lorebooks, ejsVars, userInput, assembled, entryText);
       if (context) assembled.push({ role: "system", content: context });
     }
+    if(Object.keys(variables?.产业||{}).length) assembled.push({role:"system",content:
+      "产业收益、公账分成及停工记录由本地结算，禁止重复入账。仅在剧情明确停工期限时，动态新闻的后果可填写类型=产业停工、目标=已有产业全名、开始月和结束月（均为圣光历X年Y月，含首尾）。停工仅暂停到期正收益。人物死亡如有同名请在后果中注明人物ID。"});
     assembled.push({ role: "user", content: userInput });
 
     var systemPrompt = assembled.filter(function (m) { return m.role === "system"; }).map(function (m) { return m.content; }).join("\n\n");

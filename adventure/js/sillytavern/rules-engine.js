@@ -452,6 +452,29 @@
     return next;
   };
 
+  // 明确申报的停工区间按到期月判定。新闻被压缩后，已确认的期限仍随旅途保存。
+  function scheduleClosures(prev, vars, end) {
+    const news=vars.世界?.世界见闻?.动态新闻 || {};
+    for(const [name,e] of Object.entries(vars.产业||{})){
+      if(!e || typeof e!=='object')continue;
+      const saved=prev?.产业?.[name]?.停工记录;
+      const list=Array.isArray(saved)?ST.clone(saved):[];
+      for(const [title,n] of Object.entries(news)){
+        const h=n?.后果;
+        if(h?.类型!=='产业停工'||h.目标!==name||n.是否过期==='是'||n.是否过期===true)continue;
+        const start=parseLoreDate(h.开始月), finish=parseLoreDate(h.结束月);
+        if(!start||!finish||monthIndex(start)>monthIndex(finish)||list.some(x=>x.来源===title))continue;
+        list.push({来源:title,开始月:fmtLoreDate(start),结束月:fmtLoreDate(finish)});
+      }
+      const last=parseLoreDate(e.上次结算);
+      const active=list.filter(x=>{
+        const stop=parseLoreDate(x?.结束月);
+        return stop && parseLoreDate(x.开始月) && (!last || monthIndex(stop)>=Math.min(monthIndex(last),monthIndex(end)));
+      });
+      if(active.length)e.停工记录=active;
+      else delete e.停工记录;
+    }
+  }
   function settleEstates(vars, log, at) {
     var out = {income:0, count:0};
     var now = at || parseLoreDate(vars && vars.世界 && vars.世界.日期);
@@ -467,7 +490,19 @@
       var due = fromMonth(monthIndex(last) + periods * cycle);
       e.上次结算 = fmtLoreDate(due);
       if ((e.状态 || "运营中") !== "运营中") return;
-      var rate = num(e.每期收益, 0), income = rate * periods;
+      var rate = num(e.每期收益, 0);
+      if(rate>0 && Array.isArray(e.停工记录) && e.停工记录.length){
+        for(var j=1,total=periods;j<=total;j++){
+          var index=monthIndex(last)+cycle*j;
+          var paused=e.停工记录.find(function(x){
+            return monthIndex(parseLoreDate(x.开始月))<=index && index<=monthIndex(parseLoreDate(x.结束月));
+          });
+          if(!paused)continue;
+          periods--;
+          post(vars,0,0,{时间:fmtLoreDate(fromMonth(index)),类型:"产业停工",物品:name,数量:1,说明:paused.来源});
+        }
+      }
+      var income = rate * periods;
       if (!income) return;
       var share = vars.家族 && vars.家族.公账 != null && rate > 0 ? Math.round(rate * FUND_RATE) * periods : 0;
       post(vars, income - share, share, {时间:e.上次结算, 类型:income > 0 ? "产业收益" : "产业支出",
@@ -545,7 +580,7 @@
       var m = members[name];
       if (!m || typeof m !== "object") return;
       if (String(m.世代 || "") !== "子辈") return;              /* 只培养子辈 */
-      if (/已故|失踪|已独立/.test(String(m.存亡 || ""))) {
+      if (ST.people.dead(m) || /已故|失踪|已独立/.test(String(m.存亡 || ""))) {
         var old = parseLoreDate(m.培养计划 && m.培养计划.上次结算);
         if (old && monthIndex(old) < monthIndex(now)) m.培养计划.上次结算 = fmtLoreDate(now);
         return;
@@ -591,12 +626,13 @@
   ST.settleFamily = settleFamily;
 
   // 经济按月推进，每月先入账再支付培养费，避免未来收益补贴过去的开销。
-  function settleEconomy(prev, vars, log) {
+  function settleEconomy(prev, vars, log, applyWorld) {
     var end = parseLoreDate((vars.世界 || {}).日期);
     var start = end && monthIndex(end);
     var old = prev || {};
     function anchor(record, prior, cycle) {
       if (prior) record.上次结算 = prior.上次结算 || "";
+      else if(prev) record.上次结算 = end ? fmtLoreDate(end) : "";
       if (!end) return;
       var last = parseLoreDate(record.上次结算);
       if (!last) record.上次结算 = fmtLoreDate(end);
@@ -607,9 +643,13 @@
       if (e && typeof e === "object") anchor(e, (old.产业 || {})[pair[0]], /季/.test(e.结算周期) ? 3 : 1);
     });
     var family = vars.家族 || {}, previous = old.家族 || {};
+    const children=new Set();
     Object.entries(family.成员 || {}).forEach(function (pair) {
-      var m = pair[1], prior = (previous.成员 || {})[pair[0]];
+      var m = pair[1], prior = ST.people.previous(previous.成员,pair[0],m);
       if (!m || m.世代 !== "子辈") return;
+      const childID=ST.people.id(m);
+      if(childID && children.has(childID))throw Error("家族子辈身份重复，已中止重复扣费："+pair[0]);
+      if(childID)children.add(childID);
       var plan = m.培养计划 || (m.培养计划 = {});
       if (prior) {
         var before = prior.培养计划 || {};
@@ -619,13 +659,16 @@
       }
       anchor(plan, prior && before, 1);
     });
-    if (!end) return;
+    if (!end) return applyWorld();
+    scheduleClosures(old,vars,end);
     var finalMonth = monthIndex(end);
     if (finalMonth - start > 12000) throw new Error("经济结算跨度超过千年，请核对日期");
     var entries = [];
     for (var i=start; i<=finalMonth; i++) {
       var at = fromMonth(i);
       settleEstates(vars, entries, at);
+      // 仅在当前月应用本次新闻，以免新讣告撤销此前月份已产生的培养费。
+      if(i===finalMonth)applyWorld();
       settleFamily(vars, entries, at);
       if (entries.length > 60) entries = entries.slice(-60);
     }
@@ -799,8 +842,9 @@
       throw e;
     }
     // 仅提交完整的经济结果。异常交给回合保存层处理，不能提交半笔收支。
-    if (vars.主角 && vars.主角.资产与能力) settleEconomy(prevVars, vars, log);
-    if (ST.applyCardRules) ST.applyCardRules(vars, floor || 0);
+    function applyWorld(){ if(ST.applyCardRules) ST.applyCardRules(vars, floor || 0); }
+    if (vars.主角 && vars.主角.资产与能力) settleEconomy(prevVars, vars, log, applyWorld);
+    else applyWorld();
     return { vars: vars, log: log, levelUps: levelUps, rest: rest || null };
   };
 

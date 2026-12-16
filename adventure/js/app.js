@@ -527,9 +527,9 @@
     var names = Object.keys(members);
     var rows = names.map(function (n) {
       var m = members[n] || {};
-      var dead = /已故|失踪/.test(String(m.存亡 || ""));
+      var dead = ST.people.dead(m) || /已故|失踪/.test(String(m.存亡 || ""));
       var child = String(m.世代 || "") === "子辈";
-      var meta = [m.称谓, m.世代, m.身份, m.所在地].filter(Boolean).join(" · ");
+      var meta = [m.称谓, m.世代, m.身份, m.所在地, m.关系, m.好感度 != null ? "好感 "+m.好感度 : ""].filter(Boolean).join(" · ");
       var extra = "";
       if (child) {
         var q = (window.ST && ST.cultivationQuota) ? ST.cultivationQuota(m) : { avail: 0, pool: 5, earned: 0 };
@@ -588,7 +588,7 @@
           return '<div class="est-row">' +
             '<div class="fam-head">' + icon("i-coin") + '<div class="fam-name">' + esc(n) + "</div>" +
             '<span class="pill ' + (running ? "ok" : "off") + '">' + esc(e.状态 || "运营中") + "</span></div>" +
-            '<div class="fam-meta">' + esc([e.类型, e.位置].filter(Boolean).join(" · ") || "详情未记") + "</div>" +
+            '<div class="fam-meta">' + esc([e.类型, e.位置, ...(Array.isArray(e.停工记录)?e.停工记录.map(x=>x.来源+" · 停工 "+x.开始月+" 至 "+x.结束月):[])].filter(Boolean).join(" · ") || "详情未记") + "</div>" +
             '<div class="est-row-2"><span>' + (income >= 0 ? "+" : "") + income + " / " + esc(e.结算周期 || "每月") + "</span>" +
             "<i>" + (e.上次结算 ? "上次结算 " + esc(e.上次结算) : "尚未结算") + "</i></div></div>";
         }).join("") + "</div>"

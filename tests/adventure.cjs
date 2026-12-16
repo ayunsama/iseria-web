@@ -557,6 +557,45 @@ const roundExtra=await p.evaluate(()=>{
  n.同伴.甲.好感度===0&&n.敌人.甲.好感度===1];
 });
 ['连续行动、过期血量和思考块','补丁优先与剩余资源','多段行动状态只衰减一次','总览不衰减','同名不同ID与原快照隔离','好感跨家族同步且敌人隔离'].forEach((label,i)=>check(label,roundExtra[i]));
+const links=await p.evaluate(()=>{
+ const date=m=>'圣光历1497年'+m+'月';
+ const base=ST.initialStatData();
+ base.世界.日期=date(1);base.主角.资产与能力.货币=100;
+ base.家族={公账:0,成员:{小云:{人物ID:'u',世代:'子辈',好感度:3,关系:'友人',培养计划:{成长进度:20,每期投入:10,上次结算:date(1)}}}};
+ base.同伴={云:{人物ID:'u',好感度:3,关系:'友人'}};
+ base.主要NPC={旅人:{人物ID:'u',别名:['夜莺'],好感度:3,关系:'友人'}};
+ const a=ST.clone(base),m=a.家族.成员;
+ m.云儿=m.小云;delete m.小云;m.云儿.好感度=0;m.云儿.关系='挚友';m.云儿.培养计划.成长进度=99;
+ ST.people.reconcile(a,base);ST.runTurnRules(base,a,2);
+ const bad=ST.clone(base);bad.同伴.云.好感度=4;bad.主要NPC.旅人.好感度=8;
+ let conflict=false;try{ST.people.reconcile(bad,base)}catch(e){conflict=e.message.includes('冲突')}
+ const advance=(v,i,news)=>{const t=ST.clone(v);t.世界.日期=date(i);t.世界.世界见闻.动态新闻=news;return ST.runTurnRules(v,t,i).vars};
+ const death={讣告:{后果:{类型:'人物死亡',目标:'夜莺'}}};
+ const d=advance(base,2,death);
+ const amb=ST.clone(base);amb.主要NPC.他人={人物ID:'b',别名:'夜莺'};
+ const keep=advance(amb,2,death);
+ const late=advance(base,4,death);
+ const wrong=advance(base,2,{误报:{后果:{类型:'人物死亡',目标:'夜莺',人物ID:'missing'}}});
+ const dup=ST.clone(base);dup.家族.成员.副本=ST.clone(dup.家族.成员.小云);
+ let blocked=false;try{advance(dup,2,{})}catch(e){blocked=e.message.includes('身份重复')}
+ const added=ST.clone(base);added.产业={新店:{上次结算:date(1),每期收益:50}};added.世界.日期=date(4);
+ ST.runTurnRules(base,added,4);
+ const f=ST.clone(base);f.家族.成员={};f.产业={农庄:{上次结算:date(1),每期收益:20}};
+ const news=(i,j)=>({后果:{类型:'产业停工',目标:'农庄',开始月:date(i),结束月:date(j)}});
+ const n={洪涝:news(2,3),暴雨:news(3,4),旧闻:{...news(5,6),是否过期:'是'},无效:news(7,5)};
+ const fast=advance(f,6,n),slow=advance(advance(f,2,n),6,{});
+ const sum=v=>v.主角.资产与能力.货币+v.家族.公账;
+ const records=v=>Object.values(v.世界.追踪记录).filter(x=>x.类型==='产业停工');
+ const quarter=ST.clone(f);quarter.产业.农庄.结算周期='每季度';
+ const cost=ST.clone(f);cost.产业.农庄.每期收益=-10;
+ return [sum(late)===80,!wrong.同伴.云.存亡&&!wrong.$flags.世界状态.人物命运.夜莺,blocked,sum(added)===70,
+ a.同伴.云.好感度===0&&a.主要NPC.旅人.关系==='挚友',m.云儿.培养计划.成长进度===20,conflict,
+ d.同伴.云.存亡==='已故'&&d.家族.成员.小云.存亡==='已故'&&d.主角.资产与能力.货币===100,
+ !keep.同伴.云.存亡&&!keep.主要NPC.他人.存亡,sum(fast)===140&&records(fast).length===3,
+ sum(slow)===140&&fast.家族.公账===slow.家族.公账,records(advance(fast,6,n)).length===3,
+ sum(advance(quarter,7,n))===120,sum(advance(cost,3,n))===80, !f.产业.农庄.停工记录&&sum(f)===100];
+});
+['讣告不抹去往月开支','无效人物ID拒绝判死','重复子辈拒绝扣款','新增产业不追溯收益','改名同步关系及零好感','改名保留培养进度','冲突好感中止提交','唯一别名死亡暂停培养','歧义讣告隔离','停工区间合并及到期恢复','清理新闻后快进一致','重复月份不重复停工','按季度到期判定','停工不免除支出','结算前快照不变'].forEach((name,i)=>check(name,links[i]));
 const timing=await p.evaluate(()=>{
  const v=ST.initialStatData(), b=v.主角.基础状态;
  b.SP={当前:9,最大:10};b.MP={当前:7,最大:10};
