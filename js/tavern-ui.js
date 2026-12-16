@@ -32,7 +32,7 @@
       '<div class="tv-toolbar" id="tv-toolbar">' +
         '<button class="tv-btn" id="tv-history" type="button">' + icon("i-scroll") + '<span>历史</span><span class="tv-badge" id="tv-badge-msgs">0</span></button>' +
         '<button class="tv-btn" id="tv-opening" type="button">' + icon("i-quill") + '<span>开场白</span></button>' +
-        '<button class="tv-btn" id="tv-settings" type="button">' + icon("i-gear") + '<span>设置</span></button>' +
+        '<button class="tv-btn" id="tv-settings" type="button">' + icon("i-gear") + '<span>模型与模板</span></button>' +
         '<button class="tv-btn" id="tv-lorebooks" type="button">' + icon("i-map") + '<span>世界书</span><span class="tv-badge" id="tv-badge-books">0</span></button>' +
         '<button class="tv-btn" id="tv-presets" type="button">' + icon("i-wand") + '<span>预设</span></button>' +
         '<button class="tv-btn" id="tv-ledger" type="button">' + icon("i-scroll") + '<span>账本</span></button>' +
@@ -81,6 +81,13 @@
       store.regenerateLast();
     });
     document.getElementById("tv-stop").addEventListener("click", function () { store.abortStream(); });
+    var connEl = document.getElementById("tv-conn");
+    if (connEl) {
+      connEl.setAttribute("role", "button");
+      connEl.setAttribute("tabindex", "0");
+      connEl.title = "点击前往接口设置";
+      connEl.addEventListener("click", function () { if (UI.switchView) UI.switchView("settings"); else openSettings(); });
+    }
     document.getElementById("tv-send").addEventListener("click", submitInput);
     el.input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitInput(); } });
   }
@@ -192,13 +199,20 @@
       }
     }
 
-    // 连接状态
+    // 连接状态（同步冒险工具栏徽章与顶栏全局胶囊）
+    var demo = store.isDemo();
     var conn = document.getElementById("tv-conn");
     if (conn) {
-      var demo = store.isDemo();
       conn.className = "tv-conn" + (demo ? " is-demo" : " is-live");
       conn.innerHTML = icon(demo ? "i-info" : "i-check") + "<span>" + (demo ? "未配置接口" : "已连接") + "</span>";
     }
+    var topApiBtn = document.getElementById("btn-settings-quick");
+    var topApiTxt = document.getElementById("topbar-api-txt");
+    if (topApiBtn) {
+      topApiBtn.classList.toggle("is-demo", demo);
+      topApiBtn.classList.toggle("is-live", !demo);
+    }
+    if (topApiTxt) topApiTxt.textContent = demo ? "配置接口" : "模型已连";
     // 停止按钮
     var stopBtn = document.getElementById("tv-stop");
     if (stopBtn) stopBtn.hidden = !s.isSending;
@@ -858,7 +872,7 @@
     var invN = (o.inventory || []).length;
     var idx = String((i || 0) + 1).padStart(2, "0");
     return '<button class="op-card" data-opening="' + o.id + '" data-idx="' + idx + '" type="button">' +
-      '<span class="op-card-art"><img src="assets/openings/' + (o.art || o.id) + '.webp" alt="" loading="lazy" onerror="this.parentNode.remove();"></span>' +
+      '<span class="op-card-art"><img src="assets/openings/' + (o.art || o.id) + '.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove();"></span>' +
       '<span class="op-card-top"><span class="op-card-ico">' + icon(o.icon) + "</span>" +
       '<span class="op-card-badge">' + esc(o.badge) + "</span></span>" +
       '<span class="op-card-name">' + esc(o.name) + "</span>" +
@@ -867,11 +881,35 @@
   }
   function renderOpeningGrid(host, hasMsgs) {
     var list = (window.ISERIA && window.ISERIA.OPENINGS) || [];
+    var demo = store.isDemo();
+    var hasRole = !!(UI.isStarted && UI.isStarted());
+    var onboardHtml = hasMsgs ? "" :
+      '<div class="tv-onboard" role="region" aria-label="旅途启程引导">' +
+        '<div class="tv-ob-step' + (demo ? " is-todo" : " is-done") + '">' +
+          '<span class="tv-ob-num">1</span>' +
+          '<div class="tv-ob-txt"><b>' + (demo ? "配置 AI 接口" : "AI 接口已就绪") + '</b><i>' + (demo ? "填入任意 OpenAI 兼容密钥，支持 DeepSeek / 硅基 / 本地 Ollama" : "已连接真实模型，可随时开始叙事") + '</i></div>' +
+          '<button class="btn btn-sm ' + (demo ? "btn-gold" : "btn-ghost") + '" id="tv-ob-api" type="button">' + (demo ? "去配置" : "修改") + '</button>' +
+        '</div>' +
+        '<div class="tv-ob-step' + (hasRole ? " is-done" : "") + '">' +
+          '<span class="tv-ob-num">2</span>' +
+          '<div class="tv-ob-txt"><b>' + (hasRole ? "旅人档案已立" : "自定义旅人（可选）") + '</b><i>' + (hasRole ? "已建立角色档案，或点右侧重铸" : "自选种族、职业、信仰与装备，或直接点下方序章速开") + '</i></div>' +
+          '<button class="btn btn-sm btn-ghost" id="tv-ob-hall" type="button">' + (hasRole ? "查看/重铸" : "创建大厅") + '</button>' +
+        '</div>' +
+        '<div class="tv-ob-step is-pick">' +
+          '<span class="tv-ob-num">3</span>' +
+          '<div class="tv-ob-txt"><b>挑选下方序章</b><i>点击任意开场白卡片，即刻踏入伊瑟利亚大陆</i></div>' +
+        '</div>' +
+      '</div>';
     host.innerHTML =
+      onboardHtml +
       '<div class="op-title">' + icon("i-quill") + "选择开场白 · 命运的起点</div>" +
       '<p class="op-sub">选择序章，载入对应的角色、同伴与世界状态。</p>' +
       '<div class="op-grid">' + list.filter(o=>!o.legacy).map(openingCardHTML).join("") + "</div>" +
       (list.some(o=>o.legacy)?'<details><summary>经典 Web 开局 · 含翼民骑士</summary><div class="op-grid">'+list.filter(o=>o.legacy).map(openingCardHTML).join("")+'</div></details>':'');
+    var obApi = host.querySelector("#tv-ob-api");
+    if (obApi) obApi.addEventListener("click", function () { if (UI.switchView) UI.switchView("settings"); else openSettings(); });
+    var obHall = host.querySelector("#tv-ob-hall");
+    if (obHall) obHall.addEventListener("click", function () { if (UI.openHall) UI.openHall(); });
     Array.prototype.forEach.call(host.querySelectorAll(".op-card"), function (btn) {
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-opening");

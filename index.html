@@ -17,7 +17,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1220'/%3E%3Cpath d='M16 5l2.6 6.4L25 14l-6.4 2.6L16 23l-2.6-6.4L7 14l6.4-2.6z' fill='%23d9b45a'/%3E%3Ccircle cx='16' cy='14' r='2' fill='%230d1220'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" /></noscript>
 <link rel="stylesheet" href="css/style.css" />
 <link rel="stylesheet" href="css/refine.css" />
 </head>
@@ -122,23 +123,27 @@
         <svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>
         <span class="badge" id="notif-badge" style="display:none">0</span>
       </button>
-      <button class="icon-btn" id="btn-settings-quick" type="button" aria-label="设置" data-tip="设置">
-        <svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>
+      <button class="icon-btn" id="btn-side-toggle" type="button" aria-label="展开或收起右侧状态栏" data-tip="状态栏">
+        <svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg>
+      </button>
+      <button class="api-status-pill is-demo" id="btn-settings-quick" type="button" aria-label="接口与设置" data-tip="配置 AI 接口与偏好设置">
+        <span class="api-dot" aria-hidden="true"></span>
+        <span class="api-status-txt" id="topbar-api-txt">配置接口</span>
       </button>
     </div>
   </header>
 
-  <!-- 左侧导航轨 -->
+  <!-- 左侧导航轨（桌面纵列；移动端自动收敛为 4 核心键 + 更多抽屉） -->
   <nav class="rail" id="rail" aria-label="主导航">
-    <button class="rail-btn is-active" id="nav-tavern" data-view="tavern" type="button" data-tip="冒险">
+    <button class="rail-btn is-active is-mob-primary" id="nav-tavern" data-view="tavern" type="button" data-tip="冒险">
       <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-quill"/></svg></span>
       <span class="rail-txt">冒险</span>
     </button>
-    <button class="rail-btn" id="nav-character" data-view="character" type="button" data-tip="角色">
+    <button class="rail-btn is-mob-primary" id="nav-character" data-view="character" type="button" data-tip="角色">
       <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-helmet"/></svg></span>
       <span class="rail-txt">角色</span>
     </button>
-    <button class="rail-btn" id="nav-inventory" data-view="inventory" type="button" data-tip="行囊">
+    <button class="rail-btn is-mob-primary" id="nav-inventory" data-view="inventory" type="button" data-tip="行囊">
       <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-bag"/></svg></span>
       <span class="rail-txt">行囊</span>
     </button>
@@ -158,7 +163,7 @@
       <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg></span>
       <span class="rail-txt">信仰</span>
     </button>
-    <button class="rail-btn" id="nav-map" data-view="map" type="button" data-tip="舆图">
+    <button class="rail-btn is-mob-primary" id="nav-map" data-view="map" type="button" data-tip="舆图">
       <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg></span>
       <span class="rail-txt">舆图</span>
     </button>
@@ -174,6 +179,10 @@
     <button class="rail-btn" id="nav-settings" data-view="settings" type="button" data-tip="设置">
       <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></span>
       <span class="rail-txt">设置</span>
+    </button>
+    <button class="rail-btn is-mob-more" id="nav-more" type="button" aria-label="更多功能" aria-expanded="false" aria-controls="mobile-more-drawer">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg></span>
+      <span class="rail-txt">更多</span>
     </button>
   </nav>
 
@@ -201,7 +210,7 @@
         </div>
         <div class="view-head-actions">
           <button class="btn btn-ghost" id="btn-char-allocate" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>分配属性点</span></button>
-          <button class="btn btn-gold" id="btn-char-recreate" type="button"><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg><span>重新创建</span></button>
+          <button class="btn btn-gold" id="btn-char-recreate" type="button"><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg><span>创建角色</span></button>
         </div>
       </header>
       <div class="char-grid" id="char-grid"></div>
@@ -466,6 +475,25 @@
   </div>
 </div>
 
+<!-- ============ 移动端「更多」功能抽屉 ============ -->
+<div class="mob-drawer-backdrop" id="mob-drawer-backdrop" hidden></div>
+<aside class="mob-drawer" id="mobile-more-drawer" hidden aria-label="更多功能导航">
+  <header class="mob-drawer-head">
+    <strong>魔典目录</strong>
+    <button class="icon-btn icon-btn-sm" id="btn-mob-drawer-close" type="button" aria-label="关闭目录"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="mob-drawer-grid">
+    <button class="mob-drawer-item" data-mob-view="skills" type="button"><svg class="ico" aria-hidden="true"><use href="#i-wand"/></svg><span>技艺</span></button>
+    <button class="mob-drawer-item" data-mob-view="party" type="button"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><span>队伍</span></button>
+    <button class="mob-drawer-item" data-mob-view="heroes" type="button"><svg class="ico" aria-hidden="true"><use href="#i-feather"/></svg><span>英灵</span></button>
+    <button class="mob-drawer-item" data-mob-view="divine" type="button"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span>信仰</span></button>
+    <button class="mob-drawer-item" data-mob-view="mainline" type="button"><svg class="ico" aria-hidden="true"><use href="#i-scroll"/></svg><span>主线</span></button>
+    <button class="mob-drawer-item" data-mob-view="codex" type="button"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span>图鉴</span></button>
+    <button class="mob-drawer-item" data-mob-view="settings" type="button"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span>设置</span></button>
+    <button class="mob-drawer-item" id="mob-drawer-theme" type="button"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span>切换主题</span></button>
+  </div>
+</aside>
+
 <!-- ============ 内部通知（Toast） ============ -->
 <div class="toast-root" id="toast-root" aria-live="polite" aria-atomic="false"></div>
 
@@ -494,7 +522,7 @@
 <script src="js/sillytavern/editor-utils.js"></script>
 <script src="js/sillytavern/agent.js"></script>
 <script src="js/sillytavern/ledger.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js" defer></script>
 <script src="js/cloud-config.js"></script>
 <script src="js/sillytavern/cloud-sync.js"></script>
 <script src="js/sillytavern/compaction.js"></script>
