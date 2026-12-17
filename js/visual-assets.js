@@ -1,0 +1,692 @@
+/* ============================================================
+   伊瑟利亚大陆 · 统一视觉资产调度中心 v2 (visual-assets.js)
+   完整汇聚两座美术宝库：
+   1. Iseria-Codex 568 项全量资产（SVG 纹章/装备/技能/天气/骰子/品质框 + 种族大立绘 + 世界绘卷）
+   2. 仓库原本高清资产（16 张神明立绘 gods/ + 17 张英灵头像 & 4 张觉醒立绘 + 78 地点风物 + 敌怪图）
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var CODEX = "assets/codex";
+
+  var SCENE_FILES = [
+    "乌尔加特", "乌尔坎", "云中秘境", "先民遗迹", "克洛恩港", "冒险者公会", "凯坦",
+    "圣光之初", "圣女的终祷", "圣辉陵窟", "坎特伯里", "埃雷松", "外缘·潮息带", "大锻炉",
+    "奥里安", "寒铁镇", "布伦纳", "希索拉之巢", "帝国堡", "帝国铁血", "库图拉神殿·独眼丘",
+    "拉庞", "新梅萨利亚", "无光倒影井", "星辉书库", "星辉王廷·艾尔希安", "星风岛", "朽龙巢",
+    "格伦茨堡", "格洛斯特", "梅萨利亚", "沉木城", "沉钟回廊", "泥心城", "深层·黯渊",
+    "深渊王庭", "渊冰深井", "渊蚀根冠", "潮汐岛·莫尔纳斯", "烬渊", "猎火镇", "珊瑚市",
+    "瓦尔海姆", "白崖修道院", "白崖城", "祈祷林", "祖灵冰原", "神龙陨落", "绿华之庭",
+    "艾森格拉德", "艾瑟尔", "莫尔加纳", "蓝光谷", "蚀骨域", "裂痕之战", "裂隙之门",
+    "该死的命运", "诺瓦港", "费里亚", "赤岩城", "钢核地脉", "铁心城", "铁锚营", "铁门镇",
+    "银叶古殿", "阿尔卡纳", "阿尔比恩·东境", "阿尔比恩·北境", "阿尔比恩·南境", "阿尔比恩·西境",
+    "霜牙城", "霜穹", "风港镇", "风牙镇", "风骸迷窟", "魔王巢穴", "鳞荒", "鹰巢镇"
+  ];
+
+  var SCENE_ALIASES = [
+    [/塔伦|西境|乡间|木屋/, "阿尔比恩·西境"],
+    [/东境|伯爵|边境村/, "阿尔比恩·东境"],
+    [/北境|冻林/, "阿尔比恩·北境"],
+    [/南境/, "阿尔比恩·南境"],
+    [/坎特伯里|王都|大圣堂|圣都/, "坎特伯里"],
+    [/白崖修道/, "白崖修道院"],
+    [/白崖/, "白崖城"],
+    [/艾森格拉德|帝都|铁冠/, "艾森格拉德"],
+    [/梅萨利亚|自由港|议会/, "梅萨利亚"],
+    [/克洛恩/, "克洛恩港"],
+    [/诺瓦/, "诺瓦港"],
+    [/新梅萨利亚/, "新梅萨利亚"],
+    [/莫尔纳斯|潮汐岛/, "潮汐岛·莫尔纳斯"],
+    [/乌尔加特|大草原|牙帐/, "乌尔加特"],
+    [/铁心城|多尔海姆/, "铁心城"],
+    [/大锻炉/, "大锻炉"],
+    [/霜牙城|尼弗海姆/, "霜牙城"],
+    [/祖灵/, "祖灵冰原"],
+    [/希尔凡蒂尔|王廷|艾尔希安/, "星辉王廷·艾尔希安"],
+    [/星辉书库/, "星辉书库"],
+    [/绿华/, "绿华之庭"],
+    [/艾瑟尔|瑟拉艾洛|浮岛/, "艾瑟尔"],
+    [/银叶/, "银叶古殿"],
+    [/渊蚀|根冠/, "渊蚀根冠"],
+    [/风骸|暮羽/, "风骸迷窟"],
+    [/渊冰|蓝冰/, "渊冰深井"],
+    [/圣辉陵窟|墓阶/, "圣辉陵窟"],
+    [/钢核/, "钢核地脉"],
+    [/沉钟/, "沉钟回廊"],
+    [/无光倒影/, "无光倒影井"],
+    [/潮息带/, "外缘·潮息带"],
+    [/蚀骨/, "蚀骨域"],
+    [/黯渊/, "深层·黯渊"],
+    [/铁锚/, "铁锚营"],
+    [/莫尔加纳/, "莫尔加纳"],
+    [/乌尔坎|希索拉坎/, "乌尔坎"],
+    [/冒险者公会|公会/, "冒险者公会"],
+    [/遗迹|先民/, "先民遗迹"],
+    [/圣光之初/, "圣光之初"],
+    [/终祷/, "圣女的终祷"],
+    [/帝国铁血/, "帝国铁血"],
+    [/神龙陨落/, "神龙陨落"],
+    [/裂痕之战/, "裂痕之战"],
+    [/该死的命运/, "该死的命运"],
+    [/魔王/, "魔王巢穴"],
+    [/朽龙/, "朽龙巢"]
+  ];
+
+  var HERO_MAP = {
+    "alice": "assets/heroes/alice.png", "爱丽丝": "assets/heroes/alice.png",
+    "asmode": "assets/heroes/asmode.png", "阿斯莫德": "assets/heroes/asmode.png", "阿丝茉德": "assets/heroes/asmode.png",
+    "chatgpt": "assets/heroes/chatgpt.png", "gpt": "assets/heroes/chatgpt.png",
+    "claude": "assets/heroes/claude.png",
+    "erika": "assets/heroes/erika.png", "艾莉卡": "assets/heroes/erika.png",
+    "gemini": "assets/heroes/gemini.png",
+    "ilya": "assets/heroes/ilya.png", "伊利亚": "assets/heroes/ilya.png", "伊莉雅": "assets/heroes/ilya.png",
+    "iris": "assets/heroes/iris.png", "伊莉丝": "assets/heroes/iris.png",
+    "kori": "assets/heroes/kori.png", "柯莉": "assets/heroes/kori.png", "科里维坦": "assets/heroes/kori.png",
+    "lilia": "assets/heroes/lilia.png", "莉莉娅": "assets/heroes/lilia.png",
+    "lilith": "assets/heroes/lilith.png", "莉莉丝": "assets/heroes/lilith.png",
+    "lyef": "assets/heroes/lyef.png", "莉耶芙": "assets/heroes/lyef.png", "莱耶夫": "assets/heroes/lyef.png",
+    "mabel": "assets/heroes/mabel.png", "梅贝尔": "assets/heroes/mabel.png",
+    "rain": "assets/heroes/rain.png", "雷恩": "assets/heroes/rain.png",
+    "shatila": "assets/heroes/shatila.png", "莎提拉": "assets/heroes/shatila.png", "夏提拉": "assets/heroes/shatila.png",
+    "solion": "assets/heroes/solion.png", "索利昂": "assets/heroes/solion.png", "索里昂": "assets/heroes/solion.png",
+    "sophia": "assets/heroes/sophia.png", "索菲亚": "assets/heroes/sophia.png"
+  };
+
+  var HERO_AWAKEN_MAP = {
+    "艾莉卡": "assets/heroes/awaken/erika.png",
+    "伊利亚": "assets/heroes/awaken/ilya.png",
+    "伊莉雅": "assets/heroes/awaken/ilya.png",
+    "科里维坦": "assets/heroes/awaken/kori.png",
+    "柯莉": "assets/heroes/awaken/kori.png",
+    "莉莉丝": "assets/heroes/awaken/lilith.png"
+  };
+
+  var COMPANION_MAP = {
+    "阿莉娅": "assets/companions/alia_noktia.png", "艾莉娅": "assets/companions/alia_noktia.png",
+    "阿奎娅": "assets/companions/aquia.png",
+    "达芙妮": "assets/companions/daffny.png",
+    "杜拉": "assets/companions/dulla.png",
+    "莉莉丝": "assets/companions/lilith.png",
+    "洛伦兹": "assets/companions/lorenz.png", "浩伦兹": "assets/companions/lorenz.png",
+    "米拉": "assets/companions/mira.png",
+    "皮平": "assets/companions/pipin.png",
+    "赛菲": "assets/companions/sephi.png",
+    "维娅拉": "assets/companions/viara.png"
+  };
+
+  var NPC_MAP = {
+    "alia": "assets/npc/alia.png", "阿莉娅": "assets/npc/alia.png", "伊拉": "assets/npc/alia.png",
+    "alice": "assets/npc/alice.png",
+    "亚瑟": "assets/npc/arthur.png",
+    "巴尔德": "assets/npc/balde.png",
+    "千早": "assets/npc/chihaya.png",
+    "遥": "assets/npc/haruka.png",
+    "莱恩": "assets/npc/lance.png", "莱恩哈特": "assets/npc/lance.png",
+    "莉娜": "assets/npc/lina.png",
+    "玛莎": "assets/npc/martha.png",
+    "铃": "assets/npc/suzu.png",
+    "结衣": "assets/npc/yui.png"
+  };
+
+  /* 仓库 16 张神明高清立绘 + Codex 16 枚鎏金圣徽 */
+  var GOD_SPECS = [
+    { id: "solion",    label: "圣光神 · 索利昂",     keys: ["索利昂", "索里昂", "圣光神"] },
+    { id: "bargas",    label: "战争之主 · 巴尔迦斯", keys: ["巴尔迦斯", "战争之主"] },
+    { id: "noctia",    label: "暗月 · 诺克提亚",     keys: ["诺克提亚", "暗月"] },
+    { id: "mariel",    label: "海潮母神 · 玛瑞尔",   keys: ["玛瑞尔", "海潮母神"] },
+    { id: "ellovian",  label: "星辉之树 · 艾尔洛维安", keys: ["艾尔洛维安", "星辉之树"] },
+    { id: "dorn",      label: "炉心父神 · 多恩",     keys: ["多恩", "炉心父神"] },
+    { id: "vespera",   label: "奥术之环 · 薇丝珀拉", keys: ["薇丝珀拉", "奥术"] },
+    { id: "mercher",   label: "齿轮先知 · 墨彻尔",   keys: ["墨彻尔", "齿轮先知"] },
+    { id: "korivitan", label: "冰祖 · 科里维坦",     keys: ["冰祖", "科里维坦"] },
+    { id: "ombara",    label: "大地父 · 奥姆巴拉",   keys: ["奥姆巴拉", "大地父", "四季", "奥雷利亚", "丰收"] },
+    { id: "melchius",  label: "无面之主 · 梅尔克修斯", keys: ["梅尔克修斯", "无面之主"] },
+    { id: "kutura",    label: "苍狼大父 · 库图拉",   keys: ["库图拉", "苍狼", "图腾"] },
+    { id: "ndaka",     label: "赤日猎主 · 恩达卡",   keys: ["恩达卡", "赤日", "乌尔坎古神", "希索拉"] },
+    { id: "bobi",      label: "灶火小神 · 波比",     keys: ["波比", "灶火"] },
+    { id: "grich",     label: "洞穴之母 · 格莉奇",   keys: ["格莉奇", "洞穴之母", "希尔菲德", "风灵"] },
+    { id: "burup",     label: "泡沫王 · 布鲁普",     keys: ["布鲁普", "泡沫王", "涅柔斯", "深渊之潮"] }
+  ];
+
+  var RACE_SPECS = [
+    { id: "human",     label: "人类",     keys: ["人类"], habitat: "human" },
+    { id: "elf",       label: "精灵",     keys: ["精灵"], habitat: "elf" },
+    { id: "dwarf",     label: "矮人",     keys: ["矮人"], habitat: "dwarf" },
+    { id: "beast",     portraitId: "wolf", label: "兽人",     keys: ["兽人"], habitat: "beast", subs: [
+      { id: "wolf", label: "狼族" }, { id: "bear", label: "熊族" }, { id: "bull", label: "牛族" },
+      { id: "eagle", label: "鹰族" }, { id: "snake", label: "蛇族" }, { id: "boar", label: "猪族" }
+    ]},
+    { id: "winged",    label: "翼民",     keys: ["翼民"], habitat: "winged" },
+    { id: "siren",     label: "海妖",     keys: ["海妖"], habitat: "siren" },
+    { id: "dragonkin", label: "龙裔",     keys: ["龙裔"], habitat: "dragonkin", subs: [
+      { id: "dragonkin", label: "冰脉龙裔" }, { id: "dragon", label: "远古真龙" }, { id: "drakes", label: "野生龙类" }
+    ]},
+    { id: "halfling",  label: "半身人",   keys: ["半身人"], habitat: "halfling" },
+    { id: "lizard",    label: "蜥蜴种",   keys: ["蜥蜴"], habitat: "lizard" },
+    { id: "mixblood",  label: "混血种",   keys: ["混血"], habitat: "mixblood" },
+    { id: "bloodline", label: "血族",     keys: ["血族"], habitat: "bloodline" },
+    { id: "goblin",    label: "地精 · 鼠人 · 鱼人", keys: ["地精", "鼠人", "鱼人"], habitat: "goblin", subs: [
+      { id: "goblin", label: "地精" }, { id: "rat", label: "鼠人" }, { id: "fishman", label: "鱼人" }
+    ]},
+    { id: "elder",     label: "先民 · 械灵 · 根网体", keys: ["先民", "械灵", "根网体"], habitat: "elder", subs: [
+      { id: "elder", label: "先民" }, { id: "automaton", label: "械灵" }, { id: "mycelium", label: "根网体" }
+    ]},
+    { id: "golden",    label: "黄金妖精", keys: ["黄金妖精"], habitat: "golden" },
+    { id: "demon",     label: "魔族",     keys: ["魔族"], habitat: "demon" }
+  ];
+
+  var CREST_MAP = [
+    ["圣殿骑士", "paladin"], ["魔剑士", "spellblade"], ["元素法师", "elemage"], ["圣光法师", "holymage"],
+    ["精灵术士", "elfwarlock"], ["狂战团武士", "berserker2"], ["战团武士", "samurai"], ["荒径猎手", "wildhunter"],
+    ["魔导技师", "artificer"], ["死灵法师", "necro"], ["召唤师", "summoner"], ["邪术师", "warlock"],
+    ["狂战士", "berserk"], ["魔兽使", "beasttamer"], ["药剂师", "alchemist"], ["符文师", "runist"],
+    ["塑能师", "evoker"], ["德鲁伊", "druid"], ["战士", "warrior"], ["骑士", "knight"],
+    ["猎人", "hunter"], ["斥候", "scout"], ["盗贼", "scout"], ["神官", "cleric"], ["牧师", "cleric"], ["祭司", "shaman"],
+    ["冒险者公会", "guild"], ["公会", "guild"],
+    ["人类", "human"], ["精灵", "elf"], ["矮人", "dwarf"], ["兽人", "beast"], ["翼民", "winged"],
+    ["海妖", "siren"], ["龙裔", "dragonkin"], ["半身人", "halfling"], ["地精", "goblin"],
+    ["血族", "bloodline"], ["蜥蜴", "lizard"], ["鱼人", "fishman"], ["先民", "elder"], ["魔族", "demon"], ["混血", "mixblood"]
+  ];
+
+  var NATION_SCENE_MAP = [
+    ["阿尔比恩", "albion"], ["奥尔德南", "empire"], ["帝国", "empire"],
+    ["卡兰蒂亚", "kallantia"], ["乌尔加特", "urgat"], ["尼弗海姆", "niflheim"],
+    ["多尔海姆", "dornheim"], ["希尔凡蒂尔", "silvantir"], ["艾瑟尔", "aether"],
+    ["涅瑞廷", "nereitin"], ["乌尔坎", "xisola"], ["希索拉", "xisola"], ["西境", "west"]
+  ];
+
+  var ORDER_SCENE_MAP = [
+    ["冒险者公会", "guild"], ["圣光神教会", "light"], ["城邦诸神殿", "temples"],
+    ["帝国军神殿", "war"], ["旧日终焉", "end"], ["时钟塔", "clocktower"],
+    ["机械教团", "machine"], ["跨国商会", "trade"], ["红狮商盟", "trade"],
+    ["魔女会", "witches"], ["魔王", "demon"]
+  ];
+
+  var MAP_PAIRS = [
+    ["阿尔比恩", "albion"], ["奥尔德南", "empire"], ["卡兰蒂亚", "kallantia"],
+    ["艾瑟尔", "aether"], ["希尔凡蒂尔", "silvantir"], ["尼弗海姆", "niflheim"],
+    ["涅瑞廷", "nereitin"], ["乌尔加特", "urgat"], ["多尔海姆", "dornheim"],
+    ["莫尔加纳", "morgana"], ["乌尔坎", "ulkan"]
+  ];
+
+  var GEAR_KEYWORDS = [
+    [/双手剑|巨剑|大剑/, "gear/02-sword"], [/匕首|短剑/, "gear/03-sword"], [/弯刀/, "gear/04-sword"],
+    [/圣剑/, "gear/05-sword"], [/细剑|刺剑/, "gear/06-sword"], [/霜刃|冰剑/, "gear/07-sword"],
+    [/炎刃|火剑/, "gear/08-sword"], [/毒刃/, "gear/09-sword"], [/雷剑/, "gear/10-sword"],
+    [/双斧/, "gear/12-axe"], [/战斧|斧/, "gear/11-axe"],
+    [/锻锤/, "gear/14-hammer"], [/战锤|锤/, "gear/13-hammer"],
+    [/长枪|骑枪|矛/, "gear/15-arrow"], [/三叉戟/, "gear/17-staff"],
+    [/弩/, "gear/21-bow"], [/附魔弓/, "gear/20-bow"], [/猎弓|弓/, "gear/18-bow"], [/箭/, "gear/22-arrow"],
+    [/圣杖/, "gear/26-staff"], [/雷杖/, "gear/27-staff"], [/晶杖/, "gear/28-staff"], [/法杖|手杖|杖/, "gear/25-staff"],
+    [/死灵书/, "gear/30-book"], [/术书|法典|魔导书|书/, "gear/29-book"],
+    [/塔盾/, "gear/32-shield"], [/圣盾/, "gear/33-shield"], [/木盾/, "gear/34-shield"], [/盾|副手/, "gear/31-shield"],
+    [/王冠|星冠|皇冠/, "gear/36-crown"], [/面具|兜帽/, "gear/37-mask"], [/头盔|盔|头部/, "gear/35-helm"],
+    [/法袍|长袍/, "gear/41-cloth"], [/锁甲/, "gear/40-cloth"], [/披风/, "gear/43-cloth"], [/甲|衣|躯干|旅装/, "gear/39-cloth"],
+    [/靴|足部/, "gear/44-boot"], [/腰包|腰带|腰部/, "gear/46-bag"],
+    [/护符|符/, "gear/48-crystal"], [/项链|吊坠|颈部/, "gear/49-chain"], [/指环|戒指/, "gear/47-ring"],
+    [/圣物|十字/, "gear/51-cross"], [/宝珠|水晶球/, "gear/52-orb"], [/战旗|旗/, "gear/54-flag"],
+    [/铁镐|镐/, "gear/59-hammer"], [/提灯|灯/, "gear/60-bell"]
+  ];
+
+  var ITEM_KEYWORDS = [
+    [/魔力药|蓝药/, "items/02-bottle"], [/解毒/, "items/03-bottle"], [/耐力/, "items/04-bottle"],
+    [/隐形/, "items/05-bottle"], [/狂暴/, "items/06-bottle"], [/圣水/, "items/07-bottle"],
+    [/复活|复生/, "items/08-bottle"], [/抗寒/, "items/09-bottle"], [/防火/, "items/10-bottle"],
+    [/精神/, "items/11-bottle"], [/药|膏|剂|水瓶/, "items/01-bottle"],
+    [/毒草/, "items/16-leaf"], [/红花/, "items/14-leaf"], [/草|花|叶|藤/, "items/13-leaf"],
+    [/木|枝/, "items/18-tree"], [/兽皮|皮/, "items/21-cloth"], [/兽牙|牙/, "items/22-wolf"],
+    [/羽毛|羽/, "items/23-wing"], [/龙鳞|鳞/, "items/24-shield"], [/蛛丝|丝/, "items/25-chain"],
+    [/金矿|铁矿|晶矿|矿|煤|宝石|晶|石/, "items/29-crystal"], [/魔尘|粉/, "items/31-bag"],
+    [/传送卷/, "items/35-scroll"], [/卷轴|契约|图纸|信/, "items/33-scroll"],
+    [/钥匙/, "items/37-key"], [/宝箱|箱/, "items/38-chest"], [/修理|工具/, "items/39-hammer"],
+    [/面包|干粮|麦饼/, "items/41-bread"], [/鱼/, "items/42-fish"], [/酒|蜜/, "items/47-bottle"]
+  ];
+
+  var BOSS_LIST = [
+    { keys: ["朽龙"],               label: "朽龙（莫尔加纳黯渊灾兽）",   img: "assets/beasts/xiu_long.jpg" },
+    { keys: ["蚀甲"],               label: "蚀甲（蚀骨域重甲灾兽）",     img: "assets/beasts/shi_jia.jpg" },
+    { keys: ["雾嚎"],               label: "雾嚎（深界无形雾灵）",       img: "assets/beasts/wu_hao.jpg" },
+    { keys: ["渊泥", "吞噬者"],     label: "渊泥吞噬者（南沼巨怪）",     img: "assets/beasts/yuan_ni_tun_shi.jpg" },
+    { keys: ["源血", "古树"],       label: "源血古树（密林脉动畸树）",   img: "assets/beasts/yuan_xue_gu_shu.jpg" },
+    { keys: ["赤岩", "天星"],       label: "赤岩天星（高原硅基灾兽）",   img: "assets/beasts/chi_yan_tian_xing.jpg" },
+    { keys: ["羽蛇", "震地"],       label: "震地羽蛇（希索拉蛇母使）",   img: "assets/beasts/zhen_di_yu_she.jpg" },
+    { keys: ["阿兹", "泰拉"],       label: "阿兹 · 泰拉（火山太古霸主）", img: "assets/beasts/a_zi_tai_la.jpg" },
+    { keys: ["霜血", "九头", "渊冰"], label: "霜血九头蛇",              img: "assets/beasts/shuang_xue_jiu_tou.jpg" },
+    { keys: ["无光倒影", "倒影"],   label: "无光倒影之影",               img: "assets/beasts/wu_guang_dao_ying.jpg" },
+    { keys: ["沉钟", "回廊"],       label: "沉钟之灵",                   img: "assets/beasts/chen_zhong_zhi_ling.jpg" },
+    { keys: ["圣辉", "陵窟", "首领圣徒"], label: "圣辉陵窟守墓圣徒",     img: "assets/beasts/shou_ling_sheng_tu.jpg" },
+    { keys: ["渊蚀", "根冠", "原始母体"], label: "渊蚀原始母体",         img: "assets/beasts/yuan_shi_mu_ti.jpg" },
+    { keys: ["银叶", "档案"],       label: "古殿档案主管",               img: "assets/beasts/dang_an_zhu_guan.jpg" },
+    { keys: ["钢核", "军神核", "电钟"], label: "钢核守卫核心",           img: "assets/beasts/jun_shen_core.jpg" },
+    { keys: ["电钟枢"],             label: "电钟枢",                     img: "assets/beasts/dian_zhong_shu.jpg" },
+    { keys: ["风骸", "断裂脉动"],   label: "断裂脉动风核",               img: "assets/beasts/duan_lie_mai_dong.jpg" },
+    { keys: ["重力聚合"],           label: "重力聚合体",                 img: "assets/beasts/zhong_li_ju_he.jpg" },
+    { keys: ["混沌", "目影"],       label: "迷宫目影",                   img: "assets/beasts/mu_ying.jpg" }
+  ];
+
+  function norm(s) {
+    return String(s || "").trim().toLowerCase().replace(/[·・\s\-_.()（）]/g, "");
+  }
+
+  function resolveScene(locationText) {
+    var txt = String(locationText || "").trim();
+    if (!txt) return "assets/maps/world.webp";
+    for (var i = 0; i < SCENE_FILES.length; i++) {
+      if (txt.indexOf(SCENE_FILES[i]) >= 0) return "assets/scenes/" + SCENE_FILES[i] + ".webp";
+    }
+    for (var j = 0; j < SCENE_ALIASES.length; j++) {
+      if (SCENE_ALIASES[j][0].test(txt)) return "assets/scenes/" + SCENE_ALIASES[j][1] + ".webp";
+    }
+    for (var n = 0; n < NATION_SCENE_MAP.length; n++) {
+      if (txt.indexOf(NATION_SCENE_MAP[n][0]) >= 0) return CODEX + "/scenes/nation/" + NATION_SCENE_MAP[n][1] + ".webp";
+    }
+    return "assets/scenes/冒险者公会.webp";
+  }
+
+  function resolveHeroAvatar(name) {
+    var raw = String(name || "").trim();
+    if (!raw) return "";
+    var low = norm(raw);
+    var keys = Object.keys(HERO_MAP);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (low === norm(k) || low.indexOf(norm(k)) >= 0 || norm(k).indexOf(low) >= 0) return HERO_MAP[k];
+    }
+    return "";
+  }
+
+  function resolveHeroAwaken(name) {
+    var raw = String(name || "").trim();
+    var ks = Object.keys(HERO_AWAKEN_MAP);
+    for (var i = 0; i < ks.length; i++) {
+      if (raw.indexOf(ks[i]) >= 0) return HERO_AWAKEN_MAP[ks[i]];
+    }
+    return "";
+  }
+
+  function resolvePersonAvatar(name, roleHint) {
+    var raw = String(name || "").trim();
+    if (raw) {
+      var low = norm(raw);
+      var maps = [HERO_MAP, COMPANION_MAP, NPC_MAP];
+      for (var m = 0; m < maps.length; m++) {
+        var ks = Object.keys(maps[m]);
+        for (var i = 0; i < ks.length; i++) {
+          var nk = norm(ks[i]);
+          if (low === nk || low.indexOf(nk) >= 0 || (low.length >= 2 && nk.indexOf(low) >= 0)) return maps[m][ks[i]];
+        }
+      }
+      if (/奥姆尼斯|魔王/.test(raw)) return "assets/demon/phase1.png";
+    }
+    var hint = String(roleHint || raw || "");
+    if (/精灵/.test(hint)) return CODEX + "/svg/avatars/elf.svg";
+    if (/矮人/.test(hint)) return CODEX + "/svg/avatars/dwarf.svg";
+    if (/兽人|狼|熊|牛|鹰/.test(hint)) return CODEX + "/svg/avatars/beast.svg";
+    if (/海妖/.test(hint)) return CODEX + "/svg/avatars/siren.svg";
+    if (/翼民/.test(hint)) return CODEX + "/svg/avatars/winged.svg";
+    if (/龙裔/.test(hint)) return CODEX + "/svg/avatars/dragonkin.svg";
+    if (/商/.test(hint)) return CODEX + "/svg/avatars/role-1.svg";
+    if (/卫|兵|骑/.test(hint)) return CODEX + "/svg/avatars/role-2.svg";
+    if (/学|法|师/.test(hint)) return CODEX + "/svg/avatars/role-3.svg";
+    if (/祭|神官|修女|牧/.test(hint)) return CODEX + "/svg/avatars/role-4.svg";
+    if (/匠/.test(hint)) return CODEX + "/svg/avatars/role-6.svg";
+    return "";
+  }
+
+  function resolveFaith(godName) {
+    var raw = String(godName || "").trim();
+    if (!raw || /无神|暂无|未信/.test(raw)) return null;
+    for (var i = 0; i < GOD_SPECS.length; i++) {
+      var g = GOD_SPECS[i];
+      for (var j = 0; j < g.keys.length; j++) {
+        if (raw.indexOf(g.keys[j]) >= 0) {
+          return {
+            id: g.id,
+            name: g.label,
+            portrait: "assets/gods/" + g.id + ".png",
+            crest: CODEX + "/svg/faith/" + g.id + ".svg"
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function resolveFaithGallery(text) {
+    var raw = String(text || "");
+    var list = [];
+    var seen = {};
+    GOD_SPECS.forEach(function (g) {
+      if (seen[g.id]) return;
+      for (var j = 0; j < g.keys.length; j++) {
+        if (raw.indexOf(g.keys[j]) >= 0) {
+          seen[g.id] = true;
+          list.push({
+            id: g.id,
+            name: g.label,
+            portrait: "assets/gods/" + g.id + ".png",
+            crest: CODEX + "/svg/faith/" + g.id + ".svg"
+          });
+          break;
+        }
+      }
+    });
+    return list;
+  }
+
+  function resolveGodImage(name) {
+    var f = resolveFaith(name);
+    return f ? f.portrait : "";
+  }
+
+  function resolveCrest(text) {
+    var raw = String(text || "").trim();
+    if (!raw) return "";
+    for (var i = 0; i < CREST_MAP.length; i++) {
+      if (raw.indexOf(CREST_MAP[i][0]) >= 0) {
+        return CODEX + "/svg/crests/" + CREST_MAP[i][1] + ".svg";
+      }
+    }
+    var rg = resolveRegionFlag(raw);
+    if (rg) return rg;
+    return "";
+  }
+
+  function resolveBadge(text) {
+    var c = resolveCrest(text);
+    if (c) return c;
+    var raw = String(text || "");
+    if (/圣光神教会|教会/.test(raw)) return "assets/badges/church.png";
+    if (/时钟塔/.test(raw)) return "assets/badges/clocktower.png";
+    if (/魔女会/.test(raw)) return "assets/badges/witches.png";
+    return "";
+  }
+
+  function resolveRegionFlag(text) {
+    var raw = String(text || "").trim();
+    if (!raw) return "";
+    for (var i = 0; i < MAP_PAIRS.length; i++) {
+      if (raw.indexOf(MAP_PAIRS[i][0]) >= 0) {
+        return CODEX + "/svg/regions/" + MAP_PAIRS[i][1] + ".svg";
+      }
+    }
+    if (/全境|世界|伊瑟利亚/.test(raw)) return CODEX + "/svg/regions/world.svg";
+    return "";
+  }
+
+  function resolveMapImage(text) {
+    var raw = String(text || "").trim();
+    if (!raw) return "assets/maps/world.webp";
+    for (var i = 0; i < MAP_PAIRS.length; i++) {
+      if (raw.indexOf(MAP_PAIRS[i][0]) >= 0) return "assets/maps/" + MAP_PAIRS[i][1] + ".webp";
+    }
+    return "";
+  }
+
+  function resolveGearOrItemIcon(name, slotOrCat) {
+    var text = String(name || "") + " " + String(slotOrCat || "");
+    for (var i = 0; i < GEAR_KEYWORDS.length; i++) {
+      if (GEAR_KEYWORDS[i][0].test(text)) return CODEX + "/svg/" + GEAR_KEYWORDS[i][1] + ".svg";
+    }
+    for (var j = 0; j < ITEM_KEYWORDS.length; j++) {
+      if (ITEM_KEYWORDS[j][0].test(text)) return CODEX + "/svg/" + ITEM_KEYWORDS[j][1] + ".svg";
+    }
+    if (/武器|主手|副手|剑|枪/.test(text)) return CODEX + "/svg/gear/01-sword.svg";
+    if (/防具|躯干|头|手部|足|腰/.test(text)) return CODEX + "/svg/gear/39-cloth.svg";
+    if (/饰品|戒|颈/.test(text)) return CODEX + "/svg/gear/47-ring.svg";
+    return CODEX + "/svg/items/31-bag.svg";
+  }
+
+  function resolveRarityFrame(rankText) {
+    var r = String(rankText || "普通");
+    if (/唯一|太古/.test(r)) return CODEX + "/svg/rarity/tier-7.svg";
+    if (/神话/.test(r)) return CODEX + "/svg/rarity/tier-6.svg";
+    if (/传说|传奇/.test(r)) return CODEX + "/svg/rarity/tier-5.svg";
+    if (/史诗/.test(r)) return CODEX + "/svg/rarity/tier-4.svg";
+    if (/稀有|精良/.test(r)) return CODEX + "/svg/rarity/tier-3.svg";
+    if (/优良|上等/.test(r)) return CODEX + "/svg/rarity/tier-2.svg";
+    if (/粗制|破旧/.test(r)) return CODEX + "/svg/rarity/tier-0.svg";
+    return CODEX + "/svg/rarity/tier-1.svg";
+  }
+
+  function resolveSkillIcon(name) {
+    var s = String(name || "");
+    var elem = "wind";
+    if (/火|炎|焰|焚|烈|赤/.test(s)) elem = "fire";
+    else if (/冰|霜|雪|寒|冻/.test(s)) elem = "ice";
+    else if (/雷|电|霆|闪/.test(s)) elem = "bolt";
+    else if (/风|疾|翼|空/.test(s)) elem = "wind";
+    else if (/木|林|藤|草|愈|生|星辉/.test(s)) elem = "leaf";
+    else if (/圣|光|日|辉|祈|神|赎/.test(s)) elem = "sun";
+    else if (/暗|夜|月|影|幻/.test(s)) elem = "moon";
+    else if (/死|骨|亡|血|咒|冥/.test(s)) elem = "skull";
+    var form = "orb";
+    if (/斩|剑|刃|击|突|劈/.test(s)) form = "sword";
+    else if (/盾|壁|护|甲|防/.test(s)) form = "shield";
+    else if (/矢|箭|射|刺/.test(s)) form = "arrow";
+    else if (/法阵|领域|结界/.test(s)) form = "crown";
+    else if (/杖|印/.test(s)) form = "staff";
+    else if (/书|典|咒|咏/.test(s)) form = "book";
+    else if (/爆|破|裂|鸣/.test(s)) form = "star";
+    return CODEX + "/svg/skills/" + elem + "-" + form + ".svg";
+  }
+
+  function resolveWeatherIcon(timeText, weatherText) {
+    var w = String(weatherText || "");
+    var t = String(timeText || "");
+    if (/暴雪/.test(w)) return CODEX + "/svg/weather/12-ice.svg";
+    if (/雪/.test(w)) return CODEX + "/svg/weather/11-cloud.svg";
+    if (/雷/.test(w)) return CODEX + "/svg/weather/10-cloud.svg";
+    if (/大雨|暴雨/.test(w)) return CODEX + "/svg/weather/09-drop.svg";
+    if (/雨/.test(w)) return CODEX + "/svg/weather/08-cloud.svg";
+    if (/风|飓/.test(w)) return CODEX + "/svg/weather/14-wind.svg";
+    if (/雾|霾/.test(w)) return CODEX + "/svg/weather/15-wind.svg";
+    if (/阴/.test(w)) return CODEX + "/svg/weather/07-cloud.svg";
+    if (/多云/.test(w)) return CODEX + "/svg/weather/06-sun.svg";
+    if (/星|流星/.test(w)) return CODEX + "/svg/weather/20-star.svg";
+    if (/夜|暮|深夜|午夜/.test(t)) return CODEX + "/svg/weather/04-moon.svg";
+    if (/黄昏|傍晚/.test(t)) return CODEX + "/svg/weather/03-sun.svg";
+    if (/黎明|拂晓|清晨/.test(t)) return CODEX + "/svg/weather/01-sun.svg";
+    return CODEX + "/svg/weather/02-sun.svg";
+  }
+
+  function resolveAilmentIcon(name) {
+    var s = String(name || "");
+    if (/毒/.test(s)) return CODEX + "/svg/ailments/01-skull.svg";
+    if (/烧|灼|火/.test(s)) return CODEX + "/svg/ailments/02-fire.svg";
+    if (/冻|寒|冰/.test(s)) return CODEX + "/svg/ailments/03-ice.svg";
+    if (/血|伤|裂/.test(s)) return CODEX + "/svg/ailments/04-drop.svg";
+    if (/晕|眩/.test(s)) return CODEX + "/svg/ailments/05-star.svg";
+    if (/眠|睡/.test(s)) return CODEX + "/svg/ailments/06-moon.svg";
+    if (/束|缚|锁|咒/.test(s)) return CODEX + "/svg/ailments/07-chain.svg";
+    if (/盲|瞎/.test(s)) return CODEX + "/svg/ailments/08-eye.svg";
+    if (/增|强|加护|祝福|护/.test(s)) return CODEX + "/svg/status/shield-up.svg";
+    return CODEX + "/svg/status/heart-up.svg";
+  }
+
+  function resolveRollIcon(resultText) {
+    var r = String(resultText || "");
+    if (/大成功/.test(r)) return CODEX + "/svg/rolls/01-dice.svg";
+    if (/大失败/.test(r)) return CODEX + "/svg/rolls/05-dice.svg";
+    if (/失败/.test(r)) return CODEX + "/svg/rolls/04-dice.svg";
+    if (/部分/.test(r)) return CODEX + "/svg/rolls/03-dice.svg";
+    if (/成功/.test(r)) return CODEX + "/svg/rolls/02-dice.svg";
+    return CODEX + "/svg/checks/d20.svg";
+  }
+
+  function resolveBossEntry(name) {
+    var s = String(name || "");
+    for (var i = 0; i < BOSS_LIST.length; i++) {
+      var b = BOSS_LIST[i];
+      for (var j = 0; j < b.keys.length; j++) {
+        if (s.indexOf(b.keys[j]) >= 0) return b;
+      }
+    }
+    return null;
+  }
+
+  function resolveMazeGuardians(mazeName) {
+    var n = String(mazeName || "");
+    var list = [];
+    if (/钢核/.test(n)) list.push({ label: "军神核心", img: "assets/beasts/jun_shen_core.jpg" }, { label: "电钟枢", img: "assets/beasts/dian_zhong_shu.jpg" });
+    else if (/风骸/.test(n)) list.push({ label: "断裂脉动", img: "assets/beasts/duan_lie_mai_dong.jpg" }, { label: "重力聚合体", img: "assets/beasts/zhong_li_ju_he.jpg" });
+    else if (/银叶|渊蚀/.test(n)) list.push({ label: "渊蚀原始母体", img: "assets/beasts/yuan_shi_mu_ti.jpg" }, { label: "古殿档案主管", img: "assets/beasts/dang_an_zhu_guan.jpg" });
+    else if (/圣辉/.test(n)) list.push({ label: "首领圣徒", img: "assets/beasts/shou_ling_sheng_tu.jpg" });
+    else if (/沉钟/.test(n)) list.push({ label: "沉钟之灵", img: "assets/beasts/chen_zhong_zhi_ling.jpg" });
+    else if (/渊冰/.test(n)) list.push({ label: "霜血九头蛇", img: "assets/beasts/shuang_xue_jiu_tou.jpg" });
+    else if (/倒影/.test(n)) list.push({ label: "无光倒影", img: "assets/beasts/wu_guang_dao_ying.jpg" });
+    else if (/混沌/.test(n)) list.push({ label: "迷宫目影", img: "assets/beasts/mu_ying.jpg" });
+    return list;
+  }
+
+  function resolveEnemyImage(nameOrType) {
+    var s = String(nameOrType || "");
+    var boss = resolveBossEntry(s);
+    if (boss) return boss.img;
+    if (/魔王|奥姆尼斯/.test(s)) return "assets/demon/phase1.png";
+    if (/死|骷髅|尸|幽|鬼/.test(s)) return "assets/battle/enemies/undead.webp";
+    if (/构装|机械|铁卫|发条|傀儡/.test(s)) return "assets/battle/enemies/construct.webp";
+    if (/群|蜂|鼠|鱼|地精/.test(s)) return "assets/battle/enemies/swarm.webp";
+    if (/兽|狼|熊|蛇|龙/.test(s)) return "assets/battle/enemies/beast.webp";
+    if (/BOSS|领主|灾兽|首领/.test(s)) return "assets/battle/enemies/boss.webp";
+    return "assets/battle/enemies/humanoid.webp";
+  }
+
+  function resolveRaceVisual(name) {
+    var raw = String(name || "");
+    for (var i = 0; i < RACE_SPECS.length; i++) {
+      var r = RACE_SPECS[i];
+      for (var j = 0; j < r.keys.length; j++) {
+        if (raw.indexOf(r.keys[j]) >= 0) {
+          var extras = (r.subs || []).map(function (s) {
+            return { label: s.label, portrait: CODEX + "/portraits/" + s.id + ".webp" };
+          });
+          return {
+            id: r.id,
+            portrait: CODEX + "/portraits/" + (r.portraitId || r.id) + ".webp",
+            habitat: CODEX + "/scenes/race/" + r.habitat + ".webp",
+            crest: CODEX + "/svg/crests/" + r.id + ".svg",
+            extraPortraits: extras
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function resolveCodexVisual(cat, name) {
+    var n = String(name || "");
+    if (cat === "势力") {
+      var natScene = "";
+      for (var i = 0; i < NATION_SCENE_MAP.length; i++) {
+        if (n.indexOf(NATION_SCENE_MAP[i][0]) >= 0) { natScene = CODEX + "/scenes/nation/" + NATION_SCENE_MAP[i][1] + ".webp"; break; }
+      }
+      var landScene = /莫尔加纳/.test(n) ? (CODEX + "/scenes/land/morgana.webp") : (/乌尔坎/.test(n) ? (CODEX + "/scenes/land/ulkan.webp") : "");
+      return {
+        banner: landScene || natScene || resolveMapImage(n) || resolveScene(n),
+        mapThumb: resolveMapImage(n),
+        badge: resolveRegionFlag(n) || resolveBadge(n)
+      };
+    }
+    if (cat === "种族") {
+      var rv = resolveRaceVisual(n);
+      if (rv) {
+        return {
+          banner: rv.portrait,
+          habitat: rv.habitat,
+          badge: rv.crest,
+          extraPortraits: rv.extraPortraits
+        };
+      }
+    }
+    if (cat === "神明") {
+      var gal = resolveFaithGallery(n);
+      var lead = gal[0] || null;
+      return {
+        banner: lead ? lead.portrait : "assets/scenes/圣光之初.webp",
+        avatar: lead ? lead.portrait : "",
+        badge: lead ? lead.crest : (CODEX + "/svg/faith/solion.svg"),
+        gallery: gal
+      };
+    }
+    if (cat === "组织") {
+      var ordScene = "";
+      for (var j = 0; j < ORDER_SCENE_MAP.length; j++) {
+        if (n.indexOf(ORDER_SCENE_MAP[j][0]) >= 0) { ordScene = CODEX + "/scenes/order/" + ORDER_SCENE_MAP[j][1] + ".webp"; break; }
+      }
+      return {
+        banner: ordScene || resolveScene(n),
+        badge: resolveBadge(n) || (CODEX + "/svg/crests/guild.svg")
+      };
+    }
+    if (cat === "英灵") {
+      return {
+        banner: resolveHeroAwaken(n) || resolveHeroAvatar(n) || "assets/scenes/星辉书库.webp",
+        avatar: resolveHeroAvatar(n),
+        badge: CODEX + "/svg/nav/06-wing.svg"
+      };
+    }
+    if (cat === "迷宫" || cat === "秘境") {
+      return {
+        banner: resolveScene(n),
+        badge: CODEX + "/svg/nav/" + (cat === "迷宫" ? "08-map.svg" : "09-scroll.svg"),
+        guardians: cat === "迷宫" ? resolveMazeGuardians(n) : []
+      };
+    }
+    if (cat === "魔物BOSS") {
+      var bossHit = resolveBossEntry(n);
+      var bossArt = bossHit ? bossHit.img : resolveEnemyImage(n + " BOSS");
+      var bossScene = /朽龙/.test(n) ? "assets/scenes/朽龙巢.webp" : (/蚀甲|雾嚎/.test(n) ? "assets/scenes/蚀骨域.webp" : "assets/scenes/乌尔坎.webp");
+      return {
+        banner: bossArt,
+        fullPortrait: bossArt,
+        sceneThumb: bossScene,
+        badge: CODEX + "/svg/nav/11-sword.svg"
+      };
+    }
+    if (cat === "体系") {
+      if (/魔法/.test(n)) return { banner: "assets/scenes/阿尔卡纳.webp", badge: CODEX + "/svg/skills/vespera-book.svg".replace("vespera-book","moon-book") };
+      if (/神术/.test(n)) return { banner: "assets/scenes/白崖修道院.webp", badge: CODEX + "/svg/nav/07-sun.svg" };
+      if (/加护|神选/.test(n)) return { banner: "assets/scenes/圣光之初.webp", badge: CODEX + "/svg/resources/18-crown.svg" };
+      if (/货币/.test(n)) return { banner: "assets/scenes/梅萨利亚.webp", badge: CODEX + "/svg/resources/01-coin.svg" };
+      if (/冒险者/.test(n)) return { banner: "assets/scenes/冒险者公会.webp", badge: CODEX + "/svg/crests/guild.svg" };
+      return { banner: CODEX + "/scenes/land/iseria.webp", badge: CODEX + "/svg/nav/08-map.svg" };
+    }
+    return { banner: CODEX + "/scenes/land/iseria.webp" };
+  }
+
+  window.ISERIA_VISUALS = {
+    CODEX_BASE: CODEX,
+    resolveScene: resolveScene,
+    resolveHeroAvatar: resolveHeroAvatar,
+    resolveHeroAwaken: resolveHeroAwaken,
+    resolvePersonAvatar: resolvePersonAvatar,
+    resolveFaith: resolveFaith,
+    resolveFaithGallery: resolveFaithGallery,
+    resolveGodImage: resolveGodImage,
+    resolveCrest: resolveCrest,
+    resolveBadge: resolveBadge,
+    resolveRegionFlag: resolveRegionFlag,
+    resolveMapImage: resolveMapImage,
+    resolveGearOrItemIcon: resolveGearOrItemIcon,
+    resolveRarityFrame: resolveRarityFrame,
+    resolveSkillIcon: resolveSkillIcon,
+    resolveWeatherIcon: resolveWeatherIcon,
+    resolveAilmentIcon: resolveAilmentIcon,
+    resolveRollIcon: resolveRollIcon,
+    resolveEnemyImage: resolveEnemyImage,
+    resolveRaceVisual: resolveRaceVisual,
+    resolveCodexVisual: resolveCodexVisual,
+    DEMON_PHASES: ["assets/demon/phase1.png", "assets/demon/phase2.png", "assets/demon/phase3.png"],
+    NAV: {
+      director:  CODEX + "/svg/nav/09-scroll.svg",
+      status:    CODEX + "/svg/nav/02-helm.svg",
+      hero:      CODEX + "/svg/nav/06-wing.svg",
+      atlas:     CODEX + "/svg/nav/08-map.svg",
+      summary:   CODEX + "/svg/nav/15-orb.svg",
+      music:     CODEX + "/svg/nav/39-music.svg",
+      newJourney:CODEX + "/svg/nav/01-compass.svg",
+      settings:  CODEX + "/svg/nav/12-gear.svg"
+    }
+  };
+})();

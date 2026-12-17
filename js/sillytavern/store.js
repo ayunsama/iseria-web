@@ -478,6 +478,11 @@
         "守卫会巡逻、荒野会有人来、时间会往前走。\n" +
         "10. 家族写入 /家族/成员/{姓名}，严格 JSON：{ 称谓, 世代, 性别, 种族, 出生年月日, 存亡, 所在地, 身份, 好感度, 资质, 魔力回路, 等阶, 培养计划, 技能, 描述 }；" +
         "枚举 称谓[父亲/母亲/祖父/祖母/外祖父/外祖母/兄/姐/弟/妹/配偶/儿子/女儿/亲戚/其他]、世代[祖辈/父母辈/同辈/子辈]、存亡[在世/已故/失踪/已独立]。\n" +
+        "11. 【战斗轮触发协议】判定战斗不可避免时，在正文前输出触发头与敌/友面板（掷骰须用 {{roll:表达式}}）：\n" +
+        "    ⚔️战斗轮 环境:[简述] 轮次:1 突袭:[无/某方被突袭] 先攻:[角色1,角色2,敌1,...]\n" +
+        "    敌人: [敌名] HP [当前/最大] 防御[值] | [敌名2] HP [当前/最大] 防御[值]\n" +
+        "    随后逐人输出闭合的 <enemy_data>（每项 [键|值] 单独一行：名称/种类/等阶/等级/HP/防御值/移动速度/属性/攻击/能力/弱点/抗性/免疫/状态/战利品），同行友军同格式输出 <ally_data>。\n" +
+        "    战毕输出「战斗结束 结果:[胜利/撤退/失败]」后再用 <UpdateVariable> 统一结算经验与战利品。\n" +
         "11. 家族成员禁止 remove（死亡改 存亡=已故、失踪改 失踪）；出生年月日与资质写入后永不改；培养计划里的成长进度/上次结算由脚本托管。\n" +
         "12. 产业写入 /产业/{产业名}，严格 JSON：{ 类型, 位置, 描述, 结算周期, 每期收益, 上次结算, 状态, 购入价, 其他说明 }；" +
         "枚举 类型[房产/田地/商铺/工坊/矿场/股权/船运/其他]、状态[运营中/停业/升级中]、结算周期[每月/每季度]；每期收益可为负（净维护费）。\n" +
@@ -833,8 +838,38 @@
           checkTurn();
           var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
           if (dice) asm.messages.splice(-1, 0, {role:"system",content:ST.diceInstructions(dice) + "\n正文统一包在 <maintext> 中。脚本宏已处理的数值禁止再写入变量补丁。"});
+          /* 战斗轮一次性战果摘要注入（对应原卡 injectPrompts(..., { once: true })） */
+          if (Array.isArray(withUser.oncePrompts) && withUser.oncePrompts.length) {
+            withUser.oncePrompts.forEach(function (item) {
+              if (item && item.content) {
+                asm.messages.splice(-1, 0, { role: item.role || "system", content: String(item.content) });
+              }
+            });
+          }
+          /* 原卡扩展系统注入钩子（英灵共鸣与互动概要 / 剧情规划大师大纲 / 总结助手总纲） */
+          if (window.ST_HOST_BRIDGE && typeof window.ST_HOST_BRIDGE.eventEmit === "function") {
+            try {
+              window.ST_HOST_BRIDGE.eventEmit("CHAT_COMPLETION_PROMPT_READY", { chat: asm.messages });
+            } catch (hookErr) { console.warn("[PROMPT_READY]", hookErr); }
+          }
+          if (Array.isArray(window.ISERIA_PROMPT_INJECTORS)) {
+            var existingJoined = asm.messages.map(function (m) { return String(m && m.content || ""); }).join("\n");
+            window.ISERIA_PROMPT_INJECTORS.forEach(function (fn) {
+              try {
+                var extra = typeof fn === "function" ? fn(withUser) : null;
+                var trimmed = extra && typeof extra === "string" ? extra.trim() : "";
+                if (trimmed) {
+                  var firstLine = trimmed.split("\n")[0].trim();
+                  if (firstLine && existingJoined.indexOf(firstLine) >= 0) return;
+                  asm.messages.splice(-1, 0, { role: "system", content: trimmed });
+                  existingJoined += "\n" + trimmed;
+                }
+              } catch (injErr) { console.warn("[INJECTOR]", injErr); }
+            });
+          }
           var router = ST.createApiRouter(state.settings.api);
-          var tools=agentCfg.storyTools ? ST.storyTools(withUser.variables,visibleHistory) : null;
+          var enableStoryTools = !!(agentCfg.storyTools || agentCfg.refereeTools);
+          var tools = enableStoryTools ? ST.storyTools(withUser.variables, visibleHistory) : null;
           await ST.sendStream(router, {
             task: "story", tools,
             messages: asm.messages,
@@ -911,7 +946,37 @@
       checkTurn();
       fin.agentInjected = injectedEntries.map(function (e) { return e.id; });
       fin.agentMode = agentMode;
+
+      /* ---------- 变量更新副 API 管线（assist 补漏 / offload 全权托管） ---------- */
+      var varApiMode = (state.settings.api && state.settings.api.varUpdateMode) || "assist";
+      var secEnabled = !!(state.settings.api && state.settings.api.secondary && state.settings.api.secondary.enabled && state.settings.api.secondary.apiKey);
+      var mainRawUv = fin.parsed && fin.parsed.unknown && fin.parsed.unknown.UpdateVariable;
+      var mainOpsCount = mainRawUv && ST.parseUpdateVariable ? (ST.parseUpdateVariable(mainRawUv).ops || []).length : 0;
+      var shouldRunVarApi = false;
+      if (varApiMode === "offload") shouldRunVarApi = true;
+      else if (varApiMode === "assist" && secEnabled && mainOpsCount === 0) shouldRunVarApi = true;
+
+      var varApiUsed = mainOpsCount > 0 ? "primary" : "";
+      if (shouldRunVarApi && String((fin.parsed && fin.parsed.maintext) || "").trim()) {
+        try {
+          var varRes = await waitForTask(runSecondaryVariableUpdater(withUser, userText, fin, router, signal));
+          if (varRes && varRes.ops && varRes.ops.length) {
+            fin.parsed.unknown = fin.parsed.unknown || {};
+            fin.parsed.unknown.UpdateVariable = JSON.stringify(varRes.ops);
+            varApiUsed = varRes.targetUsed || "secondary";
+          }
+        } catch (varErr) {
+          console.warn("[VAR-API] 变量更新副 API 跳过（保留主模型结果）：", varErr);
+        }
+      }
+
       const {finalChat,ruled,rejected}=ST.settleTurn(chat,withUser,fin,chapterList);
+      if (varApiUsed && finalChat && finalChat.messages && finalChat.messages.length) {
+        finalChat.messages[finalChat.messages.length - 1].varApiUsed = varApiUsed;
+      }
+      if (finalChat && Array.isArray(finalChat.oncePrompts) && finalChat.oncePrompts.length) {
+        finalChat.oncePrompts = [];
+      }
       if (opts.kind === "opening") finalChat.openingSent=true;
       checkTurn();
       streamController=null;
@@ -922,9 +987,12 @@
       state.faithRestNote=ruled.rest?.gain>0 ? ruled.rest : null;
       if(rejected.length)showToast("本回合已保存，跳过 "+rejected.length+" 条无效更新","warn");
       else if(ruled.levelUps)showToast("等级提升 ×"+ruled.levelUps,"success");
+      else if(varApiUsed === "secondary")showToast("本回合已生成 · 副 API 已同步变量","success");
       else if(fin.parsed.maintext)showToast("本回合已生成","success");
       /* ---- 账本（方案C）：世界/物品/剧情流水为纯函数同步抽取；人物书记官异步后台 ---- */
       updateLedgers(finalChat, finalChat.variables, fin.parsed, userMsg.content);
+      /* ---- Agent 2：后台静默世界演化与 NPC 自主行动循环（零阻塞主流程） ---- */
+      maybeTriggerWorldTick(finalChat, chat.variables && chat.variables.世界 && chat.variables.世界.日期);
       return true;
     }
 
@@ -1080,6 +1148,240 @@
       return sendGameMessage(user.content, {kind:user.kind,retryIndex:lastUserIdx});
     }
 
+    /* ---------------- 战斗轮宿主静默桥接能力 ---------------- */
+    var silentListeners = new Set();
+    function onVariablesSilent(fn) {
+      silentListeners.add(fn);
+      return function () { silentListeners.delete(fn); };
+    }
+    /**
+     * 供 1:1 移植的原卡战斗轮静默写回变量：
+     * 不走 busy() 阻断，不强制整页重绘导致正文流里的战斗轮组件卸载。
+     */
+    function mutateVariablesSilent(updater) {
+      var chat = activeChat();
+      if (!chat || typeof updater !== "function") return null;
+      var wrapper = { stat_data: ST.clone(chat.variables || ST.initialStatData()) };
+      var res = updater(wrapper);
+      var nextStat = (res && res.stat_data) ? res.stat_data : wrapper.stat_data;
+      chat.variables = nextStat;
+      chat.updatedAt = Date.now();
+      ST.saveChat(chat).catch(function (e) { console.warn("[战斗轮] 静默落盘失败：", e); });
+      silentListeners.forEach(function (fn) { try { fn(nextStat); } catch (e) {} });
+      if (window.APP && window.APP.applyGameVariables) {
+        try { window.APP.applyGameVariables(nextStat); } catch (e) {}
+      }
+      return nextStat;
+    }
+    /** 一次性提示词注入队列（战斗结束写入战果摘要，下一正常回合自动送入并清空） */
+    function queueOnceSystemPrompt(id, content, role) {
+      var chat = activeChat();
+      if (!chat || !content) return;
+      var list = Array.isArray(chat.oncePrompts) ? chat.oncePrompts.slice() : [];
+      list = list.filter(function (x) { return x && x.id !== id; });
+      list.push({ id: id || ST.uuid(), role: role || "system", content: String(content) });
+      chat.oncePrompts = list;
+      chat.updatedAt = Date.now();
+      ST.saveChat(chat).catch(function () {});
+    }
+    /** 向正文流插入一条标准原卡开战楼层（用于测试或随时切入原版战斗轮） */
+    async function appendBattleFloor(rawBattleMessage) {
+      var chat = activeChat();
+      if (!chat) return false;
+      var msg = {
+        id: ST.uuid(),
+        role: "assistant",
+        content: String(rawBattleMessage || ""),
+        timestamp: Date.now(),
+        parsed: { maintext: String(rawBattleMessage || ""), options: [] },
+        variablesAfter: ST.clone(chat.variables || ST.initialStatData()),
+        apiUsed: "battle-trigger"
+      };
+      var next = Object.assign({}, chat, {
+        messages: chat.messages.concat([msg]),
+        updatedAt: Date.now()
+      });
+      await ST.saveChat(next);
+      state.chats = state.chats.map(function (c) { return c.id === next.id ? next : c; });
+      notify();
+      return msg;
+    }
+
+    /** 世界意识·导演室高权限：直接改写指定楼层正文并原子落盘 */
+    async function updateMessageMaintext(floorIdx, newText) {
+      var chat = activeChat();
+      if (!chat || !Array.isArray(chat.messages)) return false;
+      var idx = Number(floorIdx);
+      if (isNaN(idx) || idx < 0 || idx >= chat.messages.length) return false;
+      var msgs = chat.messages.slice();
+      var old = msgs[idx];
+      var parsed = Object.assign({}, old.parsed || {}, {
+        maintext: String(newText || ""),
+        maintextHtml: "",
+        maintextRolled: ""
+      });
+      msgs[idx] = Object.assign({}, old, {
+        content: String(newText || ""),
+        parsed: parsed
+      });
+      var next = Object.assign({}, chat, { messages: msgs, updatedAt: Date.now() });
+      await ST.saveChat(next);
+      state.chats = state.chats.map(function (c) { return c.id === next.id ? next : c; });
+      notify();
+      return true;
+    }
+
+    /** 副 API 独立变量提取器：根据本轮正文与当前变量快照输出严格 JSONPatch 数组 */
+    async function runSecondaryVariableUpdater(chatDraft, userText, fin, router, signal) {
+      var varsSnap = JSON.stringify({
+        世界: (chatDraft.variables && chatDraft.variables.世界) || {},
+        主角: (chatDraft.variables && chatDraft.variables.主角) || {},
+        同伴: (chatDraft.variables && chatDraft.variables.同伴) || {},
+        主要NPC: (chatDraft.variables && chatDraft.variables.主要NPC) || {}
+      }).slice(0, 6500);
+      var mainProse = String((fin.parsed && (fin.parsed.maintextRolled || fin.parsed.maintext)) || fin.content || "").slice(0, 4200);
+      var sys = [
+        "你是《伊瑟利亚大陆》的独立变量结算器。只根据【本回合玩家行动】与【本回合叙事正文】中明确发生的事实，输出严格的 RFC 6902 JSONPatch 数组。",
+        "严格约束：",
+        "1. 只输出一个合法 JSON 数组（例如 [{\"op\":\"replace\",\"path\":\"/世界/当前地点\",\"value\":\"...\"}]），禁止任何解释、Markdown 代码块或多余文字；若本轮无变量变化则输出 []。",
+        "2. 仅更新正文明确发生变化的字段：世界日期/地点、主角 HP/MP/SP/货币/物品栏/装备栏/技能/任务、同伴与主要NPC状态或好感。",
+        "3. 严禁修改 /$flags、经验值、总等级或脚本托管字段；所有路径必须以 / 开头。"
+      ].join("\n");
+      var usr = "【当前变量快照】\n" + varsSnap + "\n\n【玩家行动】\n" + String(userText || "") + "\n\n【本回合正文】\n" + mainProse;
+
+      var raw = "", targetUsed = "secondary";
+      await ST.sendStream(router, {
+        task: "variables",
+        messages: [
+          { role: "system", content: sys },
+          { role: "user", content: usr }
+        ],
+        sampling: { temperature: 0.1, max_tokens: 1800 },
+        signal: signal,
+        onTarget: function (t) { targetUsed = t; },
+        onChunk: function (d) { raw += d; }
+      });
+
+      var cleaned = String(raw || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+      var mArr = cleaned.match(/\[[\s\S]*\]/);
+      if (!mArr) return { ops: [], targetUsed: targetUsed };
+      var arr = JSON.parse(mArr[0]);
+      if (!Array.isArray(arr)) return { ops: [], targetUsed: targetUsed };
+      var safeOps = arr.filter(function (op) {
+        if (!op || typeof op !== "object" || typeof op.path !== "string") return false;
+        if (!/^(add|replace|remove)$/.test(op.op)) return false;
+        if (/\$flags|经验值|总等级/.test(op.path)) return false;
+        return op.path.charAt(0) === "/";
+      });
+      return { ops: safeOps, targetUsed: targetUsed };
+    }
+
+    /** 手动立即触发一次结构化上下文摘要（走副 API 优先，自动入库 L3 记忆并写盘） */
+    async function runCompactionNow(keepRecentOverride) {
+      if (busy()) return { ok: false, reason: "当前正在生成或保存，请稍候" };
+      var chat = activeChat();
+      if (!chat) return { ok: false, reason: "暂无活跃旅途" };
+      if (typeof ST.createCompactor !== "function") return { ok: false, reason: "摘要引擎未加载" };
+
+      var agentCfg = Object.assign({}, ST.AGENT_DEFAULTS, (state.settings && state.settings.agent) || {});
+      var keepN = keepRecentOverride != null ? Math.max(0, Number(keepRecentOverride)) : Math.max(1, Math.min(2, Number(agentCfg.compactionKeepTurns) || 2));
+      var cfg = {
+        enabled: true,
+        everyTurns: 1,
+        keepRecentTurns: keepN,
+        mergeAt: Number(agentCfg.compactionMergeAt) || 12,
+        summaryModel: agentCfg.model || "",
+        debug: !!agentCfg.debug
+      };
+      var compactor = ST.createCompactor({ config: cfg, apiSettings: (state.settings && state.settings.api) || {} });
+      var decision = compactor.decide(chat);
+      if (!decision.compact) {
+        return { ok: false, reason: "未压缩回合不足（当前需超过保留的 " + keepN + " 回合）" };
+      }
+
+      var draft = ST.clone(chat);
+      var cres = await compactor.compact(draft);
+      if (!cres || !cres.ok) {
+        return { ok: false, reason: (cres && (cres.error || cres.reason)) || "摘要生成失败" };
+      }
+      ST.applyVolume(draft, cres.volume, decision.toIndexExclusive);
+
+      // 同步入库 L3 长期记忆
+      if (typeof ST.createMemory === "function") {
+        try {
+          var mem = ST.createMemory({
+            config: { enabled: true, mode: "keyword", topK: 4, minScore: 1.6, chunkChars: 360, embeddings: { enabled: false } },
+            entities: typeof ST.buildEntityList === "function" ? ST.buildEntityList(state.lorebooks, draft.variables) : []
+          });
+          await mem.indexMessages(Object.assign({}, draft, { id: draft.memoryKey || draft.id }), decision.fromIndex, decision.toIndexExclusive);
+        } catch (e) { console.warn("[MEMORY] 手动入库跳过:", e); }
+      }
+
+      // 若攒够合并阈值顺手合并上一级
+      var mplan = compactor.mergePlan(draft);
+      if (mplan) {
+        var mres = await compactor.merge(draft);
+        if (mres && mres.ok) ST.applyMerge(draft, mres.plan, mres.merged);
+      }
+
+      draft.updatedAt = Date.now();
+      await ST.saveChat(draft);
+      state.chats = state.chats.map(function (c) { return c.id === draft.id ? draft : c; });
+      notify();
+      return { ok: true, volume: cres.volume };
+    }
+
+    /** 清空已生成的编年史摘要（原始聊天楼层完整保留，可重新提炼） */
+    async function resetCompaction() {
+      var chat = activeChat();
+      if (!chat) return false;
+      var next = Object.assign({}, chat, {
+        compaction: { levels: { vols: [], chapters: [], epochs: [] }, coveredCount: 0, turnsCovered: 0, updatedAt: Date.now() },
+        updatedAt: Date.now()
+      });
+      await ST.saveChat(next);
+      state.chats = state.chats.map(function (c) { return c.id === next.id ? next : c; });
+      notify();
+      return true;
+    }
+
+    /** Agent 2：按回合间隔或日期推进在后台静默推演世界动态与 NPC 自主行动 */
+    function maybeTriggerWorldTick(chatObj, prevDate) {
+      if (!ST.worldTickAgent || !chatObj) return;
+      var ag = (state.settings && state.settings.agent) || {};
+      if (!ag.worldTickEnabled) return;
+      var every = Math.max(1, Number(ag.worldTickEveryTurns) || 3);
+      var turnNo = (chatObj.messages || []).filter(function (m) { return m.role === "assistant"; }).length;
+      var curDate = chatObj.variables && chatObj.variables.世界 && chatObj.variables.世界.日期;
+      var dateChanged = !!(prevDate && curDate && prevDate !== curDate);
+      if (!dateChanged && turnNo % every !== 0) return;
+      ST.worldTickAgent.run(chatObj, (state.settings && state.settings.api) || {}, false).then(async function (res) {
+        if (!res || !res.ok || !res.tick) return;
+        var live = state.chats.filter(function (c) { return c.id === chatObj.id; })[0];
+        if (!live) return;
+        var nextTicks = (live.worldTicks || []).concat([res.tick]).slice(-12);
+        var updated = Object.assign({}, live, { worldTicks: nextTicks, updatedAt: Date.now() });
+        await ST.saveChat(updated);
+        state.chats = state.chats.map(function (c) { return c.id === updated.id ? updated : c; });
+        notify();
+      }).catch(function () {});
+    }
+
+    /** 手动立即运行一次世界演化代理 */
+    async function runWorldTickNow() {
+      var chat = activeChat();
+      if (!chat || !ST.worldTickAgent) return { ok: false, reason: "世界演化代理未就绪" };
+      var res = await ST.worldTickAgent.run(chat, (state.settings && state.settings.api) || {}, true);
+      if (!res || !res.ok || !res.tick) return res || { ok: false, reason: "推演失败" };
+      var live = activeChat() || chat;
+      var nextTicks = (live.worldTicks || []).concat([res.tick]).slice(-12);
+      var updated = Object.assign({}, live, { worldTicks: nextTicks, updatedAt: Date.now() });
+      await ST.saveChat(updated);
+      state.chats = state.chats.map(function (c) { return c.id === updated.id ? updated : c; });
+      notify();
+      return { ok: true, tick: res.tick };
+    }
+
     function openModal(k) { state.ui = Object.assign({}, state.ui, { [k]: true }); notify(); }
     function closeModal(k) { state.ui = Object.assign({}, state.ui, { [k]: false }); notify(); }
 
@@ -1094,6 +1396,14 @@
       rollbackTo: rollbackTo, jumpToFloor: jumpToFloor, branchFromMessage: branchFromMessage,
       // 设置
       updateSettings: updateSettings, setChatVariables: setChatVariables,
+      mutateVariablesSilent: mutateVariablesSilent,
+      onVariablesSilent: onVariablesSilent,
+      queueOnceSystemPrompt: queueOnceSystemPrompt,
+      updateMessageMaintext: updateMessageMaintext,
+      runCompactionNow: runCompactionNow,
+      resetCompaction: resetCompaction,
+      runWorldTickNow: runWorldTickNow,
+      samplingParams: samplingParams,
       // 世界书 / 预设
       toggleLorebook: toggleLorebook, addLorebook: addLorebook, updateLorebook: updateLorebook,
       deleteLorebook: deleteLorebook, addLorebookFromDefault: addLorebookFromDefault,

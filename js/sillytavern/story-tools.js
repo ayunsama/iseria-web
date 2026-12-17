@@ -79,6 +79,47 @@ window.ST.storyTools = function (sd,history) {
     return { name: s, need: 1 };
   }
 
+  /** 解析货币字段（同时兼容纯数字及 "50金盾 12银币" 字符串，统一按金盾/基础数值解析） */
+  function parseCurrencyAmount(raw) {
+    if (typeof raw === 'number' && Number.isFinite(raw)) return { amount: raw, unit: '金盾', isString: false };
+    const s = String(raw ?? '0').trim();
+    const mGold = s.match(/(-?\d+(?:\.\d+)?)\s*金盾/);
+    const mSilver = s.match(/(-?\d+(?:\.\d+)?)\s*银/);
+    const mCopper = s.match(/(-?\d+(?:\.\d+)?)\s*铜/);
+    if (mGold || mSilver || mCopper) {
+      const g = mGold ? Number(mGold[1]) : 0;
+      const sv = mSilver ? Number(mSilver[1]) : 0;
+      const c = mCopper ? Number(mCopper[1]) : 0;
+      return { amount: Number((g + sv / 100 + c / 10000).toFixed(2)), unit: '金盾', isString: true };
+    }
+    const mNum = s.match(/-?\d+(?:\.\d+)?/);
+    return { amount: mNum ? Number(mNum[0]) : 0, unit: s.replace(/-?\d+(?:\.\d+)?/g, '').trim() || '金盾', isString: typeof raw === 'string' };
+  }
+
+  function formatCurrencyAmount(amount, info) {
+    const clean = Math.max(0, Math.round(amount * 100) / 100);
+    if (!info || !info.isString) return clean;
+    return clean + (info.unit || '金盾');
+  }
+
+  function lookupEquipCatalog(name) {
+    const db = window.ISERIA && window.ISERIA.EQUIP_DB;
+    if (!db || !name) return null;
+    const t = String(name).trim();
+    for (const cat of Object.keys(db)) {
+      for (const it of (db[cat] || [])) {
+        if (it && (it.name === t || it.name.includes(t))) return it;
+      }
+    }
+    return null;
+  }
+
+  function logReferee(text) {
+    if (window.ST && typeof window.ST.pushAgentLog === 'function') {
+      window.ST.pushAgentLog('referee', text, history ? history.length : 0);
+    }
+  }
+
   // =========================================================================
   // 工具 ①：交易/锻造/消费验资 & 关键生死/突破大判定
   // =========================================================================
@@ -88,8 +129,9 @@ window.ST.storyTools = function (sd,history) {
 
     if (mode === 'verify_funds') {
       const assets = sd?.['主角']?.['资产与能力'] || {};
-      const currentFunds = Number(assets['货币'] ?? 0) || 0;
-      const cost = Math.max(0, Number(args?.copper_cost ?? 0) || 0);
+      const parsedCur = parseCurrencyAmount(assets['货币']);
+      const currentFunds = parsedCur.amount;
+      const cost = Math.max(0, Number(args?.copper_cost ?? args?.cost ?? 0) || 0);
       const bagEntries = collectInventoryEntries(assets['物品栏']);
       const reqList = Array.isArray(args?.required_items) ? args.required_items : [];
 
@@ -110,18 +152,20 @@ window.ST.storyTools = function (sd,history) {
 
       const fundsEnough = currentFunds >= cost;
       const allItemsEnough = itemChecks.every((c) => c.enough);
+      logReferee(`验资 ${cost}${parsedCur.unit}（现有 ${currentFunds}）→ ${fundsEnough && allItemsEnough ? '通过' : '不足拒绝'}`);
       return JSON.stringify({
         mode: 'verify_funds',
         can_afford: fundsEnough && allItemsEnough,
         currency: {
           current: currentFunds,
+          unit: parsedCur.unit,
           cost,
           enough: fundsEnough,
-          deficit: fundsEnough ? 0 : cost - currentFunds,
-          remaining_after: fundsEnough ? currentFunds - cost : currentFunds,
+          deficit: fundsEnough ? 0 : Number((cost - currentFunds).toFixed(2)),
+          remaining_after: fundsEnough ? Number((currentFunds - cost).toFixed(2)) : currentFunds,
         },
         items: itemChecks,
-        note: '本工具为只读精确验资；确认交易/锻造落地后，请仍按 MVU 协议在 <UpdateVariable> 中扣减货币与材料。',
+        note: '如需直接确定性扣款/入包/消耗材料，请紧接着调用 iseria_execute_trade_or_craft。',
       });
     }
 
@@ -174,6 +218,7 @@ window.ST.storyTools = function (sd,history) {
     if (d20 === 20) outcome = '大成功（自然20）';
     else if (d20 === 1) outcome = '大失败（自然1）';
 
+    logReferee(`生死/突破判定 ${resolvedActor}·${attrName} d20(${d20})总计${total} vs DC${dc} → ${outcome}`);
     return JSON.stringify({
       mode: 'critical_check',
       reason,
@@ -573,6 +618,161 @@ window.ST.storyTools = function (sd,history) {
   }
 
 
+  // =========================================================================
+  // 工具 ④（Agent 3 裁判执行器）：严格验资购买 / 出售 / 锻造耗材确定性结算
+  // 直接在当前回合工作副本 sd 上落盘，彻底杜绝 AI 算错账或凭空变物
+  // =========================================================================
+  let refereeMutations = 0;
+  async function handleExecuteTradeOrCraft(args) {
+    const sd = readStatData();
+    if (!sd || !sd['主角']) return JSON.stringify({ ok: false, error: '当前存档缺少主角数据' });
+    sd['主角']['资产与能力'] = sd['主角']['资产与能力'] || {};
+    const assets = sd['主角']['资产与能力'];
+    assets['物品栏'] = assets['物品栏'] && typeof assets['物品栏'] === 'object' && !Array.isArray(assets['物品栏']) ? assets['物品栏'] : {};
+    const bag = assets['物品栏'];
+
+    const action = String(args?.action || 'buy').trim();
+    const itemName = String(args?.item_name || '').trim();
+    const qty = Math.max(1, Number(args?.quantity ?? 1) || 1);
+    const totalPrice = Math.max(0, Number(args?.total_price ?? 0) || 0);
+    const curMoney = parseCurrencyAmount(assets['货币']);
+
+    if (action === 'buy') {
+      if (!itemName) return JSON.stringify({ ok: false, error: '缺少购买物品名 item_name' });
+      if (curMoney.amount < totalPrice) {
+        logReferee(`拦截购买「${itemName}」×${qty}：需 ${totalPrice}，余额仅 ${curMoney.amount}`);
+        return JSON.stringify({
+          ok: false,
+          rejected: true,
+          reason: `余额不足：需要 ${totalPrice}${curMoney.unit}，当前仅有 ${curMoney.amount}${curMoney.unit}`,
+        });
+      }
+      assets['货币'] = formatCurrencyAmount(curMoney.amount - totalPrice, curMoney);
+      const hit = lookupEquipCatalog(itemName);
+      if (bag[itemName] && typeof bag[itemName] === 'object') {
+        bag[itemName]['数量'] = (Number(bag[itemName]['数量']) || 1) + qty;
+      } else {
+        bag[itemName] = {
+          物品大类: (hit && hit.type) || String(args?.category || '一般物品'),
+          品阶: (hit && hit.rank) || String(args?.rank || '普通'),
+          装备位: (hit && hit.slot) || '无',
+          面板效果: (hit && hit.stats) || {},
+          附加词条: {},
+          特别机制: '',
+          数量: qty,
+          其它说明: String(args?.desc || (hit && hit.desc) || '经交易购得。'),
+        };
+      }
+      refereeMutations++;
+      logReferee(`确定性结算购买：${itemName} ×${qty}，扣除 ${totalPrice}${curMoney.unit}，余 ${assets['货币']}`);
+      return JSON.stringify({
+        ok: true,
+        action: 'buy',
+        item: itemName,
+        quantity: qty,
+        paid: totalPrice,
+        remaining_currency: assets['货币'],
+        note: '裁判引擎已完成确定性扣款与入包，正文请按此事实叙事，无需在 <UpdateVariable> 重复扣款。',
+      });
+    }
+
+    if (action === 'sell') {
+      if (!itemName || !bag[itemName]) {
+        return JSON.stringify({ ok: false, rejected: true, reason: `行囊中不存在「${itemName}」，无法出售` });
+      }
+      const owned = typeof bag[itemName] === 'object' ? (Number(bag[itemName]['数量']) || 1) : 1;
+      if (owned < qty) {
+        return JSON.stringify({ ok: false, rejected: true, reason: `「${itemName}」数量不足（持有 ${owned}，尝试出售 ${qty}）` });
+      }
+      if (owned === qty) delete bag[itemName];
+      else bag[itemName]['数量'] = owned - qty;
+      assets['货币'] = formatCurrencyAmount(curMoney.amount + totalPrice, curMoney);
+      refereeMutations++;
+      logReferee(`确定性结算出售：${itemName} ×${qty}，入账 +${totalPrice}${curMoney.unit}，余 ${assets['货币']}`);
+      return JSON.stringify({
+        ok: true,
+        action: 'sell',
+        item: itemName,
+        quantity: qty,
+        earned: totalPrice,
+        remaining_currency: assets['货币'],
+        note: '裁判引擎已完成确定性销货与入账，无需在 <UpdateVariable> 重复改写。',
+      });
+    }
+
+    if (action === 'craft') {
+      const mats = Array.isArray(args?.required_materials) ? args.required_materials : [];
+      if (!itemName) return JSON.stringify({ ok: false, error: '缺少成品名 item_name' });
+      if (curMoney.amount < totalPrice) {
+        return JSON.stringify({ ok: false, rejected: true, reason: `手续/辅料费不足（需 ${totalPrice}，余 ${curMoney.amount}）` });
+      }
+      const plan = [];
+      for (const raw of mats) {
+        const req = parseItemReq(raw);
+        const key = Object.keys(bag).find((k) => k === req.name || k.includes(req.name));
+        const owned = key ? (typeof bag[key] === 'object' ? (Number(bag[key]['数量']) || 1) : 1) : 0;
+        if (!key || owned < req.need) {
+          logReferee(`拦截锻造/炼金「${itemName}」：缺材料 ${req.name}×${req.need}（持有 ${owned}）`);
+          return JSON.stringify({ ok: false, rejected: true, reason: `材料不足：需要 ${req.name}×${req.need}，当前仅有 ${owned}` });
+        }
+        plan.push({ key, need: req.need, owned });
+      }
+      for (const p of plan) {
+        if (p.owned <= p.need) delete bag[p.key];
+        else bag[p.key]['数量'] = p.owned - p.need;
+      }
+      if (totalPrice > 0) assets['货币'] = formatCurrencyAmount(curMoney.amount - totalPrice, curMoney);
+      const hit = lookupEquipCatalog(itemName);
+      if (bag[itemName] && typeof bag[itemName] === 'object') {
+        bag[itemName]['数量'] = (Number(bag[itemName]['数量']) || 1) + qty;
+      } else {
+        bag[itemName] = {
+          物品大类: (hit && hit.type) || String(args?.category || '打造品'),
+          品阶: (hit && hit.rank) || String(args?.rank || '优良'),
+          装备位: (hit && hit.slot) || '无',
+          面板效果: (hit && hit.stats) || {},
+          附加词条: {},
+          特别机制: '',
+          数量: qty,
+          其它说明: String(args?.desc || (hit && hit.desc) || '经工坊锻造/炼金制成。'),
+        };
+      }
+      refereeMutations++;
+      logReferee(`确定性结算打造：消耗 ${plan.map(x => x.key + '×' + x.need).join('、')} → 产出 ${itemName}×${qty}`);
+      return JSON.stringify({
+        ok: true,
+        action: 'craft',
+        output: itemName,
+        quantity: qty,
+        consumed_materials: plan.map((p) => `${p.key}×${p.need}`),
+        remaining_currency: assets['货币'],
+        note: '裁判引擎已确定性扣除材料并产出成品，无需在 <UpdateVariable> 重复操作。',
+      });
+    }
+
+    return JSON.stringify({ ok: false, error: '不支持的操作类型：' + action });
+  }
+
+  // =========================================================================
+  // 工具 ⑤（Agent 3 裁判核验）：产业与领地周期收益核算
+  // =========================================================================
+  async function handleSettleIndustryCheck() {
+    const sd = readStatData();
+    const ind = sd?.['产业'] || {};
+    const terr = sd?.['领地'] || {};
+    const indKeys = Object.keys(ind).filter((k) => k && k[0] !== '_' && k[0] !== '$');
+    const terrKeys = Object.keys(terr).filter((k) => k && k[0] !== '_' && k[0] !== '$');
+    logReferee(`核验产业(${indKeys.length}项)与领地(${terrKeys.length}处)`);
+    return JSON.stringify({
+      ok: true,
+      date: sd?.['世界']?.['日期'] || '',
+      industries_count: indKeys.length,
+      industries: ind,
+      territories_count: terrKeys.length,
+      territories: terr,
+    });
+  }
+
   const actions=new Map(), tools=[];
   function reg({name,description,parameters,action}){
     actions.set(name,action);
@@ -693,11 +893,54 @@ window.ST.storyTools = function (sd,history) {
       stealth: true,
     });
 
+    reg({
+      name: 'iseria_execute_trade_or_craft',
+      displayName: '伊瑟利亚·裁判级交易与锻造结算',
+      description:
+        '【严格裁判工具】当主角实际完成购买(buy)、出售(sell)或锻造/炼金(craft)时调用。工具会严格校验货币余额与行囊材料，不足直接硬拒绝，充足则直接在存档变量中确定性扣款/扣材/入包，防止算错账或凭空变出装备。',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['buy', 'sell', 'craft'], description: 'buy=购买, sell=出售, craft=锻造/炼金' },
+          item_name: { type: 'string', description: '交易或打造产出的物品名称' },
+          quantity: { type: 'number', description: '数量，默认 1' },
+          total_price: { type: 'number', description: '总价或手续费（以金盾数值计，默认 0）' },
+          required_materials: {
+            type: 'array',
+            items: { type: 'string' },
+            description: '[craft] 需消耗的原材料列表，如 ["秘银锭x2", "火晶"]',
+          },
+          rank: { type: 'string', description: '可选品阶（普通/优良/精良/史诗/传说）' },
+          desc: { type: 'string', description: '可选物品说明' },
+        },
+        required: ['action', 'item_name'],
+      },
+      action: handleExecuteTradeOrCraft,
+      shouldRegister: shouldReg,
+      stealth: true,
+    });
+
+    reg({
+      name: 'iseria_settle_industry_check',
+      displayName: '伊瑟利亚·产业与领地核算',
+      description: '当剧情涉及查询或结算主角名下产业、商铺与领地收益维护时调用，读取权威账目数据。',
+      parameters: { type: 'object', properties: {} },
+      action: handleSettleIndustryCheck,
+      shouldRegister: shouldReg,
+      stealth: true,
+    });
+
   const cache=new Map();
-  return {tools, async execute(name,args){
-    if(!actions.has(name)) return '{"error":"未知工具"}';
-    const key=name+JSON.stringify(args,Object.keys(args).sort());
-    if(!cache.has(key)) cache.set(key,actions.get(name)(args));
-    return cache.get(key);
-  }};
+  return {
+    tools,
+    getMutationCount: () => refereeMutations,
+    async execute(name,args){
+      if(!actions.has(name)) return '{"error":"未知工具"}';
+      // 写操作不缓存，保证多次交易/打造都能精确执行
+      if (name === 'iseria_execute_trade_or_craft') return actions.get(name)(args);
+      const key=name+JSON.stringify(args,Object.keys(args).sort());
+      if(!cache.has(key)) cache.set(key,actions.get(name)(args));
+      return cache.get(key);
+    }
+  };
 };

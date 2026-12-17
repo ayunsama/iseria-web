@@ -246,8 +246,18 @@
     /* 名字本身已在标题里，若标题字段被当成普通行漏出来则补一次 */
     if (pick(p, meta.titleKeys)) used[pick(p, meta.titleKeys).key] = 1;
 
+    var V = window.ISERIA_VISUALS;
+    var headArt = "";
+    if (tag === "enemy_data") {
+      var eImg = V ? V.resolveEnemyImage(title) : "";
+      if (eImg) headArt = '<img src="' + esc(eImg) + '" alt="" style="width:32px;height:32px;border-radius:6px;object-fit:cover;border:1px solid var(--line-strong);flex-shrink:0;" />';
+    } else if (/^(ally_data|npc_data)$/.test(tag)) {
+      var pImg = V ? V.resolvePersonAvatar(title, tag) : "";
+      if (pImg) headArt = '<img src="' + esc(pImg) + '" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--bronze);flex-shrink:0;" />';
+    }
+
     return '<section class="gp ' + meta.cls + '">' +
-      '<header class="gp-head">' + icon(meta.icon, "gp-ico") +
+      '<header class="gp-head">' + (headArt || icon(meta.icon, "gp-ico")) +
       '<h4 class="gp-title">' + esc(title) + "</h4>" +
       '<span class="gp-kind">' + meta.label + "</span>" +
       (badges.length ? '<div class="gp-badges">' + badges.map(function (b) {
@@ -276,13 +286,17 @@
     var tone = /失败/.test(result) ? " is-fail" : (ok ? " is-ok" : "");
     /* 掷骰文本里把「= 总值」拆出来加粗 */
     var rollHtml = esc(roll).replace(/=\s*([-\d]+)\s*$/, '=<b>$1</b>');
+    var Vchk = window.ISERIA_VISUALS;
+    var resIco = Vchk ? Vchk.resolveRollIcon(result) : "assets/codex/svg/checks/d20.svg";
     return '<section class="gp gp-check' + tone + nat + '">' +
-      '<div class="gp-check-l"><span class="gp-check-tag">检定</span>' +
+      '<div class="gp-check-l">' +
+      '<img src="assets/codex/svg/checks/d20.svg" style="width:20px;height:20px;object-fit:contain;flex-shrink:0;" alt="" />' +
+      '<span class="gp-check-tag">检定</span>' +
       (item ? '<b class="gp-check-item">' + esc(item) + "</b>" : "") +
       "<span class=\"gp-check-who\">" + esc([who, dc ? "DC " + dc : ""].filter(Boolean).join(" · ")) + "</span></div>" +
       '<div class="gp-check-r">' +
       (roll ? '<span class="gp-check-roll">' + rollHtml + "</span>" : "") +
-      (result ? '<span class="gp-check-res">' + esc(result) + "</span>" : "") +
+      (result ? '<span class="gp-check-res" style="display:inline-flex;align-items:center;gap:4px;"><img src="' + esc(resIco) + '" style="width:15px;height:15px;" alt="" />' + esc(result) + "</span>" : "") +
       "</div>" +
       (effect ? '<p class="gp-check-note">' + esc(effect) + "</p>" : "") +
       "</section>";

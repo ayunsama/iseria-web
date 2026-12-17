@@ -16,18 +16,28 @@
 
   var el = {
     toolbar: null, thinking: null, maintext: null, panels: null, options: null, sum: null,
-    input: null, hint: null, wrap: null, openings: null
+    input: null, hint: null, wrap: null, openings: null, historyStream: null, streamScroll: null
   };
   var lastVarsKey = "";
   var lastCombatMsgId = ""; // 已处理过 <战斗结算> 的消息 id（防止重复切入）
   var lastUltMsgId = "";    // 已处理过 <奥义演出> 的消息 id（防止重复播放）
   var lastPanelKey = "";    // 面板区的渲染指纹（避免每帧重建 DOM）
+  var lastHistKey = "";     // 正文流前情回顾指纹
+  var activeBattle = null;  // { key: string, handle: { unmount, updateContext }, hostEl: HTMLElement }
   var orderIndex = {};      // identifier → prompt_order 项（预设弹层内按 identifier 联动）
+
+  function unmountActiveBattle() {
+    if (activeBattle && activeBattle.handle) {
+      try { activeBattle.handle.unmount(); } catch (e) {}
+    }
+    activeBattle = null;
+  }
 
   /* ---------------- 骨架 ---------------- */
   function renderSkeleton() {
     var host = document.getElementById("tavern-game");
     if (!host) return;
+    unmountActiveBattle();
     host.innerHTML =
       '<div class="tv-toolbar" id="tv-toolbar">' +
         '<button class="tv-btn" id="tv-history" type="button">' + icon("i-scroll") + '<span>历史</span><span class="tv-badge" id="tv-badge-msgs">0</span></button>' +
@@ -38,22 +48,27 @@
         '<button class="tv-btn" id="tv-ledger" type="button">' + icon("i-scroll") + '<span>账本</span></button>' +
         '<button class="tv-btn" id="tv-narrator" type="button">' + icon("i-eye") + '<span id="tv-narrator-name">叙述者</span></button>' +
         '<button class="tv-btn" id="tv-variables" type="button">' + icon("i-grid") + '<span>变量</span><span class="tv-badge" id="tv-badge-vars">0</span></button>' +
-        '<button class="tv-btn" id="tv-combat" type="button">' + icon("i-sword") + '<span>战斗</span></button>' +
+        '<button class="tv-btn" id="tv-combat" type="button" title="在正文流原地启动 1:1 移植的原版战斗轮">' + icon("i-sword") + '<span>战斗轮演武</span></button>' +
         '<span class="tv-spacer"></span>' +
         '<span class="tv-conn" id="tv-conn"></span>' +
         '<button class="tv-btn" id="tv-regen" type="button">' + icon("i-spark") + '<span>重 roll</span></button>' +
         '<button class="tv-btn tv-btn-stop" id="tv-stop" type="button" hidden>' + icon("i-close") + '<span>停止</span></button>' +
       '</div>' +
       '<div class="tv-pane">' +
-        '<details class="tv-think" id="tv-think" hidden><summary>' + icon("i-eye") + '思考过程<span class="tv-think-peek" id="tv-think-peek"></span></summary><div class="tv-think-body" id="tv-think-body"></div></details>' +
-        '<div class="tv-openings" id="tv-openings" hidden></div>' +
-        '<article class="tv-maintext" id="tv-maintext"></article>' +
-        '<div class="tv-panels" id="tv-panels"></div>' +
-        '<p class="tv-sum" id="tv-sum" hidden></p>' +
-        '<div class="tv-options" id="tv-options"></div>' +
-        '<div class="tv-inputbar">' +
-          '<input class="tv-input" id="tv-input" type="text" placeholder="自由输入你的行动…（回车发送）" autocomplete="off" />' +
-          '<button class="tv-send" id="tv-send" type="button">' + icon("i-chev-r") + '<span>发送</span></button>' +
+        '<div class="tv-stream-scroll" id="tv-stream-scroll">' +
+          '<div class="tv-history-stream" id="tv-history-stream"></div>' +
+          '<details class="tv-think" id="tv-think" hidden><summary>' + icon("i-eye") + '思考过程<span class="tv-think-peek" id="tv-think-peek"></span></summary><div class="tv-think-body" id="tv-think-body"></div></details>' +
+          '<div class="tv-openings" id="tv-openings" hidden></div>' +
+          '<article class="tv-maintext" id="tv-maintext"></article>' +
+          '<div class="tv-panels" id="tv-panels"></div>' +
+          '<p class="tv-sum" id="tv-sum" hidden></p>' +
+        '</div>' +
+        '<div class="tv-bottom-dock">' +
+          '<div class="tv-options" id="tv-options"></div>' +
+          '<div class="tv-inputbar">' +
+            '<input class="tv-input" id="tv-input" type="text" placeholder="自由输入你的行动…（回车发送）" autocomplete="off" />' +
+            '<button class="tv-send" id="tv-send" type="button">' + icon("i-chev-r") + '<span>发送</span></button>' +
+          '</div>' +
         '</div>' +
       '</div>';
 
@@ -64,6 +79,8 @@
     el.options = document.getElementById("tv-options");
     el.sum = document.getElementById("tv-sum");
     el.input = document.getElementById("tv-input");
+    el.historyStream = document.getElementById("tv-history-stream");
+    el.streamScroll = document.getElementById("tv-stream-scroll");
 
     document.getElementById("tv-history").addEventListener("click", openHistory);
     document.getElementById("tv-opening").addEventListener("click", openOpeningPicker);
@@ -74,7 +91,16 @@
     document.getElementById("tv-narrator").addEventListener("click", openNarrator);
     document.getElementById("tv-variables").addEventListener("click", openVariables);
     document.getElementById("tv-combat").addEventListener("click", function () {
-      if (UI.switchView) UI.switchView("combat");
+      if (activeBattle && activeBattle.hostEl) {
+        activeBattle.hostEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        UI.toast({ type: "info", title: "原版战斗轮", msg: "已在右侧正文流原地展开战斗轮。" });
+        return;
+      }
+      if (store.appendBattleFloor && typeof window.ISERIA_DEMO_BATTLE_MSG === "function") {
+        store.appendBattleFloor(window.ISERIA_DEMO_BATTLE_MSG()).then(function () {
+          UI.toast({ type: "success", title: "战斗轮已触发", msg: "已在右侧正文流原位挂载 1:1 移植的原卡战斗轮！" });
+        });
+      }
     });
     document.getElementById("tv-regen").addEventListener("click", function () {
       if (window.MP && window.MP.isInRoom()) return store.showToast("联机中不能单独重生成回合","warn");
@@ -246,8 +272,73 @@
     }
     if (el.maintext) el.maintext.hidden = needOpening;
     paintNarratorName();
-    // 正文（开场白消息带预渲染 html 分支）
-    if (el.maintext && !needOpening) {
+
+    // 正文流前情回顾（展示当前最新助手楼层之前的最近 3 条衔接消息）
+    if (el.historyStream) {
+      var msgs = (chat && chat.messages) || [];
+      var lastIdx = last ? msgs.indexOf(last) : -1;
+      var recentPrev = (!needOpening && lastIdx > 0) ? msgs.slice(Math.max(0, lastIdx - 3), lastIdx) : [];
+      var histKey = (chat ? chat.id : "") + "|" + recentPrev.map(function (m) { return m.id; }).join(",");
+      if (histKey !== lastHistKey) {
+        lastHistKey = histKey;
+        el.historyStream.innerHTML = recentPrev.map(function (m, idx) {
+          var isU = m.role === "user";
+          var txt = (m.parsed && m.parsed.maintext) || m.content || "";
+          var isB = !isU && window.ISERIA_BATTLE && window.ISERIA_BATTLE.isBattleMessage(m.content || "");
+          var snippet = isB
+            ? "⚔️ [原版战斗轮记录]（已结算或交锋完毕，可点上方「历史」回看完整原稿）"
+            : String(ST.stripThoughts ? ST.stripThoughts(txt) : txt).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+          return '<div class="tv-hist-msg ' + (isU ? "is-user" : (isB ? "is-battle-note" : "")) + '">' +
+            '<div class="tv-hist-head"><span>' + (isU ? "旅人行动" : (isB ? "战斗轮楼层" : "前情回响")) + '</span><span>第 ' + (Math.max(0, lastIdx - recentPrev.length) + idx + 1) + ' 楼</span></div>' +
+            '<div>' + esc(snippet) + (txt.length > 180 && !isB ? "…" : "") + '</div></div>';
+        }).join("");
+      }
+    }
+
+    // 检测当前楼层是否为原卡「战斗轮」楼层：1:1 原位挂载 Vue3 战斗轮组件
+    var rawFullContent = streaming
+      ? String(s.streamState.raw || s.streamState.maintext || "")
+      : String((last && last.content) || display.maintext || "");
+    var isInlineBattle = !needOpening && !!window.ISERIA_BATTLE && window.ISERIA_BATTLE.isBattleMessage(rawFullContent);
+
+    if (el.maintext && !needOpening && isInlineBattle) {
+      el.maintext.classList.add("has-inline-battle");
+      var msgIdx = (chat && last) ? Math.max(0, chat.messages.indexOf(last)) : 0;
+      var bKey = (chat ? chat.id : "") + "|" + (last ? last.id : "streaming");
+      var markerPos = rawFullContent.search(/⚔️战斗轮|【战斗开始】/);
+      var preludeRaw = markerPos > 0 ? rawFullContent.slice(0, markerPos).trim() : "";
+      var preludeClean = preludeRaw ? (ST.stripThoughts ? ST.stripThoughts(preludeRaw) : preludeRaw) : "";
+
+      if (activeBattle && activeBattle.key === bKey) {
+        activeBattle.handle.updateContext({
+          message_id: msgIdx,
+          message: rawFullContent,
+          during_streaming: streaming
+        });
+      } else {
+        unmountActiveBattle();
+        el.maintext.innerHTML = "";
+        if (preludeClean) {
+          var preDiv = document.createElement("div");
+          preDiv.className = "tv-battle-prelude";
+          preDiv.innerHTML = (window.APP && window.APP.renderOpeningHTML)
+            ? window.APP.renderOpeningHTML(preludeClean, (s.settings && s.settings.userName) || "旅人")
+            : esc(preludeClean).replace(/\n/g, "<br>");
+          el.maintext.appendChild(preDiv);
+        }
+        var bHost = document.createElement("div");
+        bHost.className = "tv-battle-host";
+        el.maintext.appendChild(bHost);
+        var handle = window.ISERIA_BATTLE.mount(bHost, {
+          message_id: msgIdx,
+          message: rawFullContent,
+          during_streaming: streaming
+        });
+        activeBattle = { key: bKey, handle: handle, hostEl: bHost };
+      }
+    } else if (el.maintext && !needOpening) {
+      if (activeBattle) unmountActiveBattle();
+      el.maintext.classList.remove("has-inline-battle");
       /* 阶段性思维链 / 作者注（<!-- … --> 等）在渲染前再兜底剥一次，绝不显示给玩家 */
       /* 行内骰子宏：优先用落库时已掷定的文本（maintextRolled），流式期间仍显示宏原文 */
       var rawText = display.maintextRolled || display.maintext || "";
@@ -343,14 +434,12 @@
       }
     }
 
-    // 战场来自已保存的回复。重生成、回退、分支和切换会话都使用同一条重建路径。
+    // 战斗轮已在右翼正文流原位挂载，不再强制跳页到废弃的整页 #view-combat
     var battleKey = chat ? chat.id + "|" + (last ? last.id : "") : "";
     if (battleKey !== lastCombatMsgId) {
       lastCombatMsgId = battleKey;
       var frames = ST.combatFrames(chat ? chat.messages : []);
-      UI.restoreCombat(frames);
-      if (frames.length) UI.switchView("combat");
-      else if (UI.S.view === "combat") UI.switchView("tavern");
+      if (UI.restoreCombat) UI.restoreCombat(frames);
     }
 
     // <奥义演出> → 全屏奥义演出（按消息 id 去重）
