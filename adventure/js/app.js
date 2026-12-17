@@ -37,7 +37,7 @@
 
   /* ---------------- 状态 ---------------- */
   var S = {
-    view: "tavern",
+    view: "codex",
     /* 舆图：world = 世界舆图；mapRegion = 当前钻取的势力 id */
     mapRegion: "",
     mapSel: "蔷薇镇",
@@ -57,7 +57,7 @@
     ifLine: false,
     dlc: { sheep: false, yan: false, ifend: false },
     mainlineOn: false,
-    theme: "dark",
+    theme: "parchment",
     /* 创建器状态：严格照搬世界书 [316] initvar —— 一律默认空白，不代玩家做任何设定。
        种族保留源码默认值「人类」（initvar 即 "人类"），其余全部留空。 */
     hall: {
@@ -246,33 +246,116 @@
     }
   }
 
-  /* ---------------- 视图切换 ---------------- */
+  /* ---------------- 视图切换（方案 C 双翼分屏：右翼正文流永久常驻，左翼专注切换查阅/养成视图） ---------------- */
   function switchView(name) {
+    if (name === "tavern") {
+      document.body.classList.remove("mob-show-left");
+      var mobBtn = $("#nav-tavern");
+      if (mobBtn) {
+        $$(".rail-btn[data-view]").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-view") === S.view); });
+      }
+      var storyPane = $("#right-story-pane");
+      if (storyPane && storyPane.scrollIntoView) {
+        try { storyPane.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      }
+      return;
+    }
     S.view = name;
-    $$(".view").forEach(function (v) { v.classList.toggle("is-active", v.getAttribute("data-view") === name); });
+    document.body.classList.add("mob-show-left");
+    $$("#stage > .view").forEach(function (v) { v.classList.toggle("is-active", v.getAttribute("data-view") === name); });
     $$(".rail-btn[data-view]").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-view") === name); });
     $$(".mob-drawer-item[data-mob-view]").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-mob-view") === name); });
     var moreBtn = $("#nav-more");
     if (moreBtn) moreBtn.classList.toggle("is-active", !!MOB_DRAWER_VIEWS[name]);
     toggleMobDrawer(false);
-    /* 同步归零视图与外层主舞台滚动条，避免切页后页面停在半腰 */
     var view = $("#view-" + name);
     if (view) view.scrollTop = 0;
     var stage = $("#stage");
     if (stage) stage.scrollTop = 0;
-    if (typeof window !== "undefined" && window.scrollTo) {
-      try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
-    }
     if (name === "map") renderMap();
-    /* 主线每次进入都重渲染：章节解锁 / 任务列表随变量实时变化 */
     if (name === "mainline") renderMainline();
     if (name === "party") renderParty();
-    /* 舆图页独占宽度：隐藏常驻右栏，让底图铺开 */
+    if (name === "family") renderFamily();
     document.body.classList.toggle("is-map-page", name === "map");
     syncSidePanelCollapse();
-    /* 设置页每次进入都重渲染：接口凭证（服务地址 / 密钥 / 模型）存在 IndexedDB 里，
-       首次渲染可能早于 store 就绪，不重渲染会显示成空值。 */
     if (name === "settings") renderSettings();
+  }
+
+  /* ---------------- 家族、产业与领地（原卡状态栏独立移植视图） ---------------- */
+  function renderFamily() {
+    var host = $("#family-body");
+    if (!host) return;
+    var chat = window.ST && window.ST.store && window.ST.store.activeChat();
+    var vars = (chat && chat.variables) || {};
+    var fam = vars.家族 || {};
+    var membersObj = (fam.成员 && typeof fam.成员 === "object") ? fam.成员 : {};
+    var memberNames = Object.keys(membersObj).filter(function (k) { return k && k.charAt(0) !== "_" && k.charAt(0) !== "$"; });
+    var industries = (vars.产业 && typeof vars.产业 === "object") ? vars.产业 : {};
+    var indNames = Object.keys(industries).filter(function (k) { return k && k.charAt(0) !== "_" && k.charAt(0) !== "$"; });
+    var territory = (vars.领地 && typeof vars.领地 === "object") ? vars.领地 : {};
+    var trtKeys = Object.keys(territory).filter(function (k) { return k && k.charAt(0) !== "_" && k.charAt(0) !== "$"; });
+    var famMoney = fam.公账 || fam.家族资产 || "—";
+
+    var html = '<div class="fam-summary-bar">' +
+      '<div class="fam-kpi"><label>家族名号</label><strong>' + esc(fam.名称 || fam.家族名 || "尚未立族") + '</strong></div>' +
+      '<div class="fam-kpi"><label>家族成员</label><strong>' + memberNames.length + ' 人</strong></div>' +
+      '<div class="fam-kpi"><label>家族公账</label><strong>' + esc(typeof famMoney === "object" ? JSON.stringify(famMoney) : String(famMoney)) + '</strong></div>' +
+      '<div class="fam-kpi"><label>产业 / 领地</label><strong>' + indNames.length + ' 产 · ' + trtKeys.length + ' 域</strong></div>' +
+      '</div>';
+
+    /* 家族谱系成员 */
+    html += '<div class="panel"><div class="panel-head"><h2 class="panel-title">' + icon("i-crown") + '家族谱系与子辈培养</h2></div>';
+    if (!memberNames.length) {
+      html += '<div class="fam-empty">尚未登记家族成员。在右侧正文流中结亲、寻亲或立族后，成员谱系与子辈培养计划会自动同步至此。</div>';
+    } else {
+      html += '<div class="fam-grid">' + memberNames.map(function (nm) {
+        var m = membersObj[nm] || {};
+        var plan = m.培养计划 && typeof m.培养计划 === "object" ? m.培养计划 : null;
+        var prog = plan ? (Number(plan.成长进度) || 0) : null;
+        var grade = (m.资质 && (m.资质.等级 || m.资质)) || "";
+        return '<div class="fam-card">' +
+          '<div class="fam-card-head"><strong>' + esc(nm) + '</strong><span class="fam-tag">' + esc([m.称谓 || "成员", m.世代 || ""].filter(Boolean).join(" · ")) + '</span></div>' +
+          '<div class="fam-meta">' + esc([m.种族, m.性别, m.存亡 || "在世", m.等阶, grade ? ("资质：" + grade) : ""].filter(Boolean).join(" · ")) + '</div>' +
+          (m.身份 || m.所在地 ? '<div class="fam-meta">身份：' + esc(m.身份 || "—") + ' · 所在：' + esc(m.所在地 || "—") + '</div>' : '') +
+          (m.好感度 != null ? '<div class="fam-meta">羁绊好感：<b>' + esc(String(m.好感度)) + '</b></div>' : '') +
+          (plan ? '<div class="fam-meta" style="color:var(--wax);">培养方向：' + esc(plan.方向 || plan.期望职业 || "自由成长") + '（进度 ' + prog + '/100）</div>' : '') +
+          (m.描述 ? '<div class="fam-meta">' + esc(String(m.描述)) + '</div>' : '') +
+          '</div>';
+      }).join("") + '</div>';
+    }
+    html += '</div>';
+
+    /* 产业经营 */
+    html += '<div class="panel"><div class="panel-head"><h2 class="panel-title">' + icon("i-coin") + '名下产业与收益</h2></div>';
+    if (!indNames.length) {
+      html += '<div class="fam-empty">尚未购置或建立产业（酒馆、商行、工坊、庄园等）。</div>';
+    } else {
+      html += '<div class="fam-grid">' + indNames.map(function (nm) {
+        var ind = industries[nm] || {};
+        return '<div class="fam-card">' +
+          '<div class="fam-card-head"><strong>' + esc(nm) + '</strong><span class="fam-tag">' + esc(ind.类型 || ind.状态 || "经营中") + '</span></div>' +
+          '<div class="fam-meta">所在：' + esc(ind.所在地 || "—") + ' · 周期收益：<b>' + esc(String(ind.每期收益 || ind.收益 || "—")) + '</b></div>' +
+          (ind.上次结算 ? '<div class="fam-meta">上次结算：' + esc(String(ind.上次结算)) + '</div>' : '') +
+          (ind.描述 ? '<div class="fam-meta">' + esc(String(ind.描述)) + '</div>' : '') +
+          '</div>';
+      }).join("") + '</div>';
+    }
+    html += '</div>';
+
+    /* 领地建设 */
+    html += '<div class="panel"><div class="panel-head"><h2 class="panel-title">' + icon("i-map") + '领地与封邑建设</h2></div>';
+    if (!trtKeys.length) {
+      html += '<div class="fam-empty">尚未受封或开辟领地。获封男爵领、边疆要塞或开拓据点后，人口、建筑、科技与驻军将在此呈现。</div>';
+    } else {
+      html += '<div class="fam-grid">' + trtKeys.map(function (k) {
+        var val = territory[k];
+        var txt = (val && typeof val === "object") ? JSON.stringify(val) : String(val);
+        return '<div class="fam-card"><div class="fam-card-head"><strong>' + esc(k) + '</strong></div><div class="fam-meta">' + esc(txt) + '</div></div>';
+      }).join("") + '</div>';
+    }
+    html += '</div>';
+
+    host.innerHTML = html;
   }
 
   /* ---------------- 紧张度 ---------------- */
@@ -285,11 +368,15 @@
   }
   function setTension(v) {
     S.tension = clamp(Math.round(v), 0, 100);
-    $("#tension-fill").style.width = S.tension + "%";
-    $("#tension-marker").style.left = S.tension + "%";
-    $("#tension-value").textContent = S.tension;
-    $("#tension-tier").textContent = tensionTier(S.tension);
-    $("#tension-scale").setAttribute("aria-label", "紧张度 " + S.tension + " / 100");
+    var tier = tensionTier(S.tension);
+    var fill = $("#tension-fill"); if (fill) fill.style.width = S.tension + "%";
+    var marker = $("#tension-marker"); if (marker) marker.style.left = S.tension + "%";
+    var valEl = $("#tension-value"); if (valEl) valEl.textContent = S.tension;
+    var tierEl = $("#tension-tier"); if (tierEl) tierEl.textContent = tier;
+    var scale = $("#tension-scale"); if (scale) scale.setAttribute("aria-label", "紧张度 " + S.tension + " / 100");
+    /* 同步顶栏只读气象徽标 */
+    var topTier = $("#topbar-tension-tier"); if (topTier) topTier.textContent = tier;
+    var topVal = $("#topbar-tension-val"); if (topVal) topVal.textContent = S.tension;
   }
   function changeTension(dir) {
     var table = [[4, "小"], [8, "中"], [14, "大"], [20, "极大"]];
@@ -4845,6 +4932,7 @@
     renderInventory();
     renderHeroes();
     if (S.view==="party") renderParty();
+    if (S.view==="family") renderFamily();
     if (S.view==="mainline") renderMainline();
     /* 信仰页由变量驱动（信仰 / 信仰之池 / 神术栏），每回合落库后跟着刷新 */
     if (typeof renderDivine === "function") renderDivine();
@@ -5359,13 +5447,16 @@
     try {
       var bootId=localStorage.getItem("iseria.activeChat.v1");
       var prefs=JSON.parse(localStorage.getItem(SAVE_KEY+":"+bootId)||localStorage.getItem(SAVE_KEY)||"null");
-      if (prefs && prefs.flags) { S.theme=prefs.flags.theme || S.theme; resumed=!!prefs.flags.started; }
+      if (prefs && prefs.flags) { resumed=!!prefs.flags.started; }
     }catch(_){}
-    document.body.classList.toggle("theme-parchment", S.theme === "parchment");
+    S.theme = "parchment";
+    document.body.classList.add("theme-parchment");
     setTension(S.tension);
     renderCharacter();
     renderInventory();
     renderSkills();
+    renderParty();
+    renderFamily();
     renderHeroes();
     renderDivine();
     renderMap();
@@ -5376,7 +5467,7 @@
     renderNotifCenter();
     renderHud();
     bind();
-    switchView(S.view && $("#view-" + S.view) ? S.view : "tavern");
+    switchView(S.view && S.view !== "tavern" && $("#view-" + S.view) ? S.view : "codex");
     attachAutoSave();
     /* 恢复了本机存档就别再弹「欢迎」——直接告诉玩家「接着上次」 */
     if (resumed && S.started) {

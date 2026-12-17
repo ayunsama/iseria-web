@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>伊瑟利亚大陆 Web UI 推倒重构审查门户（3 套方案实机对比）</title>
+  <style>
+    :root {
+      --bar-bg: #0c0d10;
+      --surface: #16181f;
+      --border: rgba(255, 255, 255, 0.1);
+      --gold: #e4c27a;
+      --ink: #f0ece3;
+      --mute: #9298a5;
+      --sans: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #07080a;
+      color: var(--ink);
+      font-family: var(--sans);
+      overflow: hidden;
+    }
+
+    .portal-bar {
+      height: 54px;
+      padding: 0 18px;
+      background: var(--bar-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .p-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .p-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(228, 194, 122, 0.15);
+      border: 1px solid rgba(228, 194, 122, 0.4);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .p-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+
+    .plan-switch {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .plan-btn {
+      border: none;
+      background: transparent;
+      color: var(--mute);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.16s;
+      white-space: nowrap;
+    }
+    .plan-btn:hover { color: var(--ink); }
+    .plan-btn.active {
+      background: var(--gold);
+      color: #13110e;
+      font-weight: 700;
+    }
+
+    .p-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vp-group {
+      display: inline-flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .vp-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--mute);
+      padding: 6px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .vp-btn.active { background: rgba(255, 255, 255, 0.12); color: var(--ink); font-weight: 600; }
+
+    .util-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .util-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* 主预览视口 */
+    .stage-canvas {
+      height: calc(100vh - 54px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(228, 194, 122, 0.06), transparent 60%),
+        #07080a;
+      overflow: auto;
+      padding: 0;
+    }
+    .stage-canvas.framed { padding: 18px; }
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #0b0a10;
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+    .stage-canvas.framed .preview-frame {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      height: calc(100vh - 90px);
+    }
+
+    /* 推倒重构删减对照抽屉 */
+    .diff-mask {
+      position: fixed;
+      inset: 54px 0 0 0;
+      background: rgba(5, 6, 9, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 80;
+    }
+    .diff-mask.open { display: flex; }
+    .diff-panel {
+      width: min(560px, 100vw);
+      height: 100%;
+      background: #12141a;
+      border-left: 1px solid rgba(228, 194, 122, 0.28);
+      padding: 22px 24px;
+      overflow-y: auto;
+    }
+    .diff-panel h2 { font-size: 18px; color: var(--gold); margin-bottom: 6px; }
+    .diff-panel p.lead { font-size: 13px; color: var(--mute); margin-bottom: 18px; }
+    .diff-card {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .diff-card strong { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 6px; }
+    .diff-old { font-size: 12px; color: #f09aa3; margin-bottom: 4px; }
+    .diff-new { font-size: 12px; color: #8de0b5; }
+  </style>
+</head>
+<body>
+
+  <header class="portal-bar">
+    <div class="p-left">
+      <span class="p-badge">推倒重构审查</span>
+      <span class="p-title">伊瑟利亚 Web UI 选型对比</span>
+    </div>
+
+    <div class="plan-switch" role="tablist">
+      <button class="plan-btn active" data-plan="plan-c-parchment.html">★ 定型稿 · C 羊皮纸×卡牌对抗</button>
+      <button class="plan-btn" data-plan="plan-a.html">方案 A · 星辉魔典</button>
+      <button class="plan-btn" data-plan="plan-b.html">方案 B · 羊皮对开书</button>
+      <button class="plan-btn" data-plan="plan-c.html">方案 C · 暗岩原版</button>
+    </div>
+
+    <div class="p-right">
+      <div class="vp-group">
+        <button class="vp-btn active" data-vp="100%">桌面</button>
+        <button class="vp-btn" data-vp="1024px">平板</button>
+        <button class="vp-btn" data-vp="390px">手机</button>
+      </div>
+      <button class="util-btn" id="btn-diff">删减与重构清单</button>
+      <a class="util-btn" id="btn-popout" href="./plan-c-parchment.html" target="_blank">单独打开 ↗</a>
+    </div>
+  </header>
+
+  <main class="stage-canvas" id="stage-canvas">
+    <iframe class="preview-frame" id="preview-frame" src="./plan-c-parchment.html" title="UI 重构方案预览"></iframe>
+  </main>
+
+  <div class="diff-mask" id="diff-mask">
+    <aside class="diff-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2>为什么彻底推倒，而不是继续修补？</h2>
+        <button class="util-btn" id="btn-diff-close">关闭</button>
+      </div>
+      <p class="lead">三套审查页均已完整砍掉旧原型中的“假玩具”与后台表单壳，并全部接入真实 17 位英灵立绘（含梅贝尔/爱丽丝/伪英灵）、4 张觉醒图、魔王三阶段与 K2 写实羊皮纸地图。</p>
+
+      <div class="diff-card">
+        <strong>1. 彻底废除右侧常驻假 HUD 栏（假 D20 + 手动世界紧张度）</strong>
+        <div class="diff-old">旧版：右侧常驻无意义的 D20 投掷按钮、允许玩家手动点「加剧/缓和」的 GM 调试器、以及未命名旅人空状态条，白白吃掉 1/4 屏宽。</div>
+        <div class="diff-new">重构：检定骰只在点击带 DC 标记的剧情选项时触发沉浸式演出并写入结果；世界紧张度降为顶栏轻量只读气象徽标，点击可查纪事。</div>
+      </div>
+
+      <div class="diff-card">
+        <strong>2. 彻底重做「叙事偏好（预设策展）」与「叙述者」</strong>
+        <div class="diff-old">旧版：几十个 select、重置按钮、emoji、checkbox 和斜体字数挤成一团 inline 乱麻，叙述者也藏在枯燥后台弹窗里。</div>
+        <div class="diff-new">重构：改为分区叙事工坊 + 顶部实时 Token/字数预算进度条 + 整齐双列开关卡片 + 带声线样本与「元叙事独立问答」的叙述者档案。</div>
+      </div>
+
+      <div class="diff-card">
+        <strong>3. 彻底重做「史诗遭遇战舞台」</strong>
+        <div class="diff-old">旧版：顶部莫名其妙一条空横框，左小右空，魔王孤立居中，毫无 RPG 战场沉浸感。</div>
+        <div class="diff-new">重构：全幅深景魔潮战场 + 带三阶段切点的分段 BOSS 血槽（可点击切换阶段 1/2/3 立绘与台词）+ 紧凑先攻轴 + 底部可点击实机演武的战技卡组。</div>
+      </div>
+
+      <div class="diff-card">
+        <strong>4. 三套空间范式的根本区别（供你拍板或混搭）</strong>
+        <div class="diff-new">• 方案 A《星辉魔典》：极简顶栏 + 780px 居中电影阅读剧场，适合最专注单栏长文阅读与暗黑西幻气质。</div>
+        <div class="diff-new" style="margin-top:4px;">• 方案 B《羊皮手卷》：实体双页对开手抄典籍 + 火漆印章，与 K2 羊皮纸地图美术风格浑然一体。</div>
+        <div class="diff-new" style="margin-top:4px;">• 方案 C《极乐叙事》：左 58% 动态视觉舞台 + 右 42% 永不断档叙事文字流，查地图/翻英灵/打 BOSS 战均不打断正文阅读。</div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const frame = document.getElementById("preview-frame");
+    const canvas = document.getElementById("stage-canvas");
+    const popout = document.getElementById("btn-popout");
+
+    document.querySelectorAll(".plan-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".plan-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const src = `./${btn.dataset.plan}`;
+        frame.src = src;
+        popout.href = src;
+      });
+    });
+
+    document.querySelectorAll(".vp-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".vp-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const w = btn.dataset.vp;
+        if (w === "100%") {
+          canvas.classList.remove("framed");
+          frame.style.width = "100%";
+        } else {
+          canvas.classList.add("framed");
+          frame.style.width = w;
+        }
+      });
+    });
+
+    const mask = document.getElementById("diff-mask");
+    document.getElementById("btn-diff").addEventListener("click", () => mask.classList.toggle("open"));
+    document.getElementById("btn-diff-close").addEventListener("click", () => mask.classList.remove("open"));
+    mask.addEventListener("click", e => { if (e.target === mask) mask.classList.remove("open"); });
+  </script>
+</body>
+</html>

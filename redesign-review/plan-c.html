@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方案 C · 极乐叙事 · 左舞台右文本流分屏版 — 伊瑟利亚大陆 UI 重构审查</title>
+  <style>
+    :root {
+      --bg-left: #0f1114;
+      --bg-right: #16181d;
+      --bg-surface: #1c1f26;
+      --bg-surface-2: #232730;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(224, 159, 62, 0.36);
+      --amber: #e09f3e;
+      --amber-soft: rgba(224, 159, 62, 0.14);
+      --crimson: #d1495b;
+      --sage: #52b788;
+      --sky: #6ea8fe;
+      --ink: #eeebe4;
+      --ink-soft: #a9aeb8;
+      --ink-mute: #6d7380;
+      --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "Georgia", serif;
+      --sans: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-left);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      overflow: hidden;
+    }
+
+    /* ===== 核心分屏骨架：左 58% 动态视觉舞台 | 右 42% 永不断档叙事流 ===== */
+    .split-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(380px, 1fr);
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ----- 左翼：动态视觉舞台 ----- */
+    .left-stage {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-left);
+      border-right: 1px solid var(--line);
+      min-width: 0;
+      height: 100vh;
+    }
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(15, 17, 20, 0.94);
+      flex-shrink: 0;
+    }
+    .ed-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .ed-brand strong {
+      font-family: var(--serif);
+      font-size: 16px;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+    }
+    .ed-brand span {
+      font-size: 11px;
+      color: var(--amber);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .stage-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .st-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s;
+    }
+    .st-tab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
+    .st-tab.active {
+      color: #111317;
+      background: var(--amber);
+      font-weight: 700;
+    }
+    .tension-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(209, 73, 91, 0.14);
+      border: 1px solid rgba(209, 73, 91, 0.35);
+      color: #f4a4af;
+      white-space: nowrap;
+    }
+
+    .stage-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px 28px;
+    }
+    .lview { display: none; animation: fadeIn 0.22s ease; }
+    .lview.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 左翼视图 1：场景画幅 + 在场人物 + 纪事 */
+    .cinema-plate {
+      position: relative;
+      height: 360px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .cinema-plate img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.06) brightness(0.84); }
+    .cinema-caption {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15,17,20,0.12), rgba(15,17,20,0.45) 55%, rgba(15,17,20,0.96) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px 24px;
+    }
+    .cinema-kicker { font-size: 11px; letter-spacing: 0.18em; color: var(--amber); margin-bottom: 4px; }
+    .cinema-title { font-family: var(--serif); font-size: 28px; font-weight: 700; line-height: 1.25; }
+    .cinema-desc { font-size: 13px; color: var(--ink-soft); margin-top: 5px; }
+
+    .ed-section-label {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--ink-mute);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ed-section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    .cast-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .cast-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+    }
+    .cast-card img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
+    .cast-card strong { display: block; font-size: 13.5px; }
+    .cast-card span { font-size: 11.5px; color: var(--ink-mute); }
+
+    .chron-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chron-card {
+      padding: 11px 13px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+    .chron-card strong { display: block; font-size: 11px; color: var(--amber); margin-bottom: 4px; }
+
+    /* 左翼视图 2：旅人档案 */
+    .ed-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .hero-header-row { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+    .hero-header-row img.av { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line-strong); }
+    .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .res-box { padding: 10px 12px; border-radius: 8px; background: var(--bg-surface-2); border: 1px solid var(--line); }
+    .res-box label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 6px; }
+    .res-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .res-fill { height: 100%; border-radius: 999px; }
+    .stat-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .stat-cell { padding: 10px 6px; text-align: center; border-radius: 8px; background: var(--bg-surface-2); border: 1px solid var(--line); }
+    .stat-cell span { font-size: 11px; color: var(--ink-mute); display: block; }
+    .stat-cell strong { font-family: var(--serif); font-size: 20px; color: var(--amber); }
+    .stat-cell em { display: block; font-style: normal; font-size: 11px; color: var(--sage); }
+
+    /* 左翼视图 3：英灵与舆图 */
+    .seg-bar { display: inline-flex; gap: 4px; padding: 3px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--line); margin-bottom: 14px; }
+    .seg-btn { border: none; background: transparent; color: var(--ink-soft); padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
+    .seg-btn.active { background: var(--bg-surface-2); color: var(--amber); font-weight: 600; }
+
+    .ed-heroes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
+    .ed-hero-tile {
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: border-color 0.16s;
+    }
+    .ed-hero-tile.active, .ed-hero-tile:hover { border-color: var(--amber); }
+    .ed-hero-tile img { width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: top; display: block; }
+    .ed-hero-tile .t-cap { padding: 7px 9px; }
+    .ed-hero-tile strong { display: block; font-size: 13px; color: var(--ink); }
+    .ed-hero-tile span { font-size: 11px; color: var(--ink-mute); }
+
+    .ed-map-img { width: 100%; height: 420px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line-strong); display: block; margin-bottom: 10px; }
+
+    /* 左翼视图 4：叙事工坊 */
+    .ed-switch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ed-switch {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .ed-switch.on { border-color: var(--line-strong); background: rgba(224, 159, 62, 0.07); }
+    .ed-dot-toggle {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      position: relative;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .ed-dot-toggle::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      background: #fff;
+      transition: transform 0.18s;
+    }
+    .ed-switch.on .ed-dot-toggle { background: var(--amber); }
+    .ed-switch.on .ed-dot-toggle::after { transform: translateX(16px); background: #111; }
+
+    /* 左翼视图 5：BOSS 战剧场 */
+    .ed-boss-arena {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(209, 73, 91, 0.45);
+      background-size: cover;
+      background-position: center;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .ed-boss-arena::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(14,12,16,0.86), rgba(14,12,16,0.45) 48%, rgba(14,12,16,0.96));
+    }
+    .ed-boss-arena > * { position: relative; z-index: 2; }
+
+    /* ----- 右翼：永不断档纵向叙事文字流（极乐迪斯科灵魂） ----- */
+    .right-feed {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: var(--bg-right);
+      min-width: 0;
+    }
+    .feed-head {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .feed-head strong { font-family: var(--serif); font-size: 14px; color: var(--amber); letter-spacing: 0.08em; }
+    .feed-head span { font-size: 11.5px; color: var(--ink-mute); }
+
+    .feed-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .feed-p {
+      font-family: var(--serif);
+      font-size: 15.5px;
+      line-height: 1.9;
+      color: var(--ink);
+    }
+    .feed-dlg {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border-left: 3px solid var(--amber);
+      display: flex;
+      gap: 11px;
+    }
+    .feed-dlg img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .feed-dlg .sp { font-size: 13px; font-weight: 700; color: var(--amber); }
+    .feed-dlg .tx { font-family: var(--serif); font-size: 14.5px; color: var(--ink); margin-top: 2px; line-height: 1.75; }
+
+    /* 内联极乐风 D20 检定卡片（不遮挡左半屏舞台！） */
+    .inline-roll-card {
+      margin: 0 18px 10px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(224, 159, 62, 0.16), rgba(28, 31, 38, 0.96));
+      border: 1px solid var(--amber);
+      display: none;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .inline-roll-card.open { display: flex; }
+    .inline-die {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      background: #101215;
+      border: 2px solid var(--amber);
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    /* 底部常驻抉择 + 输入区 */
+    .feed-dock {
+      border-top: 1px solid var(--line);
+      background: #121418;
+      padding: 12px 18px 14px;
+      flex-shrink: 0;
+    }
+    .feed-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      max-height: 196px;
+      overflow-y: auto;
+    }
+    .fc-btn {
+      text-align: left;
+      padding: 8px 11px;
+      border-radius: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+    .fc-btn:hover { border-color: var(--amber); background: var(--bg-surface-2); }
+    .fc-dc {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .feed-form { display: flex; gap: 8px; }
+    .feed-form input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+    .btn-amber {
+      border: none;
+      padding: 9px 15px;
+      border-radius: 7px;
+      background: var(--amber);
+      color: #111317;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-amber:hover { filter: brightness(1.08); }
+
+    /* ===== 响应式：窄屏退化为上下双栏 ===== */
+    @media (max-width: 960px) {
+      html, body { overflow: auto; }
+      .split-shell { grid-template-columns: 1fr; height: auto; }
+      .left-stage, .right-feed { height: auto; }
+      .cast-grid, .chron-grid, .res-grid, .ed-switch-grid { grid-template-columns: 1fr; }
+      .stat-strip { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="split-shell">
+    <!-- 左 58%：动态视觉舞台 -->
+    <section class="left-stage">
+      <header class="stage-header">
+        <div class="ed-brand">
+          <strong>伊瑟利亚</strong>
+          <span>EDITORIAL</span>
+        </div>
+
+        <nav class="stage-tabs">
+          <button class="st-tab active" data-lv="scene">场景画幅</button>
+          <button class="st-tab" data-lv="traveler">旅人档案</button>
+          <button class="st-tab" data-lv="atlas">英灵与舆图</button>
+          <button class="st-tab" data-lv="studio">叙事工坊</button>
+          <button class="st-tab" data-lv="battle">BOSS 战剧场</button>
+        </nav>
+
+        <span class="tension-tag" title="只读世界气象指标，随剧情演进">● 暗流 35</span>
+      </header>
+
+      <div class="stage-body">
+        <!-- L1 场景画幅 -->
+        <div class="lview active" id="lv-scene">
+          <div class="cinema-plate">
+            <img id="c-scene-img" alt="当前场景" />
+            <div class="cinema-caption">
+              <div class="cinema-kicker" id="c-date"></div>
+              <h1 class="cinema-title" id="c-chapter"></h1>
+              <p class="cinema-desc" id="c-sub"></p>
+            </div>
+          </div>
+
+          <div class="ed-section-label">在场人物 · PRESENT CAST</div>
+          <div class="cast-grid" id="c-cast"></div>
+
+          <div class="ed-section-label">大陆暗流纪事 · WORLD PULSE（只读）</div>
+          <div class="chron-grid" id="c-chron"></div>
+        </div>
+
+        <!-- L2 旅人档案 -->
+        <div class="lview" id="lv-traveler"></div>
+
+        <!-- L3 英灵与舆图 -->
+        <div class="lview" id="lv-atlas">
+          <div class="seg-bar">
+            <button class="seg-btn active" data-cseg="heroes">英灵殿（17 位）</button>
+            <button class="seg-btn" data-cseg="maps">K2 羊皮纸舆图</button>
+          </div>
+          <div id="c-atlas-heroes"></div>
+          <div id="c-atlas-maps" style="display:none;"></div>
+        </div>
+
+        <!-- L4 叙事工坊 -->
+        <div class="lview" id="lv-studio"></div>
+
+        <!-- L5 BOSS 战剧场 -->
+        <div class="lview" id="lv-battle"></div>
+      </div>
+    </section>
+
+    <!-- 右 42%：永不断档的纵向叙事文字流 -->
+    <aside class="right-feed">
+      <div class="feed-head">
+        <strong>叙事正文流 · LIVE FEED</strong>
+        <span>切换左侧任何模块均不打断阅读</span>
+      </div>
+
+      <div class="feed-scroll" id="c-feed"></div>
+
+      <!-- 内联极乐风 D20 检定演出条（仅触发检定时显现） -->
+      <div class="inline-roll-card" id="c-roll-card">
+        <div class="inline-die" id="c-die">20</div>
+        <div style="flex:1;min-width:0;">
+          <div id="c-roll-title" style="font-weight:700;font-size:13.5px;color:var(--amber);"></div>
+          <div id="c-roll-calc" style="font-size:12px;color:var(--ink-soft);margin-top:2px;"></div>
+        </div>
+        <button class="btn-amber" id="c-roll-commit" style="display:none;">落笔</button>
+      </div>
+
+      <div class="feed-dock">
+        <div class="feed-choices" id="c-choices"></div>
+        <form class="feed-form" id="c-form">
+          <input id="c-input" placeholder="输入你的自由行动或台词，按 Enter 推进……" />
+          <button class="btn-amber" type="submit">推进</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <script src="./mock-data.js"></script>
+  <script>
+    const D = window.ISERIA_MOCK;
+
+    // 左翼标签切换（右侧叙事流永远保持在场！）
+    document.querySelectorAll(".st-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".st-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const lv = btn.dataset.lv;
+        document.querySelectorAll(".lview").forEach(v => v.classList.toggle("active", v.id === `lv-${lv}`));
+      });
+    });
+
+    // ===== 右翼：叙事流 + 触发式内联检定 =====
+    const feed = document.getElementById("c-feed");
+    D.scene.paragraphs.forEach(p => {
+      if (p.type === "narration") {
+        feed.innerHTML += `<p class="feed-p">${p.text}</p>`;
+      } else {
+        feed.innerHTML += `
+          <div class="feed-dlg">
+            <img src="${p.avatar}" alt="${p.speaker}" />
+            <div>
+              <div class="sp">${p.speaker} <span style="font-weight:400;font-size:11px;color:var(--ink-mute);">· ${p.role}</span></div>
+              <div class="tx">${p.text}</div>
+            </div>
+          </div>`;
+      }
+    });
+
+    function pushFeed(tag, title, text, toneColor = "var(--amber)") {
+      const box = document.createElement("div");
+      box.className = "feed-dlg";
+      box.style.borderLeftColor = toneColor;
+      box.innerHTML = `
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="sp" style="color:${toneColor};">${title}</span>
+            <span style="font-size:11px;color:var(--ink-mute);">${tag}</span>
+          </div>
+          <div class="tx">${text}</div>
+        </div>`;
+      feed.appendChild(box);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    const cChoices = document.getElementById("c-choices");
+    let cPending = null;
+    D.scene.choices.forEach((c, i) => {
+      const btn = document.createElement("button");
+      btn.className = "fc-btn";
+      btn.innerHTML = `
+        <span><strong style="color:var(--amber);margin-right:6px;">0${i+1}.</strong>${c.title}</span>
+        ${c.check ? `<span class="fc-dc">${c.check.stat} DC ${c.check.dc}</span>` : `<span style="font-size:11px;color:var(--ink-mute);">常规</span>`}`;
+      btn.addEventListener("click", () => {
+        if (!c.check) {
+          pushFeed("叙事推进", c.title, c.successText);
+          return;
+        }
+        const rc = document.getElementById("c-roll-card");
+        const die = document.getElementById("c-die");
+        const commit = document.getElementById("c-roll-commit");
+        document.getElementById("c-roll-title").textContent = `${c.check.stat}检定 · DC ${c.check.dc}（加值 +${c.check.mod}）`;
+        document.getElementById("c-roll-calc").textContent = "掷骰中……";
+        commit.style.display = "none";
+        rc.classList.add("open");
+        let k = 0;
+        const iv = setInterval(() => {
+          die.textContent = Math.floor(Math.random() * 20) + 1;
+          if (++k >= 10) {
+            clearInterval(iv);
+            const raw = Math.floor(Math.random() * 20) + 1;
+            const tot = raw + c.check.mod;
+            const pass = raw === 20 || (raw !== 1 && tot >= c.check.dc);
+            die.textContent = raw;
+            document.getElementById("c-roll-calc").textContent = `D20(${raw}) + ${c.check.mod} = ${tot} → ${pass ? "✓ 检定通过" : "✕ 检定受阻"}`;
+            cPending = { c, tot, pass };
+            commit.style.display = "inline-block";
+          }
+        }, 55);
+      });
+      cChoices.appendChild(btn);
+    });
+    document.getElementById("c-roll-commit").addEventListener("click", () => {
+      document.getElementById("c-roll-card").classList.remove("open");
+      if (!cPending) return;
+      const { c, tot, pass } = cPending;
+      pushFeed(`${c.check.stat} ${tot}/${c.check.dc}`, c.title, pass ? c.successText : c.failText, pass ? "var(--sage)" : "var(--crimson)");
+    });
+    document.getElementById("c-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("c-input");
+      if (!inp.value.trim()) return;
+      pushFeed("自由行动", inp.value.trim(), `你决定：「${inp.value.trim()}」。驿馆内的对话随之转折，左侧舞台保持同步就绪。`);
+      inp.value = "";
+    });
+
+    // ===== L1 场景画幅 =====
+    document.getElementById("c-scene-img").src = D.scene.image;
+    document.getElementById("c-date").textContent = `${D.world.location} · ${D.world.date}`;
+    document.getElementById("c-chapter").textContent = D.scene.chapter;
+    document.getElementById("c-sub").textContent = D.scene.subtitle;
+    document.getElementById("c-cast").innerHTML = D.scene.present.map(p => `
+      <div class="cast-card"><img src="${p.avatar}" alt="${p.name}" /><div><strong>${p.name}</strong><span>${p.role} · ${p.attitude}</span></div></div>`).join("");
+    document.getElementById("c-chron").innerHTML = D.world.chronicles.map(x => `
+      <div class="chron-card"><strong>${x.year} · ${x.tag}</strong>${x.text}</div>`).join("");
+
+    // ===== L2 旅人档案 =====
+    const t = D.traveler;
+    document.getElementById("lv-traveler").innerHTML = `
+      <div class="ed-card">
+        <div class="hero-header-row">
+          <img class="av" src="${t.avatar}" alt="${t.name}" />
+          <div style="flex:1;">
+            <div style="font-size:11px;color:var(--amber);letter-spacing:0.12em;">${t.tier} · ${t.origin}</div>
+            <h2 style="font-family:var(--serif);font-size:23px;margin:2px 0;">${t.name}</h2>
+            <div style="font-size:13px;color:var(--ink-soft);">${t.title} · ${t.job} Lv.${t.level} · 护甲 AC ${t.ac} · ${t.gold}</div>
+          </div>
+          <img src="${t.jobBadge}" style="width:44px;height:44px;" alt="职业徽章" />
+        </div>
+        <div class="res-grid">
+          <div class="res-box"><label><span>生命 HP</span><strong>${t.hp[0]}/${t.hp[1]}</strong></label><div class="res-track"><div class="res-fill" style="width:${(t.hp[0]/t.hp[1])*100}%;background:var(--crimson);"></div></div></div>
+          <div class="res-box"><label><span>魔力 MP</span><strong>${t.mp[0]}/${t.mp[1]}</strong></label><div class="res-track"><div class="res-fill" style="width:${(t.mp[0]/t.mp[1])*100}%;background:var(--sky);"></div></div></div>
+          <div class="res-box"><label><span>体力 SP</span><strong>${t.sp[0]}/${t.sp[1]}</strong></label><div class="res-track"><div class="res-fill" style="width:${(t.sp[0]/t.sp[1])*100}%;background:var(--sage);"></div></div></div>
+        </div>
+        <div class="stat-strip">
+          ${t.stats.map(s => `<div class="stat-cell"><span>${s.label}</span><strong>${s.val}</strong><em>${s.mod}</em></div>`).join("")}
+        </div>
+      </div>
+      <div class="ed-card">
+        <div class="ed-section-label">佩剑装备与随身行囊</div>
+        <div class="chron-grid" style="margin-bottom:12px;">
+          ${t.equipment.map(e => `<div class="chron-card"><strong>${e.slot} · ${e.rarity}</strong>${e.name} — ${e.stat}</div>`).join("")}
+        </div>
+        <div class="chron-grid">
+          ${t.bag.map(b => `<div class="chron-card"><strong>${b.name} ×${b.count} · ${b.tag}</strong>${b.desc}</div>`).join("")}
+        </div>
+      </div>`;
+
+    // ===== L3 英灵与舆图 =====
+    document.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      const m = b.dataset.cseg;
+      document.getElementById("c-atlas-heroes").style.display = m === "heroes" ? "block" : "none";
+      document.getElementById("c-atlas-maps").style.display = m === "maps" ? "block" : "none";
+    }));
+
+    let cHeroIdx = 5;
+    let cAw = false;
+    function renderCHeroes() {
+      const h = D.heroes[cHeroIdx];
+      document.getElementById("c-atlas-heroes").innerHTML = `
+        <div class="ed-card" style="display:flex;gap:16px;align-items:center;">
+          <img src="${cAw && h.awakenImg ? h.awakenImg : h.img}" alt="${h.name}" style="width:120px;height:120px;border-radius:10px;object-fit:cover;object-position:top;border:1px solid var(--line-strong);flex-shrink:0;" />
+          <div style="flex:1;">
+            <div style="font-size:11px;color:var(--amber);">${h.faction} · 契约 Lv.${h.contract}</div>
+            <h3 style="font-family:var(--serif);font-size:20px;margin:2px 0;">${h.name} <span style="font-size:13px;color:var(--ink-soft);font-weight:400;">${h.title}</span></h3>
+            <p style="font-family:var(--serif);font-size:13.5px;color:var(--ink);margin:6px 0 10px;">${h.quote}</p>
+            ${h.awakenImg ? `<button class="btn-amber" id="c-aw-btn" style="padding:5px 12px;font-size:12px;">${cAw ? "切回常驻立绘" : "预览觉醒立绘"}</button>` : ""}
+          </div>
+        </div>
+        <div class="ed-heroes-grid">
+          ${D.heroes.map((x, i) => `
+            <div class="ed-hero-tile ${i === cHeroIdx ? "active" : ""}" data-chi="${i}">
+              <img src="${x.img}" alt="${x.name}" loading="lazy" />
+              <div class="t-cap"><strong>${x.name}</strong><span>${x.faction}</span></div>
+            </div>`).join("")}
+        </div>`;
+      const aw = document.getElementById("c-aw-btn");
+      if (aw) aw.addEventListener("click", () => { cAw = !cAw; renderCHeroes(); });
+      document.querySelectorAll(".ed-hero-tile").forEach(el => el.addEventListener("click", () => {
+        cHeroIdx = Number(el.dataset.chi); cAw = false; renderCHeroes();
+      }));
+    }
+    renderCHeroes();
+
+    let cMapIdx = 0;
+    function renderCMaps() {
+      const m = D.maps[cMapIdx];
+      document.getElementById("c-atlas-maps").innerHTML = `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+          ${D.maps.map((x, i) => `<button class="st-tab ${i === cMapIdx ? "active" : ""}" data-cmi="${i}" style="border:1px solid var(--line);">${x.name}</button>`).join("")}
+        </div>
+        <img class="ed-map-img" src="${m.img}" alt="${m.name}" />
+        <div class="ed-card">
+          <strong style="font-family:var(--serif);font-size:17px;color:var(--amber);">${m.name} · ${m.sub}</strong>
+          <p style="font-size:13px;color:var(--ink-soft);margin-top:4px;">${m.desc}</p>
+        </div>`;
+      document.querySelectorAll("[data-cmi]").forEach(b => b.addEventListener("click", () => {
+        cMapIdx = Number(b.dataset.cmi); renderCMaps();
+      }));
+    }
+    renderCMaps();
+
+    // ===== L4 叙事工坊 =====
+    const cs = {
+      narratorId: "world_will",
+      reply: "在这里向叙述者发问，绝不打断右侧主剧情流。",
+      groups: JSON.parse(JSON.stringify(D.presetGroups))
+    };
+    function renderCStudio() {
+      const cur = D.narrators.find(n => n.id === cs.narratorId);
+      let words = 1580;
+      cs.groups.forEach(g => g.items.forEach(it => { if (it.enabled) words += it.words; }));
+      const all = cs.groups.flatMap(g => g.items.map(it => ({ ...it, gid: g.id })));
+
+      document.getElementById("lv-studio").innerHTML = `
+        <div class="ed-card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+            <strong style="font-family:var(--serif);font-size:16px;color:var(--amber);">每回合预设预算（关闭条目零注入）</strong>
+            <span style="font-size:13px;color:var(--ink-soft);"><strong style="color:var(--amber);font-size:17px;">${words.toLocaleString()}</strong> / 22,000 字</span>
+          </div>
+          <div class="res-track" style="height:8px;"><div class="res-fill" style="width:${Math.min(100, Math.round(words/220))}%;background:linear-gradient(90deg,var(--sage),var(--amber));"></div></div>
+        </div>
+
+        <div class="ed-section-label">叙述者与元叙事独立问答</div>
+        <div class="chron-grid" style="margin-bottom:12px;">
+          ${D.narrators.map(n => `
+            <button class="chron-card" data-cn="${n.id}" style="text-align:left;cursor:pointer;border-color:${n.id === cur.id ? "var(--amber)" : "var(--line)"};background:${n.id === cur.id ? "rgba(224,159,62,0.1)" : "var(--bg-surface)"};">
+              <strong>${n.name} · ${n.badge}</strong>${n.tagline}
+            </button>`).join("")}
+        </div>
+        <div class="ed-card">
+          <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;"><strong>嗓音：</strong>${cur.voice}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="st-tab" data-cmq="刚才那阵香气是什么？" style="border:1px solid var(--line);">问：刚才那阵香气是什么？</button>
+            <button class="st-tab" data-cmq="玛莎对我有敌意吗？" style="border:1px solid var(--line);">问：玛莎对我有敌意吗？</button>
+          </div>
+          <div style="padding:10px 12px;border-radius:7px;background:var(--bg-surface-2);border-left:2px solid var(--amber);font-family:var(--serif);font-size:13.5px;">${cs.reply}</div>
+        </div>
+
+        <div class="ed-section-label">预设模块化开关（整齐双列，彻底告别 inline 乱麻）</div>
+        <div class="ed-switch-grid">
+          ${all.map(it => `
+            <div class="ed-switch ${it.enabled ? "on" : ""}" data-cg="${it.gid}" data-ci="${it.id}">
+              <div>
+                <div style="font-size:13px;font-weight:700;">${it.name} <span style="font-size:11px;color:var(--amber);font-weight:400;">${it.words}字</span></div>
+                <div style="font-size:11.5px;color:var(--ink-mute);margin-top:3px;">${it.desc}</div>
+              </div>
+              <div class="ed-dot-toggle"></div>
+            </div>`).join("")}
+        </div>`;
+
+      document.querySelectorAll("[data-cn]").forEach(b => b.addEventListener("click", () => {
+        cs.narratorId = b.dataset.cn;
+        cs.reply = `已切至「${D.narrators.find(x => x.id === cs.narratorId).name}」声线。`;
+        renderCStudio();
+      }));
+      document.querySelectorAll("[data-cmq]").forEach(b => b.addEventListener("click", () => {
+        const curN = D.narrators.find(x => x.id === cs.narratorId);
+        cs.reply = `「${curN.name}」：${curN.metaReplies[b.dataset.cmq] || curN.metaReplies.default}`;
+        renderCStudio();
+      }));
+      document.querySelectorAll(".ed-switch").forEach(el => el.addEventListener("click", () => {
+        const g = cs.groups.find(x => x.id === el.dataset.cg);
+        const it = g.items.find(x => x.id === el.dataset.ci);
+        it.enabled = !it.enabled;
+        renderCStudio();
+      }));
+    }
+    renderCStudio();
+
+    // ===== L5 BOSS 战剧场（战报直接同步写入右侧叙事文字流！） =====
+    const cb = { bossHp: 820, phase: 1, round: 1, party: JSON.parse(JSON.stringify(D.bossBattle.party)) };
+    function renderCBattle() {
+      const bb = D.bossBattle;
+      const ph = bb.phases[cb.phase - 1];
+      document.getElementById("lv-battle").innerHTML = `
+        <div class="ed-boss-arena" style="background-image:url('${bb.arenaBg}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:11px;letter-spacing:0.16em;color:#f3a3ad;">${bb.arenaName} · 第 ${cb.round} 轮</div>
+              <h2 style="font-family:var(--serif);font-size:22px;color:#fff;">${bb.bossName} <span style="font-size:13px;color:var(--amber);font-weight:400;">${ph.name}</span></h2>
+            </div>
+            <div style="display:flex;gap:5px;">
+              ${bb.phases.map(p => `<button class="st-tab ${p.idx === cb.phase ? "active" : ""}" data-cph="${p.idx}" style="border:1px solid rgba(255,255,255,0.2);">阶段 ${p.idx}</button>`).join("")}
+            </div>
+          </div>
+
+          <div class="res-track" style="height:12px;margin-bottom:6px;position:relative;border:1px solid rgba(255,180,188,0.35);">
+            <div class="res-fill" style="width:${Math.max(0,(cb.bossHp/bb.maxHp)*100)}%;background:linear-gradient(90deg,#9c2131,#e24d5c,#f2a65a);transition:width 0.3s;"></div>
+            <div style="position:absolute;top:0;bottom:0;left:33.3%;width:2px;background:rgba(255,255,255,0.6);"></div>
+            <div style="position:absolute;top:0;bottom:0;left:66.6%;width:2px;background:rgba(255,255,255,0.6);"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#dfd4cf;margin-bottom:16px;">
+            <span>HP ${cb.bossHp} / ${bb.maxHp} · 防御 ${ph.def}</span>
+            <span>${ph.aura}</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+            <img src="${ph.img}" alt="${ph.name}" style="width:190px;height:190px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,180,188,0.4);box-shadow:0 0 38px rgba(209,73,91,0.42);" />
+            <div style="flex:1;min-width:220px;">
+              <p style="font-family:var(--serif);font-size:15px;line-height:1.8;color:#fce4e7;margin-bottom:12px;">${ph.quote}</p>
+              <div style="font-size:12px;color:var(--amber);">✦ 提示：点击下方战术指令，战果将实时同步写入右侧叙事文字流！</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cast-grid" style="margin-bottom:14px;">
+          ${cb.party.map(p => `
+            <div class="cast-card">
+              <img src="${p.avatar}" alt="${p.name}" />
+              <div style="flex:1;">
+                <strong>${p.name}</strong>
+                <span>HP ${p.hp}/${p.maxHp} · MP ${p.mp}</span>
+                <div class="res-track" style="height:4px;margin-top:4px;"><div class="res-fill" style="width:${(p.hp/p.maxHp)*100}%;background:var(--crimson);"></div></div>
+              </div>
+            </div>`).join("")}
+        </div>
+
+        <div class="chron-grid">
+          ${bb.actions.map(a => `
+            <button class="chron-card" data-cact="${a.id}" style="text-align:left;cursor:pointer;transition:border-color 0.16s;">
+              <strong style="display:flex;justify-content:space-between;"><span>${a.name}</span><span>${a.type} · ${a.cost}</span></strong>
+              ${a.desc}
+            </button>`).join("")}
+        </div>`;
+
+      document.querySelectorAll("[data-cph]").forEach(btn => btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.cph);
+        cb.phase = idx;
+        cb.bossHp = idx === 1 ? 820 : idx === 2 ? 520 : 240;
+        renderCBattle();
+      }));
+      document.querySelectorAll("[data-cact]").forEach(btn => btn.addEventListener("click", () => {
+        const act = bb.actions.find(x => x.id === btn.dataset.cact);
+        cb.round++;
+        if (act.heal) {
+          cb.party.forEach(p => { p.hp = Math.min(p.maxHp, p.hp + act.heal); p.mp = Math.min(p.maxMp, p.mp + act.mpRegen); });
+          pushFeed(`战斗 · 第 ${cb.round} 轮`, act.name, `全队展开圣光护壁，回复 ${act.heal} 点生命与 ${act.mpRegen} 点魔力，挡下了奥姆尼斯的深渊吐息。`, "var(--sage)");
+          renderCBattle();
+          return;
+        }
+        const dmg = Math.floor(Math.random() * (act.dmg[1] - act.dmg[0] + 1)) + act.dmg[0];
+        cb.bossHp = Math.max(0, cb.bossHp - dmg);
+        const prev = cb.phase;
+        cb.phase = cb.bossHp <= 300 ? 3 : cb.bossHp <= 600 ? 2 : 1;
+        pushFeed(`战斗 · 第 ${cb.round} 轮`, `${act.name}（-${dmg}）`, `锋芒斩入深渊裂隙，对魔王 · 奥姆尼斯造成 ${dmg} 点伤害！${prev !== cb.phase ? `黑曜外衣应声碎裂，魔王踏入「${bb.phases[cb.phase - 1].name}」！` : `剩余生命 ${cb.bossHp}/${bb.maxHp}。`}`, "var(--crimson)");
+        renderCBattle();
+      }));
+    }
+    renderCBattle();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "iseria-battle-round-builder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "jquery": "^4.1.0",
+    "klona": "^2.0.6",
+    "lodash": "^4.18.1",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.13",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.2.0"
+  }
+}

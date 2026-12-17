@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方案 A · 星辉魔典 · 暗金剧场版 — 伊瑟利亚大陆 UI 重构审查</title>
+  <style>
+    :root {
+      --bg-void: #0a090e;
+      --bg-stage: #121018;
+      --bg-card: rgba(24, 21, 31, 0.86);
+      --bg-card-solid: #181520;
+      --bg-elevated: #211d2b;
+      --gold: #dfc07c;
+      --gold-bright: #f5dfaa;
+      --gold-dim: rgba(223, 192, 124, 0.24);
+      --gold-border: rgba(223, 192, 124, 0.18);
+      --crimson: #c2414c;
+      --crimson-soft: rgba(194, 65, 76, 0.16);
+      --emerald: #4fa87e;
+      --azure: #6a9be0;
+      --ink: #ece4d3;
+      --ink-soft: #b7ac99;
+      --ink-mute: #7c7365;
+      --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "Georgia", serif;
+      --sans: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+      --radius: 14px;
+      --shadow-deep: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-void);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* 背景星辉暗角氛围 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(223, 192, 124, 0.08), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 85% 90%, rgba(124, 58, 78, 0.09), transparent 70%),
+        linear-gradient(180deg, #0c0a12 0%, #09080d 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ===== 极简悬浮顶栏（彻底废除三栏后台外壳） ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(11, 10, 16, 0.84);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--gold-border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-sigil {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-dim);
+      background: radial-gradient(circle at 30% 25%, rgba(245, 223, 170, 0.22), rgba(22, 18, 30, 0.9));
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      line-height: 1.2;
+    }
+    .brand-text span {
+      font-size: 11px;
+      color: var(--ink-mute);
+      letter-spacing: 0.04em;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 13px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      font-family: var(--sans);
+    }
+    .nav-pill:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
+    .nav-pill.active {
+      color: #141118;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(223, 192, 124, 0.28);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    /* 只读世界气象徽章：绝不提供手动增减 GM 调试按钮 */
+    .ambient-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(194, 65, 76, 0.12);
+      border: 1px solid rgba(194, 65, 76, 0.34);
+      color: #f0b7bc;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .ambient-badge:hover { background: rgba(194, 65, 76, 0.22); }
+    .ambient-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson);
+    }
+    .drawer-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--gold-border);
+      color: var(--ink);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .drawer-trigger:hover { border-color: var(--gold); }
+    .drawer-trigger img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--gold-dim);
+    }
+
+    /* ===== 主舞台容器 ===== */
+    .stage-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 110px;
+    }
+    .view { display: none; animation: fadeRise 0.28s ease; }
+    .view.active { display: block; }
+    @keyframes fadeRise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== 视图 1：冒险主舞台（居中黄金阅读剧场） ===== */
+    .theater-col {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .scene-hero {
+      position: relative;
+      height: 270px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--gold-border);
+      box-shadow: var(--shadow-deep);
+      margin-bottom: 26px;
+    }
+    .scene-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.76) contrast(1.05);
+      transform: scale(1.02);
+    }
+    .scene-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 9, 14, 0.15) 0%, rgba(10, 9, 14, 0.45) 55%, rgba(10, 9, 14, 0.94) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px 26px;
+    }
+    .scene-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .scene-kicker {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .present-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .present-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px 3px 4px;
+      border-radius: 999px;
+      background: rgba(15, 13, 21, 0.78);
+      border: 1px solid var(--gold-border);
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .present-chip img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      filter: none;
+      transform: none;
+    }
+    .scene-title {
+      font-family: var(--serif);
+      font-size: 26px;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+    .scene-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    /* 叙事正文区 */
+    .story-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .story-para {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      line-height: 1.95;
+      color: var(--ink);
+      text-indent: 2em;
+      letter-spacing: 0.02em;
+    }
+    .story-dialogue {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(28, 24, 37, 0.9), rgba(18, 16, 24, 0.85));
+      border: 1px solid var(--gold-border);
+      border-left: 3px solid var(--gold);
+    }
+    .story-dialogue img {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--gold-dim);
+      flex-shrink: 0;
+    }
+    .dlg-head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .dlg-name {
+      font-family: var(--serif);
+      font-size: 14px;
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+    .dlg-role { font-size: 11px; color: var(--ink-mute); }
+    .dlg-text {
+      font-family: var(--serif);
+      font-size: 15.5px;
+      line-height: 1.8;
+      color: var(--ink);
+    }
+    .story-outcome {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      background: rgba(223, 192, 124, 0.06);
+      border: 1px solid rgba(223, 192, 124, 0.28);
+      animation: fadeRise 0.3s ease;
+    }
+    .outcome-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .outcome-badge {
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .outcome-badge.pass { background: rgba(79, 168, 126, 0.2); color: #8ce4b8; border: 1px solid rgba(79, 168, 126, 0.45); }
+    .outcome-badge.fail { background: rgba(194, 65, 76, 0.2); color: #f2a2a9; border: 1px solid rgba(194, 65, 76, 0.45); }
+    .outcome-badge.plain { background: rgba(223, 192, 124, 0.16); color: var(--gold-bright); border: 1px solid var(--gold-dim); }
+
+    /* 命运抉择卡（内联触发检定） */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 26px 0 16px;
+      color: var(--gold);
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.18em;
+    }
+    .section-divider::before, .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .choice-card {
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .choice-card:hover {
+      border-color: var(--gold);
+      background: rgba(34, 29, 44, 0.95);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+    }
+    .choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .choice-tag {
+      font-size: 11px;
+      color: var(--ink-mute);
+      letter-spacing: 0.06em;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(223, 192, 124, 0.14);
+      color: var(--gold-bright);
+      border: 1px solid rgba(223, 192, 124, 0.36);
+    }
+    .choice-title {
+      font-family: var(--serif);
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .choice-hint {
+      font-size: 12px;
+      color: var(--ink-mute);
+    }
+
+    /* 底部悬浮行动输入栏 */
+    .composer-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(820px, calc(100vw - 32px));
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 8px 18px;
+      border-radius: 999px;
+      background: rgba(18, 15, 25, 0.92);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--gold-dim);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+    }
+    .composer-dock input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      font-family: var(--sans);
+    }
+    .composer-dock input::placeholder { color: var(--ink-mute); }
+    .btn-gold {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #15111a;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+      white-space: nowrap;
+    }
+    .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    /* ===== 视图 2：旅人书 ===== */
+    .sheet-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 22px;
+    }
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .portrait-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .portrait-frame {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid var(--gold-dim);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+    .portrait-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .job-badge-float {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(12, 10, 18, 0.88);
+      border: 1px solid var(--gold);
+      padding: 4px;
+    }
+    .job-badge-float img { width: 100%; height: 100%; object-fit: contain; }
+    .traveler-name {
+      font-family: var(--serif);
+      font-size: 22px;
+      color: var(--gold-bright);
+    }
+    .traveler-meta { font-size: 13px; color: var(--ink-soft); }
+    .meta-kv {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+      text-align: left;
+    }
+    .kv-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .kv-item label { display: block; font-size: 11px; color: var(--ink-mute); }
+    .kv-item strong { font-size: 13px; color: var(--ink); font-weight: 500; }
+
+    .bars-stack { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-hp { background: linear-gradient(90deg, #b83a46, #e0636e); }
+    .bar-mp { background: linear-gradient(90deg, #3f6bb8, #7ca8f2); }
+    .bar-sp { background: linear-gradient(90deg, #3c8c67, #6ad1a0); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .stat-hex {
+      padding: 12px 8px;
+      border-radius: 12px;
+      background: rgba(223, 192, 124, 0.05);
+      border: 1px solid var(--gold-border);
+      text-align: center;
+    }
+    .stat-hex .s-lbl { font-size: 11px; color: var(--ink-mute); }
+    .stat-hex .s-val { font-family: var(--serif); font-size: 22px; color: var(--gold-bright); line-height: 1.2; margin: 2px 0; }
+    .stat-hex .s-mod { font-size: 11px; color: var(--emerald); font-weight: 600; }
+
+    .equip-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .equip-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .equip-box .slot { font-size: 11px; color: var(--gold); }
+    .equip-box .ename { font-family: var(--serif); font-size: 14px; margin: 3px 0; }
+    .equip-box .estat { font-size: 11.5px; color: var(--ink-mute); }
+
+    .bag-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .bag-item {
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: rgba(16, 14, 22, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .bag-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .bag-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .bag-cnt { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(223, 192, 124, 0.14); color: var(--gold-bright); }
+    .bag-desc { font-size: 11.5px; color: var(--ink-mute); line-height: 1.5; }
+
+    /* ===== 视图 3：英灵殿 & K2 舆图 ===== */
+    .sub-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--gold-border);
+      margin-bottom: 20px;
+    }
+    .sub-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 8px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .sub-tab.active { background: rgba(223, 192, 124, 0.18); color: var(--gold-bright); font-weight: 600; }
+
+    .heroes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+    }
+    .hero-card {
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .hero-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+    .hero-thumb {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: #14111c;
+    }
+    .hero-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    .hero-faction {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(11, 10, 16, 0.8);
+      border: 1px solid var(--gold-border);
+      font-size: 10.5px;
+      color: var(--gold-bright);
+    }
+    .hero-awaken-tag {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(194, 65, 76, 0.85);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .hero-body { padding: 12px 13px; }
+    .hero-name { font-family: var(--serif); font-size: 15px; color: var(--gold-bright); }
+    .hero-title { font-size: 11.5px; color: var(--ink-mute); margin-top: 2px; }
+    .hero-contract {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .map-showcase {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 18px;
+    }
+    .map-list { display: flex; flex-direction: column; gap: 8px; }
+    .map-btn {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .map-btn:hover { border-color: var(--gold-dim); color: var(--ink); }
+    .map-btn.active {
+      border-color: var(--gold);
+      background: rgba(223, 192, 124, 0.12);
+      color: var(--gold-bright);
+    }
+    .map-btn strong { display: block; font-family: var(--serif); font-size: 14px; }
+    .map-btn span { font-size: 11px; color: var(--ink-mute); }
+    .map-frame-card {
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+    }
+    .map-frame-card img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: cover;
+      display: block;
+      background: #1b1610;
+    }
+    .map-caption {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .map-caption h3 { font-family: var(--serif); color: var(--gold-bright); font-size: 18px; }
+    .map-caption p { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+
+    /* ===== 视图 4：重构版叙事偏好 & 叙述者工作室（告别 inline 乱流） ===== */
+    .studio-shell {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .studio-nav {
+      position: sticky;
+      top: 78px;
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .studio-nav-btn {
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .studio-nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--ink); }
+    .studio-nav-btn.active {
+      background: rgba(223, 192, 124, 0.14);
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .budget-banner {
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(223, 192, 124, 0.1), rgba(24, 21, 31, 0.9));
+      border: 1px solid var(--gold-dim);
+      margin-bottom: 18px;
+    }
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .budget-top h2 { font-family: var(--serif); font-size: 17px; color: var(--gold-bright); }
+    .budget-num { font-size: 13px; color: var(--ink-soft); }
+    .budget-num strong { color: var(--gold-bright); font-size: 18px; font-family: var(--serif); }
+    .budget-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .budget-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    .narrator-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .narrator-card {
+      text-align: left;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .narrator-card:hover { border-color: var(--gold-dim); }
+    .narrator-card.active {
+      border-color: var(--gold);
+      background: rgba(223, 192, 124, 0.1);
+      box-shadow: 0 0 0 1px rgba(223, 192, 124, 0.25);
+    }
+    .n-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .n-name { font-family: var(--serif); font-size: 16px; color: var(--gold-bright); }
+    .n-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: var(--ink-soft); }
+    .n-tag { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+
+    .narrator-dossier {
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: rgba(17, 14, 24, 0.92);
+      border: 1px solid var(--gold-border);
+      margin-bottom: 18px;
+    }
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 12px 0 14px;
+    }
+    .dossier-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+    .dossier-box strong { display: block; color: var(--gold); font-size: 11px; margin-bottom: 4px; letter-spacing: 0.08em; }
+    .sample-quote {
+      font-family: var(--serif);
+      font-size: 14px;
+      color: var(--ink);
+      padding-left: 12px;
+      border-left: 2px solid var(--gold-dim);
+      margin: 8px 0;
+    }
+
+    .meta-ask-box {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--gold-border);
+    }
+    .meta-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .meta-chip {
+      border: 1px solid var(--gold-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .meta-chip:hover { border-color: var(--gold); color: var(--gold-bright); }
+    .meta-reply {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(223, 192, 124, 0.07);
+      border: 1px solid rgba(223, 192, 124, 0.22);
+      font-family: var(--serif);
+      font-size: 13.5px;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .meta-input-row { display: flex; gap: 8px; }
+    .meta-input-row input {
+      flex: 1;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-border);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+
+    /* 干净的 2 列卡片开关网格（彻底根治 inline 乱麻） */
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .select-card {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+    }
+    .select-card label { display: block; font-size: 12px; color: var(--gold); margin-bottom: 6px; }
+    .select-card select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #12101a;
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .toggle-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .toggle-card {
+      padding: 14px 16px;
+      border-radius: 13px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .toggle-card.on {
+      border-color: rgba(223, 192, 124, 0.42);
+      background: rgba(223, 192, 124, 0.06);
+    }
+    .tc-title { font-size: 14px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tc-words {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold);
+    }
+    .tc-desc { font-size: 12px; color: var(--ink-mute); margin-top: 5px; line-height: 1.5; }
+    .switch-pill {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: background 0.2s;
+    }
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .toggle-card.on .switch-pill { background: var(--gold); }
+    .toggle-card.on .switch-pill::after { transform: translateX(18px); background: #14111a; }
+
+    /* ===== 视图 5：重构版史诗遭遇战（电影级宽屏战场） ===== */
+    .boss-theater {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(194, 65, 76, 0.42);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      background: #0d090d;
+    }
+    .boss-backdrop {
+      position: relative;
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 26px 22px;
+      background-size: cover;
+      background-position: center;
+    }
+    .boss-backdrop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(194, 65, 76, 0.16), rgba(10, 7, 13, 0.82) 72%),
+        linear-gradient(180deg, rgba(10, 8, 14, 0.86) 0%, rgba(10, 8, 14, 0.35) 45%, rgba(10, 8, 14, 0.96) 100%);
+    }
+    .boss-backdrop > * { position: relative; z-index: 2; }
+
+    .boss-top-hud {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .boss-bar-wrap { flex: 1; min-width: 300px; max-width: 620px; }
+    .boss-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .boss-title-row h2 {
+      font-family: var(--serif);
+      font-size: 22px;
+      color: #ffdadf;
+      letter-spacing: 0.05em;
+    }
+    .boss-tier { font-size: 12px; color: #e2a4aa; }
+    .boss-hp-track {
+      position: relative;
+      height: 13px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 168, 178, 0.32);
+      overflow: hidden;
+    }
+    .boss-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8b1e2b, #d84755, #ff8f70);
+      transition: width 0.35s ease;
+    }
+    .phase-notch {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .boss-hp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 6px;
+    }
+    .phase-switcher {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .phase-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(16, 12, 20, 0.72);
+      color: var(--ink-soft);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .phase-btn.active {
+      border-color: #e86b77;
+      background: rgba(194, 65, 76, 0.32);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* 紧凑水平先攻轴 */
+    .init-ribbon {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(12, 10, 18, 0.78);
+      border: 1px solid var(--gold-border);
+      font-size: 11.5px;
+    }
+    .init-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px 3px 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-soft);
+    }
+    .init-chip.turn {
+      background: rgba(223, 192, 124, 0.22);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-dim);
+    }
+    .init-chip img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+
+    /* 居中魔王压迫舞台 */
+    .boss-center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 8px;
+      position: relative;
+    }
+    .boss-portrait-wrap {
+      position: relative;
+      width: 245px;
+      height: 245px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 165, 175, 0.35);
+      box-shadow: 0 0 55px rgba(194, 65, 76, 0.34);
+      background: #140c14;
+    }
+    .boss-portrait-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .dmg-float {
+      position: absolute;
+      left: 50%;
+      top: 32%;
+      transform: translate(-50%, 0);
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 700;
+      color: #ffe28a;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9), 0 0 18px rgba(223, 192, 124, 0.7);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .dmg-float.pop { animation: dmgPop 0.9s ease forwards; }
+    @keyframes dmgPop {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -10px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+    }
+    .boss-quote-bar {
+      margin-top: 12px;
+      max-width: 680px;
+      text-align: center;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(14, 10, 18, 0.8);
+      border: 1px solid rgba(255, 180, 188, 0.22);
+      font-family: var(--serif);
+      font-size: 13.5px;
+      color: #f3d5d8;
+    }
+
+    /* 下半部分：紧凑小队 + 战术动作卡组 */
+    .battle-deck {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      padding: 18px 22px 22px;
+      background: rgba(15, 13, 21, 0.96);
+      border-top: 1px solid rgba(223, 192, 124, 0.2);
+    }
+    .party-stack { display: flex; flex-direction: column; gap: 10px; }
+    .ally-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .ally-row img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold-dim); }
+    .ally-info { flex: 1; min-width: 0; }
+    .ally-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    .ally-mini-bar { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-bottom: 3px; }
+
+    .actions-col { display: flex; flex-direction: column; gap: 12px; }
+    .action-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .act-card {
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(28, 24, 38, 0.9);
+      border: 1px solid var(--gold-border);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .act-card:hover { border-color: var(--gold-bright); transform: translateY(-2px); background: rgba(40, 34, 52, 0.95); }
+    .act-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .act-name { font-family: var(--serif); font-size: 14.5px; color: var(--gold-bright); }
+    .act-cost { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: rgba(106, 155, 224, 0.16); color: #a7c8f8; }
+    .act-desc { font-size: 11.5px; color: var(--ink-mute); }
+    .battle-log-line {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--gold);
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    /* ===== 叙事触发式 D20 检定演出浮层（仅点击检定选项时出现） ===== */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(6, 5, 10, 0.78);
+      backdrop-filter: blur(10px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-mask.open { display: grid; }
+    .dice-modal {
+      width: min(460px, 100%);
+      border-radius: 20px;
+      padding: 28px 26px 24px;
+      background: radial-gradient(circle at 50% 0%, rgba(223, 192, 124, 0.16), #15121d 68%);
+      border: 1px solid var(--gold-dim);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+      text-align: center;
+    }
+    .dice-kicker { font-size: 11px; letter-spacing: 0.2em; color: var(--gold); }
+    .dice-title { font-family: var(--serif); font-size: 20px; color: var(--gold-bright); margin: 6px 0 4px; }
+    .dice-sub { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 20px; }
+    .d20-orb {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 18px;
+      clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
+      background: linear-gradient(145deg, #2d243b, #14101d);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      box-shadow: 0 0 36px rgba(223, 192, 124, 0.35);
+      transition: transform 0.2s;
+    }
+    .d20-orb.rolling { animation: spinPulse 0.16s infinite alternate; }
+    @keyframes spinPulse { from { transform: scale(0.95) rotate(-5deg); } to { transform: scale(1.06) rotate(5deg); } }
+    .dice-formula { font-size: 13px; color: var(--ink-soft); margin-bottom: 14px; min-height: 22px; }
+    .dice-verdict {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      min-height: 26px;
+    }
+
+    /* ===== 按需滑出轻侧抽屉（世界纪事 / 旅人速览） ===== */
+    .side-drawer {
+      position: fixed;
+      top: 62px;
+      right: 16px;
+      width: min(360px, calc(100vw - 32px));
+      max-height: calc(100vh - 86px);
+      overflow-y: auto;
+      z-index: 90;
+      border-radius: 16px;
+      padding: 18px;
+      background: rgba(18, 15, 25, 0.96);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--gold-dim);
+      box-shadow: var(--shadow-deep);
+      display: none;
+    }
+    .side-drawer.open { display: block; animation: fadeRise 0.2s ease; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--gold-border);
+    }
+    .drawer-head h3 { font-family: var(--serif); color: var(--gold-bright); font-size: 16px; }
+    .close-x {
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chronicle-item {
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 9px;
+      font-size: 12.5px;
+    }
+    .chronicle-meta { font-size: 11px; color: var(--gold); margin-bottom: 4px; }
+
+    /* ===== 响应式适配（所有基础样式之后声明） ===== */
+    @media (max-width: 960px) {
+      .topbar { padding: 10px 14px; flex-wrap: wrap; }
+      .nav-pills { order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; }
+      .sheet-layout, .studio-shell, .map-showcase, .battle-deck { grid-template-columns: 1fr; }
+      .studio-nav { position: static; flex-direction: row; overflow-x: auto; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+      .choices-grid, .toggle-cards, .narrator-grid, .tone-grid, .dossier-grid, .equip-list, .bag-grid, .action-cards { grid-template-columns: 1fr; }
+      .scene-hero { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 极简悬浮顶栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-sigil">伊</div>
+      <div class="brand-text">
+        <h1>伊瑟利亚大陆</h1>
+        <span id="hdr-loc"></span>
+      </div>
+    </div>
+
+    <nav class="nav-pills" role="tablist">
+      <button class="nav-pill active" data-view="adventure">冒险剧场</button>
+      <button class="nav-pill" data-view="traveler">旅人书</button>
+      <button class="nav-pill" data-view="atlas">英灵与舆图</button>
+      <button class="nav-pill" data-view="studio">叙事工坊</button>
+      <button class="nav-pill" data-view="battle">史诗遭遇战</button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="ambient-badge" id="btn-chronicle" title="只读世界气象指标，点击查看大陆纪事">
+        <span class="ambient-dot"></span>
+        <span>暗流期 · 35</span>
+      </button>
+      <button class="drawer-trigger" id="btn-quick-hero">
+        <img id="hdr-avatar" alt="旅人" />
+        <span>莱恩哈特 Lv.6</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <!-- 视图 1：冒险主舞台 -->
+    <section class="view active" id="view-adventure">
+      <div class="theater-col">
+        <div class="scene-hero">
+          <img id="scene-img" alt="边境驿道旅馆" />
+          <div class="scene-hero-overlay">
+            <div class="scene-meta-row">
+              <span class="scene-kicker" id="scene-date"></span>
+              <div class="present-strip" id="present-strip"></div>
+            </div>
+            <h2 class="scene-title" id="scene-chapter"></h2>
+            <p class="scene-sub" id="scene-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="story-stream" id="story-stream"></div>
+
+        <div class="section-divider">命运的抉择 · 点击检定选项即触发实时 D20 演出</div>
+        <div class="choices-grid" id="choices-grid"></div>
+      </div>
+
+      <form class="composer-dock" id="composer-form">
+        <input id="composer-input" type="text" placeholder="或直接写下你的行动与台词，按 Enter 落笔推进……" />
+        <button class="btn-gold" type="submit">落笔推进</button>
+      </form>
+    </section>
+
+    <!-- 视图 2：旅人书 -->
+    <section class="view" id="view-traveler">
+      <div class="sheet-layout" id="traveler-mount"></div>
+    </section>
+
+    <!-- 视图 3：英灵与舆图 -->
+    <section class="view" id="view-atlas">
+      <div class="sub-tabs">
+        <button class="sub-tab active" data-atlas="heroes">英灵殿（17 位全图鉴）</button>
+        <button class="sub-tab" data-atlas="maps">伊瑟利亚 K2 羊皮纸舆图</button>
+      </div>
+      <div id="atlas-heroes">
+        <div class="heroes-grid" id="heroes-grid"></div>
+      </div>
+      <div id="atlas-maps" style="display:none;">
+        <div class="map-showcase" id="map-showcase"></div>
+      </div>
+    </section>
+
+    <!-- 视图 4：重构版叙事偏好 & 叙述者工作室 -->
+    <section class="view" id="view-studio">
+      <div class="studio-shell">
+        <aside class="studio-nav" id="studio-nav"></aside>
+        <div id="studio-main"></div>
+      </div>
+    </section>
+
+    <!-- 视图 5：重构版史诗遭遇战 -->
+    <section class="view" id="view-battle">
+      <div class="boss-theater" id="boss-theater"></div>
+    </section>
+  </main>
+
+  <!-- 叙事触发式 D20 检定演出浮层 -->
+  <div class="modal-mask" id="dice-mask">
+    <div class="dice-modal">
+      <div class="dice-kicker">命运检定 · NARRATIVE ROLL</div>
+      <h3 class="dice-title" id="dice-title">感知检定</h3>
+      <p class="dice-sub" id="dice-sub">目标难度 DC 12 · 属性加值 +2</p>
+      <div class="d20-orb" id="d20-orb">20</div>
+      <div class="dice-formula" id="dice-formula">星轨旋转中……</div>
+      <div class="dice-verdict" id="dice-verdict"></div>
+      <button class="btn-gold" id="dice-commit" style="display:none;">落笔入卷</button>
+    </div>
+  </div>
+
+  <!-- 按需轻抽屉：世界纪事 / 旅人速览 -->
+  <aside class="side-drawer" id="side-drawer">
+    <div class="drawer-head">
+      <h3 id="drawer-title">大陆纪事</h3>
+      <button class="close-x" id="drawer-close">✕</button>
+    </div>
+    <div id="drawer-body"></div>
+  </aside>
+
+  <!-- 英灵详情轻弹窗（支持切换觉醒立绘） -->
+  <div class="modal-mask" id="hero-mask">
+    <div class="dice-modal" style="width:min(520px,100%);text-align:left;">
+      <div style="display:flex;gap:18px;align-items:center;margin-bottom:14px;">
+        <img id="hm-img" alt="英灵立绘" style="width:132px;height:132px;border-radius:14px;object-fit:cover;object-position:top;border:1px solid var(--gold-dim);" />
+        <div style="flex:1;">
+          <div class="dice-kicker" id="hm-faction"></div>
+          <h3 class="dice-title" id="hm-name" style="margin:4px 0;"></h3>
+          <p class="dice-sub" id="hm-title" style="margin-bottom:10px;"></p>
+          <button class="phase-btn" id="hm-awaken-btn" style="display:none;">切换觉醒立绘</button>
+        </div>
+      </div>
+      <p id="hm-quote" style="font-family:var(--serif);font-size:14.5px;color:var(--ink);padding:12px 14px;border-left:2px solid var(--gold);background:rgba(255,255,255,0.03);border-radius:8px;margin-bottom:16px;"></p>
+      <div style="text-align:right;">
+        <button class="btn-gold" id="hm-close">收起残响</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./mock-data.js"></script>
+  <script>
+    const D = window.ISERIA_MOCK;
+
+    // 顶栏基础信息
+    document.getElementById("hdr-loc").textContent = `${D.world.location} · ${D.world.date}`;
+    document.getElementById("hdr-avatar").src = D.traveler.avatar;
+
+    // 主视图切换
+    document.querySelectorAll(".nav-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.view;
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${target}`));
+        document.getElementById("composer-form").style.display = target === "adventure" ? "flex" : "none";
+      });
+    });
+
+    // ===== 1. 冒险主舞台渲染 + 真实触发式检定演出 =====
+    document.getElementById("scene-img").src = D.scene.image;
+    document.getElementById("scene-date").textContent = D.world.date;
+    document.getElementById("scene-chapter").textContent = D.scene.chapter;
+    document.getElementById("scene-subtitle").textContent = D.scene.subtitle;
+
+    const presentStrip = document.getElementById("present-strip");
+    D.scene.present.forEach(p => {
+      presentStrip.innerHTML += `<span class="present-chip"><img src="${p.avatar}" alt="${p.name}" />${p.name}</span>`;
+    });
+
+    const storyStream = document.getElementById("story-stream");
+    function renderInitialStory() {
+      storyStream.innerHTML = "";
+      D.scene.paragraphs.forEach(item => {
+        if (item.type === "narration") {
+          storyStream.innerHTML += `<p class="story-para">${item.text}</p>`;
+        } else {
+          storyStream.innerHTML += `
+            <div class="story-dialogue">
+              <img src="${item.avatar}" alt="${item.speaker}" />
+              <div>
+                <div class="dlg-head"><span class="dlg-name">${item.speaker}</span><span class="dlg-role">${item.role}</span></div>
+                <div class="dlg-text">${item.text}</div>
+              </div>
+            </div>`;
+        }
+      });
+    }
+    renderInitialStory();
+
+    function appendOutcome(badgeClass, badgeText, title, body) {
+      const el = document.createElement("div");
+      el.className = "story-outcome";
+      el.innerHTML = `
+        <div class="outcome-head">
+          <span style="color:var(--gold-bright);font-weight:600;">▶ ${title}</span>
+          <span class="outcome-badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <p class="story-para" style="text-indent:0;font-size:15.5px;">${body}</p>`;
+      storyStream.appendChild(el);
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    const choicesGrid = document.getElementById("choices-grid");
+    const diceMask = document.getElementById("dice-mask");
+    let pendingChoice = null;
+    let pendingResult = null;
+
+    D.scene.choices.forEach(c => {
+      const card = document.createElement("button");
+      card.className = "choice-card";
+      card.innerHTML = `
+        <div class="choice-top">
+          <span class="choice-tag">${c.tag}</span>
+          ${c.check ? `<span class="check-pill">🎲 ${c.check.stat} DC ${c.check.dc} · +${c.check.mod}</span>` : `<span class="choice-tag" style="color:var(--gold);">无需检定</span>`}
+        </div>
+        <div class="choice-title">${c.title}</div>
+        <div class="choice-hint">${c.hint}</div>`;
+      card.addEventListener("click", () => {
+        if (!c.check) {
+          appendOutcome("plain", "叙事推进", c.title, c.successText);
+          return;
+        }
+        triggerNarrativeRoll(c);
+      });
+      choicesGrid.appendChild(card);
+    });
+
+    function triggerNarrativeRoll(choice) {
+      pendingChoice = choice;
+      const { stat, dc, mod } = choice.check;
+      document.getElementById("dice-title").textContent = `${stat}检定`;
+      document.getElementById("dice-sub").textContent = `${choice.title}（难度 DC ${dc} · 加值 +${mod}）`;
+      const orb = document.getElementById("d20-orb");
+      const formula = document.getElementById("dice-formula");
+      const verdict = document.getElementById("dice-verdict");
+      const commitBtn = document.getElementById("dice-commit");
+      orb.classList.add("rolling");
+      formula.textContent = "星轨旋转，命运落定中……";
+      verdict.textContent = "";
+      commitBtn.style.display = "none";
+      diceMask.classList.add("open");
+
+      let ticks = 0;
+      const timer = setInterval(() => {
+        orb.textContent = Math.floor(Math.random() * 20) + 1;
+        ticks++;
+        if (ticks >= 12) {
+          clearInterval(timer);
+          orb.classList.remove("rolling");
+          const raw = Math.floor(Math.random() * 20) + 1;
+          const total = raw + mod;
+          const pass = raw === 20 || (raw !== 1 && total >= dc);
+          orb.textContent = raw;
+          formula.textContent = `D20(${raw}) + ${stat}(+${mod}) = ${total}  vs  DC ${dc}`;
+          verdict.textContent = raw === 20 ? "✦ 命运大成功！" : raw === 1 ? "✕ 失手大失败" : pass ? "✓ 检定通过" : "✕ 检定受阻";
+          verdict.style.color = pass ? "#8ce4b8" : "#f2a2a9";
+          pendingResult = { raw, total, pass };
+          commitBtn.style.display = "inline-block";
+        }
+      }, 65);
+    }
+
+    document.getElementById("dice-commit").addEventListener("click", () => {
+      diceMask.classList.remove("open");
+      if (!pendingChoice || !pendingResult) return;
+      const { stat, dc } = pendingChoice.check;
+      const { total, pass } = pendingResult;
+      appendOutcome(
+        pass ? "pass" : "fail",
+        `${stat} ${total} / DC ${dc} · ${pass ? "成功" : "受阻"}`,
+        pendingChoice.title,
+        pass ? pendingChoice.successText : pendingChoice.failText
+      );
+    });
+
+    document.getElementById("composer-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("composer-input");
+      const val = input.value.trim();
+      if (!val) return;
+      appendOutcome("plain", "自由行动", val, `你顺势采取了行动：「${val}」。驿馆内壁炉火光轻晃，女主人玛莎与角落行商同时投来若有所思的目光，故事的下一节正沿你的选择展开。`);
+      input.value = "";
+    });
+
+    // ===== 2. 旅人书 =====
+    const t = D.traveler;
+    document.getElementById("traveler-mount").innerHTML = `
+      <div class="panel-card portrait-card">
+        <div class="portrait-frame">
+          <img src="${t.avatar}" alt="${t.name}" />
+          <div class="job-badge-float"><img src="${t.jobBadge}" alt="${t.job}" /></div>
+        </div>
+        <div>
+          <h2 class="traveler-name">${t.name}</h2>
+          <p class="traveler-meta">${t.title} · ${t.job} Lv.${t.level}</p>
+        </div>
+        <div class="meta-kv">
+          <div class="kv-item"><label>等阶</label><strong>${t.tier}</strong></div>
+          <div class="kv-item"><label>护甲 AC</label><strong>${t.ac}</strong></div>
+          <div class="kv-item"><label>出身</label><strong>${t.origin}</strong></div>
+          <div class="kv-item"><label>行囊钱袋</label><strong>${t.gold}</strong></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div class="panel-card">
+          <div class="bars-stack">
+            <div>
+              <div class="bar-row-head"><span>生命 HP</span><span>${t.hp[0]} / ${t.hp[1]}</span></div>
+              <div class="bar-track"><div class="bar-fill bar-hp" style="width:${(t.hp[0]/t.hp[1])*100}%"></div></div>
+            </div>
+            <div>
+              <div class="bar-row-head"><span>魔力 MP</span><span>${t.mp[0]} / ${t.mp[1]}</span></div>
+              <div class="bar-track"><div class="bar-fill bar-mp" style="width:${(t.mp[0]/t.mp[1])*100}%"></div></div>
+            </div>
+            <div>
+              <div class="bar-row-head"><span>体力 SP</span><span>${t.sp[0]} / ${t.sp[1]}</span></div>
+              <div class="bar-track"><div class="bar-fill bar-sp" style="width:${(t.sp[0]/t.sp[1])*100}%"></div></div>
+            </div>
+          </div>
+          <div class="stats-grid">
+            ${t.stats.map(s => `<div class="stat-hex"><div class="s-lbl">${s.label}</div><div class="s-val">${s.val}</div><div class="s-mod">${s.mod}</div></div>`).join("")}
+          </div>
+          <div class="equip-list">
+            ${t.equipment.map(eq => `<div class="equip-box"><div class="slot">${eq.slot} · ${eq.rarity}</div><div class="ename">${eq.name}</div><div class="estat">${eq.stat}</div></div>`).join("")}
+          </div>
+        </div>
+        <div class="panel-card">
+          <div style="font-family:var(--serif);color:var(--gold-bright);font-size:16px;margin-bottom:12px;">随身行囊</div>
+          <div class="bag-grid">
+            ${t.bag.map(b => `<div class="bag-item"><div class="bag-top"><span class="bag-name">${b.name}</span><span class="bag-cnt">×${b.count}</span></div><div class="bag-desc">${b.desc}</div></div>`).join("")}
+          </div>
+        </div>
+      </div>`;
+
+    // ===== 3. 英灵殿 & K2 舆图 =====
+    document.querySelectorAll(".sub-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".sub-tab").forEach(x => x.classList.remove("active"));
+        tab.classList.add("active");
+        const mode = tab.dataset.atlas;
+        document.getElementById("atlas-heroes").style.display = mode === "heroes" ? "block" : "none";
+        document.getElementById("atlas-maps").style.display = mode === "maps" ? "block" : "none";
+      });
+    });
+
+    const heroesGrid = document.getElementById("heroes-grid");
+    const heroMask = document.getElementById("hero-mask");
+    let currentHero = null;
+    let showingAwaken = false;
+
+    D.heroes.forEach(h => {
+      const card = document.createElement("div");
+      card.className = "hero-card";
+      card.innerHTML = `
+        <div class="hero-thumb">
+          <img src="${h.img}" alt="${h.name}" loading="lazy" />
+          <span class="hero-faction">${h.faction}</span>
+          ${h.awakenImg ? `<span class="hero-awaken-tag">可觉醒</span>` : ""}
+        </div>
+        <div class="hero-body">
+          <div class="hero-name">${h.name}</div>
+          <div class="hero-title">${h.title}</div>
+          <div class="hero-contract"><span>契约羁绊</span><span style="color:var(--gold-bright);">Lv.${h.contract}</span></div>
+        </div>`;
+      card.addEventListener("click", () => {
+        currentHero = h;
+        showingAwaken = false;
+        document.getElementById("hm-img").src = h.img;
+        document.getElementById("hm-faction").textContent = h.faction;
+        document.getElementById("hm-name").textContent = h.name;
+        document.getElementById("hm-title").textContent = `${h.title} · 契约 Lv.${h.contract}`;
+        document.getElementById("hm-quote").textContent = h.quote;
+        const awBtn = document.getElementById("hm-awaken-btn");
+        awBtn.style.display = h.awakenImg ? "inline-block" : "none";
+        awBtn.textContent = "切换觉醒立绘";
+        heroMask.classList.add("open");
+      });
+      heroesGrid.appendChild(card);
+    });
+    document.getElementById("hm-awaken-btn").addEventListener("click", () => {
+      if (!currentHero || !currentHero.awakenImg) return;
+      showingAwaken = !showingAwaken;
+      document.getElementById("hm-img").src = showingAwaken ? currentHero.awakenImg : currentHero.img;
+      document.getElementById("hm-awaken-btn").textContent = showingAwaken ? "切回常驻立绘" : "切换觉醒立绘";
+    });
+    document.getElementById("hm-close").addEventListener("click", () => heroMask.classList.remove("open"));
+
+    let activeMapIdx = 0;
+    function renderMaps() {
+      const m = D.maps[activeMapIdx];
+      document.getElementById("map-showcase").innerHTML = `
+        <div class="map-list">
+          ${D.maps.map((item, i) => `
+            <button class="map-btn ${i === activeMapIdx ? "active" : ""}" data-midx="${i}">
+              <strong>${item.name}</strong>
+              <span>${item.sub}</span>
+            </button>`).join("")}
+        </div>
+        <div class="map-frame-card">
+          <img src="${m.img}" alt="${m.name}" />
+          <div class="map-caption">
+            <div><h3>${m.name}</h3><p>${m.desc}</p></div>
+            <span class="check-pill">K2 写实羊皮纸 · 4K 制图</span>
+          </div>
+        </div>`;
+      document.querySelectorAll(".map-btn").forEach(b => {
+        b.addEventListener("click", () => { activeMapIdx = Number(b.dataset.midx); renderMaps(); });
+      });
+    }
+    renderMaps();
+
+    // ===== 4. 叙事偏好 & 叙述者工作室（重构版） =====
+    const studioState = {
+      tab: "narrator",
+      narratorId: "world_will",
+      metaAnswer: "尚未提问。这是独立于正文时间线的元叙事通道——只回答故事里的细节疑问，绝不替你决定下一步。",
+      groups: JSON.parse(JSON.stringify(D.presetGroups))
+    };
+
+    function calcPresetWords() {
+      let total = 1580; // 基础基调与视角
+      studioState.groups.forEach(g => g.items.forEach(it => { if (it.enabled) total += it.words; }));
+      return total;
+    }
+
+    const STUDIO_TABS = [
+      { id: "narrator", label: "叙述者与元问答" },
+      { id: "tone", label: "基调、文风与难度" },
+      { id: "core", label: "核心引擎规则" },
+      { id: "flavor", label: "文风与叙事风味" },
+      { id: "inner", label: "内心戏与推演" },
+      { id: "tuning", label: "接口与防截断" }
+    ];
+
+    function renderStudio() {
+      const nav = document.getElementById("studio-nav");
+      nav.innerHTML = STUDIO_TABS.map(tb => `
+        <button class="studio-nav-btn ${studioState.tab === tb.id ? "active" : ""}" data-st="${tb.id}">
+          <span>${tb.label}</span>
+        </button>`).join("");
+      nav.querySelectorAll(".studio-nav-btn").forEach(b => {
+        b.addEventListener("click", () => { studioState.tab = b.dataset.st; renderStudio(); });
+      });
+
+      const words = calcPresetWords();
+      const pct = Math.min(100, Math.round((words / 22000) * 100));
+      let bodyHtml = "";
+
+      if (studioState.tab === "narrator") {
+        const cur = D.narrators.find(n => n.id === studioState.narratorId);
+        bodyHtml = `
+          <div class="narrator-grid">
+            ${D.narrators.map(n => `
+              <button class="narrator-card ${n.id === cur.id ? "active" : ""}" data-nid="${n.id}">
+                <div class="n-head"><span class="n-name">${n.name}</span><span class="n-badge">${n.badge}</span></div>
+                <div class="n-tag">${n.tagline}</div>
+              </button>`).join("")}
+          </div>
+          <div class="narrator-dossier">
+            <div class="n-head">
+              <span class="n-name" style="font-size:18px;">${cur.name} · 声线档案</span>
+              <span class="check-pill">称呼你为「${cur.callUser}」</span>
+            </div>
+            <div class="dossier-grid">
+              <div class="dossier-box"><strong>嗓音与句式</strong>${cur.voice}</div>
+              <div class="dossier-box"><strong>叙事红线</strong>${cur.redline}</div>
+            </div>
+            ${cur.samples.map(s => `<div class="sample-quote">${s}</div>`).join("")}
+            <div class="meta-ask-box">
+              <div style="font-family:var(--serif);color:var(--gold-bright);font-size:15px;">元叙事 · 独立问叙述者</div>
+              <div style="font-size:12px;color:var(--ink-mute);">不进入正文、不改动时间线、不消耗回合。</div>
+              <div class="meta-chips">
+                <button class="meta-chip" data-mq="刚才那阵香气是什么？">刚才那阵香气是什么？</button>
+                <button class="meta-chip" data-mq="玛莎对我有敌意吗？">玛莎对我有敌意吗？</button>
+              </div>
+              <div class="meta-reply" id="meta-reply-box">${studioState.metaAnswer}</div>
+              <div class="meta-input-row">
+                <input id="meta-q-input" placeholder="例如：这间旅馆离白崖城还有几天脚程？" />
+                <button class="btn-gold" id="meta-q-send">发问</button>
+              </div>
+            </div>
+          </div>`;
+      } else if (studioState.tab === "tone") {
+        bodyHtml = `
+          <div class="tone-grid">
+            <div class="select-card"><label>叙事基调（决定冒险情绪底色）</label><select><option>王道向 · 史诗与抉择（383 字）</option><option>暗黑写实 · 残酷因果（410 字）</option><option>轻灵旅途 · 日常微光（320 字）</option></select></div>
+            <div class="select-card"><label>文风句法（叙事语言质感）</label><select><option>古典西幻 · 羊皮卷质感（380 字）</option><option>冷峻白描 · 电影脚本感（310 字）</option><option>抒情史诗 · 吟游诗篇（420 字）</option></select></div>
+            <div class="select-card"><label>叙事视角</label><select><option>第三人称有限多焦 · 推荐（279 字）</option><option>第二人称沉浸在场（245 字）</option></select></div>
+            <div class="select-card"><label>世界难度（独立存档）</label><select><option>命轨之秤 · 普通（589 字）</option><option>灰烬行者 · 困难（640 字）</option><option>旅途漫游 · 剧情向（420 字）</option></select></div>
+          </div>`;
+      } else {
+        const grp = studioState.groups.find(g => g.id === studioState.tab);
+        bodyHtml = `
+          <div style="margin-bottom:14px;">
+            <h3 style="font-family:var(--serif);color:var(--gold-bright);font-size:18px;">${grp.title}</h3>
+            <p style="font-size:12.5px;color:var(--ink-soft);margin-top:3px;">${grp.desc}</p>
+          </div>
+          <div class="toggle-cards">
+            ${grp.items.map(it => `
+              <div class="toggle-card ${it.enabled ? "on" : ""}" data-gid="${grp.id}" data-iid="${it.id}">
+                <div>
+                  <div class="tc-title">${it.name}<span class="tc-words">${it.words} 字</span></div>
+                  <div class="tc-desc">${it.desc}</div>
+                </div>
+                <div class="switch-pill"></div>
+              </div>`).join("")}
+          </div>`;
+      }
+
+      document.getElementById("studio-main").innerHTML = `
+        <div class="budget-banner">
+          <div class="budget-top">
+            <h2>叙事预设策展 · 实时 Token 预算</h2>
+            <div class="budget-num">当前每回合注入约 <strong>${words.toLocaleString()}</strong> 字（关闭条目零注入）</div>
+          </div>
+          <div class="budget-bar"><div class="budget-fill" style="width:${pct}%"></div></div>
+        </div>
+        ${bodyHtml}`;
+
+      document.querySelectorAll(".narrator-card").forEach(c => {
+        c.addEventListener("click", () => {
+          studioState.narratorId = c.dataset.nid;
+          const n = D.narrators.find(x => x.id === studioState.narratorId);
+          studioState.metaAnswer = `已切换叙述者为「${n.name}」。试试点下方问题感受它的专属回复声线。`;
+          renderStudio();
+        });
+      });
+      document.querySelectorAll(".meta-chip").forEach(ch => {
+        ch.addEventListener("click", () => {
+          const cur = D.narrators.find(n => n.id === studioState.narratorId);
+          studioState.metaAnswer = `「${cur.name}」：${cur.metaReplies[ch.dataset.mq] || cur.metaReplies.default}`;
+          renderStudio();
+        });
+      });
+      const sendBtn = document.getElementById("meta-q-send");
+      if (sendBtn) {
+        sendBtn.addEventListener("click", () => {
+          const q = document.getElementById("meta-q-input").value.trim();
+          if (!q) return;
+          const cur = D.narrators.find(n => n.id === studioState.narratorId);
+          studioState.metaAnswer = `「${cur.name}」回应「${q}」：${cur.metaReplies[q] || cur.metaReplies.default}`;
+          renderStudio();
+        });
+      }
+      document.querySelectorAll(".toggle-card").forEach(tc => {
+        tc.addEventListener("click", () => {
+          const g = studioState.groups.find(x => x.id === tc.dataset.gid);
+          const it = g.items.find(x => x.id === tc.dataset.iid);
+          it.enabled = !it.enabled;
+          renderStudio();
+        });
+      });
+    }
+    renderStudio();
+
+    // ===== 5. 重构版史诗遭遇战 =====
+    const bState = {
+      bossHp: 820,
+      phaseIdx: 1,
+      round: 1,
+      party: JSON.parse(JSON.stringify(D.bossBattle.party)),
+      log: "遭遇战开始！魔王 · 奥姆尼斯的镜像残影笼罩裂隙，点击下方战技卡即可实机演武。"
+    };
+
+    function syncPhaseByHp() {
+      if (bState.bossHp <= 300) bState.phaseIdx = 3;
+      else if (bState.bossHp <= 600) bState.phaseIdx = 2;
+      else bState.phaseIdx = 1;
+    }
+
+    function renderBattle(floatText) {
+      const bb = D.bossBattle;
+      const ph = bb.phases[bState.phaseIdx - 1];
+      const hpPct = Math.max(0, Math.round((bState.bossHp / bb.maxHp) * 100));
+
+      document.getElementById("boss-theater").innerHTML = `
+        <div class="boss-backdrop" style="background-image:url('${bb.arenaBg}')">
+          <div class="boss-top-hud">
+            <div class="boss-bar-wrap">
+              <div class="boss-title-row">
+                <h2>${bb.bossName}</h2>
+                <span class="boss-tier">${ph.name} · ${bb.bossTier}</span>
+              </div>
+              <div class="boss-hp-track">
+                <div class="boss-hp-fill" style="width:${hpPct}%"></div>
+                <div class="phase-notch" style="left:33.3%"></div>
+                <div class="phase-notch" style="left:66.6%"></div>
+              </div>
+              <div class="boss-hp-meta">
+                <span>HP ${bState.bossHp} / ${bb.maxHp} · 防御 ${ph.def}</span>
+                <span>${ph.aura}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+              <div class="init-ribbon">
+                <span style="color:var(--gold);padding:0 4px;">第 ${bState.round} 轮</span>
+                ${bState.party.map((p, i) => `<span class="init-chip ${i === 0 ? "turn" : ""}"><img src="${p.avatar}" alt="${p.name}" />${p.name}</span>`).join("")}
+                <span class="init-chip" style="border:1px solid rgba(194,65,76,0.45);color:#f3a8b0;">魔王</span>
+              </div>
+              <div class="phase-switcher">
+                <span style="font-size:11px;color:var(--ink-mute);">阶段演武：</span>
+                ${bb.phases.map(p => `<button class="phase-btn ${p.idx === bState.phaseIdx ? "active" : ""}" data-ph="${p.idx}">阶段 ${p.idx}</button>`).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="boss-center-stage">
+            <div class="boss-portrait-wrap">
+              <img src="${ph.img}" alt="${ph.name}" />
+              <div class="dmg-float ${floatText ? "pop" : ""}">${floatText || ""}</div>
+            </div>
+            <div class="boss-quote-bar">${ph.quote}</div>
+          </div>
+        </div>
+
+        <div class="battle-deck">
+          <div class="party-stack">
+            ${bState.party.map(p => `
+              <div class="ally-row">
+                <img src="${p.avatar}" alt="${p.name}" />
+                <div class="ally-info">
+                  <div class="ally-head"><strong>${p.name}</strong><span style="color:var(--ink-mute);font-size:11px;">HP ${p.hp}/${p.maxHp} · MP ${p.mp}</span></div>
+                  <div class="ally-mini-bar"><div class="bar-fill bar-hp" style="width:${(p.hp/p.maxHp)*100}%"></div></div>
+                  <div class="ally-mini-bar"><div class="bar-fill bar-mp" style="width:${(p.mp/p.maxMp)*100}%"></div></div>
+                </div>
+              </div>`).join("")}
+          </div>
+
+          <div class="actions-col">
+            <div class="action-cards">
+              ${bb.actions.map(a => `
+                <button class="act-card" data-act="${a.id}">
+                  <div class="act-top"><span class="act-name">${a.name}</span><span class="act-cost">${a.type} · ${a.cost}</span></div>
+                  <div class="act-desc">${a.desc}</div>
+                </button>`).join("")}
+            </div>
+            <div class="battle-log-line">${bState.log}</div>
+          </div>
+        </div>`;
+
+      document.querySelectorAll(".phase-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.ph);
+          bState.phaseIdx = idx;
+          bState.bossHp = idx === 1 ? 820 : idx === 2 ? 520 : 240;
+          bState.log = `已切入「${D.bossBattle.phases[idx - 1].name}」审查态，观察立绘压迫感与阶段血槽切点。`;
+          renderBattle();
+        });
+      });
+
+      document.querySelectorAll(".act-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const act = D.bossBattle.actions.find(x => x.id === card.dataset.act);
+          const lead = bState.party[0];
+          bState.round++;
+          if (act.heal) {
+            bState.party.forEach(p => {
+              p.hp = Math.min(p.maxHp, p.hp + act.heal);
+              p.mp = Math.min(p.maxMp, p.mp + act.mpRegen);
+            });
+            bState.log = `第 ${bState.round} 轮：施展「${act.name}」，全队恢复 ${act.heal} HP 与 ${act.mpRegen} MP，稳住阵线。`;
+            renderBattle(`+${act.heal} 护佑`);
+            return;
+          }
+          if (lead.mp < act.mpCost) {
+            bState.log = `魔力不足！请点击「圣盾祷壁 · 整备回复」回蓝。`;
+            renderBattle();
+            return;
+          }
+          lead.mp -= act.mpCost;
+          const dmg = Math.floor(Math.random() * (act.dmg[1] - act.dmg[0] + 1)) + act.dmg[0];
+          bState.bossHp = Math.max(0, bState.bossHp - dmg);
+          const prevPh = bState.phaseIdx;
+          syncPhaseByHp();
+          const counter = Math.floor(Math.random() * 14) + 8;
+          lead.hp = Math.max(12, lead.hp - counter);
+          bState.log = `第 ${bState.round} 轮：释放「${act.name}」造成 ${dmg} 点伤害！${bState.bossHp === 0 ? "魔王 · 奥姆尼斯轰然溃散！（可点阶段按钮重置演武）" : prevPh !== bState.phaseIdx ? `魔王怒啸着撕开旧壳，进入「${D.bossBattle.phases[bState.phaseIdx - 1].name}」！` : `魔王反手余波造成 ${counter} 点灼蚀伤害。`}`;
+          renderBattle(`-${dmg}`);
+        });
+      });
+    }
+    renderBattle();
+
+    // ===== 按需轻抽屉：世界纪事 / 旅人速览 =====
+    const sideDrawer = document.getElementById("side-drawer");
+    document.getElementById("drawer-close").addEventListener("click", () => sideDrawer.classList.remove("open"));
+
+    document.getElementById("btn-chronicle").addEventListener("click", () => {
+      document.getElementById("drawer-title").textContent = `大陆气象 · ${D.world.tensionPhase}（${D.world.tension}/100）`;
+      document.getElementById("drawer-body").innerHTML = `
+        <p style="font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;">${D.world.tensionDesc}（由剧情因果自然推进，绝不开放玩家手动增减）</p>
+        ${D.world.chronicles.map(c => `<div class="chronicle-item"><div class="chronicle-meta">${c.year} · ${c.tag}</div><div>${c.text}</div></div>`).join("")}`;
+      sideDrawer.classList.add("open");
+    });
+
+    document.getElementById("btn-quick-hero").addEventListener("click", () => {
+      document.getElementById("drawer-title").textContent = "旅人速览";
+      document.getElementById("drawer-body").innerHTML = `
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+          <img src="${t.avatar}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid var(--gold-dim);" />
+          <div>
+            <div style="font-family:var(--serif);color:var(--gold-bright);font-size:16px;">${t.name}</div>
+            <div style="font-size:12px;color:var(--ink-soft);">${t.job} Lv.${t.level} · ${t.gold}</div>
+          </div>
+        </div>
+        <div class="bars-stack">
+          <div><div class="bar-row-head"><span>生命 HP</span><span>${t.hp[0]}/${t.hp[1]}</span></div><div class="bar-track"><div class="bar-fill bar-hp" style="width:${(t.hp[0]/t.hp[1])*100}%"></div></div></div>
+          <div><div class="bar-row-head"><span>魔力 MP</span><span>${t.mp[0]}/${t.mp[1]}</span></div><div class="bar-track"><div class="bar-fill bar-mp" style="width:${(t.mp[0]/t.mp[1])*100}%"></div></div></div>
+          <div><div class="bar-row-head"><span>体力 SP</span><span>${t.sp[0]}/${t.sp[1]}</span></div><div class="bar-track"><div class="bar-fill bar-sp" style="width:${(t.sp[0]/t.sp[1])*100}%"></div></div></div>
+        </div>`;
+      sideDrawer.classList.add("open");
+    });
+  </script>
+</body>
+</html>

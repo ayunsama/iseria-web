@@ -1,0 +1,231 @@
+/* ============================================================
+   伊瑟利亚大陆 Web 端 — 原卡「战斗轮」1:1 宿主桥接层
+   将 yiseliya-check/src/战斗轮 的全部 SillyTavern 宿主接口
+   透明桥接到 window.ST.store / ST.sendStream / window.APP
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var STATIC_AVATAR_MAP = {
+    "赛菲": "assets/companions/sephi.png",
+    "洛伦兹": "assets/companions/lorenz.png",
+    "米拉": "assets/companions/mira.png",
+    "皮平": "assets/companions/pipin.png",
+    "阿奎娅": "assets/companions/aquia.png",
+    "达芙妮": "assets/companions/daffny.png",
+    "杜拉": "assets/companions/dulla.png",
+    "维娅拉": "assets/companions/viara.png",
+    "莉莉丝": "assets/heroes/lilith.png",
+    "雷恩": "assets/heroes/rain.png",
+    "索菲亚": "assets/heroes/sophia.png",
+    "伊莉丝": "assets/heroes/iris.png",
+    "艾莉卡": "assets/heroes/erika.png",
+    "伊莉雅": "assets/heroes/ilya.png",
+    "柯莉": "assets/heroes/kori.png",
+    "莱耶夫": "assets/heroes/lyef.png",
+    "阿斯莫德": "assets/heroes/asmode.png",
+    "莉莉娅": "assets/heroes/lilia.png",
+    "夏提拉": "assets/heroes/shatila.png",
+    "索里昂": "assets/heroes/solion.png",
+    "梅贝尔": "assets/heroes/mabel.png",
+    "爱丽丝": "assets/heroes/alice.png",
+    "魔王·奥姆尼斯": "assets/demon/phase1.png",
+    "奥姆尼斯": "assets/demon/phase1.png",
+    "深渊斥候": "assets/battle/enemies/humanoid.webp",
+    "魔潮魔狼": "assets/battle/enemies/beast.webp",
+    "灰烬骷髅": "assets/battle/enemies/undead.webp"
+  };
+
+  function withAvatarMap(vars) {
+    var out = Object.assign({}, vars || {});
+    var map = Object.assign({}, STATIC_AVATAR_MAP, out.$avatarMap || {});
+    if (window.ISERIA && Array.isArray(window.ISERIA.HEROES)) {
+      window.ISERIA.HEROES.forEach(function (h) {
+        if (h && h.name && h.img && !map[h.name]) map[h.name] = h.img;
+      });
+    }
+    var pcName = out.主角 && out.主角.基础信息 && out.主角.基础信息.姓名;
+    if (pcName && !map[pcName]) map[pcName] = "assets/npc/lance.png";
+    out.$avatarMap = map;
+    return out;
+  }
+
+  /**
+   * 离线演武兜底推演（当用户尚未配置 API Key 时启用）：
+   * 严格按原卡 BATTLE_RULES 输出格式返回，完整走通战斗轮的掷骰、calc 宏、扣血、先攻推进与胜利收口！
+   */
+  function simulateOfflineBattleReply(userInput) {
+    var store = window.ST && window.ST.store;
+    var chat = store && store.activeChat();
+    var vars = (chat && chat.variables) || {};
+    var snap = (vars.$flags && vars.$flags.战斗快照) || {};
+    var enemiesObj = snap.enemies || {};
+    var aliveEnemies = Object.keys(enemiesObj).filter(function (k) {
+      var e = enemiesObj[k];
+      return e && (Number(e.hp && e.hp[0]) || 0) > 0;
+    });
+    var target = aliveEnemies[0] || "敌方目标";
+    var enemyData = enemiesObj[target] || { hp: [40, 40], def: 12 };
+    var pcName = (vars.主角 && vars.主角.基础信息 && vars.主角.基础信息.姓名) || "旅人";
+    var pcSnap = (snap.friendlies && snap.friendlies[pcName]) || {};
+    var pcHp = Number((pcSnap.基础状态 && pcSnap.基础状态.HP && pcSnap.基础状态.HP.当前) || (vars.主角 && vars.主角.基础状态 && vars.主角.基础状态.HP && vars.主角.基础状态.HP.当前) || 50);
+    var pcHpMax = Number((pcSnap.基础状态 && pcSnap.基础状态.HP && pcSnap.基础状态.HP.最大) || 50);
+    var pcMp = Number((pcSnap.基础状态 && pcSnap.基础状态.MP && pcSnap.基础状态.MP.当前) || 30);
+    var pcMpMax = Number((pcSnap.基础状态 && pcSnap.基础状态.MP && pcSnap.基础状态.MP.最大) || 30);
+
+    var text = String(userInput || "").trim();
+    var isHeal = /药水|药剂|治疗|防御|格挡|闪避|观察/.test(text);
+    var isSkill = /使用【|奥义|战技|斩|火球|圣光/.test(text);
+    var lines = [];
+    lines.push("<output>");
+    lines.push("【第 " + (Number(snap.round) || 1) + " 轮 · " + pcName + " 的回合（本地演武推演）】");
+    if (isHeal) {
+      var nextHp = Math.min(pcHpMax, pcHp + 18);
+      lines.push("你稳住呼吸执行动作「" + text + "」，周身防势收紧，伤势有所缓和。");
+      lines.push("状态变更：" + pcName + " HP " + pcHp + "→" + nextHp);
+    } else {
+      var dmg = isSkill ? (16 + Math.floor(Math.random() * 14)) : (10 + Math.floor(Math.random() * 10));
+      var mpCost = isSkill ? Math.min(pcMp, 6) : 0;
+      var curEnemyHp = Number(enemyData.hp && enemyData.hp[0]) || 40;
+      var nextEnemyHp = Math.max(0, curEnemyHp - dmg);
+      lines.push("你果断施展「" + (text || "挥剑斩击") + "」，直取 " + target + " 要害！");
+      lines.push("命中检定：{{roll:1d20+4}} vs 防御 " + (Number(enemyData.def) || 12) + " → 命中！");
+      lines.push("伤害检定：{{roll:" + (isSkill ? "2d8+6" : "1d10+4") + "}} → 造成 " + dmg + " 点伤害");
+      lines.push("状态变更：" + target + " HP " + curEnemyHp + "→" + nextEnemyHp);
+      if (mpCost > 0) {
+        lines.push("资源消耗：" + pcName + " MP " + pcMp + "→" + (pcMp - mpCost) + "/" + pcMpMax);
+      }
+      if (nextEnemyHp > 0) {
+        var eDmg = 4 + Math.floor(Math.random() * 7);
+        var nextPcHp = Math.max(1, pcHp - eDmg);
+        lines.push("");
+        lines.push("【" + target + " 的回合】");
+        lines.push(target + " 趁隙反扑，凶猛的攻势划过你的防线！");
+        lines.push("命中检定：{{roll:1d20+2}} → 擦伤命中，造成 " + eDmg + " 点伤害");
+        lines.push("状态变更：" + pcName + " HP " + pcHp + "→" + nextPcHp);
+      } else {
+        lines.push("");
+        lines.push(target + " 发出最后一声低嚎，轰然倒地失去战斗能力！");
+      }
+    }
+    lines.push("（提示：当前为未配置 API Key 的本地演武推演；在左侧「设置」填入 API Key 后将自动切换为真实 LLM 静默推演）");
+    lines.push("</output>");
+    return Promise.resolve(lines.join("\n"));
+  }
+
+  window.ISERIA_BATTLE_BRIDGE = {
+    getAllVariables: function () {
+      var store = window.ST && window.ST.store;
+      var chat = store && store.activeChat();
+      var vars = (chat && chat.variables) || (window.ST && window.ST.initialStatData ? window.ST.initialStatData() : {});
+      return { stat_data: withAvatarMap(vars) };
+    },
+
+    getMvuData: function (opt) {
+      var store = window.ST && window.ST.store;
+      var chat = store && store.activeChat();
+      if (!chat) return { stat_data: withAvatarMap({}) };
+      var mid = opt && opt.message_id;
+      var msgs = chat.messages || [];
+      if (typeof mid === "number" && mid >= 0 && mid < msgs.length - 1 && msgs[mid] && msgs[mid].variablesAfter) {
+        /* 仅当该历史楼层已非当前进行中战斗时读历史快照；否则一律读最新实时变量 */
+        var activeSnap = chat.variables && chat.variables.$flags && chat.variables.$flags.战斗快照;
+        if (!activeSnap || activeSnap._msgId !== mid) {
+          return { stat_data: withAvatarMap(msgs[mid].variablesAfter) };
+        }
+      }
+      return { stat_data: withAvatarMap(chat.variables || {}) };
+    },
+
+    updateVariablesWith: function (fn) {
+      var store = window.ST && window.ST.store;
+      if (!store || typeof store.mutateVariablesSilent !== "function") return;
+      return store.mutateVariablesSilent(fn);
+    },
+
+    generateRaw: async function (opts) {
+      var ST = window.ST;
+      var store = ST && ST.store;
+      var settings = store && store.state && store.state.settings;
+      var hasApi = !!(settings && settings.api && String(settings.api.apiKey || "").trim());
+      if (!hasApi) {
+        return simulateOfflineBattleReply(opts && opts.user_input);
+      }
+      var messages = [];
+      if (opts && Array.isArray(opts.ordered_prompts)) {
+        opts.ordered_prompts.forEach(function (m) {
+          if (m && m.content) messages.push({ role: m.role || "system", content: String(m.content) });
+        });
+      }
+      if (opts && opts.user_input) {
+        messages.push({ role: "user", content: String(opts.user_input) });
+      }
+      var router = ST.createApiRouter(settings.api);
+      var collected = "";
+      await ST.sendStream(router, {
+        task: "story",
+        messages: messages,
+        sampling: typeof store.samplingParams === "function" ? store.samplingParams(settings) : undefined,
+        onChunk: function (delta) { collected += delta; }
+      });
+      return collected;
+    },
+
+    getLastMessageId: function () {
+      var store = window.ST && window.ST.store;
+      var chat = store && store.activeChat();
+      return chat && Array.isArray(chat.messages) ? Math.max(0, chat.messages.length - 1) : 0;
+    },
+
+    getChatMessages: function (range) {
+      var store = window.ST && window.ST.store;
+      var chat = store && store.activeChat();
+      var msgs = (chat && chat.messages) || [];
+      var m = String(range || "").match(/^(\d+)-(\d+)$/);
+      var from = m ? Number(m[1]) : 0;
+      var to = m ? Number(m[2]) : msgs.length - 1;
+      return msgs.slice(from, to + 1).map(function (item) {
+        return { role: item.role, message: item.content };
+      });
+    },
+
+    getWorldbook: async function () {
+      var store = window.ST && window.ST.store;
+      var books = (store && store.state && store.state.lorebooks) || [];
+      var entries = [];
+      books.forEach(function (b) {
+        (b.entries || []).forEach(function (e) {
+          entries.push({
+            name: e.comment || e.name || "",
+            content: e.content || ""
+          });
+        });
+      });
+      return entries;
+    },
+
+    injectPrompts: function (list) {
+      var store = window.ST && window.ST.store;
+      if (!store || typeof store.queueOnceSystemPrompt !== "function") return;
+      (list || []).forEach(function (item) {
+        if (item && item.content) {
+          store.queueOnceSystemPrompt(item.id, item.content, item.role || "system");
+        }
+      });
+    },
+
+    eventOn: function (_ev, cb) {
+      var store = window.ST && window.ST.store;
+      if (!store || typeof store.onVariablesSilent !== "function") return function () {};
+      return store.onVariablesSilent(cb);
+    },
+
+    toast: function (type, msg, title) {
+      if (window.VELLUM && typeof window.VELLUM.toast === "function") {
+        window.VELLUM.toast(title || "战斗轮", msg, type === "error" ? "danger" : type);
+      } else if (window.APP && typeof window.APP.toast === "function") {
+        window.APP.toast({ type: type === "error" ? "danger" : type, title: title || "战斗轮", msg: msg });
+      }
+    }
+  };
+})();

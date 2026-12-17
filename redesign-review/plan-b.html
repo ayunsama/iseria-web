@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方案 B · 羊皮手卷 · 古典对开典籍版 — 伊瑟利亚大陆 UI 重构审查</title>
+  <style>
+    :root {
+      --desk: #1c1510;
+      --leather: #3a2618;
+      --leather-edge: #573b26;
+      --paper: #f3ead4;
+      --paper-warm: #eadcc0;
+      --paper-deep: #dfd0ae;
+      --ink: #291f16;
+      --ink-soft: #5c4b39;
+      --ink-mute: #857159;
+      --wax: #9c2b23;
+      --wax-bright: #b9382f;
+      --bronze: #8f6b32;
+      --bronze-line: rgba(143, 107, 50, 0.34);
+      --forest: #2f6b4f;
+      --navy: #2f5585;
+      --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "Georgia", serif;
+      --sans: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 15%, rgba(168, 122, 64, 0.16), transparent 65%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 14px),
+        var(--desk);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+    }
+
+    /* ===== 桌案顶部细条（地点、时间、只读气象封蜡） ===== */
+    .desk-bar {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: #d9c9ac;
+      flex-wrap: wrap;
+    }
+    .desk-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--serif);
+    }
+    .desk-brand strong {
+      font-size: 17px;
+      letter-spacing: 0.12em;
+      color: #f2dfb8;
+    }
+    .desk-brand span {
+      font-size: 12px;
+      color: #a99577;
+    }
+    .desk-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ribbon-tab {
+      border: 1px solid rgba(217, 185, 124, 0.28);
+      background: rgba(58, 38, 24, 0.72);
+      color: #dfd0b4;
+      padding: 7px 14px;
+      border-radius: 6px 6px 2px 2px;
+      font-family: var(--serif);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .ribbon-tab:hover { background: rgba(92, 62, 38, 0.85); color: #fff3da; }
+    .ribbon-tab.active {
+      background: linear-gradient(180deg, var(--wax-bright), var(--wax));
+      border-color: #df8e7d;
+      color: #fff6e8;
+      box-shadow: 0 4px 14px rgba(156, 43, 35, 0.45);
+    }
+    .wax-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(156, 43, 35, 0.24);
+      border: 1px solid rgba(216, 125, 110, 0.45);
+      color: #f3c6bd;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* ===== 精装对开典籍外壳 ===== */
+    .codex-wrap {
+      max-width: 1320px;
+      margin: 0 auto 36px;
+      padding: 0 20px;
+    }
+    .codex-cover {
+      background: linear-gradient(145deg, #4b311e, #2b1b11);
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px solid #6c4a2e;
+      box-shadow:
+        0 32px 70px rgba(0, 0, 0, 0.68),
+        inset 0 0 0 1px rgba(242, 223, 184, 0.14);
+      position: relative;
+    }
+    /* 对开双页纸张 */
+    .codex-spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(166, 124, 62, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(143, 107, 50, 0.09), transparent 45%),
+        var(--paper);
+      border-radius: 10px;
+      position: relative;
+      min-height: 700px;
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(92, 64, 34, 0.18);
+    }
+    /* 书脊中缝立体阴影 */
+    .codex-spread::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 44px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, rgba(58, 38, 22, 0.14) 44%, rgba(36, 22, 12, 0.26) 50%, rgba(58, 38, 22, 0.13) 56%, transparent);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .page {
+      padding: 28px 34px 28px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .page-left { padding-right: 40px; }
+    .page-right { padding-left: 40px; background: rgba(234, 220, 192, 0.32); }
+
+    .page-folio {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--bronze-line);
+      font-family: var(--serif);
+      font-size: 12px;
+      color: var(--bronze);
+      letter-spacing: 0.14em;
+    }
+    .chapter-heading {
+      font-family: var(--serif);
+      font-size: 24px;
+      color: var(--ink);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .chapter-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
+      font-style: italic;
+    }
+
+    .spread-view { display: none; }
+    .spread-view.active { display: contents; }
+    .spread-full { display: none; grid-column: 1 / -1; }
+    .spread-full.active { display: block; }
+
+    /* ===== Ⅰ 旅途手卷：首字下沉手稿 + 右页插画与火漆抉择 ===== */
+    .manuscript-scroll {
+      flex: 1;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .ms-para {
+      font-family: var(--serif);
+      font-size: 15.5px;
+      line-height: 1.95;
+      color: var(--ink);
+      margin-bottom: 15px;
+      text-align: justify;
+    }
+    .ms-para.dropcap::first-letter {
+      float: left;
+      font-size: 46px;
+      line-height: 0.88;
+      padding: 4px 9px 2px 0;
+      color: var(--wax);
+      font-weight: 700;
+    }
+    .ms-quote {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      margin-bottom: 15px;
+      background: rgba(223, 208, 174, 0.52);
+      border: 1px solid var(--bronze-line);
+      border-left: 3px solid var(--wax);
+      border-radius: 6px;
+    }
+    .ms-quote img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--bronze);
+      flex-shrink: 0;
+    }
+    .ms-speaker { font-family: var(--serif); font-size: 13.5px; font-weight: 700; color: var(--wax); }
+    .ms-speech { font-family: var(--serif); font-size: 14.5px; color: var(--ink); line-height: 1.75; }
+
+    .ms-outcome {
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 6px;
+      background: rgba(143, 107, 50, 0.12);
+      border: 1px dashed var(--bronze);
+    }
+
+    /* 右页：镶边插画 + 火漆抉择 */
+    .plate-frame {
+      border: 4px double var(--bronze);
+      padding: 6px;
+      background: var(--paper-warm);
+      border-radius: 4px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(41, 31, 22, 0.14);
+    }
+    .plate-frame img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+      filter: sepia(0.14) contrast(1.03);
+    }
+    .plate-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 4px 2px;
+      font-family: var(--serif);
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+    .present-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .wax-person {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      background: var(--paper-warm);
+      border: 1px solid var(--bronze-line);
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+    .wax-person img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+
+    .seal-choices { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+    .seal-btn {
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 7px;
+      background: rgba(255, 251, 240, 0.72);
+      border: 1px solid var(--bronze-line);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .seal-btn:hover {
+      background: #fffaf0;
+      border-color: var(--wax);
+      transform: translateX(3px);
+      box-shadow: 0 5px 14px rgba(41, 31, 22, 0.1);
+    }
+    .wax-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--wax-bright), #741b15);
+      color: #fff3e2;
+      font-family: var(--serif);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      box-shadow: 0 2px 6px rgba(116, 27, 21, 0.35);
+    }
+    .seal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .seal-title { font-family: var(--serif); font-size: 14px; font-weight: 600; color: var(--ink); }
+    .dc-stamp {
+      font-size: 11px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(156, 43, 35, 0.12);
+      color: var(--wax);
+      border: 1px solid rgba(156, 43, 35, 0.34);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .seal-hint { font-size: 12px; color: var(--ink-mute); }
+
+    .quill-form {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--bronze-line);
+    }
+    .quill-form input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--bronze-line);
+      border-radius: 6px;
+      background: rgba(255, 252, 244, 0.85);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .btn-wax {
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--wax-bright), var(--wax));
+      color: #fff6e8;
+      font-family: var(--serif);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-wax:hover { filter: brightness(1.08); }
+
+    /* ===== Ⅱ 旅人谱 ===== */
+    .portrait-plate {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--bronze-line);
+    }
+    .portrait-plate img.av {
+      width: 118px;
+      height: 118px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 3px double var(--bronze);
+    }
+    .ink-bar-wrap { margin-bottom: 12px; }
+    .ink-bar-label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; font-family: var(--serif); }
+    .ink-bar-track { height: 9px; background: rgba(41, 31, 22, 0.12); border-radius: 999px; overflow: hidden; }
+    .ink-bar-fill { height: 100%; border-radius: 999px; }
+
+    .attr-table {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .attr-seal {
+      padding: 11px;
+      text-align: center;
+      background: rgba(255, 250, 238, 0.72);
+      border: 1px solid var(--bronze-line);
+      border-radius: 6px;
+    }
+    .attr-seal span { display: block; font-size: 11px; color: var(--ink-mute); }
+    .attr-seal strong { font-family: var(--serif); font-size: 22px; color: var(--ink); }
+    .attr-seal em { font-style: normal; font-size: 11.5px; color: var(--forest); font-weight: 700; display: block; }
+
+    .paper-list { display: flex; flex-direction: column; gap: 9px; }
+    .paper-row {
+      padding: 10px 12px;
+      background: rgba(255, 250, 238, 0.65);
+      border: 1px solid var(--bronze-line);
+      border-radius: 6px;
+    }
+    .paper-row-head { display: flex; justify-content: space-between; font-family: var(--serif); font-size: 13.5px; font-weight: 700; }
+    .paper-row p { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+    /* ===== Ⅲ 英灵录与巨幅羊皮舆图 ===== */
+    .hero-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 14px;
+    }
+    .hero-stamp {
+      border: 1px solid var(--bronze-line);
+      background: rgba(255, 250, 238, 0.7);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: center;
+      padding-bottom: 5px;
+      transition: border-color 0.15s;
+    }
+    .hero-stamp.active, .hero-stamp:hover { border-color: var(--wax); background: #fff9eb; }
+    .hero-stamp img { width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: top; display: block; }
+    .hero-stamp span { font-size: 11px; font-family: var(--serif); color: var(--ink); display: block; margin-top: 4px; }
+
+    .hero-spotlight {
+      display: flex;
+      gap: 14px;
+      padding: 13px;
+      border: 1px solid var(--bronze-line);
+      border-radius: 8px;
+      background: rgba(255, 251, 242, 0.78);
+    }
+    .hero-spotlight img {
+      width: 110px;
+      height: 110px;
+      border-radius: 6px;
+      object-fit: cover;
+      object-position: top;
+      border: 2px solid var(--bronze);
+      flex-shrink: 0;
+    }
+    .map-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .map-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--bronze-line);
+      background: rgba(255, 250, 238, 0.65);
+      color: var(--ink-soft);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .map-pill.active { background: var(--wax); color: #fff6e8; border-color: var(--wax); }
+    .k2-map-img {
+      width: 100%;
+      height: 410px;
+      object-fit: cover;
+      border: 4px double var(--bronze);
+      border-radius: 4px;
+      display: block;
+    }
+
+    /* ===== Ⅳ 装订台（叙事偏好 & 叙述者） ===== */
+    .narrator-paper-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+    .np-card {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--bronze-line);
+      background: rgba(255, 250, 238, 0.65);
+      cursor: pointer;
+    }
+    .np-card.active {
+      border-color: var(--wax);
+      background: #fff9eb;
+      box-shadow: inset 3px 0 0 var(--wax);
+    }
+    .np-card strong { font-family: var(--serif); font-size: 14.5px; color: var(--ink); }
+    .np-card small { display: block; font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }
+
+    .paper-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .ps-card {
+      padding: 10px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--bronze-line);
+      background: rgba(255, 250, 238, 0.6);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .ps-card.on { background: #fff9ea; border-color: var(--bronze); }
+    .ps-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1.5px solid var(--bronze);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .ps-card.on .ps-check { background: var(--wax); border-color: var(--wax); }
+
+    /* ===== Ⅴ 战记演武（全开史诗插页） ===== */
+    .codex-battle-top {
+      position: relative;
+      padding: 22px 30px;
+      min-height: 360px;
+      background-size: cover;
+      background-position: center;
+      color: #f6ebd4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .codex-battle-top::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(28, 17, 13, 0.82), rgba(28, 17, 13, 0.48) 48%, rgba(28, 17, 13, 0.94));
+    }
+    .codex-battle-top > * { position: relative; z-index: 2; }
+    .codex-battle-bottom {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+      padding: 20px 28px;
+      background: var(--paper);
+      border-top: 3px double var(--bronze);
+    }
+
+    /* ===== 火漆星盘 D20 检定演出 ===== */
+    .wax-modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(20, 13, 9, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .wax-modal-mask.open { display: grid; }
+    .wax-modal {
+      width: min(440px, 100%);
+      padding: 26px 24px;
+      border-radius: 12px;
+      background: var(--paper);
+      border: 4px double var(--bronze);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+    .wax-die {
+      width: 104px;
+      height: 104px;
+      margin: 16px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, var(--wax-bright), #691712);
+      border: 3px solid #d7a85c;
+      color: #fff4df;
+      font-family: var(--serif);
+      font-size: 40px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 26px rgba(105, 23, 18, 0.45);
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 980px) {
+      .codex-spread { grid-template-columns: 1fr; }
+      .codex-spread::after { display: none; }
+      .page { padding: 20px; }
+      .page-left, .page-right { padding: 20px; }
+      .codex-battle-bottom, .narrator-paper-list, .paper-switch-grid { grid-template-columns: 1fr; }
+      .hero-mini-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="desk-bar">
+    <div class="desk-brand">
+      <strong>伊瑟利亚 · 羊皮手卷</strong>
+      <span id="b-loc"></span>
+    </div>
+
+    <nav class="desk-tabs">
+      <button class="ribbon-tab active" data-bview="story">Ⅰ 旅途手卷</button>
+      <button class="ribbon-tab" data-bview="sheet">Ⅱ 旅人谱</button>
+      <button class="ribbon-tab" data-bview="atlas">Ⅲ 英灵与舆图</button>
+      <button class="ribbon-tab" data-bview="studio">Ⅳ 书稿装订台</button>
+      <button class="ribbon-tab" data-bview="battle">Ⅴ 魔王战记</button>
+    </nav>
+
+    <button class="wax-status" id="b-chronicle-btn" title="只读大陆气象指标，点击查看纪事">
+      <span>● 暗流期 · 35（只读）</span>
+    </button>
+  </header>
+
+  <main class="codex-wrap">
+    <div class="codex-cover">
+      <div class="codex-spread">
+
+        <!-- Ⅰ 旅途手卷（左页手稿 / 右页插画与火漆抉择） -->
+        <div class="spread-view active" id="bv-story">
+          <section class="page page-left">
+            <div class="page-folio"><span>伊瑟利亚纪事 · 左页</span><span id="b-date"></span></div>
+            <h1 class="chapter-heading" id="b-chapter"></h1>
+            <p class="chapter-sub" id="b-sub"></p>
+            <div class="manuscript-scroll" id="b-story-stream"></div>
+          </section>
+
+          <section class="page page-right">
+            <div class="page-folio"><span>插画与抉择 · 右页</span><span>触发式火漆检定</span></div>
+            <div class="plate-frame">
+              <img id="b-scene-img" alt="场景插画" />
+              <div class="plate-caption">
+                <span>铜版插图 · 边境驿道旅馆</span>
+                <span>阿尔比恩西境</span>
+              </div>
+            </div>
+            <div class="present-row" id="b-present"></div>
+            <div class="seal-choices" id="b-choices"></div>
+            <form class="quill-form" id="b-quill-form">
+              <input id="b-quill-input" placeholder="蘸墨写下你的自由行动……" />
+              <button class="btn-wax" type="submit">落墨入卷</button>
+            </form>
+          </section>
+        </div>
+
+        <!-- Ⅱ 旅人谱 -->
+        <div class="spread-view" id="bv-sheet">
+          <section class="page page-left" id="b-sheet-left"></section>
+          <section class="page page-right" id="b-sheet-right"></section>
+        </div>
+
+        <!-- Ⅲ 英灵录与巨幅 K2 羊皮纸舆图 -->
+        <div class="spread-view" id="bv-atlas">
+          <section class="page page-left">
+            <div class="page-folio"><span>英灵残响录 · 17 柱</span><span>点击阅览并切换觉醒图</span></div>
+            <div class="hero-mini-grid" id="b-hero-grid"></div>
+            <div class="hero-spotlight" id="b-hero-spot"></div>
+          </section>
+          <section class="page page-right">
+            <div class="page-folio"><span>K2 写实羊皮纸舆图</span><span>点击域标切图</span></div>
+            <div class="map-pills" id="b-map-pills"></div>
+            <img class="k2-map-img" id="b-map-img" alt="伊瑟利亚羊皮纸舆图" />
+            <div style="margin-top:10px;">
+              <strong id="b-map-name" style="font-family:var(--serif);font-size:17px;"></strong>
+              <p id="b-map-desc" style="font-size:12.5px;color:var(--ink-soft);margin-top:3px;"></p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Ⅳ 书稿装订台（重构版叙事偏好 & 叙述者） -->
+        <div class="spread-view" id="bv-studio">
+          <section class="page page-left" id="b-studio-left"></section>
+          <section class="page page-right" id="b-studio-right"></section>
+        </div>
+
+        <!-- Ⅴ 魔王战记（双页拉通史诗战图） -->
+        <div class="spread-full" id="bv-battle"></div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 火漆星盘 D20 检定演出 -->
+  <div class="wax-modal-mask" id="b-dice-mask">
+    <div class="wax-modal">
+      <div style="font-family:var(--serif);font-size:12px;letter-spacing:0.2em;color:var(--bronze);">命运火漆检定</div>
+      <h3 id="b-dice-title" style="font-family:var(--serif);font-size:21px;margin-top:4px;"></h3>
+      <p id="b-dice-sub" style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;"></p>
+      <div class="wax-die" id="b-wax-die">20</div>
+      <div id="b-dice-calc" style="font-size:13px;color:var(--ink-soft);margin-bottom:8px;"></div>
+      <div id="b-dice-verdict" style="font-family:var(--serif);font-size:17px;font-weight:700;margin-bottom:16px;"></div>
+      <button class="btn-wax" id="b-dice-ok" style="display:none;">写入手卷</button>
+    </div>
+  </div>
+
+  <!-- 纪事浮笺 -->
+  <div class="wax-modal-mask" id="b-chron-mask">
+    <div class="wax-modal" style="width:min(480px,100%);text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--bronze-line);padding-bottom:8px;">
+        <strong style="font-family:var(--serif);font-size:17px;color:var(--wax);">伊瑟利亚大陆气象 · 暗流期（35/100）</strong>
+        <button class="btn-wax" id="b-chron-close" style="padding:4px 10px;font-size:12px;">合卷</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;" id="b-chron-desc"></p>
+      <div class="paper-list" id="b-chron-list"></div>
+    </div>
+  </div>
+
+  <script src="./mock-data.js"></script>
+  <script>
+    const D = window.ISERIA_MOCK;
+    document.getElementById("b-loc").textContent = `${D.world.location} · ${D.world.date}`;
+    document.getElementById("b-date").textContent = D.world.date;
+    document.getElementById("b-chapter").textContent = D.scene.chapter;
+    document.getElementById("b-sub").textContent = D.scene.subtitle;
+    document.getElementById("b-scene-img").src = D.scene.image;
+
+    // 书签切换
+    document.querySelectorAll(".ribbon-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".ribbon-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const v = tab.dataset.bview;
+        document.querySelectorAll(".spread-view, .spread-full").forEach(el => {
+          el.classList.toggle("active", el.id === `bv-${v}`);
+        });
+      });
+    });
+
+    // Ⅰ 旅途手卷
+    const bStream = document.getElementById("b-story-stream");
+    D.scene.paragraphs.forEach((p, idx) => {
+      if (p.type === "narration") {
+        bStream.innerHTML += `<p class="ms-para ${idx === 0 ? "dropcap" : ""}">${p.text}</p>`;
+      } else {
+        bStream.innerHTML += `
+          <div class="ms-quote">
+            <img src="${p.avatar}" alt="${p.speaker}" />
+            <div>
+              <div class="ms-speaker">${p.speaker} <span style="font-weight:400;color:var(--ink-mute);font-size:11.5px;">· ${p.role}</span></div>
+              <div class="ms-speech">${p.text}</div>
+            </div>
+          </div>`;
+      }
+    });
+
+    const bPresent = document.getElementById("b-present");
+    D.scene.present.forEach(p => {
+      bPresent.innerHTML += `<span class="wax-person"><img src="${p.avatar}" alt="${p.name}" />${p.name} · ${p.role}</span>`;
+    });
+
+    function appendBookEntry(title, badge, text) {
+      const box = document.createElement("div");
+      box.className = "ms-outcome";
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+          <strong style="font-family:var(--serif);color:var(--wax);font-size:13.5px;">✦ ${title}</strong>
+          <span class="dc-stamp">${badge}</span>
+        </div>
+        <p class="ms-para" style="margin-bottom:0;font-size:14.5px;">${text}</p>`;
+      bStream.appendChild(box);
+      bStream.scrollTop = bStream.scrollHeight;
+    }
+
+    const bChoices = document.getElementById("b-choices");
+    let bPending = null;
+    D.scene.choices.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "seal-btn";
+      btn.innerHTML = `
+        <span class="wax-dot">${["壹","贰","叁","肆"][idx]}</span>
+        <div style="flex:1;min-width:0;">
+          <div class="seal-head">
+            <span class="seal-title">${c.title}</span>
+            ${c.check ? `<span class="dc-stamp">${c.check.stat} DC ${c.check.dc}</span>` : `<span style="font-size:11px;color:var(--bronze);">常规</span>`}
+          </div>
+          <div class="seal-hint">${c.hint}</div>
+        </div>`;
+      btn.addEventListener("click", () => {
+        if (!c.check) {
+          appendBookEntry(c.title, "手卷落墨", c.successText);
+          return;
+        }
+        const mask = document.getElementById("b-dice-mask");
+        const die = document.getElementById("b-wax-die");
+        const ok = document.getElementById("b-dice-ok");
+        document.getElementById("b-dice-title").textContent = `${c.check.stat}检定`;
+        document.getElementById("b-dice-sub").textContent = `${c.title}（DC ${c.check.dc} · 加值 +${c.check.mod}）`;
+        document.getElementById("b-dice-calc").textContent = "火漆星盘转动中……";
+        document.getElementById("b-dice-verdict").textContent = "";
+        ok.style.display = "none";
+        mask.classList.add("open");
+        let t = 0;
+        const iv = setInterval(() => {
+          die.textContent = Math.floor(Math.random() * 20) + 1;
+          if (++t >= 11) {
+            clearInterval(iv);
+            const raw = Math.floor(Math.random() * 20) + 1;
+            const tot = raw + c.check.mod;
+            const pass = raw === 20 || (raw !== 1 && tot >= c.check.dc);
+            die.textContent = raw;
+            document.getElementById("b-dice-calc").textContent = `D20(${raw}) + ${c.check.mod} = ${tot}  vs  DC ${c.check.dc}`;
+            const vd = document.getElementById("b-dice-verdict");
+            vd.textContent = pass ? "✓ 印证通过" : "✕ 命运受阻";
+            vd.style.color = pass ? "var(--forest)" : "var(--wax)";
+            bPending = { c, tot, pass };
+            ok.style.display = "inline-block";
+          }
+        }, 60);
+      });
+      bChoices.appendChild(btn);
+    });
+    document.getElementById("b-dice-ok").addEventListener("click", () => {
+      document.getElementById("b-dice-mask").classList.remove("open");
+      if (!bPending) return;
+      const { c, tot, pass } = bPending;
+      appendBookEntry(c.title, `${c.check.stat} ${tot}/${c.check.dc} ${pass ? "成功" : "受阻"}`, pass ? c.successText : c.failText);
+    });
+    document.getElementById("b-quill-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("b-quill-input");
+      if (!inp.value.trim()) return;
+      appendBookEntry(inp.value.trim(), "自由手记", `你落笔写下行动：「${inp.value.trim()}」。旅馆内灯火微颤，女主人与商队护卫的视线随之移转。`);
+      inp.value = "";
+    });
+
+    // Ⅱ 旅人谱
+    const tr = D.traveler;
+    document.getElementById("b-sheet-left").innerHTML = `
+      <div class="page-folio"><span>旅人谱 · 左页</span><span>${tr.tier}</span></div>
+      <div class="portrait-plate">
+        <img class="av" src="${tr.avatar}" alt="${tr.name}" />
+        <div>
+          <h2 style="font-family:var(--serif);font-size:22px;">${tr.name}</h2>
+          <p style="font-size:13px;color:var(--ink-soft);margin:3px 0 8px;">${tr.title} · ${tr.job} Lv.${tr.level}</p>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <img src="${tr.jobBadge}" style="width:28px;height:28px;" alt="职业纹章" />
+            <img src="${tr.factionBadge}" style="width:28px;height:28px;" alt="势力纹章" />
+            <span style="font-size:12px;color:var(--bronze);">${tr.origin} · ${tr.gold}</span>
+          </div>
+        </div>
+      </div>
+      <div class="ink-bar-wrap">
+        <div class="ink-bar-label"><span>生命 HP</span><span>${tr.hp[0]} / ${tr.hp[1]}</span></div>
+        <div class="ink-bar-track"><div class="ink-bar-fill" style="width:${(tr.hp[0]/tr.hp[1])*100}%;background:var(--wax);"></div></div>
+      </div>
+      <div class="ink-bar-wrap">
+        <div class="ink-bar-label"><span>魔力 MP</span><span>${tr.mp[0]} / ${tr.mp[1]}</span></div>
+        <div class="ink-bar-track"><div class="ink-bar-fill" style="width:${(tr.mp[0]/tr.mp[1])*100}%;background:var(--navy);"></div></div>
+      </div>
+      <div class="ink-bar-wrap" style="margin-bottom:20px;">
+        <div class="ink-bar-label"><span>体力 SP</span><span>${tr.sp[0]} / ${tr.sp[1]}</span></div>
+        <div class="ink-bar-track"><div class="ink-bar-fill" style="width:${(tr.sp[0]/tr.sp[1])*100}%;background:var(--forest);"></div></div>
+      </div>
+      <div class="paper-list">
+        ${tr.equipment.map(e => `<div class="paper-row"><div class="paper-row-head"><span>${e.slot} · ${e.name}</span><span style="color:var(--bronze);font-size:12px;">${e.rarity}</span></div><p>${e.stat}</p></div>`).join("")}
+      </div>`;
+
+    document.getElementById("b-sheet-right").innerHTML = `
+      <div class="page-folio"><span>属性与行囊 · 右页</span><span>护甲 AC ${tr.ac}</span></div>
+      <div class="attr-table">
+        ${tr.stats.map(s => `<div class="attr-seal"><span>${s.label}</span><strong>${s.val}</strong><em>${s.mod}</em></div>`).join("")}
+      </div>
+      <div style="font-family:var(--serif);font-size:15px;font-weight:700;margin-bottom:10px;color:var(--wax);">随身行囊清单</div>
+      <div class="paper-list">
+        ${tr.bag.map(b => `<div class="paper-row"><div class="paper-row-head"><span>${b.name}</span><span class="dc-stamp">×${b.count} · ${b.tag}</span></div><p>${b.desc}</p></div>`).join("")}
+      </div>`;
+
+    // Ⅲ 英灵与舆图
+    let bHeroIdx = 5; // 默认展示有觉醒图的艾莉卡
+    let bHeroAwaken = false;
+    function renderBHeroes() {
+      const grid = document.getElementById("b-hero-grid");
+      grid.innerHTML = D.heroes.map((h, i) => `
+        <button class="hero-stamp ${i === bHeroIdx ? "active" : ""}" data-hi="${i}">
+          <img src="${h.img}" alt="${h.name}" loading="lazy" />
+          <span>${h.name}</span>
+        </button>`).join("");
+      grid.querySelectorAll(".hero-stamp").forEach(btn => {
+        btn.addEventListener("click", () => { bHeroIdx = Number(btn.dataset.hi); bHeroAwaken = false; renderBHeroes(); });
+      });
+      const h = D.heroes[bHeroIdx];
+      document.getElementById("b-hero-spot").innerHTML = `
+        <img src="${bHeroAwaken && h.awakenImg ? h.awakenImg : h.img}" alt="${h.name}" />
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-family:var(--serif);font-size:17px;">${h.name}</strong>
+            <span class="dc-stamp">${h.faction}</span>
+          </div>
+          <div style="font-size:12px;color:var(--ink-soft);margin:2px 0 8px;">${h.title} · 契约 Lv.${h.contract}</div>
+          <p style="font-family:var(--serif);font-size:13px;color:var(--ink);margin-bottom:8px;">${h.quote}</p>
+          ${h.awakenImg ? `<button class="btn-wax" id="b-aw-toggle" style="padding:5px 12px;font-size:12px;">${bHeroAwaken ? "切回常驻立绘" : "展开觉醒立绘"}</button>` : ""}
+        </div>`;
+      const aw = document.getElementById("b-aw-toggle");
+      if (aw) aw.addEventListener("click", () => { bHeroAwaken = !bHeroAwaken; renderBHeroes(); });
+    }
+    renderBHeroes();
+
+    let bMapIdx = 0;
+    function renderBMaps() {
+      const m = D.maps[bMapIdx];
+      document.getElementById("b-map-pills").innerHTML = D.maps.map((x, i) => `
+        <button class="map-pill ${i === bMapIdx ? "active" : ""}" data-mi="${i}">${x.name}</button>`).join("");
+      document.querySelectorAll(".map-pill").forEach(p => {
+        p.addEventListener("click", () => { bMapIdx = Number(p.dataset.mi); renderBMaps(); });
+      });
+      document.getElementById("b-map-img").src = m.img;
+      document.getElementById("b-map-name").textContent = `${m.name} · ${m.sub}`;
+      document.getElementById("b-map-desc").textContent = m.desc;
+    }
+    renderBMaps();
+
+    // Ⅳ 书稿装订台
+    const bStudio = {
+      narratorId: "world_will",
+      metaReply: "可在此向当前叙述者写一封不入正文时间线的边栏问询笺。",
+      groups: JSON.parse(JSON.stringify(D.presetGroups))
+    };
+    function renderBStudio() {
+      const cur = D.narrators.find(n => n.id === bStudio.narratorId);
+      let words = 1580;
+      bStudio.groups.forEach(g => g.items.forEach(it => { if (it.enabled) words += it.words; }));
+
+      document.getElementById("b-studio-left").innerHTML = `
+        <div class="page-folio"><span>叙述者与书笺 · 左页</span><span>谁在执笔</span></div>
+        <div class="narrator-paper-list">
+          ${D.narrators.map(n => `
+            <button class="np-card ${n.id === cur.id ? "active" : ""}" data-bn="${n.id}">
+              <strong>${n.name} · <span style="font-size:11px;color:var(--wax);">${n.badge}</span></strong>
+              <small>${n.tagline}</small>
+            </button>`).join("")}
+        </div>
+        <div class="paper-row" style="margin-bottom:14px;">
+          <div class="paper-row-head"><span>声线与红线</span><span style="color:var(--bronze);font-size:12px;">称呼你「${cur.callUser}」</span></div>
+          <p style="margin-top:6px;"><strong>嗓音：</strong>${cur.voice}</p>
+          <p style="margin-top:4px;"><strong>红线：</strong>${cur.redline}</p>
+          <p style="font-family:var(--serif);margin-top:8px;padding-left:10px;border-left:2px solid var(--wax);color:var(--ink);">${cur.samples[0]}</p>
+        </div>
+        <div style="font-family:var(--serif);font-weight:700;font-size:14px;color:var(--wax);margin-bottom:6px;">元叙事 · 致叙述者书笺</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="map-pill" data-bmq="刚才那阵香气是什么？">刚才那阵香气是什么？</button>
+          <button class="map-pill" data-bmq="玛莎对我有敌意吗？">玛莎对我有敌意吗？</button>
+        </div>
+        <div class="paper-row" style="font-family:var(--serif);font-size:13.5px;margin-bottom:10px;">${bStudio.metaReply}</div>
+        <div class="quill-form" style="padding-top:8px;margin-top:0;">
+          <input id="b-meta-inp" placeholder="向叙述者提问（不改变剧情数值）……" />
+          <button class="btn-wax" id="b-meta-send">递笺</button>
+        </div>`;
+
+      const allItems = bStudio.groups.flatMap(g => g.items.map(it => ({ ...it, gid: g.id, gtitle: g.title })));
+      document.getElementById("b-studio-right").innerHTML = `
+        <div class="page-folio"><span>预设条目录 · 右页</span><span>实时预算 ${words.toLocaleString()} 字</span></div>
+        <div class="ink-bar-wrap" style="margin-bottom:16px;">
+          <div class="ink-bar-label"><span>每回合预设体量（关闭条目零注入）</span><strong style="color:var(--wax);">${words.toLocaleString()} / 22,000 字</strong></div>
+          <div class="ink-bar-track"><div class="ink-bar-fill" style="width:${Math.min(100, Math.round(words/220))}%;background:linear-gradient(90deg,var(--forest),var(--bronze));"></div></div>
+        </div>
+        <div class="paper-switch-grid">
+          ${allItems.map(it => `
+            <div class="ps-card ${it.enabled ? "on" : ""}" data-bg="${it.gid}" data-bi="${it.id}">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--ink);">${it.name} <span style="font-size:11px;color:var(--bronze);font-weight:400;">${it.words}字</span></div>
+                <div style="font-size:11.5px;color:var(--ink-soft);margin-top:3px;line-height:1.45;">${it.desc}</div>
+              </div>
+              <div class="ps-check">${it.enabled ? "✓" : ""}</div>
+            </div>`).join("")}
+        </div>`;
+
+      document.querySelectorAll("[data-bn]").forEach(b => b.addEventListener("click", () => {
+        bStudio.narratorId = b.dataset.bn;
+        bStudio.metaReply = `已换由「${D.narrators.find(x => x.id === bStudio.narratorId).name}」执笔。`;
+        renderBStudio();
+      }));
+      document.querySelectorAll("[data-bmq]").forEach(b => b.addEventListener("click", () => {
+        const curN = D.narrators.find(x => x.id === bStudio.narratorId);
+        bStudio.metaReply = `「${curN.name}」回笺：${curN.metaReplies[b.dataset.bmq] || curN.metaReplies.default}`;
+        renderBStudio();
+      }));
+      document.getElementById("b-meta-send").addEventListener("click", () => {
+        const v = document.getElementById("b-meta-inp").value.trim();
+        if (!v) return;
+        const curN = D.narrators.find(x => x.id === bStudio.narratorId);
+        bStudio.metaReply = `「${curN.name}」回笺「${v}」：${curN.metaReplies[v] || curN.metaReplies.default}`;
+        renderBStudio();
+      });
+      document.querySelectorAll(".ps-card").forEach(c => c.addEventListener("click", () => {
+        const g = bStudio.groups.find(x => x.id === c.dataset.bg);
+        const it = g.items.find(x => x.id === c.dataset.bi);
+        it.enabled = !it.enabled;
+        renderBStudio();
+      }));
+    }
+    renderBStudio();
+
+    // Ⅴ 魔王战记（全开插页）
+    const bbState = { bossHp: 820, phase: 1, round: 1, party: JSON.parse(JSON.stringify(D.bossBattle.party)), log: "战卷展开！点击右下方羊皮战技卡可实机演武并切入魔王三阶段。" };
+    function renderBBattle() {
+      const bb = D.bossBattle;
+      const ph = bb.phases[bbState.phase - 1];
+      document.getElementById("bv-battle").innerHTML = `
+        <div class="codex-battle-top" style="background-image:url('${bb.arenaBg}')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:280px;max-width:560px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;">
+                <h2 style="font-family:var(--serif);font-size:23px;color:#ffe6bf;">${bb.bossName}</h2>
+                <span style="font-size:12px;color:#e5b9a8;">${ph.name} · ${bb.bossTier}</span>
+              </div>
+              <div style="height:12px;background:rgba(0,0,0,0.55);border:1px solid rgba(242,208,148,0.45);border-radius:999px;overflow:hidden;position:relative;">
+                <div style="height:100%;width:${Math.max(0, (bbState.bossHp/bb.maxHp)*100)}%;background:linear-gradient(90deg,#8c1d18,#d8483a,#f1a261);transition:width 0.3s;"></div>
+                <div style="position:absolute;top:0;bottom:0;left:33.3%;width:2px;background:rgba(255,255,255,0.6);"></div>
+                <div style="position:absolute;top:0;bottom:0;left:66.6%;width:2px;background:rgba(255,255,255,0.6);"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:#e0ccb2;margin-top:5px;">
+                <span>HP ${bbState.bossHp} / ${bb.maxHp} · 防御 ${ph.def}</span>
+                <span>${ph.aura}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span style="font-size:12px;color:#d6bea0;">第 ${bbState.round} 轮 · 切阶段：</span>
+              ${bb.phases.map(p => `<button class="ribbon-tab ${p.idx === bbState.phase ? "active" : ""}" data-bph="${p.idx}" style="padding:5px 11px;font-size:12px;">阶段 ${p.idx}</button>`).join("")}
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:center;gap:24px;margin-top:16px;flex-wrap:wrap;">
+            <img src="${ph.img}" alt="${ph.name}" style="width:210px;height:210px;border-radius:12px;object-fit:cover;border:3px double #d7a85c;box-shadow:0 0 40px rgba(156,43,35,0.5);" />
+            <div style="max-width:460px;">
+              <div style="font-size:11px;letter-spacing:0.18em;color:#e2bd7e;margin-bottom:6px;">${bb.arenaName}</div>
+              <p style="font-family:var(--serif);font-size:16px;line-height:1.8;color:#fff2dc;">${ph.quote}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="codex-battle-bottom">
+          <div class="paper-list">
+            ${bbState.party.map(p => `
+              <div class="paper-row" style="display:flex;align-items:center;gap:10px;">
+                <img src="${p.avatar}" alt="${p.name}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--bronze);" />
+                <div style="flex:1;">
+                  <div class="paper-row-head"><span>${p.name}</span><span style="font-size:11.5px;color:var(--ink-soft);">HP ${p.hp}/${p.maxHp} · MP ${p.mp}</span></div>
+                  <div class="ink-bar-track" style="height:6px;margin-top:4px;"><div class="ink-bar-fill" style="width:${(p.hp/p.maxHp)*100}%;background:var(--wax);"></div></div>
+                </div>
+              </div>`).join("")}
+          </div>
+
+          <div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+              ${bb.actions.map(a => `
+                <button class="np-card" data-bact="${a.id}" style="padding:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>${a.name}</strong>
+                    <span class="dc-stamp">${a.cost}</span>
+                  </div>
+                  <small>${a.desc}</small>
+                </button>`).join("")}
+            </div>
+            <div class="paper-row" style="border-left:3px solid var(--wax);font-family:var(--serif);font-size:13.5px;">${bbState.log}</div>
+          </div>
+        </div>`;
+
+      document.querySelectorAll("[data-bph]").forEach(btn => btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.bph);
+        bbState.phase = idx;
+        bbState.bossHp = idx === 1 ? 820 : idx === 2 ? 520 : 240;
+        bbState.log = `战卷切至「${bb.phases[idx - 1].name}」。`;
+        renderBBattle();
+      }));
+      document.querySelectorAll("[data-bact]").forEach(btn => btn.addEventListener("click", () => {
+        const act = bb.actions.find(x => x.id === btn.dataset.bact);
+        bbState.round++;
+        if (act.heal) {
+          bbState.party.forEach(p => { p.hp = Math.min(p.maxHp, p.hp + act.heal); p.mp = Math.min(p.maxMp, p.mp + act.mpRegen); });
+          bbState.log = `第 ${bbState.round} 轮：全队施展「${act.name}」，重整阵势。`;
+          renderBBattle();
+          return;
+        }
+        const dmg = Math.floor(Math.random() * (act.dmg[1] - act.dmg[0] + 1)) + act.dmg[0];
+        bbState.bossHp = Math.max(0, bbState.bossHp - dmg);
+        bbState.phase = bbState.bossHp <= 300 ? 3 : bbState.bossHp <= 600 ? 2 : 1;
+        bbState.log = `第 ${bbState.round} 轮：「${act.name}」命中魔王，造成 ${dmg} 点伤害！当前阶段：${bb.phases[bbState.phase - 1].name}。`;
+        renderBBattle();
+      }));
+    }
+    renderBBattle();
+
+    // 纪事弹窗
+    document.getElementById("b-chron-desc").textContent = `${D.world.tensionDesc}（由世界事件自然推进，仅作只读展示）`;
+    document.getElementById("b-chron-list").innerHTML = D.world.chronicles.map(c => `
+      <div class="paper-row"><div class="paper-row-head"><span>${c.year}</span><span class="dc-stamp">${c.tag}</span></div><p>${c.text}</p></div>`).join("");
+    document.getElementById("b-chronicle-btn").addEventListener("click", () => document.getElementById("b-chron-mask").classList.add("open"));
+    document.getElementById("b-chron-close").addEventListener("click", () => document.getElementById("b-chron-mask").classList.remove("open"));
+  </script>
+</body>
+</html>

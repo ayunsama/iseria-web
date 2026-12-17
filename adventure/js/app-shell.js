@@ -1,0 +1,1285 @@
+/* ============================================================
+   伊瑟利亚大陆 · 首页全屏原卡创角大厅 + 65/35 全明亮羊皮纸外壳
+   - 新旅途全屏进入 1:1 原卡创角大厅（角落留「跳过创角（仅测试用）」）
+   - 游玩页：左 68px 浅羊皮书签 + 65% 正文手卷 + 35% 常驻功能卷
+   - 右侧默认常驻「世界意识 · 导演室」，点击左书签原地切换状态栏/英灵/舆图/规划/总结/音乐盒
+   ============================================================ */
+(function () {
+  "use strict";
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var PANE_META = {
+    director: { title: "世界意识 · 叙事导演室", sub: "阶段推演规划 · 幕后高权限裁决", defaultWide: false, custom: "director" },
+    status:   { title: "冒险者状态栏", sub: "11 大系统全功能适配右侧卷", defaultWide: false, custom: "status" },
+    hero:     { title: "英灵殿", sub: "立绘卡墙 / 叙事共鸣 / 私聊 / 圆桌", defaultWide: false, vue: "hero" },
+    atlas:    { title: "世界地图与大陆图鉴", sub: "伊瑟利亚全境交互地图 · 3.9 完整图鉴详录", defaultWide: true, custom: "atlas" },
+    summary:  { title: "自动结构化摘要", sub: "编年史压缩 · 卷/章/纪元 + L3 记忆", defaultWide: false, custom: "summary" },
+    music:    { title: "古典音乐盒", sub: "场景自动切歌 / 歌单", defaultWide: false, vue: "music" }
+  };
+
+  var shellState = {
+    activePane: "director",
+    paneVisible: true,
+    paneWide: false,
+    activeUnmount: null,
+    creationOpen: false,
+    pendingOpeningSwipe: 0,
+    atlasTab: "map",
+    atlasRegion: "world",
+    atlasSelectedPt: null,
+    codexCat: "种族",
+    codexQuery: "",
+    codexSelected: null,
+    settingsTab: "api",
+    loreQuery: ""
+  };
+
+  function getStore() { return window.ST && window.ST.store; }
+
+  /* ---------------- 明亮羊皮纸 Toast ---------------- */
+  function toast(title, msg, type, timeout) {
+    var root = document.getElementById("toast-root");
+    if (!root) return;
+    var item = document.createElement("div");
+    item.className = "toast-item" + (type === "success" ? " is-success" : (type === "danger" ? " is-danger" : ""));
+    item.innerHTML = "<strong>" + esc(title || "提示") + "</strong><span>" + esc(msg || "") + "</span>";
+    root.appendChild(item);
+    var ms = Number(timeout) || 3400;
+    setTimeout(function () {
+      item.style.opacity = "0";
+      item.style.transition = "opacity 0.25s";
+      setTimeout(function () { if (item.parentNode) item.parentNode.removeChild(item); }, 260);
+    }, ms);
+  }
+
+  /* ---------------- 明亮羊皮纸模态窗 ---------------- */
+  function openModal(title, bodyHtml, footHtml) {
+    var mask = document.getElementById("modal-mask");
+    var titleEl = document.getElementById("modal-title");
+    var bodyEl = document.getElementById("modal-body");
+    var footEl = document.getElementById("modal-foot");
+    if (!mask || !bodyEl) return null;
+    if (titleEl) titleEl.textContent = title || "";
+    bodyEl.innerHTML = bodyHtml || "";
+    if (footEl) {
+      if (footHtml) { footEl.innerHTML = footHtml; footEl.hidden = false; }
+      else { footEl.innerHTML = ""; footEl.hidden = true; }
+    }
+    mask.hidden = false;
+    return { mask: mask, body: bodyEl, foot: footEl };
+  }
+
+  function closeModal() {
+    var mask = document.getElementById("modal-mask");
+    if (mask) mask.hidden = true;
+  }
+
+  /* ---------------- 全屏首页：1:1 原卡创角大厅门禁 ---------------- */
+  function isCreationGateOpen() {
+    return !!shellState.creationOpen;
+  }
+
+  function setPendingOpening(swipeId) {
+    var n = Number(swipeId) || 0;
+    shellState.pendingOpeningSwipe = n;
+    var ops = (window.ISERIA && window.ISERIA.OPENINGS) || [];
+    var op = n > 0 ? (ops[n - 1] || ops[0]) : null;
+    var badge = document.getElementById("cg-opening-badge");
+    if (badge) {
+      badge.textContent = op ? ("已选开场白：「" + op.name + "」") : "自由定制开局";
+    }
+    if (op) {
+      toast("已选定命运起点", "开场白「" + op.name + "」已就绪，完成后点右上角【踏入伊瑟利亚】即可启程。", "info", 3200);
+    }
+  }
+
+  function openCreationGate() {
+    var gate = document.getElementById("creation-gate");
+    var body = document.getElementById("cg-body");
+    if (!gate || !body) return;
+    shellState.creationOpen = true;
+    shellState.pendingOpeningSwipe = 0;
+    var badge = document.getElementById("cg-opening-badge");
+    if (badge) badge.textContent = "请完成角色创建并选择命运起点";
+    body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=7" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
+    gate.hidden = false;
+  }
+
+  function closeCreationGate() {
+    var gate = document.getElementById("creation-gate");
+    var body = document.getElementById("cg-body");
+    shellState.creationOpen = false;
+    if (gate) gate.hidden = true;
+    if (body) body.innerHTML = "";
+  }
+
+  async function finishCreationAndEnter(isSkip) {
+    var store = getStore();
+    if (!store) { closeCreationGate(); return; }
+    var chat = store.activeChat();
+
+    // 非跳过模式：先尝试自动触发原卡创角器内的 submitCC()，把所有已填角色属性写入变量树
+    if (!isSkip) {
+      try {
+        var ifr = document.getElementById("creation-iframe");
+        var win = ifr && ifr.contentWindow;
+        var doc = win && win.document;
+        if (win && doc && typeof win.submitCC === "function") {
+          var resEl = doc.getElementById("jrpg-result-text");
+          if (!resEl || !String(resEl.value || "").trim()) {
+            win.submitCC();
+            await new Promise(function (r) { setTimeout(r, 120); });
+          }
+        }
+      } catch (e) {
+        console.warn("[creation-gate] 自动采集创角表单跳过:", e);
+      }
+    }
+
+    // 保留原卡创角器已写入的完整变量快照
+    var latestChat = store.activeChat() || chat;
+    var keepVars = window.ST && window.ST.clone ? window.ST.clone((latestChat && latestChat.variables) || {}) : {};
+
+    var ops = (window.ISERIA && window.ISERIA.OPENINGS) || [];
+    var pickedIdx = shellState.pendingOpeningSwipe > 0 ? (shellState.pendingOpeningSwipe - 1) : 0;
+    var op = ops[pickedIdx] || ops[0];
+
+    if (op && store.startWithOpening && (!latestChat || !latestChat.messages || latestChat.messages.length === 0)) {
+      await store.startWithOpening(op);
+      var afterCh = store.activeChat();
+      if (afterCh && !isSkip && keepVars && keepVars.主角) {
+        var afterVars = window.ST.clone(afterCh.variables || {});
+        var merged = Object.assign({}, afterVars, {
+          主角: Object.assign({}, afterVars.主角 || {}, keepVars.主角 || {}),
+          英灵: keepVars.英灵 || afterVars.英灵,
+          同伴: Object.assign({}, afterVars.同伴 || {}, keepVars.同伴 || {}),
+          $customSkillTrees: keepVars.$customSkillTrees || afterVars.$customSkillTrees,
+          $flags: Object.assign({}, afterVars.$flags || {}, keepVars.$flags || {})
+        });
+        await store.setChatVariables(merged, afterCh);
+      }
+    }
+
+    closeCreationGate();
+    syncHeader();
+    if (window.ST_HOST_BRIDGE) window.ST_HOST_BRIDGE.eventEmit("VARIABLE_UPDATE_ENDED");
+    if (!shellState.paneVisible) setPaneVisible(true);
+    openPane(shellState.activePane || "director");
+
+    if (isSkip) {
+      toast("已跳过创角（测试模式）", "已载入默认序章，随时可点左侧「新旅途」回到原卡创角大厅。", "info");
+    } else {
+      toast("旅途正式启程", op ? ("已携创角档案进入「" + op.name + "」") : "角色档案已同步至伊瑟利亚手卷。", "success");
+    }
+  }
+
+  /* ---------------- 精简单行书眉顶栏同步 ---------------- */
+  function syncHeader() {
+    var store = getStore();
+    if (!store) return;
+    var chat = store.activeChat();
+    var vars = (chat && chat.variables) || {};
+    var wd = vars.世界 || {};
+    var pc = vars.主角 || {};
+    var bi = pc.基础信息 || {};
+    var bs = pc.基础状态 || {};
+    var flags = vars.$flags || {};
+    var ten = flags.紧张度 || { 当前值: 35, 等级: "暗流期" };
+
+    var locEl = document.getElementById("tb-loc");
+    if (locEl) locEl.innerHTML = "地境 · <b>" + esc(wd.当前地点 || wd.当前位置 || "未定区域") + "</b>";
+
+    var dateEl = document.getElementById("tb-date");
+    if (dateEl) dateEl.innerHTML = "纪年 · <b>" + esc(wd.日期 || "圣光历 1497") + "</b>";
+
+    var tenEl = document.getElementById("tb-tension");
+    if (tenEl) {
+      var tv = Number(ten.当前值);
+      if (isNaN(tv)) tv = 35;
+      tenEl.innerHTML = esc(ten.等级 || "暗流期") + " <b>" + tv + "</b>";
+    }
+
+    var vitEl = document.getElementById("tb-vitals");
+    if (vitEl) {
+      var nm = bi.姓名 || "旅人";
+      var hp = bs.HP && (bs.HP.最大 || bs.HP.当前) ? ((bs.HP.当前 || 0) + "/" + (bs.HP.最大 || 0)) : "—";
+      vitEl.innerHTML = esc(nm) + " · <b>HP " + esc(hp) + "</b>";
+    }
+
+    var apiBtn = document.getElementById("btn-api-pill");
+    if (apiBtn) {
+      var settings = store.state && store.state.settings;
+      var hasApi = !!(settings && settings.api && String(settings.api.apiKey || "").trim());
+      apiBtn.classList.toggle("is-online", hasApi);
+      apiBtn.classList.toggle("is-offline", !hasApi);
+      apiBtn.textContent = hasApi ? ("● " + (settings.api.model || "已连接口")) : "● 未连接口";
+    }
+  }
+
+  /* ---------------- 右侧 35% 常驻多功能卷（原地切换原卡模块） ---------------- */
+  function cleanupPaneMount() {
+    if (typeof shellState.activeUnmount === "function") {
+      try { shellState.activeUnmount(); } catch (e) {}
+    }
+    shellState.activeUnmount = null;
+  }
+
+  function setRailActive(key) {
+    document.querySelectorAll("#bookmark-rail .bm-btn[data-pane]").forEach(function (b) {
+      b.classList.toggle("is-active", shellState.paneVisible && b.getAttribute("data-pane") === key);
+    });
+  }
+
+  function applyPaneLayout() {
+    var pane = document.getElementById("companion-pane");
+    var wideBtn = document.getElementById("btn-cp-wide");
+    if (!pane) return;
+    pane.hidden = !shellState.paneVisible;
+    pane.classList.toggle("is-wide", !!shellState.paneWide);
+    if (wideBtn) wideBtn.textContent = shellState.paneWide ? "⇤" : "⇔";
+    setRailActive(shellState.activePane);
+  }
+
+  function setPaneVisible(visible) {
+    shellState.paneVisible = !!visible;
+    applyPaneLayout();
+  }
+
+  function openPane(key, forceOpen) {
+    var meta = PANE_META[key];
+    if (!meta) return;
+    var body = document.getElementById("cp-body");
+    var titleEl = document.getElementById("cp-title");
+    var subEl = document.getElementById("cp-sub");
+    if (!body) return;
+
+    // 再次点击当前已展开的书签 → 折叠右栏进入全屏阅读（除非明确 forceOpen）
+    if (!forceOpen && shellState.paneVisible && shellState.activePane === key && body.childNodes.length > 0) {
+      setPaneVisible(false);
+      return;
+    }
+
+    cleanupPaneMount();
+    shellState.activePane = key;
+    shellState.paneVisible = true;
+    shellState.paneWide = !!meta.defaultWide;
+    applyPaneLayout();
+
+    if (titleEl) titleEl.textContent = meta.title;
+    if (subEl) subEl.textContent = meta.sub || "";
+    body.innerHTML = "";
+    body.className = "cp-body";
+
+    if (meta.iframe) {
+      body.classList.add("is-flush");
+      var ifr = document.createElement("iframe");
+      ifr.className = "orig-iframe";
+      ifr.src = meta.iframe + "?v=6";
+      ifr.setAttribute("title", meta.title);
+      body.appendChild(ifr);
+      return;
+    }
+
+    if (meta.vue) {
+      var host = document.createElement("div");
+      host.className = "orig-vue-host";
+      body.appendChild(host);
+      if (window.ISERIA_ORIG_MODULES && typeof window.ISERIA_ORIG_MODULES.mount === "function") {
+        var handle = window.ISERIA_ORIG_MODULES.mount(meta.vue, host);
+        if (handle && typeof handle.unmount === "function") shellState.activeUnmount = handle.unmount;
+      } else {
+        host.innerHTML = '<div class="empty-box">原卡 Vue 模块尚未就绪，请强刷页面重试。</div>';
+      }
+      return;
+    }
+
+    if (meta.custom === "director") {
+      body.classList.add("is-flush");
+      if (window.DIRECTOR_ROOM && window.DIRECTOR_ROOM.render) {
+        window.DIRECTOR_ROOM.render(body);
+      }
+      return;
+    }
+
+    if (meta.custom === "status") {
+      if (window.STATUS_SIDEBAR && window.STATUS_SIDEBAR.render) {
+        window.STATUS_SIDEBAR.render(body);
+      } else {
+        body.innerHTML = '<div class="empty-box">状态栏模块未就绪。</div>';
+      }
+      return;
+    }
+
+    if (meta.custom === "atlas") {
+      var atlasHost = document.createElement("div");
+      atlasHost.className = "orig-vue-host";
+      body.appendChild(atlasHost);
+      renderAtlas(atlasHost);
+      return;
+    }
+
+    if (meta.custom === "summary") {
+      var sumHost = document.createElement("div");
+      sumHost.className = "orig-vue-host";
+      body.appendChild(sumHost);
+      renderStructuredSummary(sumHost);
+    }
+  }
+
+  /* ---------------- 自动结构化摘要上下文（整合原总结助手 + 三层编年史压缩） ---------------- */
+  var summaryBusy = false;
+  function renderStructuredSummary(host) {
+    var ST = window.ST;
+    var store = getStore();
+    if (!store || !ST || !host) return;
+    var s = store.state;
+    var chat = store.activeChat();
+    var settings = s.settings || {};
+    var ag = Object.assign({}, ST.AGENT_DEFAULTS || {}, settings.agent || {});
+    var compEnabled = ag.compaction !== "off";
+    var everyTurns = Number(ag.compactionEveryTurns) || 20;
+    var keepTurns = Number(ag.compactionKeepTurns) || 8;
+    var lv = ST.levelsOf ? ST.levelsOf(chat && chat.compaction) : { vols: [], chapters: [], epochs: [] };
+    var stats = ST.compactionStats ? ST.compactionStats(chat) : { vols: 0, chapters: 0, epochs: 0, coveredCount: 0 };
+    var dec = ST.decideCompaction
+      ? ST.decideCompaction((chat && chat.messages) || [], chat && chat.compaction, { enabled: compEnabled, everyTurns: everyTurns, keepRecentTurns: keepTurns })
+      : { pendingTurns: 0, totalTurns: 0 };
+    var secApi = settings.api && settings.api.secondary;
+    var apiTag = (secApi && secApi.enabled && secApi.apiKey) ? ("副 API：" + (secApi.model || "已启用")) : "主 API（建议在设置中开启副 API）";
+
+    function renderItemCard(item, badgeLabel) {
+      var tl = Array.isArray(item.timeline) ? item.timeline : [];
+      var chs = Array.isArray(item.characters) ? item.characters : [];
+      var ths = Array.isArray(item.threads) ? item.threads : [];
+      var locs = Array.isArray(item.locations) ? item.locations : [];
+      return (
+        '<details class="card" style="padding:11px 13px;margin-bottom:9px;" open>' +
+          '<summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;">' +
+            '<div><span class="tag is-wax">' + esc(badgeLabel + " " + item.index) + '</span> ' +
+              '<strong style="font-family:var(--serif);font-size:13.5px;margin-left:5px;">第 ' + esc(item.fromTurn) + '–' + esc(item.toTurn) + ' 回合</strong>' +
+              (item.dateRange ? '<span style="font-size:11.5px;color:var(--ink-3);margin-left:6px;">' + esc(item.dateRange) + '</span>' : '') +
+            '</div>' +
+            '<span style="font-size:11px;color:var(--ink-3);">展开/折叠 ▾</span>' +
+          '</summary>' +
+          '<div style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px;font-size:12.5px;">' +
+            (item.summary ? '<p style="font-family:var(--serif);color:var(--ink-0);line-height:1.75;">' + esc(item.summary) + '</p>' : '') +
+            (locs.length ? '<div><b style="color:var(--ink-2);">途经地点：</b>' + locs.map(function (l) { return '<span class="tag" style="margin-right:4px;">' + esc(l) + '</span>'; }).join("") + '</div>' : '') +
+            (tl.length ? '<div><b style="color:var(--ink-2);">关键时间线：</b><ul style="margin:4px 0 0 18px;color:var(--ink-1);line-height:1.65;">' +
+              tl.map(function (t) { return '<li>' + (t.date ? '<b>[' + esc(t.date) + ']</b> ' : '') + esc(t.event || t) + '</li>'; }).join("") +
+            '</ul></div>' : '') +
+            (chs.length ? '<div><b style="color:var(--ink-2);">人物变化：</b><div style="margin-top:4px;display:flex;flex-direction:column;gap:4px;">' +
+              chs.map(function (c) { return '<div style="padding:4px 8px;border-radius:6px;background:var(--vellum-0);border:1px solid var(--line);"><b>' + esc(c.name || "") + '：</b>' + esc(c.change || "") + '</div>'; }).join("") +
+            '</div></div>' : '') +
+            (ths.length ? '<div><b style="color:var(--wax);">未了伏笔与承诺：</b><ul style="margin:4px 0 0 18px;color:var(--ink-1);line-height:1.65;">' +
+              ths.map(function (th) { return '<li>' + esc(th) + '</li>'; }).join("") +
+            '</ul></div>' : '') +
+            (item.snapshot ? '<div style="font-size:11.5px;color:var(--ink-3);padding:5px 8px;border-radius:6px;background:var(--vellum-2);"><b>变量状态快照（零幻觉）：</b>' + esc(item.snapshot) + '</div>' : '') +
+          '</div>' +
+        '</details>'
+      );
+    }
+
+    var allCards = []
+      .concat(lv.epochs.map(function (x) { return renderItemCard(x, "纪元"); }))
+      .concat(lv.chapters.map(function (x) { return renderItemCard(x, "编年章"); }))
+      .concat(lv.vols.slice().reverse().map(function (x) { return renderItemCard(x, "编年卷"); }));
+
+    host.innerHTML =
+      '<div class="card">' +
+        '<div class="card-head"><span class="card-title">自动结构化摘要上下文</span><span class="tag">' + esc(apiTag) + '</span></div>' +
+        '<p style="font-size:12px;color:var(--ink-2);line-height:1.6;margin-bottom:10px;">将早期剧情自动压缩为严格 JSON 编年史（时间线 / 人物变化 / 未了伏笔 / 变量快照），以缓存友好前缀注入下轮上下文；原文永不删除，并同步入库 L3 长期记忆。</p>' +
+        '<div class="grid-3" style="margin-bottom:11px;">' +
+          '<div style="padding:8px;border-radius:8px;background:var(--vellum-0);border:1px solid var(--line);text-align:center;"><div style="font-family:var(--serif);font-size:17px;font-weight:700;color:var(--wax);">' + stats.vols + ' / ' + stats.chapters + ' / ' + stats.epochs + '</div><div style="font-size:11px;color:var(--ink-3);">卷 / 章 / 纪元</div></div>' +
+          '<div style="padding:8px;border-radius:8px;background:var(--vellum-0);border:1px solid var(--line);text-align:center;"><div style="font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink-0);">' + stats.coveredCount + ' 楼</div><div style="font-size:11px;color:var(--ink-3);">已压缩覆盖</div></div>' +
+          '<div style="padding:8px;border-radius:8px;background:var(--vellum-0);border:1px solid var(--line);text-align:center;"><div style="font-family:var(--serif);font-size:17px;font-weight:700;color:var(--bronze);">' + dec.pendingTurns + ' / ' + everyTurns + '</div><div style="font-size:11px;color:var(--ink-3);">待压回合 / 阈值</div></div>' +
+        '</div>' +
+        '<form id="sum-cfg-form" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">' +
+          '<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink-0);cursor:pointer;">' +
+            '<input type="checkbox" name="autoComp"' + (compEnabled ? " checked" : "") + ' />' +
+            '<span>启用自动结构化摘要（随回合数自动压缩旧上下文并注入）</span>' +
+          '</label>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>每积累多少回合自动压 1 卷</label><input type="number" name="everyTurns" min="4" max="60" value="' + everyTurns + '" /></div>' +
+            '<div class="field"><label>始终保留最近多少回合原文</label><input type="number" name="keepTurns" min="2" max="20" value="' + keepTurns + '" /></div>' +
+          '</div>' +
+        '</form>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">' +
+          '<button class="btn btn-wax" id="btn-run-comp-now" type="button" ' + (summaryBusy ? "disabled" : "") + '>' + (summaryBusy ? "✦ 正在提炼结构化摘要…" : "✦ 立即提炼结构化摘要") + '</button>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button class="btn btn-sm" id="btn-open-sec-api" type="button">配置副 API</button>' +
+            (allCards.length ? '<button class="btn btn-sm" id="btn-reset-comp" type="button" style="color:var(--wax);">清空重来</button>' : '') +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      (allCards.length ? allCards.join("") : '<div class="empty-box">尚无编年史摘要卷。<br>开启自动摘要后达到设定回合会自动生成，或点击上方「✦ 立即提炼结构化摘要」。</div>');
+
+    var cfgForm = host.querySelector("#sum-cfg-form");
+    if (cfgForm) {
+      cfgForm.addEventListener("change", async function () {
+        var fd = new FormData(cfgForm);
+        var nextAg = Object.assign({}, settings.agent || {}, {
+          compaction: fd.get("autoComp") ? "on" : "off",
+          compactionEveryTurns: Math.max(4, Number(fd.get("everyTurns")) || 20),
+          compactionKeepTurns: Math.max(2, Number(fd.get("keepTurns")) || 8)
+        });
+        await store.updateSettings({ agent: nextAg });
+        toast("摘要策略已保存", "自动结构化摘要配置已生效。", "success");
+        renderStructuredSummary(host);
+      });
+    }
+
+    var runBtn = host.querySelector("#btn-run-comp-now");
+    if (runBtn) {
+      runBtn.addEventListener("click", async function () {
+        if (summaryBusy) return;
+        summaryBusy = true;
+        renderStructuredSummary(host);
+        try {
+          var res = await store.runCompactionNow(2);
+          if (res && res.ok) toast("结构化摘要已生成", "编年卷 " + res.volume.index + " 已写盘并自动注入下轮上下文。", "success");
+          else toast("暂未生成摘要", (res && res.reason) || "请确认已配置模型接口且有足够未压缩回合。", "info");
+        } catch (err) {
+          toast("摘要生成失败", String((err && err.message) || err), "danger");
+        } finally {
+          summaryBusy = false;
+          renderStructuredSummary(host);
+        }
+      });
+    }
+
+    var secBtn = host.querySelector("#btn-open-sec-api");
+    if (secBtn) secBtn.addEventListener("click", function () { openSettingsModal("api"); });
+
+    var resetBtn = host.querySelector("#btn-reset-comp");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", async function () {
+        await store.resetCompaction();
+        toast("已清空摘要卷", "所有原始对话楼层均完整保留，可随时重新提炼。", "info");
+        renderStructuredSummary(host);
+      });
+    }
+  }
+
+  /* ---------------- 世界地图 & 3.9 完整可展开大陆图鉴志 ---------------- */
+  var CODEX_CATS = ["种族", "势力", "组织", "神明", "迷宫", "秘境", "体系", "魔物BOSS", "英灵"];
+
+  function cleanLoreText(raw) {
+    return String(raw || "")
+      .replace(/<%[\s\S]*?%>/g, "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  function extractIntro(cleanText, fallback) {
+    if (fallback && String(fallback).trim()) return String(fallback).trim();
+    var lines = String(cleanText || "").split(/\n+/).map(function (l) { return l.trim(); })
+      .filter(function (l) { return l && !/^#{1,6}\s/.test(l) && !/^[-*=>|]/.test(l) && !/^【[^】]+】$/.test(l); });
+    var first = (lines[0] || cleanText || "").replace(/\*\*|__|`/g, "").trim();
+    return first.length > 78 ? (first.slice(0, 78) + "…") : (first || "点击展开阅读 3.9 原典完整详录。");
+  }
+
+  function formatLoreHtml(raw) {
+    var txt = cleanLoreText(raw);
+    if (!txt) return '<p style="color:var(--ink-3);">（暂无正文记录）</p>';
+    return txt.split(/\n{2,}/).map(function (block) {
+      var b = block.trim();
+      if (!b) return "";
+      var h = b.match(/^(#{1,4})\s+(.+)$/);
+      if (h) {
+        return '<h4 style="font-family:var(--serif);font-size:14.5px;color:var(--wax);margin:14px 0 6px;padding-bottom:3px;border-bottom:1px dashed var(--line);">' + esc(h[2]) + '</h4>';
+      }
+      var lines = b.split(/\n/);
+      var allList = lines.length > 1 && lines.every(function (l) { return /^[-*•·]\s+/.test(l.trim()); });
+      if (allList) {
+        return '<ul style="margin:6px 0 10px 18px;line-height:1.8;color:var(--ink-1);">' +
+          lines.map(function (l) {
+            var item = esc(l.trim().replace(/^[-*•·]\s+/, "")).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+            return "<li>" + item + "</li>";
+          }).join("") +
+        "</ul>";
+      }
+      var html = esc(b)
+        .replace(/\*\*([^*]+)\*\*/g, '<b style="color:var(--ink-0);">$1</b>')
+        .replace(/\n/g, "<br>");
+      return '<p style="font-family:var(--serif);font-size:14px;line-height:1.9;color:var(--ink-1);margin:0 0 10px;text-align:justify;">' + html + "</p>";
+    }).join("");
+  }
+
+  /** 优先使用经古典编年史文风润色后的 window.ISERIA_CODEX；严禁照搬后台跑团规则原文 */
+  function buildCodexCatalog() {
+    var lore = window.ISERIA_CODEX || {};
+    var catalog = {};
+    CODEX_CATS.forEach(function (cat) {
+      var src = Array.isArray(lore[cat]) ? lore[cat] : [];
+      catalog[cat] = src.map(function (item) {
+        var secs = Array.isArray(item.sections) ? item.sections : [];
+        var fullText = secs.map(function (s) {
+          return (s.title ? ("#### " + s.title + "\n\n") : "") + String(s.body || "");
+        }).join("\n\n");
+        var totalLen = secs.reduce(function (acc, s) { return acc + String(s.body || "").length; }, 0);
+        return {
+          cat: cat,
+          name: item.name,
+          tag: item.tag || "",
+          intro: item.intro || "",
+          sections: secs,
+          content: fullText,
+          charCount: totalLen
+        };
+      });
+    });
+    return catalog;
+  }
+
+  function renderAtlas(host) {
+    var M = window.ISERIA_MAP || {};
+    var worldList = M.WORLD || [];
+    var regions = M.REGIONS || {};
+    var types = M.TYPE || {};
+
+    var headHtml =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;flex-wrap:wrap;">' +
+        '<div style="display:flex;gap:7px;">' +
+          '<button class="btn btn-sm ' + (shellState.atlasTab === "map" ? "btn-wax" : "") + '" data-atab="map" type="button">✦ 世界地图</button>' +
+          '<button class="btn btn-sm ' + (shellState.atlasTab === "codex" ? "btn-wax" : "") + '" data-atab="codex" type="button">◈ 大陆图鉴志</button>' +
+        '</div>' +
+        (shellState.atlasTab === "map"
+          ? (shellState.atlasRegion !== "world"
+              ? '<button class="btn btn-sm" id="atlas-back-world" type="button">← 返回世界地图</button>'
+              : '<span class="tag">点击势力可钻取局部地图</span>')
+          : (shellState.codexSelected
+              ? '<button class="btn btn-sm" id="codex-back-list" type="button">← 返回图鉴目录</button>'
+              : '<span class="tag">学者编年手记 · 点击词条阅览详录</span>')) +
+      '</div>';
+
+    if (shellState.atlasTab === "map") {
+      var isWorld = shellState.atlasRegion === "world";
+      var curReg = !isWorld ? regions[shellState.atlasRegion] : null;
+      var curWorldMeta = !isWorld ? worldList.filter(function (w) { return w.id === shellState.atlasRegion; })[0] : null;
+      var imgSrc = isWorld ? "assets/maps/world.webp" : ("assets/maps/" + shellState.atlasRegion + ".webp");
+
+      var pinsHtml = "";
+      if (isWorld) {
+        pinsHtml = worldList.map(function (w) {
+          return '<button class="map-pin" data-reg="' + esc(w.id) + '" style="left:' + w.label[0] + '%;top:' + w.label[1] + '%;" type="button">' + esc(w.name) + '</button>';
+        }).join("");
+      } else if (curReg && Array.isArray(curReg.pts)) {
+        pinsHtml = curReg.pts.map(function (p, i) {
+          var active = shellState.atlasSelectedPt && shellState.atlasSelectedPt.n === p.n;
+          return '<button class="map-pin' + (active ? " is-active" : "") + '" data-pti="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%;" type="button">' + esc(p.n) + '</button>';
+        }).join("");
+      }
+
+      var detailHtml = "";
+      if (isWorld) {
+        detailHtml =
+          '<div class="grid-2">' +
+            worldList.map(function (w) {
+              return '<button class="card" data-reg="' + esc(w.id) + '" type="button" style="text-align:left;margin:0;cursor:pointer;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+                  '<strong style="font-family:var(--serif);font-size:14px;">' + esc(w.name) + '</strong>' +
+                  '<span class="tag">' + esc(w.cap) + '</span>' +
+                '</div>' +
+                '<div style="font-size:11.5px;color:var(--wax);margin-bottom:3px;">' + esc(w.sub) + '</div>' +
+                '<div style="font-size:12px;color:var(--ink-2);line-height:1.5;">' + esc(w.desc) + '</div>' +
+              '</button>';
+            }).join("") +
+          '</div>';
+      } else {
+        var pt = shellState.atlasSelectedPt || (curReg && curReg.pts && curReg.pts[0]) || null;
+        detailHtml =
+          '<div class="card">' +
+            '<div class="card-head"><span class="card-title">' + esc((curWorldMeta && curWorldMeta.name) || shellState.atlasRegion) + (pt ? (" · " + esc(pt.n)) : "") + '</span>' +
+              (pt && types[pt.t] ? '<span class="tag is-wax">' + esc(types[pt.t].name) + '</span>' : '') +
+            '</div>' +
+            '<p style="font-family:var(--serif);font-size:13.5px;color:var(--ink-1);line-height:1.8;">' +
+              esc((pt && pt.d) || (curWorldMeta && curWorldMeta.desc) || "点击地图上的地标名牌查看风貌。") +
+            '</p>' +
+          '</div>';
+      }
+
+      host.innerHTML = headHtml +
+        '<div class="map-stage"><img src="' + esc(imgSrc) + '" alt="伊瑟利亚世界地图" />' + pinsHtml + '</div>' +
+        detailHtml;
+
+      host.querySelectorAll("[data-reg]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          shellState.atlasRegion = b.getAttribute("data-reg");
+          shellState.atlasSelectedPt = null;
+          renderAtlas(host);
+        });
+      });
+      var backBtn = host.querySelector("#atlas-back-world");
+      if (backBtn) backBtn.addEventListener("click", function () {
+        shellState.atlasRegion = "world";
+        shellState.atlasSelectedPt = null;
+        renderAtlas(host);
+      });
+      host.querySelectorAll("[data-pti]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var idx = Number(b.getAttribute("data-pti"));
+          if (curReg && curReg.pts && curReg.pts[idx]) {
+            shellState.atlasSelectedPt = curReg.pts[idx];
+            renderAtlas(host);
+          }
+        });
+      });
+    } else {
+      var catalog = buildCodexCatalog();
+      var cats = CODEX_CATS.filter(function (c) { return (catalog[c] || []).length > 0; });
+      if (!catalog[shellState.codexCat] || !catalog[shellState.codexCat].length) shellState.codexCat = cats[0] || "种族";
+
+      // 详情视图：点开卡片后展示经叙事润色后的典籍详录 + 神明圣像/种族立绘/栖息地画廊
+      if (shellState.codexSelected) {
+        var sel = shellState.codexSelected;
+        var secs = sel.sections || [];
+        var visDetail = window.ISERIA_VISUALS ? window.ISERIA_VISUALS.resolveCodexVisual(sel.cat, sel.name) : {};
+        var galleryHtml = "";
+        if (sel.cat === "神明" && visDetail.gallery && visDetail.gallery.length) {
+          galleryHtml =
+            '<div style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--wax);margin-bottom:8px;">✦ 殿堂神像与鎏金圣徽</div>' +
+            '<div class="codex-gallery-strip">' +
+              visDetail.gallery.map(function (g) {
+                return '<div class="codex-gal-item">' +
+                  '<div class="gal-img-wrap" style="height:176px;">' +
+                    '<img class="gal-art" src="' + esc(g.portrait) + '" alt="' + esc(g.name) + '" />' +
+                    '<img class="gal-crest" src="' + esc(g.crest) + '" alt="" />' +
+                  '</div>' +
+                  '<div class="gal-cap">' + esc(g.name) + '</div>' +
+                '</div>';
+              }).join("") +
+            '</div>';
+        } else if (sel.cat === "魔物BOSS" && visDetail.fullPortrait) {
+          galleryHtml =
+            '<div style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--wax);margin-bottom:8px;">✦ 灾兽原典观测立绘</div>' +
+            '<div style="display:grid;grid-template-columns:minmax(220px,1.2fr) 1fr;gap:10px;margin-bottom:16px;">' +
+              '<div style="border-radius:10px;overflow:hidden;border:2px solid var(--bronze);background:#1b140e;position:relative;">' +
+                '<img src="' + esc(visDetail.fullPortrait) + '" alt="' + esc(sel.name) + '" style="width:100%;max-height:290px;object-fit:contain;display:block;margin:0 auto;" />' +
+              '</div>' +
+              (visDetail.sceneThumb ? '<div style="border-radius:10px;overflow:hidden;border:1px solid var(--line-strong);background:#1b140e;display:flex;flex-direction:column;"><img src="' + esc(visDetail.sceneThumb) + '" alt="出没地域" style="width:100%;flex:1;object-fit:cover;" /><div style="padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--ink-0);background:var(--vellum-2);text-align:center;">出没地域风貌</div></div>' : '') +
+            '</div>';
+        } else if (sel.cat === "迷宫" && visDetail.guardians && visDetail.guardians.length) {
+          galleryHtml =
+            '<div style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--wax);margin-bottom:8px;">✦ 迷宫深层镇守异兽档案</div>' +
+            '<div class="codex-gallery-strip">' +
+              visDetail.guardians.map(function (gu) {
+                return '<div class="codex-gal-item">' +
+                  '<div class="gal-img-wrap" style="height:152px;"><img class="gal-art" src="' + esc(gu.img) + '" alt="' + esc(gu.label) + '" /></div>' +
+                  '<div class="gal-cap">' + esc(gu.label) + '</div>' +
+                '</div>';
+              }).join("") +
+            '</div>';
+        } else if (sel.cat === "种族") {
+          var raceCards = [];
+          if (visDetail.extraPortraits && visDetail.extraPortraits.length) {
+            visDetail.extraPortraits.forEach(function (ep) {
+              raceCards.push('<div class="codex-gal-item"><div class="gal-img-wrap"><img class="gal-art" src="' + esc(ep.portrait) + '" alt="' + esc(ep.label) + '" /></div><div class="gal-cap">' + esc(ep.label) + '</div></div>');
+            });
+          } else if (visDetail.banner) {
+            raceCards.push('<div class="codex-gal-item"><div class="gal-img-wrap"><img class="gal-art" src="' + esc(visDetail.banner) + '" alt="' + esc(sel.name) + '" />' + (visDetail.badge ? '<img class="gal-crest" src="' + esc(visDetail.badge) + '" alt="" />' : '') + '</div><div class="gal-cap">族群形象</div></div>');
+          }
+          if (visDetail.habitat) {
+            raceCards.push('<div class="codex-gal-item"><div class="gal-img-wrap"><img class="gal-art" src="' + esc(visDetail.habitat) + '" alt="栖息地" /></div><div class="gal-cap">族群栖息风貌</div></div>');
+          }
+          if (raceCards.length) {
+            galleryHtml =
+              '<div style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--wax);margin-bottom:8px;">✦ 族群造像与栖息风貌</div>' +
+              '<div class="codex-gallery-strip">' + raceCards.join("") + '</div>';
+          }
+        } else if (sel.cat === "势力" && visDetail.mapThumb && visDetail.mapThumb !== visDetail.banner) {
+          galleryHtml =
+            '<div style="margin-bottom:14px;border-radius:9px;overflow:hidden;border:1px solid var(--line-strong);">' +
+              '<img src="' + esc(visDetail.mapThumb) + '" alt="' + esc(sel.name) + ' 舆图" style="width:100%;max-height:200px;object-fit:cover;" />' +
+            '</div>';
+        }
+        host.innerHTML = headHtml +
+          '<article class="card" style="padding:0;overflow:hidden;">' +
+            (visDetail.banner
+              ? '<div style="position:relative;height:186px;overflow:hidden;border-bottom:1.5px solid var(--line-strong);background:#231912;">' +
+                  '<img src="' + esc(visDetail.banner) + '" alt="' + esc(sel.name) + '" style="width:100%;height:100%;object-fit:cover;object-position:center ' + ((sel.cat === "神明" || sel.cat === "种族" || sel.cat === "英灵" || sel.cat === "魔物BOSS") ? "22%" : "50%") + ';filter:sepia(0.06) contrast(1.03);" />' +
+                  '<div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(25,18,12,0.06), rgba(25,18,12,0.74));"></div>' +
+                  '<div style="position:absolute;left:18px;right:18px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">' +
+                    '<div style="display:flex;align-items:center;gap:10px;">' +
+                      (visDetail.avatar && sel.cat !== "神明" ? '<img src="' + esc(visDetail.avatar) + '" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #fbf6ea;box-shadow:0 3px 10px rgba(0,0,0,0.4);" />' : (visDetail.badge ? '<img src="' + esc(visDetail.badge) + '" style="width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.7));" />' : '')) +
+                      '<div>' +
+                        '<div style="display:flex;gap:5px;margin-bottom:3px;"><span class="tag is-wax" style="background:#962920;color:#fff;">' + esc(sel.cat) + '</span>' + (sel.tag ? '<span class="tag" style="background:rgba(251,246,234,0.9);color:var(--ink-0);">' + esc(sel.tag) + '</span>' : '') + '</div>' +
+                        '<h3 style="font-family:var(--serif);font-size:20px;color:#fbf6ea;text-shadow:0 2px 6px rgba(0,0,0,0.65);margin:0;">' + esc(sel.name) + '</h3>' +
+                      '</div>' +
+                    '</div>' +
+                    '<span class="tag" style="background:rgba(251,246,234,0.92);">手记 · ' + esc(sel.charCount || 0) + ' 字</span>' +
+                  '</div>' +
+                '</div>'
+              : '') +
+            '<div style="padding:18px 22px;">' +
+              (!visDetail.banner ? ('<div class="card-head" style="margin-bottom:14px;"><div><span class="tag is-wax">' + esc(sel.cat) + '</span> ' + (sel.tag ? '<span class="tag">' + esc(sel.tag) + '</span> ' : '') + '<h3 style="font-family:var(--serif);font-size:19px;color:var(--ink-0);margin-top:7px;">' + esc(sel.name) + '</h3></div><span class="tag">手记 · ' + esc(sel.charCount || 0) + ' 字</span></div>') : '') +
+              galleryHtml +
+              '<blockquote style="margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--bronze);background:var(--vellum-0);font-family:var(--serif);font-size:14px;line-height:1.8;color:var(--ink-1);border-radius:0 7px 7px 0;">' +
+                esc(sel.intro) +
+              '</blockquote>' +
+              '<div class="codex-detail-body">' +
+                secs.map(function (sec) {
+                  return (sec.title
+                    ? '<h4 style="font-family:var(--serif);font-size:15px;color:var(--wax);margin:14px 0 7px;padding-bottom:4px;border-bottom:1px dashed var(--line);">✦ ' + esc(sec.title) + '</h4>'
+                    : '') +
+                    formatLoreHtml(sec.body);
+                }).join("") +
+              '</div>' +
+            '</div>' +
+          '</article>';
+
+        var backListBtn = host.querySelector("#codex-back-list");
+        if (backListBtn) backListBtn.addEventListener("click", function () {
+          shellState.codexSelected = null;
+          renderAtlas(host);
+        });
+      } else {
+        // 目录视图：分类切换 + 搜索 + 典籍导语卡片（点击进入详录）
+        var kw = shellState.codexQuery.trim().toLowerCase();
+        var entries = kw
+          ? cats.reduce(function (acc, c) {
+              return acc.concat((catalog[c] || []).filter(function (it) {
+                return (it.name + " " + it.tag + " " + it.intro + " " + it.content).toLowerCase().indexOf(kw) >= 0;
+              }));
+            }, [])
+          : (catalog[shellState.codexCat] || []);
+
+        host.innerHTML = headHtml +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+              cats.map(function (c) {
+                return '<button class="btn btn-sm ' + (!kw && c === shellState.codexCat ? "btn-wax" : "") + '" data-ccat="' + esc(c) + '" type="button">' + esc(c) + ' (' + (catalog[c] || []).length + ')</button>';
+              }).join("") +
+            '</div>' +
+            '<input id="codex-search-inp" value="' + esc(shellState.codexQuery) + '" placeholder="检索大陆风物或词条…" style="padding:5px 10px;border:1px solid var(--line-strong);border-radius:7px;background:#fffdf8;font-size:12px;min-width:170px;" />' +
+          '</div>' +
+          (!entries.length
+            ? '<div class="empty-box">未找到匹配的典籍词条。</div>'
+            : '<div class="grid-2">' +
+                entries.map(function (it, idx) {
+                  var cv = window.ISERIA_VISUALS ? window.ISERIA_VISUALS.resolveCodexVisual(it.cat, it.name) : {};
+                  var isPortraitCat = (it.cat === "神明" || it.cat === "种族" || it.cat === "英灵" || it.cat === "魔物BOSS");
+                  var cardH = isPortraitCat ? "162px" : "96px";
+                  var objPos = isPortraitCat ? "center 20%" : "center 50%";
+                  var multiGods = (it.cat === "神明" && cv.gallery && cv.gallery.length > 1) ? cv.gallery.slice(0, 3) : null;
+                  var heroVisualHtml = "";
+                  if (multiGods) {
+                    heroVisualHtml =
+                      '<div style="position:relative;height:' + cardH + ';width:100%;overflow:hidden;border-bottom:1px solid var(--line);background:#231912;display:grid;grid-template-columns:repeat(' + multiGods.length + ', 1fr);gap:1px;">' +
+                        multiGods.map(function (mg) {
+                          return '<div style="position:relative;height:100%;overflow:hidden;">' +
+                            '<img src="' + esc(mg.portrait) + '" alt="' + esc(mg.name) + '" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;" />' +
+                            '<img src="' + esc(mg.crest) + '" alt="" style="position:absolute;left:5px;bottom:5px;width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 4px rgba(0,0,0,0.75));" />' +
+                          '</div>';
+                        }).join("") +
+                        '<div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(25,18,12,0.03) 40%, rgba(25,18,12,0.62) 100%);pointer-events:none;"></div>' +
+                        '<span class="tag" style="position:absolute;right:8px;bottom:8px;background:rgba(251,246,234,0.94);color:var(--ink-0);">' + esc(it.tag || it.cat) + '</span>' +
+                      '</div>';
+                  } else if (cv.banner) {
+                    heroVisualHtml =
+                      '<div style="position:relative;height:' + cardH + ';width:100%;overflow:hidden;border-bottom:1px solid var(--line);background:#231912;">' +
+                        '<img src="' + esc(cv.banner) + '" alt="' + esc(it.name) + '" style="width:100%;height:100%;object-fit:cover;object-position:' + objPos + ';filter:sepia(0.05);" />' +
+                        '<div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(25,18,12,0.04) 35%, rgba(25,18,12,0.65) 100%);"></div>' +
+                        (cv.avatar && it.cat !== "神明" ? '<img src="' + esc(cv.avatar) + '" style="position:absolute;left:10px;bottom:8px;width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #fbf6ea;" />' : (cv.badge ? '<img src="' + esc(cv.badge) + '" style="position:absolute;left:10px;bottom:8px;width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.75));" />' : '')) +
+                        '<span class="tag" style="position:absolute;right:8px;bottom:8px;background:rgba(251,246,234,0.94);color:var(--ink-0);">' + esc(it.tag || it.cat) + '</span>' +
+                      '</div>';
+                  }
+                  return '<button class="card" data-codex-i="' + idx + '" type="button" style="text-align:left;margin:0;padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:all 0.14s;">' +
+                    heroVisualHtml +
+                    '<div style="padding:10px 13px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;width:100%;">' +
+                      '<div>' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
+                          '<strong style="font-family:var(--serif);font-size:14.5px;color:var(--ink-0);">' + esc(it.name) + '</strong>' +
+                          (!cv.banner ? '<span class="tag">' + esc(it.tag || it.cat) + '</span>' : '') +
+                        '</div>' +
+                        '<p style="font-family:var(--serif);font-size:12.5px;color:var(--ink-2);line-height:1.62;">' + esc(it.intro) + '</p>' +
+                      '</div>' +
+                      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-3);padding-top:6px;border-top:1px dashed var(--line);">' +
+                        '<span>手记详录 · ' + esc(it.charCount) + ' 字</span>' +
+                        '<span style="color:var(--wax);font-weight:600;">展卷细读 →</span>' +
+                      '</div>' +
+                    '</div>' +
+                  '</button>';
+                }).join("") +
+              '</div>');
+
+        var sInp = host.querySelector("#codex-search-inp");
+        if (sInp) sInp.addEventListener("input", function () { shellState.codexQuery = sInp.value; renderAtlas(host); });
+
+        host.querySelectorAll("[data-ccat]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            shellState.codexQuery = "";
+            shellState.codexCat = b.getAttribute("data-ccat");
+            renderAtlas(host);
+          });
+        });
+
+        host.querySelectorAll("[data-codex-i]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var it = entries[Number(b.getAttribute("data-codex-i"))];
+            if (it) {
+              shellState.codexSelected = it;
+              renderAtlas(host);
+            }
+          });
+        });
+      }
+    }
+
+    host.querySelectorAll("[data-atab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        shellState.atlasTab = b.getAttribute("data-atab");
+        shellState.codexSelected = null;
+        renderAtlas(host);
+      });
+    });
+  }
+
+  /* ---------------- 设置模态窗（接口 / 预设 / 世界书 / 存档） ---------------- */
+  function openSettingsModal(initialTab) {
+    if (initialTab) shellState.settingsTab = initialTab;
+    var m = openModal("设置与典籍配置", '<div id="settings-host"></div>');
+    if (m) renderSettingsContent(m.body.querySelector("#settings-host"));
+  }
+
+  function renderSettingsContent(host) {
+    var ST = window.ST;
+    var store = getStore();
+    if (!store || !host) return;
+    var s = store.state;
+    var settings = s.settings || {};
+    var api = settings.api || {};
+
+    var tabsHtml =
+      '<div style="display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;">' +
+        [
+          { k: "api", l: "主/副 API 接口" },
+          { k: "agent", l: "Agent 模式" },
+          { k: "preset", l: "预设策展" },
+          { k: "lore", l: "世界书 (" + ((s.lorebooks[0] && s.lorebooks[0].entries && s.lorebooks[0].entries.length) || 0) + ")" },
+          { k: "saves", l: "旅途存档 (" + (s.chats || []).length + ")" }
+        ].map(function (t) {
+          return '<button class="btn btn-sm ' + (shellState.settingsTab === t.k ? "btn-wax" : "") + '" data-stab="' + t.k + '" type="button">' + t.l + '</button>';
+        }).join("") +
+      '</div>';
+
+    if (shellState.settingsTab === "api") {
+      var sec = api.secondary || {};
+      var varMode = api.varUpdateMode || "assist";
+      host.innerHTML = tabsHtml +
+        '<form id="st-api-form">' +
+          '<div class="card">' +
+            '<div class="card-head"><span class="card-title">主 API · 叙事正文生成</span><span class="tag">仅存于本机浏览器</span></div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>接口协议</label><select name="provider">' +
+                '<option value="openai"' + (api.provider === "openai" || !api.provider ? " selected" : "") + '>OpenAI 兼容（反代 / DeepSeek / OpenRouter / Gemini 兼容）</option>' +
+                '<option value="anthropic"' + (api.provider === "anthropic" ? " selected" : "") + '>Anthropic Claude 原生</option>' +
+                '<option value="gemini"' + (api.provider === "gemini" ? " selected" : "") + '>Google Gemini 原生</option>' +
+              '</select></div>' +
+              '<div class="field"><label>主模型名称</label><input name="model" value="' + esc(api.model || "") + '" placeholder="如：gemini-2.5-pro / claude-sonnet-4-5" /></div>' +
+              '<div class="field" style="grid-column:1/3;"><label>Base URL（主接口地址）</label><input name="baseUrl" value="' + esc(api.baseUrl || "") + '" placeholder="https://api.openai.com/v1" /></div>' +
+              '<div class="field" style="grid-column:1/3;"><label>主 API Key</label><input type="password" name="apiKey" value="' + esc(api.apiKey || "") + '" placeholder="sk-..." autocomplete="off" /></div>' +
+              '<div class="field"><label>温度 (Temperature)</label><input type="number" step="0.05" min="0" max="2" name="temperature" value="' + esc(api.temperature != null ? api.temperature : 0.9) + '" /></div>' +
+              '<div class="field"><label>思维链显示方式</label><select name="thinkingDisplay">' +
+                '<option value="fold"' + ((settings.thinkingDisplay || "fold") === "fold" ? " selected" : "") + '>默认折叠</option>' +
+                '<option value="inline"' + (settings.thinkingDisplay === "inline" ? " selected" : "") + '>展开显示</option>' +
+                '<option value="hide"' + (settings.thinkingDisplay === "hide" ? " selected" : "") + '>隐藏</option>' +
+              '</select></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-head"><span class="card-title">副 API · 变量更新 / 自动结构化摘要 / Agent</span><span class="tag is-wax">推荐用 Flash / 轻量快模型</span></div>' +
+            '<label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink-0);margin-bottom:10px;cursor:pointer;">' +
+              '<input type="checkbox" name="secEnabled"' + (sec.enabled ? " checked" : "") + ' />' +
+              '<span>启用独立副 API（失败时自动安全降级回主 API）</span>' +
+            '</label>' +
+            '<div class="grid-2">' +
+              '<div class="field" style="grid-column:1/3;"><label>变量更新副 API 策略</label><select name="varUpdateMode">' +
+                '<option value="assist"' + (varMode === "assist" ? " selected" : "") + '>补漏校对（推荐：主模型漏写或坏格式时，由副 API 自动提取补全 JSONPatch）</option>' +
+                '<option value="offload"' + (varMode === "offload" ? " selected" : "") + '>全权副 API 托管（每回合正文后强制交由副 API 结算变量，解放主叙事模型）</option>' +
+                '<option value="off"' + (varMode === "off" ? " selected" : "") + '>关闭（仅由主模型自行输出变量更新）</option>' +
+              '</select></div>' +
+              '<div class="field" style="grid-column:1/3;"><label>副 API Base URL（OpenAI 兼容地址）</label><input name="secBaseUrl" value="' + esc(sec.baseUrl || "") + '" placeholder="https://api.openai.com/v1（留空则沿用主地址）" /></div>' +
+              '<div class="field"><label>副 API Key</label><input type="password" name="secApiKey" value="' + esc(sec.apiKey || "") + '" placeholder="sk-..." autocomplete="off" /></div>' +
+              '<div class="field"><label>副 API 模型名称</label><input name="secModel" value="' + esc(sec.model || "") + '" placeholder="如：gemini-2.5-flash / deepseek-chat" /></div>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">' +
+              '<button class="btn btn-wax" type="submit">保存主 / 副接口配置</button>' +
+            '</div>' +
+          '</div>' +
+        '</form>';
+
+      host.querySelector("#st-api-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var fd = new FormData(e.target);
+        var mainUrl = String(fd.get("baseUrl") || "").trim();
+        var secUrl = String(fd.get("secBaseUrl") || "").trim() || mainUrl;
+        var nextApi = Object.assign({}, api, {
+          provider: String(fd.get("provider") || "openai"),
+          model: String(fd.get("model") || "").trim(),
+          baseUrl: mainUrl,
+          apiKey: String(fd.get("apiKey") || "").trim(),
+          temperature: Number(fd.get("temperature")) || 0.9,
+          varUpdateMode: String(fd.get("varUpdateMode") || "assist"),
+          secondary: {
+            enabled: !!fd.get("secEnabled"),
+            baseUrl: secUrl,
+            apiKey: String(fd.get("secApiKey") || "").trim(),
+            model: String(fd.get("secModel") || "").trim()
+          }
+        });
+        await store.updateSettings({
+          api: nextApi,
+          thinkingDisplay: String(fd.get("thinkingDisplay") || "fold")
+        });
+        syncHeader();
+        toast("接口配置已保存", nextApi.secondary.enabled ? "主 API 与副 API（变量/摘要/Agent）已同步启用。" : "主 API 已保存。", "success");
+      });
+    } else if (shellState.settingsTab === "agent") {
+      var agCfg = Object.assign({}, (ST && ST.AGENT_DEFAULTS) || {}, settings.agent || {});
+      var chat = store.activeChat();
+      var ticks = (chat && Array.isArray(chat.worldTicks)) ? chat.worldTicks.slice().reverse() : [];
+      var logs = (ST && typeof ST.agentLog === "function") ? ST.agentLog(30).slice().reverse() : [];
+      host.innerHTML = tabsHtml +
+        '<form id="st-agent-form">' +
+          '<div class="card">' +
+            '<div class="card-head"><span class="card-title">伊瑟利亚 Agent 模式全套（检索 · 审查 · 导演 · 演化 · 裁判）</span><span class="tag ' + (agCfg.enabled ? "is-wax" : "") + '">' + (agCfg.enabled ? "已开启" : "按需开关") + '</span></div>' +
+            '<div style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px;">' +
+              '<label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer;"><input type="checkbox" name="enabled"' + (agCfg.enabled ? " checked" : "") + ' /><span>基础 Agent · 副 API 按需检索 369 条世界书（保前缀 KV 缓存、显著省 Token）</span></label>' +
+              '<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;"><input type="checkbox" name="review"' + (agCfg.review !== false ? " checked" : "") + ' /><span>规则质检 Agent · 输出后审查战斗/判定/逻辑漏洞</span></label>' +
+              '<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;"><input type="checkbox" name="reviewRetry"' + (agCfg.reviewRetry !== false ? " checked" : "") + ' /><span>审查不通过时末尾追加修正指令自动重生成（复用前缀缓存）</span></label>' +
+              '<hr style="border:none;border-top:1px dashed var(--line);margin:2px 0;" />' +
+              '<label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--wax);cursor:pointer;"><input type="checkbox" name="directorAgent"' + (agCfg.directorAgent !== false ? " checked" : "") + ' /><span>Agent ① · 导演室多步 Tool-Calling（7 大高权限查证/装备检索/改楼/改档工具，不兼容端点自动降级）</span></label>' +
+              '<label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--wax);cursor:pointer;"><input type="checkbox" name="worldTickEnabled"' + (agCfg.worldTickEnabled ? " checked" : "") + ' /><span>Agent ② · 后台世界演化 / NPC 自主行动循环（副 API 静默推演远方势力动态与暗线，零阻塞阅读）</span></label>' +
+              '<label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--wax);cursor:pointer;"><input type="checkbox" name="refereeTools"' + (agCfg.refereeTools !== false ? " checked" : "") + ' /><span>Agent ③ · 判定与交易严格裁判工具（真随机 d20 大判定 + 验资买/卖/锻造确定性扣款入包 + 产业核算）</span></label>' +
+            '</div>' +
+            '<div class="grid-3">' +
+              '<div class="field"><label>检索/审查间隔（每 N 轮）</label><input type="number" name="searchEveryTurns" min="1" max="10" value="' + esc(agCfg.searchEveryTurns || 3) + '" /></div>' +
+              '<div class="field"><label>世界演化间隔（每 N 轮）</label><input type="number" name="worldTickEveryTurns" min="1" max="12" value="' + esc(agCfg.worldTickEveryTurns || 3) + '" /></div>' +
+              '<div class="field"><label>世界书注入字符预算</label><input type="number" name="injectBudget" min="3000" max="30000" step="1000" value="' + esc(agCfg.injectBudget || 12000) + '" /></div>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;">' +
+              '<button class="btn btn-sm" id="btn-run-world-tick" type="button">✦ 立即推演一次世界演化 (Agent ②)</button>' +
+              '<button class="btn btn-wax" type="submit">保存 Agent 全部配置</button>' +
+            '</div>' +
+          '</div>' +
+        '</form>' +
+        '<div class="card">' +
+          '<div class="card-head"><span class="card-title">Agent ② · 大陆后台世界演化日志</span><span class="tag">' + ticks.length + ' 次推演</span></div>' +
+          (!ticks.length
+            ? '<div style="font-size:12px;color:var(--ink-3);padding:6px 0;">尚无世界演化记录。开启 Agent ② 后每数回合或跨日自动静默推演，也可点上方按钮立即测试。</div>'
+            : '<div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">' +
+                ticks.map(function (t) {
+                  return '<div style="padding:8px 10px;border-radius:7px;background:var(--vellum-0);border:1px solid var(--line);font-size:12px;">' +
+                    '<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b>第 ' + esc(t.turn || 0) + ' 轮 · ' + esc(t.date || "") + '</b><span class="tag">' + esc(t.apiUsed || "secondary") + '</span></div>' +
+                    (t.worldNews || []).map(function (n) { return '<div>✦ <b>[' + esc(n.region || "大陆") + '] ' + esc(n.headline) + '：</b>' + esc(n.detail) + '</div>'; }).join("") +
+                    (t.npcMoves || []).map(function (m) { return '<div style="color:var(--ink-2);">◈ <b>' + esc(m.name) + '</b>（' + esc(m.location || "远方") + '）：' + esc(m.action) + '</div>'; }).join("") +
+                    (t.foreshadow ? '<div style="color:var(--wax);margin-top:3px;">✦ 暗线征兆：' + esc(t.foreshadow) + '</div>' : '') +
+                  '</div>';
+                }).join("") +
+              '</div>') +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-head"><span class="card-title">全链路 Agent 决策轨迹日志</span><span class="tag">' + logs.length + ' 条</span></div>' +
+          (!logs.length
+            ? '<div style="font-size:12px;color:var(--ink-3);padding:6px 0;">尚无执行轨迹。触发检索、导演室工具、世界演化或裁判交易后将实时记录于此。</div>'
+            : '<div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-family:var(--mono);">' +
+                logs.map(function (l) {
+                  return '<div style="padding:5px 8px;border-radius:6px;background:var(--vellum-0);border:1px solid var(--line);"><b>[' + esc(l.kind) + ' · R' + esc(l.turn) + ']</b> ' + esc(l.text) + '</div>';
+                }).join("") +
+              '</div>') +
+        '</div>';
+
+      var tickBtn = host.querySelector("#btn-run-world-tick");
+      if (tickBtn) {
+        tickBtn.addEventListener("click", async function () {
+          tickBtn.disabled = true;
+          tickBtn.textContent = "✦ 正在推演世界动态…";
+          try {
+            var res = await store.runWorldTickNow();
+            if (res && res.ok) toast("世界演化已更新", "远方势力动态与暗线已静默写入存档。", "success");
+            else toast("未能推演", (res && res.reason) || "请先配置主或副 API Key。", "info");
+          } finally {
+            renderSettingsContent(host);
+          }
+        });
+      }
+
+      host.querySelector("#st-agent-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var fd = new FormData(e.target);
+        var freq = Math.max(1, Number(fd.get("searchEveryTurns")) || 3);
+        var nextAg = Object.assign({}, settings.agent || {}, {
+          enabled: !!fd.get("enabled"),
+          review: !!fd.get("review"),
+          reviewRetry: !!fd.get("reviewRetry"),
+          directorAgent: !!fd.get("directorAgent"),
+          worldTickEnabled: !!fd.get("worldTickEnabled"),
+          worldTickEveryTurns: Math.max(1, Number(fd.get("worldTickEveryTurns")) || 3),
+          refereeTools: !!fd.get("refereeTools"),
+          storyTools: !!fd.get("refereeTools"),
+          searchEveryTurns: freq,
+          reviewEveryTurns: freq,
+          injectBudget: Math.max(3000, Number(fd.get("injectBudget")) || 12000)
+        });
+        await store.updateSettings({ agent: nextAg });
+        toast("Agent 模式配置已保存", "Agent ①②③ 与检索/审查配置已即时生效。", "success");
+        renderSettingsContent(host);
+      });
+    } else if (shellState.settingsTab === "preset") {
+      var prof = (ST && ST.PRESET_PROFILE) || { singles: [], toggles: [] };
+      var curProfile = Object.assign({}, settings.presetProfile || {});
+      var curSingles = Object.assign({}, curProfile.singles || {});
+      var curToggles = Object.assign({}, curProfile.toggles || {});
+      var charCount = ST && ST.presetCharCount ? ST.presetCharCount(settings) : 0;
+
+      host.innerHTML = tabsHtml +
+        '<form id="st-preset-form">' +
+          '<div class="card">' +
+            '<div class="card-head"><span class="card-title">叙事偏好与预设策展</span><span class="tag">约 ' + charCount + ' 字/轮</span></div>' +
+            '<div class="grid-2">' +
+              (prof.singles || []).map(function (grp) {
+                var picked = curSingles[grp.key] || (grp.items[0] && grp.items[0].id);
+                return '<div class="field"><label>' + esc(grp.label) + ' <span style="font-weight:400;color:var(--ink-3);">· ' + esc(grp.desc || "") + '</span></label>' +
+                  '<select name="single_' + esc(grp.key) + '">' +
+                    (grp.items || []).map(function (it) {
+                      return '<option value="' + esc(it.id) + '"' + (it.id === picked ? " selected" : "") + '>' + esc(it.name) + ' · ' + it.chars + '字</option>';
+                    }).join("") +
+                  '</select></div>';
+              }).join("") +
+            '</div>' +
+          '</div>' +
+          (prof.toggles || []).map(function (grp) {
+            return '<div class="card"><div class="card-head"><span class="card-title">' + esc(grp.label) + '</span></div>' +
+              '<div class="grid-2">' +
+                (grp.items || []).map(function (it) {
+                  var checked = curToggles[it.id] !== undefined ? !!curToggles[it.id] : !!it.on;
+                  return '<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-1);cursor:' + (it.locked ? "not-allowed" : "pointer") + ';">' +
+                    '<input type="checkbox" name="tog_' + esc(it.id) + '"' + (checked ? " checked" : "") + (it.locked ? " disabled" : "") + ' />' +
+                    '<span>' + esc(it.name) + ' <small style="color:var(--ink-3);">(' + it.chars + '字)</small></span>' +
+                  '</label>';
+                }).join("") +
+              '</div></div>';
+          }).join("") +
+          '<div style="display:flex;justify-content:flex-end;"><button class="btn btn-wax" type="submit">保存预设策展</button></div>' +
+        '</form>';
+
+      host.querySelector("#st-preset-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var fd = new FormData(e.target);
+        var nextSingles = {};
+        (prof.singles || []).forEach(function (grp) {
+          nextSingles[grp.key] = String(fd.get("single_" + grp.key) || (grp.items[0] && grp.items[0].id));
+        });
+        var nextToggles = {};
+        (prof.toggles || []).forEach(function (grp) {
+          (grp.items || []).forEach(function (it) {
+            nextToggles[it.id] = it.locked ? true : !!fd.get("tog_" + it.id);
+          });
+        });
+        await store.updateSettings({
+          presetProfile: Object.assign({}, curProfile, { singles: nextSingles, toggles: nextToggles })
+        });
+        toast("预设策展已更新", "下一回合叙事将按新策展组装提示词。", "success");
+        renderSettingsContent(host);
+      });
+    } else if (shellState.settingsTab === "lore") {
+      var book = s.lorebooks && s.lorebooks[0];
+      var entries = (book && book.entries) || [];
+      var kw = shellState.loreQuery.trim().toLowerCase();
+      var shown = entries.filter(function (e) {
+        if (!kw) return true;
+        return String(e.comment || e.name || "").toLowerCase().indexOf(kw) >= 0 ||
+               String((e.keys || []).join(" ")).toLowerCase().indexOf(kw) >= 0;
+      }).slice(0, 60);
+
+      host.innerHTML = tabsHtml +
+        '<div class="card">' +
+          '<div class="card-head"><span class="card-title">' + esc((book && book.name) || "伊瑟利亚世界书") + '（共 ' + entries.length + ' 条）</span>' +
+            '<input id="st-lore-q" value="' + esc(shellState.loreQuery) + '" placeholder="搜条目名或关键词…" style="padding:4px 9px;border:1px solid var(--line-strong);border-radius:6px;background:#fffdf8;font-size:12px;" />' +
+          '</div>' +
+          '<div style="max-height:380px;overflow-y:auto;">' +
+            shown.map(function (e) {
+              var on = e.enabled !== false;
+              return '<div class="bag-edit-row">' +
+                '<div style="flex:1;min-width:0;"><strong style="font-size:13px;">' + esc(e.comment || e.name || ("条目 #" + e.uid)) + '</strong>' +
+                  '<div style="font-size:11px;color:var(--ink-3);">' + (e.constant ? "常驻 · " : "") + esc((e.keys || []).slice(0, 5).join(" / ")) + '</div>' +
+                '</div>' +
+                '<button class="btn btn-sm ' + (on ? "btn-wax" : "") + '" data-lore-uid="' + esc(e.uid) + '" type="button">' + (on ? "启用" : "已关") + '</button>' +
+              '</div>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+
+      var qEl = host.querySelector("#st-lore-q");
+      if (qEl) qEl.addEventListener("input", function () { shellState.loreQuery = qEl.value; renderSettingsContent(host); });
+      host.querySelectorAll("[data-lore-uid]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          if (!book) return;
+          var uid = btn.getAttribute("data-lore-uid");
+          var nextBook = ST.clone(book);
+          nextBook.entries.forEach(function (e) {
+            if (String(e.uid) === String(uid)) e.enabled = e.enabled === false;
+          });
+          await ST.saveLorebook(nextBook);
+          store.state.lorebooks = store.state.lorebooks.map(function (b) { return b.id === nextBook.id ? nextBook : b; });
+          renderSettingsContent(host);
+        });
+      });
+    } else if (shellState.settingsTab === "saves") {
+      var chats = (s.chats || []).slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+      host.innerHTML = tabsHtml +
+        '<div class="card">' +
+          '<div class="card-head"><span class="card-title">旅途存档管理</span>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button class="btn btn-sm btn-wax" id="st-new-chat" type="button">+ 开启新旅途（进创角大厅）</button>' +
+              '<button class="btn btn-sm" id="st-export-chat" type="button">导出当前 JSON</button>' +
+            '</div>' +
+          '</div>' +
+          chats.map(function (c) {
+            var isCur = c.id === s.activeChatId;
+            return '<div class="bag-edit-row">' +
+              '<div><strong>' + esc(c.name || "未命名旅途") + '</strong> ' + (isCur ? '<span class="tag is-wax">当前</span>' : '') +
+                '<div style="font-size:11.5px;color:var(--ink-3);">' + (c.messages || []).length + ' 楼 · 更新于 ' + new Date(c.updatedAt || Date.now()).toLocaleString() + '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:6px;">' +
+                (!isCur ? '<button class="btn btn-sm" data-sw-chat="' + esc(c.id) + '" type="button">切换</button>' : '') +
+                (chats.length > 1 ? '<button class="btn btn-sm" data-del-chat="' + esc(c.id) + '" type="button" style="color:var(--wax);">删除</button>' : '') +
+              '</div>' +
+            '</div>';
+          }).join("") +
+        '</div>';
+
+      var newBtn = host.querySelector("#st-new-chat");
+      if (newBtn) newBtn.addEventListener("click", async function () {
+        closeModal();
+        await startNewJourney();
+      });
+      var expBtn = host.querySelector("#st-export-chat");
+      if (expBtn) expBtn.addEventListener("click", function () {
+        var ch = store.activeChat();
+        if (!ch) return;
+        var blob = new Blob([JSON.stringify(ch, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "iseria-save-" + Date.now() + ".json";
+        a.click();
+      });
+      host.querySelectorAll("[data-sw-chat]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          store.selectChat(b.getAttribute("data-sw-chat"));
+          closeModal();
+          var cur = store.activeChat();
+          if (cur && (!cur.messages || cur.messages.length === 0)) openCreationGate();
+          else closeCreationGate();
+          toast("已切换旅途", "手卷与原卡模块已同步。", "info");
+        });
+      });
+      host.querySelectorAll("[data-del-chat]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          var delFn = store.removeChat || store.deleteChat;
+          if (delFn) await delFn(b.getAttribute("data-del-chat"));
+          renderSettingsContent(host);
+        });
+      });
+    }
+
+    host.querySelectorAll("[data-stab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        shellState.settingsTab = b.getAttribute("data-stab");
+        renderSettingsContent(host);
+      });
+    });
+  }
+
+  async function startNewJourney() {
+    var store = getStore();
+    if (!store) return;
+    await store.createChat("伊瑟利亚 · 新旅途");
+    openCreationGate();
+  }
+
+  /* ---------------- 初始化外壳与事件绑定 ---------------- */
+  var inited = false;
+  function initShell() {
+    if (inited) return;
+    inited = true;
+
+    // 首页创角大厅按钮
+    var enterBtn = document.getElementById("btn-enter-iseria");
+    if (enterBtn) enterBtn.addEventListener("click", function () { finishCreationAndEnter(false); });
+    var skipBtn = document.getElementById("btn-skip-creation");
+    if (skipBtn) skipBtn.addEventListener("click", function () { finishCreationAndEnter(true); });
+
+    // 左侧书签栏：切换右侧常驻功能卷
+    document.querySelectorAll("#bookmark-rail .bm-btn[data-pane]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openPane(btn.getAttribute("data-pane"), false);
+      });
+    });
+
+    // 新旅途（回到全屏原卡创角大厅）
+    var newJourneyBtn = document.getElementById("btn-new-journey");
+    if (newJourneyBtn) newJourneyBtn.addEventListener("click", startNewJourney);
+
+    // 右侧常驻栏的展宽 / 收起 / 顶栏开关
+    var wideBtn = document.getElementById("btn-cp-wide");
+    if (wideBtn) wideBtn.addEventListener("click", function () {
+      shellState.paneWide = !shellState.paneWide;
+      applyPaneLayout();
+    });
+    var closeBtn = document.getElementById("btn-cp-close");
+    if (closeBtn) closeBtn.addEventListener("click", function () { setPaneVisible(false); });
+    var toggleBtn = document.getElementById("btn-toggle-companion");
+    if (toggleBtn) toggleBtn.addEventListener("click", function () {
+      if (shellState.paneVisible) setPaneVisible(false);
+      else openPane(shellState.activePane || "director", true);
+    });
+
+    // 设置模态窗
+    var setBtn = document.getElementById("btn-open-settings");
+    if (setBtn) setBtn.addEventListener("click", function () { openSettingsModal("api"); });
+    var apiPill = document.getElementById("btn-api-pill");
+    if (apiPill) apiPill.addEventListener("click", function () { openSettingsModal("api"); });
+
+    var modalClose = document.getElementById("modal-close");
+    var modalMask = document.getElementById("modal-mask");
+    if (modalClose) modalClose.addEventListener("click", closeModal);
+    if (modalMask) {
+      modalMask.addEventListener("click", function (e) {
+        if (e.target === modalMask) closeModal();
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modalMask && !modalMask.hidden) closeModal();
+    });
+
+    // 启动默认直接在右侧 35% 挂载「世界意识 · 导演室」
+    openPane("director", true);
+  }
+
+  window.VELLUM = {
+    toast: toast,
+    openModal: openModal,
+    closeModal: closeModal,
+    openPane: openPane,
+    openDrawer: function (k) { openPane(k, true); },
+    closeDrawer: function () { setPaneVisible(false); },
+    openCreationGate: openCreationGate,
+    closeCreationGate: closeCreationGate,
+    isCreationGateOpen: isCreationGateOpen,
+    setPendingOpening: setPendingOpening,
+    openSettings: openSettingsModal,
+    syncHeader: syncHeader,
+    initShell: initShell,
+    initPanels: initShell,
+    syncTopbar: syncHeader,
+    renderWing: function () {}
+  };
+})();
