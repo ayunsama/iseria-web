@@ -19,7 +19,7 @@
     if (!n) return "";
     if (window.ISERIA_VISUALS && typeof window.ISERIA_VISUALS.resolvePersonAvatar === "function") {
       var u = window.ISERIA_VISUALS.resolvePersonAvatar(n);
-      if (u) return u;
+      if (u && !u.includes("/svg/")) return u;
     }
     var D = window.ISERIA || {};
     var pools = [D.HEROES || [], D.COMPANIONS || [], D.NPCS || []];
@@ -32,7 +32,7 @@
         }
       }
     }
-    return "";
+    return window.IseriaReader?.avatar(n,u) || u || "";
   }
 
   /** 将正文文本渲染为优雅羊皮纸段落 + 角色对话气泡（兼容开场白与普通楼层） */
@@ -306,7 +306,7 @@
     var wd = vNow.世界 || {};
     var locFull = (wd.当前位置 ? (wd.当前位置 + " · ") : "") + (wd.当前地点 || "未知境域");
     var V = window.ISERIA_VISUALS;
-    var sceneImg = V ? V.resolveScene(locFull) : "assets/maps/world.webp";
+    var sceneImg = window.IseriaReader?.sync(chat) || (V ? V.resolveScene(locFull) : "assets/maps/world.webp");
     var regFlag = V ? V.resolveRegionFlag(locFull) : "";
     var wIcon = V ? V.resolveWeatherIcon(wd.时间, wd.天气) : "assets/codex/svg/weather/02-sun.svg";
     var tenNow = (vNow.$flags && vNow.$flags.紧张度) || { 当前值: 35, 等级: "暗流期" };

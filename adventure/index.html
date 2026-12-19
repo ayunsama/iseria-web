@@ -87,6 +87,7 @@
           <span class="sh-pill" id="tb-vitals">旅人 · <b>HP —</b></span>
         </div>
         <div class="sh-actions">
+          <button class="ico-btn" id="reading" title="阅读设置">沉浸 ▾</button>
           <button class="ico-btn" id="btn-story-history" type="button" title="历史楼层与回档">历史</button>
           <button class="ico-btn" id="btn-story-regen" type="button" title="重新生成上一楼">↺ 重roll</button>
           <button class="btn btn-sm btn-wax" id="btn-story-stop" type="button" hidden>停止</button>
@@ -95,6 +96,12 @@
         </div>
       </header>
 
+      <div id="placeLine"></div>
+      <dialog id="readDialog"><form method="dialog"><button style="float:right">关闭</button></form>
+        <h3>阅读设置</h3><div id="layouts"><button>沉浸</button><button>手卷</button><button>专注</button></div>
+        <p>字号　<button id="smaller">−</button> <span id="fontLevel"></span> <button id="larger">＋</button></p>
+        <details><summary>本旅途素材匹配记录</summary><pre id="matches"></pre></details>
+      </dialog>
       <div class="story-scroll" id="story-scroll"></div>
 
       <div class="story-dock" id="story-dock">
@@ -194,6 +201,8 @@
 <script src="js/expedition.js?v=31"></script>
 <script src="js/journal.js?v=31"></script>
 <script src="js/app-shell.js?v=30"></script>
-<script src="js/ui-story.js?v=33"></script>
+<link rel="stylesheet" href="css/reader.css?v=1">
+<script src="js/reader.js?v=1"></script>
+<script src="js/ui-story.js?v=35"></script>
 </body>
 </html>
