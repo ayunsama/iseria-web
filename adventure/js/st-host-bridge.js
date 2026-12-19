@@ -298,7 +298,7 @@
           var op = ops[swipeNum - 1] || ops[0];
           if (op && st.startWithOpening) {
             var keepVars = clone(ch.variables || {});
-            await st.startWithOpening(op);
+            await st.startWithOpening(op.id);
             var afterCh = st.activeChat();
             if (afterCh && keepVars && keepVars.主角 && keepVars.主角.基础信息 && keepVars.主角.基础信息.姓名) {
               var merged = Object.assign({}, afterCh.variables || {}, {

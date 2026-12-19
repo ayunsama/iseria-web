@@ -1076,13 +1076,13 @@
     }
 
     /* 以开场白开局：重置消息，把卡内「第一条消息」作为首条 assistant 消息压入 */
-    async function startWithOpening(id) {
+    async function startWithOpening(id, creation) {
       if (busy()) return;
       var chat = activeChat();
       if (!chat || !state.settings) return;
       var opening = (window.ISERIA && window.ISERIA.OPENINGS || []).filter(function (o) { return o.id === id; })[0];
       if (!opening) { showToast("开场白不存在", "warn"); return; }
-      var userName = state.settings.userName || "旅人";
+      var userName = creation?.主角?.基础信息?.姓名 || state.settings.userName || "旅人";
       var html = (window.APP && window.APP.renderOpeningHTML)
         ? window.APP.renderOpeningHTML(opening.text, userName)
         : String(opening.text).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }).replace(/\n/g, "<br>");
@@ -1119,6 +1119,13 @@
       }
       try { vars=ST.workshop.apply(vars,state.settings.workshop); }
       catch(e){ showToast(e.message,'warn');return false; }
+      // Keep the opening snapshot and the created character in one transaction.
+      if (creation && creation.主角) {
+        for (const key of ['主角','同伴','世界','$flags','$customSkillTrees']) {
+          if (creation[key]) vars[key] = ST.deepMerge(vars[key] || {}, ST.clone(creation[key]));
+        }
+        if (creation.英灵) vars.英灵 = ST.clone(creation.英灵);
+      }
       /* 开场白 initvar 也要过一遍规则引擎：校准升级所需 / 等阶 / 资源钳制 */
       if (ST.runTurnRules) { vars = ST.runTurnRules(vars, vars).vars; }
       ST.people.identify(vars);
@@ -1134,6 +1141,7 @@
       if (!await updateActiveChat({ messages:[msg], variables:vars, openingSent:false, customOpening:false,
         agentState:null, ledgers:null, compaction:null, memoryKey:ST.uuid() }, chat)) return;
       showToast("已进入开场白「" + opening.name + "」，命运自此落笔", "success");
+      return true;
     }
 
     async function regenerateLast() {
