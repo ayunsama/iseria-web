@@ -799,8 +799,10 @@
         }
 
         checkTurn();
+        var first = opts.kind==="opening" && chat.contract;
         var asm = ST.assemblePrompt({
-          userInput: userText,
+          userInput: first ? [userText,first.profile,first.scene ? "玩家主动选择的开场背景："+first.scene : "自由开局。以档案里的年龄、职业、身份与时代开场，禁止擅自套用婴儿转生。",
+            "以当前角色档案为准，直接写一段有具体困境的可交互剧情，提供可立即执行的不同选择。不要复述档案或替玩家决定行动。"].join("\n") : userText,
           history: visibleHistory,
           preset: preset,
           lorebooks: activeLorebooks,
@@ -1083,11 +1085,12 @@
     }
 
     /* 以开场白开局：重置消息，把卡内「第一条消息」作为首条 assistant 消息压入 */
-    async function startWithOpening(id, creation) {
+    async function startWithOpening(id, creation, contract) {
       if (busy()) return;
       var chat = activeChat();
       if (!chat || !state.settings) return;
       var opening = (window.ISERIA && window.ISERIA.OPENINGS || []).filter(function (o) { return o.id === id; })[0];
+      if (!id && contract) opening={name:"自由开局",text:""};
       if (!opening) { showToast("开场白不存在", "warn"); return; }
       var userName = creation?.主角?.基础信息?.姓名 || state.settings.userName || "旅人";
       var html = (window.APP && window.APP.renderOpeningHTML)
@@ -1145,6 +1148,11 @@
         variablesAfter: ST.clone(vars),
         apiUsed: "opening"
       };
+      if (contract) {
+        if (chat.messages.length) return false;
+        return updateActiveChat({variables:vars,userName:userName,name:userName+" · "+opening.name,
+          contract:{profile:contract,scene:opening.text||""},customOpening:true,openingSent:false},chat);
+      }
       if (!await updateActiveChat({ messages:[msg], variables:vars, openingSent:false, customOpening:false,
         agentState:null, ledgers:null, compaction:null, memoryKey:ST.uuid() }, chat)) return;
       showToast("已进入开场白「" + opening.name + "」，命运自此落笔", "success");
@@ -1415,6 +1423,17 @@
       subscribe: subscribe,
       loadAll: loadAll, restoreData: restoreData,
       // 会话
+      saveSlot: function(){
+        var c=activeChat();
+        if(busy() || !c || (!c.messages.length && !c.contract))return false;
+        return writeJourney(async function(){
+          var slot=ST.clone(c);
+          slot.id=ST.uuid();slot.memoryKey=ST.uuid();slot.updatedAt=Date.now();
+          slot.name="手动 · "+c.name.replace(/^手动 · /,"");
+          await ST.saveChat(slot);
+          state.chats.push(slot);notify();return true;
+        });
+      },
       createChat: createChat, selectChat: selectChat, removeChat: removeChat,
       sendMessage: sendGameMessage,
       editMessage: editMessage, deleteMessage: deleteMessage,

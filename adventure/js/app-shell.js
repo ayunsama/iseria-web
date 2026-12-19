@@ -88,7 +88,7 @@
     var n = Number(swipeId) || 0;
     shellState.pendingOpeningSwipe = n;
     var ops = (window.ISERIA && window.ISERIA.OPENINGS) || [];
-    var op = n > 0 ? (ops[n - 1] || ops[0]) : null;
+    var op = n > 0 ? (ops[n - 1]) : null;
     var badge = document.getElementById("cg-opening-badge");
     if (badge) {
       badge.textContent = op ? ("已选开场白：「" + op.name + "」") : "自由定制开局";
@@ -105,8 +105,14 @@
     shellState.creationOpen = true;
     shellState.pendingOpeningSwipe = 0;
     var badge = document.getElementById("cg-opening-badge");
-    if (badge) badge.textContent = "请完成角色创建并选择命运起点";
-    body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=52" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
+    if (badge) badge.textContent = "自由开局 · 可选剧本";
+    document.getElementById("cg-status").hidden=true;
+    var pending=getStore().activeChat()?.contract;
+    document.getElementById("btn-enter-iseria").textContent=pending?"继续开局":"签订契约";
+    if(pending){
+      body.innerHTML='<div class="card" style="margin:8vh auto;max-width:460px;padding:24px"><h2>'+esc(getStore().activeChat().name)+'</h2>契约已保存。继续生成第一幕，或从存档开启其他旅途。</div>';
+    }else body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=52" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
+    if(!pending) window.bindContract(body.querySelector("iframe"));
     gate.hidden = false;
   }
 
@@ -125,45 +131,36 @@
 
     if (shellState.entering) return;
     shellState.entering = true;
-    var op;
+    var status=document.getElementById("cg-status");
+    var enter=document.getElementById("btn-enter-iseria");
+    function report(t){status.hidden=false;status.textContent=t}
+    enter.disabled=true;
     try {
-      if (!isSkip) {
-        var frame = document.getElementById('creation-iframe');
-        var win = frame && frame.contentWindow;
-        if (!win || !win.submitCC || win.submitCC(true) !== true) {
-          toast('未完成创角', '请等待大厅加载，并检查角色信息。', 'warn');
-          return;
+      if(!chat || chat.messages.length){report("请从存档开启新旅途，原进度已保留。");return}
+      var win=document.getElementById("creation-iframe")?.contentWindow;
+      if(win){
+        if(!win.submitCC || win.submitCC(true)!==true){report("请补全角色信息后再签约。");return}
+        var current=store.activeChat();
+        if(current.id!==chat.id)return;
+        var op=window.ISERIA.OPENINGS[shellState.pendingOpeningSwipe-1];
+        var profile=win.document.getElementById("jrpg-result-text").value;
+        if(!profile || !await store.startWithOpening(op?.id,current.variables,profile)){
+          report("未能保存契约，请检查本地存储后重试。");return
         }
       }
-      var current = store.activeChat();
-      if (!current || current.id !== chat.id) return;
-      var ops = (window.ISERIA && window.ISERIA.OPENINGS) || [];
-      op = ops[shellState.pendingOpeningSwipe - 1] || ops[0];
-      if (!current.messages || !current.messages.length) {
-        if (!op || !await store.startWithOpening(op.id, isSkip ? null : current.variables)) {
-          toast('开场未保存', '请检查开场选择与本地存储后重试。', 'warn');
-          return;
-        }
+      if(!store.activeChat()?.contract)return;
+      if(!store.state.settings.api?.apiKey?.trim()){
+        report("请配置模型，保存设置后再次签约即可开始。");
+        openSettingsModal("api");return
       }
-    } catch (err) {
-      console.error('[creation-gate]',err);
-      toast('创角失败', '角色信息未能写入，请检查后重试。', 'warn');
-      return;
-    } finally {
-      shellState.entering = false;
-    }
-
-    closeCreationGate();
-    syncHeader();
-    if (window.ST_HOST_BRIDGE) window.ST_HOST_BRIDGE.eventEmit("VARIABLE_UPDATE_ENDED");
-    if (!shellState.paneVisible) setPaneVisible(true);
-    openPane(shellState.activePane || "director");
-
-    if (isSkip) {
-      toast("已跳过创角（测试模式）", "已载入默认序章，随时可点左侧「新旅途」回到原卡创角大厅。", "info");
-    } else {
-      toast("旅途正式启程", op ? ("已携创角档案进入「" + op.name + "」") : "角色档案已同步至伊瑟利亚手卷。", "success");
-    }
+      report(window.ST.getBackendKind()==="memory"?"临时模式 · 刷新将丢失进度，正在生成第一幕…":"契约已保存 · 正在生成第一幕…");
+      if(!await store.sendGameMessage("依照我的契约，开始第一幕。",{kind:"opening"})){
+        report("开局未完成，契约已保留。请检查模型设置，重试无需重新创角。");return
+      }
+      closeCreationGate();syncHeader();
+      window.ST_HOST_BRIDGE?.eventEmit("VARIABLE_UPDATE_ENDED");
+    }catch(e){report("开局失败，请检查角色资料与本地存储后重试。");console.error(e)}
+    finally{shellState.entering=false;enter.disabled=false}
   }
 
   /* ---------------- 精简单行书眉顶栏同步 ---------------- */
@@ -1133,10 +1130,10 @@
       var chats = (s.chats || []).slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
       host.innerHTML = tabsHtml +
         '<div class="card">' +
-          '<div class="card-head"><span class="card-title">旅途存档管理</span>' +
+          '<div class="card-head" style="flex-wrap:wrap"><span class="card-title">' + (ST.getBackendKind()==="memory"?"临时模式 · 刷新将丢失进度，请导出":"本机存档 · 签约及每回合自动保存") + '</span>' +
             '<div style="display:flex;gap:6px;">' +
-              '<button class="btn btn-sm btn-wax" id="st-new-chat" type="button">+ 开启新旅途（进创角大厅）</button>' +
-              '<button class="btn btn-sm" id="st-export-chat" type="button">导出当前 JSON</button>' +
+              '<button class="btn btn-sm btn-wax" id="st-new-chat" type="button">+ 新旅途</button>' +
+              '<button class="btn btn-sm" id="save-slot">另存进度</button><button class="btn btn-sm" id="st-export-chat" type="button">导出当前 JSON</button>' +
             '</div>' +
           '</div>' +
           chats.map(function (c) {
@@ -1147,12 +1144,17 @@
               '</div>' +
               '<div style="display:flex;gap:6px;">' +
                 (!isCur ? '<button class="btn btn-sm" data-sw-chat="' + esc(c.id) + '" type="button">切换</button>' : '') +
-                (chats.length > 1 ? '<button class="btn btn-sm" data-del-chat="' + esc(c.id) + '" type="button" style="color:var(--wax);">删除</button>' : '') +
+                (!isCur && chats.length > 1 ? '<button class="btn btn-sm" data-del-chat="' + esc(c.id) + '" type="button" style="color:var(--wax);">删除</button>' : '') +
               '</div>' +
             '</div>';
           }).join("") +
         '</div>';
 
+      host.querySelector("#save-slot").onclick=async function(){
+        this.disabled=true;
+        try{if(await store.saveSlot())renderSettingsContent(host);else toast("暂不能另存","请先签约或等待生成结束","warn")}
+        catch(e){toast("另存失败","请检查本机存储","warn")}finally{this.disabled=false}
+      };
       var newBtn = host.querySelector("#st-new-chat");
       if (newBtn) newBtn.addEventListener("click", async function () {
         closeModal();
@@ -1171,6 +1173,7 @@
       host.querySelectorAll("[data-sw-chat]").forEach(function (b) {
         b.addEventListener("click", function () {
           store.selectChat(b.getAttribute("data-sw-chat"));
+          if(store.activeChat()?.id!==b.getAttribute("data-sw-chat"))return;
           closeModal();
           var cur = store.activeChat();
           if (cur && (!cur.messages || cur.messages.length === 0)) openCreationGate();
@@ -1181,7 +1184,7 @@
       host.querySelectorAll("[data-del-chat]").forEach(function (b) {
         b.addEventListener("click", async function () {
           var delFn = store.removeChat || store.deleteChat;
-          if (delFn) await delFn(b.getAttribute("data-del-chat"));
+          if (delFn && confirm("确定删除这份存档？此操作无法撤销。")) await delFn(b.getAttribute("data-del-chat"));
           renderSettingsContent(host);
         });
       });
@@ -1198,7 +1201,7 @@
   async function startNewJourney() {
     var store = getStore();
     if (!store) return;
-    await store.createChat("伊瑟利亚 · 新旅途");
+    if(!await store.createChat("伊瑟利亚 · 新旅途"))return;
     openCreationGate();
   }
 
@@ -1209,6 +1212,8 @@
     inited = true;
 
     // 首页创角大厅按钮
+    ["gate-saves","story-saves"].forEach(id=>document.getElementById(id).onclick=()=>openSettingsModal("saves"));
+    document.getElementById("gate-api").onclick=()=>openSettingsModal("api");
     var enterBtn = document.getElementById("btn-enter-iseria");
     if (enterBtn) enterBtn.addEventListener("click", function () { finishCreationAndEnter(false); });
     var skipBtn = document.getElementById("btn-skip-creation");
