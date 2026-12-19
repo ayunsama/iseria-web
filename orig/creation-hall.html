@@ -2704,7 +2704,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         <span>
                             <span class="arrow" id="cjc-arrow">▶</span>
                             <span class="section-title">🛠 自创职业</span>
-                            <span class="section-subtitle">（官方职业表以外的新职业：输入名称 → 选成长风格 → 描述定位，AI 生成 1-20 级定制技能树，并自动作为该职业的主技能树加入主修/兼职下拉）</span>
+                            <span class="section-subtitle">（官方职业表以外的新职业：输入名称 → 选成长风格 → 描述定位，AI 生成 1-20 级定制技能树，并自动加入主修和兼职图鉴）</span>
                         </span>
                     </div>
                     <div class="jrpg-custom-skilltree-body" id="cjc-body">
@@ -3583,7 +3583,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- 🤖 AI 生成伙伴 -->
                     <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; background:rgba(142,68,173,0.05); border:1px solid rgba(142,68,173,0.25); border-radius:6px; padding:8px 10px;">
                         <span style="font-size:13px; font-weight:bold; color:#6b3a8e; white-space:nowrap;">🤖 AI 生成伙伴</span>
-                        <input type="text" id="npc-ai-prompt" class="jrpg-cc-input" style="flex:1; min-width:220px; margin-bottom:0; font-size:12px; padding:6px 10px;" placeholder="描述你想要的角色，如：我想要个龙娘——银发红瞳、热情开朗的火龙幼裔剑士，Lv.7 精英…">
+                        <textarea id="npc-ai-prompt" rows="3" aria-label="伙伴构想" placeholder="写下种族、外貌、职业与经历，例如银发红瞳、热情开朗的火龙幼裔剑士，Lv.7 精英。"></textarea>
                         <button class="jrpg-btn-sm" style="width:auto;padding:6px 16px;font-size:12px;background:#8a6a2f;color:#fff;border-color:#8a6a2f;" onclick="generateNpcWithAI()">✨ 生成</button>
                         <span id="npc-ai-status" style="font-size:11px;color:#6d5c44;"></span>
                     </div>
@@ -4145,6 +4145,7 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             rowDiv.innerHTML = selectHtml;
             rowDiv.appendChild(removeBtn);
             container.appendChild(rowDiv);
+            window.izExtraBless?.(rowDiv.querySelector('select'),multiBlessDB);
 
             multiBlessRows.push({ id: null, rowIdx: rowIdx });
             if (selectedId) {
@@ -4192,7 +4193,14 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
                     if (multiBlessDB[i].id === val) { found = multiBlessDB[i]; break; }
                 }
                 if (found) {
-                    info.innerHTML = '<div class="jrpg-multi-bless-detail">' + found.desc + '</div>';
+                    if (window.izFolio) {
+                        var detail = document.createElement('div');
+                        detail.className = 'folio-selected';
+                        window.izFolio.effects(detail, found.desc);
+                        info.replaceChildren(detail);
+                    } else {
+                        info.textContent = found.desc;
+                    }
                 }
             } else {
                 info.innerHTML = '';
@@ -6062,6 +6070,14 @@ function izApplyScenario(key, silent) {
 window.izApplyScenario = izApplyScenario;
 window.izCurrentScenario = izCurrentScenario;
 window.izGetEraBriefForYear = izGetEraBriefForYear;
+window.izStoryPreview = function(key) {
+    if (key !== 'custom') return IZ_SCENARIOS[key] || window.IZ_PREQUEL_SCENARIOS?.[key] || window.IZ_APOC_SCENARIOS?.[key];
+    var year = Number(document.getElementById('iz-start-year').value);
+    if (year < 1400 || year > 1498) year = izStartYear();
+    var index = IZ_ERA_BRIEF.findIndex(e => year >= e.from && year <= e.to);
+    return {year, intro:izGetEraBriefForYear(year), past:IZ_ERA_BRIEF[index-1]?.txt,
+        future:IZ_ERA_BRIEF.slice(index+1,index+3).map(e => e.from+'年 · '+e.txt).join('\n')};
+};
 
 function izUpdateEraBrief() {
   var el = document.getElementById('iz-era-brief');
@@ -9103,6 +9119,14 @@ function applyUndyingPreset() {
             var isVariant = jobKey.indexOf('·变体') !== -1;
             return { jobName: isVariant ? jobKey.replace('·变体', '') : jobKey, skillName: skillName, isVariant: isVariant };
         }
+        window.izCareerInfo = function(name) {
+            const custom = generatedVariantSkills[name];
+            return {
+                skills: custom && custom.___isCustomTree ? custom.skills : dbSkills[name] || [],
+                growth: 职业每级成长[name] || {},
+                requirement: checkJobReqPure(name)
+            };
+        };
         function findSkillDesc(jobName, skillName, isVariant) {
             if (isVariant) {
                 var v = generatedVariantSkills[jobName];
@@ -9446,6 +9470,7 @@ function applyUndyingPreset() {
     }
 
     tree.innerHTML = treeHtml;
+    window.izFolio?.skills(tree);
     tree.style.display = 'block';
     tree.style.visibility = 'visible';
     tree.style.opacity = '1';
@@ -10080,6 +10105,7 @@ function applyUndyingPreset() {
                 html += '</div>';
             }
             container.innerHTML = html;
+            window.izStyleCompanions?.(container);
         }
 // ============================================================
         //  装备点数系统（重铸版）
@@ -12094,6 +12120,7 @@ function applyUndyingPreset() {
             document.getElementById('disp-max-points').innerText = maxP;
             document.getElementById('disp-spent-points').innerText = eqSpent;
             document.getElementById('disp-total-cost').innerText = eqSpent;
+            window.izShop?.budget(maxP,eqSpent);
         }
 
         // ===== 刷新背包显示 =====
@@ -12205,6 +12232,7 @@ function applyUndyingPreset() {
                 html += '<button class="jrpg-btn-sm" style="width:auto;padding:4px 10px;font-size:11px;' + (active ? 'background:#5a3a24;color:#f4ebd8;' : '') + '" onclick="switchEquipJob(\'' + t.id + '\')">' + t.icon + ' ' + t.name + '</button>';
             }
             row.innerHTML = html;
+            window.izShop?.jobs(JOB_TABS,eqJobFilter);
         }
 
         function switchEquipJob(job) {
@@ -12275,6 +12303,7 @@ function applyUndyingPreset() {
 
 function switchEquipTab(tab) {
             eqCurrentTab = tab;
+            window.izShop?.category(tab);
             // 高亮按钮
             document.querySelectorAll('[id^="eq-tab-"]').forEach(function(b) {
                 b.style.background = '';
@@ -12391,6 +12420,7 @@ function switchEquipTab(tab) {
             }
             html += '</div>';
             container.innerHTML = html;
+            window.izShop?.items(container,filtered,category);
         }
 
         // ===== 传说装备详情展开/收起 =====
@@ -12403,6 +12433,11 @@ function switchEquipTab(tab) {
             el.textContent = hidden ? '▾ 收起详情' : '▸ 展开详情';
         }
         window.toggleLegDetail = toggleLegDetail;
+        window.izInitShop = function(){
+            renderJobTabs();
+            updateEqDisplay();
+            switchEquipTab(eqCurrentTab);
+        };
 
         // ===== 购买装备 =====
         function buyEquip(itemId) {
@@ -14687,8 +14722,15 @@ var msgText =
                 throw e;
             }
         }
-        function toggleUndergroundDesc(enable) {
-            var descDiv = document.getElementById('underground-dlc-desc');
+        window.izPackPreview = function(key) {
+            var target = document.createElement('div');
+            var render = {underground:toggleUndergroundDesc,dayan:toggleDayanDesc,meimei:toggleMeimeiDesc,prequel:togglePrequelDesc,apocalypse:toggleApocalypseDesc};
+            render[key](true,target);
+            target.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+            return target.textContent.split('\n').map(v => v.trim()).filter(Boolean);
+        };
+        function toggleUndergroundDesc(enable, preview) {
+            var descDiv = preview || document.getElementById('underground-dlc-desc');
             if (!descDiv) return;
             descDiv.style.display = enable ? 'block' : 'none';
             if (enable) {
@@ -14875,8 +14917,8 @@ var msgText =
             }
         }
 
-        function toggleMeimeiDesc(show) {
-            var descDiv = document.getElementById('meimei-dlc-desc');
+        function toggleMeimeiDesc(show, preview) {
+            var descDiv = preview || document.getElementById('meimei-dlc-desc');
             if (show) {
                 descDiv.style.display = 'block';
                 descDiv.innerHTML = `
@@ -15155,8 +15197,8 @@ var msgText =
             }
         }
 
-        function toggleDayanDesc(show) {
-            var descDiv = document.getElementById('dayan-dlc-desc');
+        function toggleDayanDesc(show, preview) {
+            var descDiv = preview || document.getElementById('dayan-dlc-desc');
             if (show) {
                 descDiv.style.display = 'block';
                 descDiv.innerHTML = `
@@ -15519,10 +15561,30 @@ var msgText =
                 }
             }
             // 切换魔王职业显示
-            var apocClasses = document.querySelectorAll('.apocalypse-class');
-            for (var k = 0; k < apocClasses.length; k++) {
-                apocClasses[k].style.display = show ? '' : 'none';
+            // Native pickers may expose options hidden with CSS. Keep the original
+            // nodes and their insertion points across world-line changes.
+            if (!window.izRestrictedClasses) {
+                window.izRestrictedClasses = Array.from(document.querySelectorAll('.apocalypse-class'), option => {
+                    const anchor = document.createComment('IF');
+                    option.before(anchor);
+                    return {option, anchor};
+                });
             }
+            window.izRestrictedClasses.forEach(({option, anchor}) => {
+                if (show) {
+                    if (!option.isConnected) anchor.after(option);
+                    option.style.display = '';
+                } else if (option.isConnected) {
+                    const owner = option.closest('select');
+                    const reset = option.selected;
+                    option.selected = false;
+                    option.remove();
+                    if (reset && owner) {
+                        owner.value = '';
+                        owner.dispatchEvent(new Event('change', {bubbles:true}));
+                    }
+                }
+            });
             // 如果选中了被隐藏的同伴，取消勾选
             if (show) {
                 document.querySelectorAll('.npc-checkbox:checked').forEach(function(cb) {
@@ -15712,8 +15774,8 @@ var msgText =
             }
         }
 
-        function toggleApocalypseDesc(show) {
-            var descDiv = document.getElementById('apocalypse-dlc-desc');
+        function toggleApocalypseDesc(show, preview) {
+            var descDiv = preview || document.getElementById('apocalypse-dlc-desc');
             if (show) {
                 descDiv.style.display = 'block';
                 descDiv.innerHTML = `
@@ -15829,8 +15891,8 @@ var msgText =
         }
         window.applyPrequelPreset = applyPrequelPreset;
 
-        function togglePrequelDesc(enable) {
-            var descDiv = document.getElementById('prequel-dlc-desc');
+        function togglePrequelDesc(enable, preview) {
+            var descDiv = preview || document.getElementById('prequel-dlc-desc');
             if (!descDiv) return;
             descDiv.style.display = enable ? 'block' : 'none';
             if (enable) {
@@ -16803,6 +16865,7 @@ var msgText =
             });
 
             drawer.innerHTML = html;
+            window.izFolio?.traits(drawer);
         }
 
         function renderJobTraitsPanel() {
@@ -16919,6 +16982,7 @@ var msgText =
                     html += '</div>';
                 });
                 listEl.innerHTML = html;
+            window.izFolio?.traits(listEl);
             }
 
             if (traitPoolDrawerOpen) {
@@ -17164,6 +17228,7 @@ var msgText =
   };
 
   window.izSyncDlcScenarios = function () {
+    document.dispatchEvent(new Event('iz-dlc-sync'));
     var pqOn = !!(document.getElementById('enable-prequel-dlc') && document.getElementById('enable-prequel-dlc').checked);
     var apOn = !!(document.getElementById('enable-apocalypse-dlc') && document.getElementById('enable-apocalypse-dlc').checked);
     var mainCards = document.getElementById('scenario-cards');
@@ -17372,5 +17437,57 @@ var msgText =
 
 </script>
 <!-- ISERIA_V391_SPIRIT_FILTER_END -->
-</body>
-</html>
+<style id="iseria-parchment-refactor">body{background:#241b18 url('../assets/ui/parchment-base.png') center/cover fixed!important;color:#34251b}#jrpg-cc-panel{max-width:1280px!important;margin:28px auto!important;background:rgba(239,224,189,.96)!important;border:1px solid #b18a4d!important;box-shadow:0 22px 70px #120d0bcc,inset 0 0 80px #8c63251f!important}#jrpg-cc-panel:before{content:'✦  THE HALL OF ORIGINS  ✦';display:block;text-align:center;letter-spacing:.28em;color:#755327;font:700 12px Georgia;margin:-8px 0 18px;padding-bottom:12px;border-bottom:1px solid #b18a4d}.jrpg-cc-title{font-size:clamp(25px,4vw,42px)!important;letter-spacing:.08em!important;color:#4a2b1f!important}.jrpg-tab-btn{background:#e5cf9f!important;border:1px solid #a67c35!important;color:#52351f!important}.jrpg-tab-btn:hover,.jrpg-tab-btn.active{background:#6f2f2d!important;color:#f8ebc8!important}.jrpg-box,.jrpg-spirit-card,.jrpg-npc-card,.jrpg-attr-box,.scenario-card{background:linear-gradient(145deg,#f6e9c9,#e6cea0)!important;border:1px solid #b18a4d!important;box-shadow:0 4px 14px #4d30151c!important}.jrpg-submit{background:linear-gradient(#b78e43,#755123)!important;border:1px solid #4f321b!important}#iseria-quick-rail{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:0 0 22px;padding:12px;background:#3c2922;color:#f3dfaf;border:1px solid #b18a4d}.iq-step{font:600 12px Georgia;text-align:center;padding:8px 3px;color:#d8bd7d;border-bottom:2px solid #72502a}.iq-step.on{color:#fff1c3;border-color:#d7b56b}.iq-step b{display:block;font-size:17px;color:#e8c674}@media(max-width:760px){#jrpg-cc-panel{margin:8px!important;padding:14px!important}#iseria-quick-rail{grid-template-columns:repeat(4,1fr)}}
+</style>
+
+<style id="iseria-c-workbench">
+#jrpg-cc-panel{max-width:1540px!important;padding:18px!important;background:#ead9b9ee!important}.izwb-kicker{font:10px Georgia;letter-spacing:.2em;color:#9a641f;margin-bottom:6px}.izwb-rail,.izwb-center,.izwb-right{min-width:0}.izwb-rail{padding:14px;background:#f6ecd8cc;border:1px solid #a98a5b;border-radius:10px;position:sticky;top:12px;height:max-content}.izwb-center{padding:0 16px}.izwb-right{padding:14px;background:#f6ecd8cc;border:1px solid #a98a5b;border-radius:10px;position:sticky;top:12px;height:max-content}.izwb-rail h3,.izwb-right h3{font:700 15px Georgia;color:#704617;margin:4px 0 14px}.izwb-step{width:100%;display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;text-align:left;gap:0 8px;padding:9px 7px;margin-bottom:5px;border:1px solid transparent;border-radius:7px;background:transparent;color:#77634c;cursor:pointer}.izwb-step i{grid-row:1/3;width:25px;height:25px;border:1px solid #a98a5b;border-radius:50%;display:grid;place-items:center;font:11px Georgia;font-style:normal}.izwb-step span{font-size:12px}.izwb-step em{font-style:normal;font-size:10px;color:#9a8061}.izwb-step.active{background:#263447;color:#f9eac5;border-color:#9a641f}.izwb-step.active i{background:#c18a38;color:#1e160e}.izwb-completion{border-top:1px solid #bda477;margin-top:14px;padding-top:12px;color:#77634c}.izwb-completion small,.izwb-completion span{display:block;font-size:11px}.izwb-completion strong{display:block;font:700 30px Georgia;color:#9a641f}.izwb-avatar{height:260px;border-radius:8px;background:radial-gradient(circle at 50% 30%,#b8904e,#263447 67%,#171d27);display:grid;place-items:center;color:#f4d88b;font:82px Georgia;margin-bottom:12px}.izwb-right>strong{display:block;font:700 21px Georgia;color:#4d311d}.izwb-right>small{display:block;color:#77634c;margin:4px 0 12px}.izwb-stats{display:flex;flex-wrap:wrap;gap:5px}.izwb-stats span{font-size:10px;padding:4px 7px;background:#ead8b8;border:1px solid #b18a51;border-radius:99px}.izwb-echo{margin-top:14px;padding:11px;background:#ead5ae;border:1px solid #b18a51;border-radius:8px;color:#77634c;font-size:11px}.izwb-echo b{color:#9a641f}.izwb-archive{width:100%;margin-top:12px;padding:9px;border:1px solid #a98a5b;background:#f7ecd4;color:#4d351f;border-radius:6px;cursor:pointer}#iz-workbench{display:grid;grid-template-columns:210px minmax(450px,1fr) 300px;gap:14px}#iz-workbench>.izwb-center>.jrpg-cc-title{margin-top:0}@media(max-width:1100px){#iz-workbench{grid-template-columns:180px minmax(0,1fr)}.izwb-right{grid-column:1/-1;position:static;display:grid;grid-template-columns:220px 1fr;gap:10px}.izwb-right h3,.izwb-right .izwb-echo,.izwb-right .izwb-archive{grid-column:2}.izwb-avatar{grid-row:1/5}}@media(max-width:700px){#iz-workbench{display:block}.izwb-rail,.izwb-right{position:static;margin-bottom:10px}.izwb-step{display:inline-grid;width:120px}.izwb-rail{overflow:auto;white-space:nowrap}.izwb-center{padding:0}.izwb-right{display:block}.izwb-avatar{height:220px}}
+</style>
+<script src="../js/creation-hall/model.js?v=2"></script><script src="../js/creation-hall/state.js?v=2"></script><script src="../js/creation-hall/components/workbench.js?v=43"></script>
+<style id="iseria-interaction-fix">
+html,body{overflow-x:hidden!important;overflow-y:auto!important;height:auto!important;min-height:100%!important;overscroll-behavior-y:auto!important}
+#jrpg-cc-panel{position:relative!important;z-index:1!important}
+#jrpg-cc-panel:before{pointer-events:none!important}
+.izwb-rail,.izwb-center,.izwb-right{position:relative;z-index:2}
+.izwb-step,.iz-choice-card,.izwb-submit,button,select,input,textarea{pointer-events:auto!important}
+.jrpg-tabs-content{overflow:visible!important}
+</style>
+<script>(function(){function repair(){document.documentElement.style.overflowY='auto';document.body.style.overflowY='auto';document.body.style.pointerEvents='auto';var p=document.getElementById('jrpg-cc-panel');if(p)p.style.pointerEvents='auto'}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',repair);else repair();setTimeout(repair,1500)})();</script><style id="iseria-graphic-cards">.iz-choice-card{min-height:118px!important;padding:12px 38px 10px 58px!important}.iz-card-art{position:absolute;left:12px;top:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#d9b66b,#704617);color:#fff3c8;font:18px Georgia;box-shadow:0 3px 8px #5b351833}.iz-choice-card strong{font-size:15px!important}.iz-choice-card[data-value="魔王"],.iz-choice-card[data-value="不死人"]{display:none!important}</style>
+
+
+
+<style id="iseria-component-workbench-pass">.izwb-legacy-hidden{display:none!important}.izwb-source-panel{display:none}.izwb-source-panel.izwb-active-panel{display:block!important}.izwb-heading{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #b18a5b;padding:12px 0 16px;margin-bottom:12px}.izwb-heading h1{margin:3px 0;font:700 30px Georgia;color:#4d311d}.izwb-heading p{margin:0;color:#77634c}.izwb-signal{display:flex;gap:6px}.izwb-signal span{font-size:10px;padding:5px 8px;border:1px solid #b18a5b;border-radius:99px;color:#9a641f;background:#f5e8c9}.izwb-rail h2,.izwb-right h2{font:700 20px Georgia;color:#4d311d;margin:0}.izwb-lead{color:#77634c;font-size:11px;margin:5px 0 16px}.izwb-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:13px}.izwb-stat-grid div{padding:8px 4px;background:#ead8b8;border:1px solid #b18a51;border-radius:6px;text-align:center}.izwb-stat-grid b{display:block;font:700 18px Georgia;color:#9a641f}.izwb-stat-grid small{font-size:10px;color:#77634c}.izwb-archive{margin-top:12px;padding:10px;background:#ead8b8;border:1px solid #b18a51;border-radius:8px;color:#77634c;font-size:11px}.izwb-archive b{display:block;color:#9a641f;margin-bottom:5px}.izwb-submit{display:block;width:100%;margin:18px 0;padding:14px;border:1px solid #5b3518;border-radius:7px;background:linear-gradient(#c59a4b,#805521);color:#fff7e5;font-weight:700;font-size:16px;cursor:pointer}.jrpg-tab-panel{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}.jrpg-opening-presets,.jrpg-section,.jrpg-box,.jrpg-attr-box,.jrpg-spirit-card,.jrpg-npc-card,.scenario-card{border-radius:10px!important}.izwb-center .jrpg-tabs-content{display:block!important}.izwb-center input,.izwb-center select,.izwb-center textarea{max-width:100%}@media(max-width:900px){#iz-workbench{grid-template-columns:170px minmax(0,1fr)}.izwb-right{grid-column:1/-1;position:static}.izwb-avatar{height:180px}}@media(max-width:650px){#iz-workbench{display:block}.izwb-rail,.izwb-right{position:static;margin-bottom:10px}.izwb-heading{display:block}.izwb-signal{margin-top:8px}.izwb-step{display:inline-grid;width:128px}.izwb-rail{overflow:auto;white-space:nowrap}}
+</style>
+<script src="../js/creation-hall/components/insignia.js?v=47"></script>
+<script src="../js/creation-hall/components/career-crests.js?v=47"></script>
+<script src="../js/creation-hall/components/emblem-ui.js?v=47"></script>
+
+<script src="../js/creation-hall/components/folio.js?v=47"></script>
+<script src="../js/creation-hall/components/modern-pickers.js?v=43"></script>
+<style id="iseria-modern-pickers">.iz-modern-picker{margin:8px 0 18px}.iz-choice-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}.iz-choice-toolbar input{flex:1;padding:10px 12px;border:1px solid #b18a5b;border-radius:8px;background:#fff8e8;color:#4d311d}.iz-choice-count{font-size:11px;color:#9a641f;white-space:nowrap}.iz-choice-groups{display:grid;gap:13px}.iz-choice-groups section{border:1px solid #b18a5b;border-radius:9px;padding:10px;background:linear-gradient(145deg,#f8ecd3,#ead3a5)}.iz-choice-groups h4{margin:0 0 8px;color:#704617;font:700 13px Georgia}.iz-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.iz-choice-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:11px 36px 10px 11px;border:1px solid #c3a36d;border-radius:8px;background:#fff8e8;color:#4d311d;cursor:pointer;min-height:76px}.iz-choice-card:hover{border-color:#9a641f;transform:translateY(-1px)}.iz-choice-card.selected{border:2px solid #9a641f;background:#ffe7ab;box-shadow:0 0 0 2px #d4a54844}.iz-choice-card.selected em{display:block}.iz-choice-card strong{font:700 13px Georgia}.iz-choice-card small{font-size:11px;color:#77634c;line-height:1.45}.iz-choice-card em{display:none;position:absolute;right:9px;top:10px;font-style:normal;color:#9a641f;font-size:10px}.iz-modern-picker+*{margin-top:4px}@media(max-width:680px){.iz-choice-grid{grid-template-columns:1fr}.iz-choice-toolbar{position:sticky;top:0;z-index:2;background:#ead9b9;padding:5px 0}}
+</style>
+<style id="iseria-step-polish">#content5 .jrpg-btn-sm{border-radius:999px!important;background:#fff4da!important;color:#704617!important;border:1px solid #b18a5b!important}#content5 .jrpg-btn-sm.active,#content5 .jrpg-btn-sm:hover{background:#9a641f!important;color:#fff8e8!important}#eq-shop-container{background:#f8ecd3!important;border:1px solid #b18a5b!important;border-radius:10px!important;padding:12px!important}#content5 .jrpg-equip-card,#content5 .equipment-card{border-radius:9px!important;background:#fff8e8!important;border:1px solid #c3a36d!important;transition:.18s}#content5 .jrpg-equip-card:hover,#content5 .equipment-card:hover{transform:translateY(-2px);box-shadow:0 7px 16px #76512622}#content1 .scenario-card{min-height:92px!important;transition:.18s}#content1 .scenario-card.sc-active{box-shadow:0 0 0 2px #d4a54866,0 8px 18px #76512622!important}#content1 .jrpg-opening-card,#content1 .jrpg-opening-presets button{border-radius:9px!important;transition:.18s}#content1 .jrpg-opening-presets button:hover{transform:translateY(-2px)}#content2 .jrpg-cc-select,#content2 textarea{border-radius:8px!important}#content2 .jrpg-cc-label{font-weight:700!important;color:#704617!important}@media(max-width:680px){#content5 .jrpg-btn-sm{font-size:11px!important;padding:7px 10px!important}}
+</style>
+
+<script>(function(g){g.IseriaCreationModel=g.IseriaCreationModel||{steps:['origin','identity','profession','blessing','equipment','companions','spirits','launch'],version:'2.0.0'};g.IseriaCreationState=g.IseriaCreationState||{draft:{},listeners:[],subscribe:function(fn){this.listeners.push(fn);return function(){this.listeners=this.listeners.filter(function(x){return x!==fn})}},emit:function(next){this.draft=next||this.draft;this.listeners.forEach(function(fn){fn(this.draft)}.bind(this))}}})(window);</script>
+<script src="../js/creation-hall/components/identity-equipment.js?v=47"></script>
+<style id="iseria-identity-equipment">.iz-identity-groups{display:grid;gap:14px}.iz-identity-groups section{padding:14px;border:1px solid #b18a5b;border-radius:10px;background:linear-gradient(145deg,#f8ecd3,#ead3a5)}.iz-identity-groups h3{font:700 15px Georgia;color:#704617;margin:0 0 10px}.iz-field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.iz-field-stack{display:grid;gap:10px}.iz-field-grid>*,.iz-field-stack>*{margin:0!important}.iz-field-grid input,.iz-field-grid select,.iz-field-stack input,.iz-field-stack select,.iz-field-stack textarea{width:100%!important}.iz-field-grid label,.iz-field-stack label{display:block}.iz-field-grid label>span,.iz-field-stack label>span{display:block;margin-bottom:4px}.iz-field-grid br,.iz-field-stack br{display:none}#iz-equip-summary{display:grid;grid-template-columns:repeat(3,1fr) 2fr;gap:8px;align-items:center;margin-bottom:14px;padding:12px;border:1px solid #b18a5b;border-radius:10px;background:#f8ecd3}#iz-equip-summary div{padding:7px 9px;background:#ead8b8;border-radius:7px;text-align:center}#iz-equip-summary small{display:block;color:#77634c;font-size:10px}#iz-equip-summary b{font:700 23px Georgia;color:#9a641f}#iz-equip-summary>span{font-size:11px;color:#77634c;padding-left:6px}@media(max-width:700px){.iz-field-grid{grid-template-columns:1fr 1fr}#iz-equip-summary{grid-template-columns:repeat(3,1fr)}#iz-equip-summary>span{grid-column:1/-1}}@media(max-width:440px){.iz-field-grid{grid-template-columns:1fr}}
+</style>
+
+
+
+
+<script src="../js/creation-hall/components/dlc-hub.js?v=47"></script>
+<style id="iseria-dlc-hub">#iz-dlc-hub{margin-bottom:14px}.iz-dlc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.iz-dlc-grid button{min-height:92px;border:1px solid #b18a5b;border-radius:10px;background:linear-gradient(145deg,#fff5dc,#e6c98f);color:#4d311d;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:25px}.iz-dlc-grid button b{font:700 13px Georgia}.iz-dlc-grid button small{font-size:10px;color:#77634c}.iz-dlc-grid button.active{background:#ffe0a0;box-shadow:0 0 0 2px #9a641f66}.iz-dlc-grid button:hover{transform:translateY(-2px)}@media(max-width:700px){.iz-dlc-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<script src="../js/creation-hall/components/secondary-careers.js?v=43"></script>
+<script src="../js/creation-hall/components/job-artboard.js?v=43"></script>
+<link rel="stylesheet" href="../js/creation-hall/components/gallery.css?v=43">
+<link rel="stylesheet" href="../js/creation-hall/components/folio.css?v=43">
+<link rel="stylesheet" href="../js/creation-hall/components/atlas.css?v=48">
+<script src="../js/creation-hall/components/story-plates.js?v=49"></script>
+<script src="../js/creation-hall/components/atlas.js?v=49"></script>
+<link rel="stylesheet" href="../js/creation-hall/components/manuscript.css?v=50">
+<script>document.addEventListener('DOMContentLoaded', () => window.IseriaCreationWorkbench.mount());</script>
+</body></html>

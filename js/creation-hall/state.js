@@ -1,0 +1,1 @@
+(function(global){global.IseriaCreationState={draft:{},listeners:[],subscribe(fn){this.listeners.push(fn);return()=>{this.listeners=this.listeners.filter(x=>x!==fn)}},emit(next){this.draft=next||this.draft;this.listeners.forEach(fn=>fn(this.draft));}};})(window);
