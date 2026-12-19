@@ -106,7 +106,7 @@
     shellState.pendingOpeningSwipe = 0;
     var badge = document.getElementById("cg-opening-badge");
     if (badge) badge.textContent = "请完成角色创建并选择命运起点";
-    body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=7" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
+    body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=50" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
     gate.hidden = false;
   }
 

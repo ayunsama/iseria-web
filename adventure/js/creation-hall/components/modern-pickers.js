@@ -1,6 +1,67 @@
-(function(){
- const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
- function optionCards(select, mount, kind){if(!select||!mount)return; const groups=[]; [...select.children].forEach(o=>{if(o.tagName==='OPTGROUP'){groups.push({label:o.label,items:[...o.children]})}else if(o.tagName==='OPTION'&&!o.disabled){let g=groups.find(x=>x.label==='通用');if(!g){g={label:'通用',items:[]};groups.unshift(g)}g.items.push(o)}}); mount.innerHTML='<div class="iz-choice-toolbar"><input placeholder="搜索'+(kind==='job'?'职业':'加护')+'…" aria-label="搜索选项"><span class="iz-choice-count"></span></div><div class="iz-choice-groups"></div>'; const root=$('.iz-choice-groups',mount), count=$('.iz-choice-count',mount); function draw(q=''){root.innerHTML='';let n=0;groups.forEach(g=>{const items=g.items.filter(o=>!(kind==='job'&&o.classList.contains('apocalypse-class'))&&(o.textContent+' '+(o.dataset.desc||'')).toLowerCase().includes(q.toLowerCase()));if(!items.length)return;const sec=document.createElement('section');sec.innerHTML='<h4>'+g.label+'</h4><div class="iz-choice-grid"></div>';const grid=$('.iz-choice-grid',sec);items.forEach(o=>{n++;const b=document.createElement('button');b.type='button';b.className='iz-choice-card '+(o.value===select.value?'selected':'');b.dataset.value=o.value;b.innerHTML='<span class="iz-card-art">'+(kind==='job'?'⚔':'✦')+'</span><strong>'+o.textContent.split('（')[0].split(' (')[0]+'</strong><small>'+((o.dataset.desc||o.textContent).slice(0,105))+'</small><em>选择</em>';b.onclick=()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));draw($('.iz-choice-toolbar input',mount).value);};grid.appendChild(b)});root.appendChild(sec)});count.textContent=n+' 项';} $('.iz-choice-toolbar input',mount).oninput=e=>draw(e.target.value);select.addEventListener('change',()=>draw($('.iz-choice-toolbar input',mount).value));draw();}
- function mount(){const c3=$('#content3'),c4=$('#content4');if(c3&&!$('#iz-job-picker')){const s=$('#cc-class'),box=document.createElement('div');box.id='iz-job-picker';box.className='iz-modern-picker';s.hidden=true;s.parentElement.insertBefore(box,s);optionCards(s,box,'job')}if(c4&&!$('#iz-blessing-picker')){const s=$('#cc-blessing-type'),box=document.createElement('div');box.id='iz-blessing-picker';box.className='iz-modern-picker';s.hidden=true;s.parentElement.insertBefore(box,s);optionCards(s,box,'bless')}}
- window.addEventListener('load',()=>setTimeout(mount,1200));
+(() => {
+  const {button,info,picker,action}=window.izSeal;
+  const select=document.querySelector('#cc-blessing-type');
+  const box=document.createElement('section');
+  box.id='iz-blessing-picker';
+  box.innerHTML='<div class="career-tools"><input type="search" placeholder="搜索加护或效果" aria-label="搜索加护"><select aria-label="命格与加护分组"></select></div><div class="seal-grid"></div>';
+  const [search,filter]=box.querySelectorAll('input,select');
+  const group=o=>(o.parentElement.label||'通用').split(/[（(]/)[0].trim();
+  const tone=o=>/残缺|唯一/.test(group(o))?2:/命格/.test(group(o))?3:/神授/.test(group(o))?0:/回响/.test(group(o))?1:4;
+  const visible=o=>!o.disabled&&!o.parentElement.disabled&&o.parentElement.style.display!=='none'&&o.style.display!=='none';
+  function make(control,o,desc,parent){
+    const name=o.textContent.trim().split(/[（(]/)[0].trim();
+    const key=o.value==='无'?'无':name;
+    const b=button(name,key,tone(o),()=>{
+      window.izFolio.blessing(name,key,tone(o),group(o),desc,()=>{
+        if(!visible(o)||!control.contains(o)||control.disabled)return;
+        parent?.close();
+        o.selected=true;
+        control.dispatchEvent(new Event('change',{bubbles:true}));
+      }).disabled=control.disabled;
+    });
+    b.setAttribute('aria-pressed',String(o.selected));
+    return b;
+  }
+  function render(){
+    const opts=[...select.options].filter(visible);
+    const prev=filter.value;
+    const groups=[...new Set(opts.map(group))];
+    filter.replaceChildren(new Option('全部加护',''),...groups.map(g=>new Option(g,g)));
+    if(groups.includes(prev))filter.value=prev;
+    const grid=box.lastChild;
+    grid.replaceChildren();
+    for(const o of opts){
+      if(filter.value&&group(o)!==filter.value)continue;
+      const desc=o.dataset.desc||o.textContent;
+      if((o.textContent+desc).includes(search.value.trim()))grid.append(make(select,o,desc));
+    }
+    if(!grid.childElementCount)grid.textContent='没有匹配的加护';
+  }
+  window.izExtraBless=(control,data)=>{
+    const slot=button('选择额外加护','gem',3,()=>{
+      const {d,grid}=picker('额外加护');
+      for(const o of control.options){
+        if(!o.value||!visible(o))continue;
+        grid.append(make(control,o,data.find(b=>b.id===o.value)?.desc||o.textContent,d));
+      }
+      action(d,'清空选择',()=>{control.value='';control.dispatchEvent(new Event('change',{bubbles:true}))});
+      d.showModal();
+    },'secondary-trigger');
+    function sync(){
+      const o=control.selectedOptions[0];
+      slot.firstChild.replaceWith(window.careerCrest(o?.value?o.textContent:'accessory',o?tone(o):3));
+      slot.lastChild.textContent=o?.value?o.textContent:'选择额外加护';
+    }
+    control.before(slot);
+    control.hidden=true;
+    control.addEventListener('change',sync);
+    sync();
+  };
+  select.before(box);
+  select.hidden=true;
+  search.oninput=filter.onchange=render;
+  select.addEventListener('change',render);
+  document.addEventListener('iz-step',e=>{if(e.detail===3)render()});
+  new MutationObserver(render).observe(select,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','style','selected']});
+  render();
 })();

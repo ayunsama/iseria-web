@@ -1,0 +1,103 @@
+dialog.seal-dialog.folio,#iz-job-detail{
+  padding:0;gap:0;width:min(564px,94vw);box-sizing:border-box;
+  background:linear-gradient(115deg,#f9efd9,#efdfbb);color:#392b21;
+  border:1px solid #e1b868;outline:3px solid #192735;outline-offset:0;
+  border-radius:11px;box-shadow:0 24px 80px #090d17aa;
+}
+dialog.folio::backdrop,#iz-job-detail::backdrop{background:#0b1423bd;backdrop-filter:blur(3px)}
+dialog.folio header,#iz-job-detail header{
+  position:relative;display:flex;align-items:center;gap:19px;isolation:isolate;
+  padding:20px 46px 20px 22px;color:#ffedbe;border-bottom:3px double #c6a059;
+  background:radial-gradient(ellipse at 25% 0%,#365065,#1c2b3b 58%,#101927);
+}
+dialog.folio header:before,#iz-job-detail header:before{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.2;
+  background:repeating-linear-gradient(45deg,transparent 0 13px,#e6be7044 14px,transparent 15px 28px),repeating-linear-gradient(-45deg,transparent 0 13px,#e6be7044 14px,transparent 15px 28px);
+  mask-image:linear-gradient(90deg,black,transparent 50%,black)
+}
+dialog.folio .career-art,#iz-job-detail .career-art,.folio-skill .career-art,.folio-trait .career-art{
+  position:relative;aspect-ratio:1;width:46px;flex:none;border-radius:50%;
+  border:1px solid #d5aa58;box-shadow:0 2px 5px #28190640;display:grid;place-items:center;
+}
+dialog.folio header .career-art,#iz-job-detail header .career-art{
+  width:clamp(78px,18vw,112px);outline:1px solid #b28d51;outline-offset:4px;
+  box-shadow:0 0 25px #d3a05b33,0 5px 16px #090f17
+}
+.folio .career-art:before,.folio .career-art:after,#iz-job-detail .career-art:before,#iz-job-detail .career-art:after,.folio-skill .career-art:before,.folio-skill .career-art:after,.folio-trait .career-art:before,.folio-trait .career-art:after{display:none}
+dialog.folio header button,#iz-job-detail header button{
+  position:absolute;top:13px;right:14px;border:1px solid #b49a69;
+  width:30px;height:30px;padding:0;line-height:25px;color:#f7d79a;border-radius:50%;font-size:21px;background:#152231
+}
+dialog.folio header h2,#iz-job-detail header h2{font:700 clamp(21px,5vw,28px) Georgia,serif;letter-spacing:.07em;margin:6px 0;color:#ffebbe}
+.folio-heading{flex:1}
+.folio-heading small{color:#e2bf81;font:13px Georgia,serif;letter-spacing:.16em}
+.folio-rule{display:block;height:1px;background:linear-gradient(90deg,#d8ae66,transparent);margin-top:15px}
+.folio-rule:before{content:"";display:block;width:7px;height:7px;transform:translateY(-3px) rotate(45deg);background:#ead095}
+dialog.folio article,#iz-job-detail>section{padding:18px;overscroll-behavior:contain}
+.folio-entry,.folio-rank{
+  display:flex;gap:13px;align-items:center;background:#fff9e9;border:1px solid #d9bd85;
+  border-left:3px solid #47736e;border-radius:7px;padding:13px 15px;
+  box-shadow:0 2px 3px #60380c0b;
+}
+.folio-entry+.folio-entry,.folio-rank{margin-top:10px}
+.folio-entry b{display:block;color:#215452;font:700 15px Georgia,serif;margin-bottom:4px;letter-spacing:.06em}
+.folio-copy{font:14px/1.8 system-ui;color:#46392d;overflow-wrap:anywhere;white-space:pre-line}
+.folio-copy mark{font-weight:700;background:#e2eadc;color:#185451;border-radius:3px;padding:1px 3px;box-decoration-break:clone}
+.folio-entry.folio-cost{background:#ffeddb;border-color:#dda57e;border-left-color:#a04332}
+.folio-cost b,.folio-cost mark{color:#972e23}
+.folio-cost mark{background:#f8d1b8}
+dialog.folio footer,#iz-job-detail footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-top:1px solid #ccad77;background:#ebd7ac}
+dialog.folio footer button,#iz-job-detail footer button{font:700 14px Georgia,serif;padding:10px 22px;background:linear-gradient(#30485d,#172638);color:#ffecbc;border:1px solid #112232;box-shadow:inset 0 0 0 2px #caa66070;border-radius:6px}
+dialog.folio footer button:first-child,#iz-job-detail footer button:first-child{background:transparent;border:1px solid #aa8956;color:#593d22;box-shadow:none}
+dialog.folio button:hover,#iz-job-detail button:hover,.folio-trait:hover,.folio-skill:hover{filter:brightness(1.12)}
+#iz-job-detail header strong{display:flex;flex-wrap:wrap;gap:5px}
+#iz-job-detail header strong span,.folio-price{font:700 12px Georgia,serif;border:1px solid #c7a360;border-radius:4px;padding:4px 7px;white-space:nowrap}
+#iz-job-detail header p{margin:7px 0;line-height:1.5;font-size:13px}
+#iz-job-detail details.folio-node{position:relative;margin:0 0 10px;border:1px solid #c9ae7d;border-radius:7px;background:#fff8e6;padding:0}
+#iz-job-detail details.folio-node[open]{border-color:#9d7134;box-shadow:0 3px 8px #5334101c}
+#iz-job-detail .folio-node:not(:last-child):after{content:"";position:absolute;height:11px;width:2px;background:#b79256;bottom:-12px;left:35px}
+#iz-job-detail .folio-node summary,.folio-trait,.folio-skill{display:flex;align-items:center;gap:11px;text-align:left;padding:10px 12px;list-style:none}
+.folio-node summary::-webkit-details-marker{display:none}
+.folio-node summary:after{content:"";width:7px;height:7px;border:solid #906c3a;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 3px 0;flex:none}
+.folio-node[open] summary:after{transform:rotate(225deg);margin-top:6px}
+.folio-node-title,.folio-trait>div:nth-child(2){flex:1;min-width:0}
+.folio-node-title small{display:block;color:#85612b;letter-spacing:.04em;font:700 12px Georgia,serif}
+.folio-node-title b,.folio-trait b{font:700 15px Georgia,serif;color:#412d1b}
+.folio-price{background:#f7e7c4;color:#765022}
+.folio-node>.folio-copy{padding:10px 14px;border-top:1px solid #dec79d;background:#f5ead2;border-radius:0 0 6px 6px}
+#skill-tree .jrpg-skill-item{padding:5px!important;display:flex;align-items:center;border:1px solid #ccb385;margin:6px 0;background:#fff8e6;border-radius:7px;opacity:1!important}
+#skill-tree .jrpg-skill-item:has(input:disabled){background:#eee5cf;filter:saturate(.45)}
+#skill-tree .jrpg-skill-item:has(input:checked){border-color:#478578;background:#e3edd9}
+#skill-tree input[type=checkbox]{accent-color:#24685d;width:18px;height:18px;flex:none}
+.folio-trait,.folio-skill{flex:1;min-width:0;width:100%;border:0;background:none;cursor:pointer;padding:5px;color:#49351d}
+.folio-skill>div:nth-child(2){flex:1;font:14px/1.6 system-ui}
+.folio-arrow{font:23px Georgia;color:#9a7136;margin-left:auto}
+#job-traits-section .section-header{background:#24374a;color:#ffdfa3;border-radius:7px;padding:13px}
+#job-traits-section .section-header span{color:inherit}
+#job-traits-section .section-subtitle{display:block;font-size:12px;line-height:1.6;margin-top:6px;color:#e2d5b8}
+#jts-body .jrpg-trait-card,#jts-body .jrpg-trait-pool-item{border:1px solid #bb9658;background:#fff6e1;border-radius:8px;padding:10px;box-shadow:0 2px 5px #57321314}
+#jts-body .jrpg-trait-mini-btn,#jts-body .jrpg-trait-btn{padding:6px 9px;border-radius:5px;cursor:pointer}
+#jts-body .jrpg-trait-card-top{margin-top:7px;border-top:1px solid #e1cba3;padding-top:7px}
+#jts-body .jrpg-trait-lvl,#jts-body .jrpg-trait-pool-item .jrpg-trait-src{display:none}
+#jts-body .jrpg-trait-desc{padding:6px 4px}
+.folio-track{display:flex;gap:5px;margin-top:8px}
+.folio-track i{width:15%;height:5px;background:#dccbac;transform:skew(-22deg)}
+.folio-track i.lit{background:#318077}
+.folio-rank{padding:8px 12px;border-left-color:#ad8952}
+.folio-rank b{white-space:nowrap;color:#885f29;font:700 14px Georgia}
+.folio-rank.current{background:#e1eadb;border-color:#4e8275}
+@media(max-width:520px){
+  dialog.folio header,#iz-job-detail header{gap:12px;padding:14px 40px 14px 14px}
+  dialog.folio article,#iz-job-detail>section{padding:10px}
+  .folio-entry{padding:10px;gap:9px}
+  .folio-entry .career-art,#iz-job-detail .folio-node .career-art,.folio-trait .career-art,.folio-skill .career-art{width:34px}
+  #iz-job-detail .folio-node:not(:last-child):after{left:29px}
+  dialog.folio footer button,#iz-job-detail footer button{padding:9px 12px}
+}
+.folio-copy mark{white-space:nowrap}
+.folio-selected{margin:10px 0 16px}
+.folio-selected .career-art{position:relative;width:42px;aspect-ratio:1;flex:none;border-radius:50%}
+.folio-selected .career-art:before,.folio-selected .career-art:after{display:none}
+#blessing-detail[hidden]{display:none!important}
+#iz-job-detail .folio-node .career-art{width:clamp(34px,9vw,46px);aspect-ratio:1}
+#iz-job-detail .folio-node .career-art:before,#iz-job-detail .folio-node .career-art:after{display:none}

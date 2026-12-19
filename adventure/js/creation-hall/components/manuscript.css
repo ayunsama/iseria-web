@@ -1,0 +1,81 @@
+:root{
+ --vellum:linear-gradient(117deg,#fffaeb,#f5e8c9 86%,#efdcba);
+ --vellum-line:#ba965e;
+ --sepia:#513522;
+ --verdigris:#305646;
+ --impression:inset 0 0 0 3px #fff8df99,inset 0 0 0 4px #cfae714d,0 2px 3px #56361117;
+}
+#iz-workbench .izwb-step.active,#iz-open-dlc,.seal-dialog footer button:last-child,#iz-job-detail footer button:last-child,#iz-secondary footer button:last-child{
+ background:linear-gradient(115deg,#416955,#28483e);color:#fff4d1;border:1px solid #91713c;box-shadow:inset 0 0 0 2px #dfc38640
+}
+#izwb-steps button:last-child:not(.active){background:#eddfbf}
+#iz-workbench .izwb-avatar{color:#996234;height:148px;background:radial-gradient(circle,#fff7d9 0 29%,#ba9156 29.6%,#f1dfb7 30% 33%,#c3a46f 33.5%,transparent 34%),var(--vellum);border:1px solid var(--vellum-line);box-shadow:var(--impression)}
+#iz-workbench .izwb-avatar:has(.career-art){max-height:215px;aspect-ratio:auto!important;height:clamp(135px,17vw,215px)!important}
+#iz-workbench .izwb-avatar .career-art{margin:auto;width:70%;height:auto;border-radius:50%}
+#content1 .jrpg-opening-grid{gap:12px}
+#iz-workbench #content1 .jrpg-opening-btn,.atlas-slot,.atlas-choice,.atlas-inscribed,#content1 .atlas-profile .atlas-slot,
+.seal-card,.seal-product,.secondary-trigger,#iz-workbench .iz-job-art-card,#content5 .seal-tabs button,#seal-budget,
+#custom-npc-container .jrpg-custom-companion-box>div:nth-child(2),.atlas-record .section-title,#job-traits-section .section-header{
+ background:var(--vellum)!important;color:var(--sepia)!important;border:1px solid var(--vellum-line)!important;
+ border-radius:6px!important;box-shadow:var(--impression)!important;text-shadow:none!important
+}
+#iz-workbench #content1 .jrpg-opening-btn{padding:5px 5px 10px;gap:8px;overflow:hidden;justify-content:start;transition:transform .16s ease}
+.story-plate,.story-plate svg{display:block;width:100%}
+.story-plate{pointer-events:none;line-height:0}
+.story-plate svg{border-radius:3px;height:auto}
+dialog.folio .story-plate{margin:0 auto 14px;max-width:350px;border:1px solid var(--vellum-line);border-radius:4px;box-shadow:0 2px 6px #4b351932}
+#iz-workbench #content1 .open-name{color:var(--sepia);font:700 16px/1.4 Georgia,"Songti SC",serif;letter-spacing:.08em;text-shadow:none}
+#content1 .jrpg-opening-title{letter-spacing:.08em;color:#643b20}
+#content1 .jrpg-opening-btn.active .open-status{position:absolute;inset:7px 7px auto auto;background:var(--verdigris);color:#fff4d1;border:1px solid #f6db9d}
+#content1 .atlas-inscribed input.jrpg-cc-input{color:#4c3022!important;caret-color:#774320;color-scheme:light;border-bottom:1px solid #af9056aa!important}
+#content1 .atlas-inscribed input::placeholder{color:#83694d}
+#content1 .atlas-inscribed:focus-within{outline:2px solid #61826d;outline-offset:1px}
+.atlas-slot:after{color:#946329}
+.atlas-choice .folio-copy,.seal-product .folio-copy{color:#5a402b;background:none;border-top:1px solid #c4a37280}
+.atlas-tags span{background:#e4ebdc;color:#29483e;border-color:#abb69a}
+.atlas-choice[aria-pressed=true] b:before{color:var(--verdigris)}
+#content2 .jrpg-circuit-option.selected,#content5 .seal-tabs button[aria-pressed=true],#iz-workbench #content1 .jrpg-opening-btn.active,
+.seal-card[aria-pressed=true],.atlas-choice[aria-pressed=true],#iz-workbench .iz-job-art-card[aria-pressed=true],.atlas-slot[aria-expanded=true]{
+ background:linear-gradient(120deg,#f4f3dd,#d8e3cb)!important;color:#214437!important;outline:2px solid #527859;outline-offset:0
+}
+#content2 .selected :is(.circuit-cost,.folio-copy){color:#315548!important}
+#iz-workbench .seal-card[aria-pressed=true]:after,.seal-card[aria-pressed=true]:after{color:#fff6d3;background:#395e4b}
+.seal-card .career-art:before,.seal-card .career-art:after,.iz-job-art-card .career-art:before,.iz-job-art-card .career-art:after{display:none}
+.seal-card .career-art,#iz-workbench .iz-job-art-card .career-art{
+ position:relative;display:grid;margin:10px auto 7px;inset:auto;width:68%;aspect-ratio:1;
+ background:radial-gradient(circle at 45% 32%,var(--enamel),color-mix(in srgb,var(--enamel),#332414 55%));
+ border-radius:50%;border:1px solid #ba914e;box-shadow:0 0 0 2px #ffefc8,0 0 0 3px #c5a461,0 3px 5px #68432625
+}
+#iz-workbench .iz-job-art-card .career-art{position:absolute;top:7%;left:16%;margin:0}
+#iz-workbench .iz-job-art-card strong{color:#57371f;text-shadow:none;padding-bottom:7%}
+#iz-workbench .iz-job-art-card strong:before{background:linear-gradient(90deg,transparent,#a77a39,transparent)}
+.seal-card .career-art svg,#iz-workbench .iz-job-art-card .career-art svg{position:static;width:99%;max-height:100%;margin:auto}
+#iz-dlc-hub .seal-card .career-art{height:auto;aspect-ratio:1;max-width:108px}
+.seal-card small,#iz-dlc-hub .seal-card small,.seal-product small{color:#775332}
+.seal-card b{margin-top:4px}
+#content5 .seal-tabs .career-art,.seal-product .career-art{background:radial-gradient(circle,var(--enamel),#493628);border-radius:50%}
+#seal-budget text{fill:#50361e}
+#seal-budget circle:first-child{stroke:#dccba6}
+#seal-budget circle+circle{stroke:#39705c}
+#seal-budget small,#seal-budget p{color:#6a5032}
+dialog.seal-dialog.folio,#iz-job-detail{outline:1px solid #77552e;border:3px double #bd965a}
+dialog.folio header,#iz-job-detail header{background:linear-gradient(112deg,#e8d2a3,#f9efd8 65%,#edd7af);color:#50341f}
+dialog.folio header h2,#iz-job-detail header h2,.folio-heading small,#iz-job-detail header small{color:#573522}
+dialog.folio header button,#iz-job-detail header button{color:#694223;background:#fffae9;border-color:#ad8953}
+.folio-rule{background:linear-gradient(90deg,#b08649,transparent)}
+.folio-rule:before{background:#a47337}
+#npc-grid .jrpg-npc-detail-toggle button,#custom-npc-container .jrpg-btn-sm,#iz-workbench .atlas-ai button{background:#385d4b!important}
+#iz-workbench :is(.atlas-slot,.seal-card,.seal-product,.jrpg-opening-btn,.iz-job-art-card):enabled:hover,.atlas-choice:hover{filter:none;border-color:#91612b!important;box-shadow:inset 0 0 0 2px #f9edc9,0 3px 7px #55371533!important}
+#iz-workbench button:focus-visible,dialog button:focus-visible{outline:3px solid #467461;outline-offset:2px}
+@media(max-width:580px){#content1 .jrpg-opening-grid{gap:8px}#iz-workbench #content1 .open-name{font-size:14px}}
+dialog.folio .story-plate{box-sizing:border-box}
+#content1 div:has(>#iz-start-year){display:grid!important;grid-template-columns:max-content minmax(75px,100px) 1fr;gap:8px!important;text-align:left}
+#content1 #iz-start-year{width:100%!important;box-sizing:border-box}
+#content1 div:has(>#iz-start-year)>span:last-child{font-size:12px;line-height:1.65}
+#izwb-steps .izwb-step.active em{color:#ede4c2;opacity:1}
+#iz-job-detail header p{color:#5e432c}
+#iz-job-detail header .career-warning{color:#8d3625}
+@media(max-width:560px){
+ #content1 div:has(>#iz-start-year){grid-template-columns:max-content 1fr}
+ #content1 div:has(>#iz-start-year)>span:last-child{grid-column:1/-1}
+}
