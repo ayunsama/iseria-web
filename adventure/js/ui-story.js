@@ -39,15 +39,20 @@
   function renderProseHTML(rawText, userName) {
     var ST = window.ST;
     var text = String(rawText || "");
-    text = text.replace(/\{\{user\}\}/g, userName || "旅人");
+    text = text.replace(/\{\{user\}\}/g, function () { return userName || "旅人"; });
     if (ST && ST.stripThoughts) text = ST.stripThoughts(text);
 
     // 剥离世界书内嵌面板为占位符
-    var panelBlocks = [];
+    // 用输入中不可能出现的分隔符，避免正文里的 @@DLG_0@@ 等字样被二次替换。
+    text = text.replace(/\0/g, "");
+    var blocks = [];
+    function block(html) {
+      blocks.push(html);
+      return "\0" + (blocks.length - 1) + "\0";
+    }
     if (ST && ST.replaceStoryPanels && ST.renderPanelBlock) {
       text = ST.replaceStoryPanels(text, function (tag, body) {
-        panelBlocks.push(ST.renderPanelBlock(tag, body));
-        return "\n@@PANEL_" + (panelBlocks.length - 1) + "@@\n";
+        return block(ST.renderPanelBlock(tag, body));
       });
     }
 
@@ -57,11 +62,10 @@
     });
 
     // 解析 <英灵低语 | 英灵名>...</英灵低语> 与 <残响共鸣 | 英灵名>...</残响共鸣>
-    var whisperBlocks = [];
     text = text.replace(/<(?:英灵低语|残响共鸣)\s*\|\s*([^>\n]{1,32})>([\s\S]*?)<\/(?:英灵低语|残响共鸣)>/g, function (_m, hName, msgBody) {
       var who = String(hName || "").trim();
       var av = findAvatar(who);
-      whisperBlocks.push(
+      return block(
         '<div class="hero-whisper-card" data-hero-whisper="' + esc(who) + '" title="点击唤起「' + esc(who) + '」英灵私聊">' +
           (av
             ? '<img class="hw-av" src="' + esc(av) + '" alt="' + esc(who) + '" />'
@@ -72,40 +76,43 @@
           '</div>' +
         '</div>'
       );
-      return "\n@@WHISP_" + (whisperBlocks.length - 1) + "@@\n";
+    });
+
+    // 预设 4.7 / 5.1 的内心话与开局数据均不是说话人。
+    text = text.replace(/<(pp|game_data)\s*>([\s\S]*?)<\/\1\s*>/gi, function (_, tag, body) {
+      var value = esc(body.trim());
+      if (!value) return "";
+      if (tag.toLowerCase() === "pp") {
+        return block('<p class="story-thought" aria-label="内心话">' + value.replace(/\n/g, "<br>") + '</p>');
+      }
+      return block('<details class="think-fold"><summary>开局数据</summary><pre>' + value + '</pre></details>');
     });
 
     // 剥离 <角色|情绪>台词</角色> 对话气泡
-    var dlgBlocks = [];
-    text = text.replace(/<([^<>|/\n]{1,16})(?:\s*\|\s*([^<>\n]{1,20}))?>([\s\S]*?)<\/\1>/g, function (m, who, mood, speech) {
-      if (/^(?:maintext|thinking|think|思维链|sum|vars|option|选项栏|UpdateVariable|enemy_data|ally_data|npc_data|战斗结算|检定结算|小剧场|英灵低语|残响共鸣)$/i.test(who.trim())) {
+    text = text.replace(/<([^<>|/\n]{1,16}?)(?:\s*\|\s*([^<>\n]{1,20}))?>([\s\S]*?)<\/\1\s*>/g, function (m, who, mood, speech) {
+      if (/^(?:pp|game_data|maintext|thinking|think|思维链|sum|vars|option|选项栏|UpdateVariable|enemy_data|ally_data|npc_data|战斗结算|检定结算|小剧场|英灵低语|残响共鸣)$/i.test(who.trim())) {
         return m;
       }
       var av = findAvatar(who.trim());
       var avHtml = av
         ? '<img class="dlg-av" src="' + esc(av) + '" alt="' + esc(who.trim()) + '" />'
         : '<div class="dlg-av-mono">' + esc(who.trim().slice(0, 1)) + '</div>';
-      dlgBlocks.push(
+      return block(
         '<div class="dlg-row">' + avHtml +
           '<div style="flex:1;min-width:0;"><div class="dlg-who">' + esc(who.trim()) +
           (mood ? '<small>' + esc(mood.trim()) + '</small>' : '') +
           '</div><div class="dlg-body">' + esc(String(speech || "").trim()).replace(/\n/g, "<br>") + '</div></div></div>'
       );
-      return "\n@@DLG_" + (dlgBlocks.length - 1) + "@@\n";
     });
 
-    // 按段落切分渲染
-    var out = text.split(/\n{2,}/).map(function (para) {
-      var trimmed = para.trim();
-      if (!trimmed) return "";
-      if (/^@@(?:DLG|PANEL|WHISP)_\d+@@$/.test(trimmed)) return trimmed;
-      return "<p>" + esc(trimmed).replace(/\n/g, "<br>") + "</p>";
-    }).filter(Boolean).join("");
-
-    out = out.replace(/@@DLG_(\d+)@@/g, function (_m, i) { return dlgBlocks[Number(i)] || ""; });
-    out = out.replace(/@@PANEL_(\d+)@@/g, function (_m, i) { return panelBlocks[Number(i)] || ""; });
-    out = out.replace(/@@WHISP_(\d+)@@/g, function (_m, i) { return whisperBlocks[Number(i)] || ""; });
-    return out;
+    // 块级节点始终和段落并列，包括没有空行的连续对白。
+    return text.split(/\0(\d+)\0/g).map(function (part, index) {
+      if (index % 2) return blocks[Number(part)];
+      return part.split(/\n{2,}/).map(function (para) {
+        var trimmed = para.trim();
+        return trimmed ? "<p>" + esc(trimmed).replace(/\n/g, "<br>") + "</p>" : "";
+      }).join("");
+    }).join("");
   }
 
   /* 兼容 store.js / battle-bridge.js 对 window.APP 的轻量调用桥 */
@@ -277,7 +284,16 @@
       return;
     }
 
-    var fp = (chat ? chat.id : "") + "|" + msgs.length + "|" + (lastMsg ? lastMsg.id + ":" + String(lastMsg.content || "").length : "") + "|" + (streaming ? "S:" + latestRaw.length : "D") + "|" + (sceneBannerCollapsed ? "C" : "O");
+    // 等长改写、切换思考显示及场景变化也要刷新。流式帧不序列化历史。
+    var world = (chat && chat.variables) || {};
+    var fp = streaming ? "streaming" : JSON.stringify([
+      chat && chat.id, msgs.length, userName, thinkMode, sceneBannerCollapsed,
+      world.世界, world.$flags && world.$flags.紧张度,
+      visibleMsgs.map(function (m) {
+        var p = m.parsed || {};
+        return [m.id, m.role, m.content, p.maintextRolled, p.maintext, p.thinking, p.sum, p.options];
+      })
+    ]);
     if (fp === lastRenderedFingerprint && !streaming) return;
     lastRenderedFingerprint = fp;
 
@@ -360,7 +376,7 @@
 
       var thinkTxt = (m.parsed && m.parsed.thinking) || "";
       var bodyTxt = (m.parsed && (m.parsed.maintextRolled || m.parsed.maintext)) || mRaw;
-      var bodyHtml = (m.parsed && m.parsed.maintextHtml) || renderProseHTML(bodyTxt, userName);
+      var bodyHtml = renderProseHTML(bodyTxt, userName);
       var thinkHtml = (thinkTxt && thinkMode !== "hide")
         ? '<details class="think-fold"' + (thinkMode === "inline" ? " open" : "") + '><summary>思考过程</summary><pre>' + esc(thinkTxt) + '</pre></details>'
         : "";
@@ -385,7 +401,7 @@
       stCard.innerHTML =
         '<div class="floor-meta"><span>正在落笔……</span></div>' +
         (stThink && thinkMode !== "hide" ? '<details class="think-fold"><summary>思考中…</summary><pre>' + esc(stThink) + '</pre></details>' : '') +
-        '<div class="story-prose"><p>' + esc(stBody).replace(/\n/g, "<br>") + '<span class="stream-caret"></span></p></div>';
+        '<div class="story-prose"><p>' + esc(stBody.replace(/<\/?pp\s*>/gi, "")).replace(/\n/g, "<br>") + '<span class="stream-caret"></span></p></div>';
       scrollEl.appendChild(stCard);
     }
 
@@ -488,7 +504,7 @@
     store.subscribe(function () {
       paintStory();
       var chat = store.activeChat();
-      var stamp = chat ? (chat.id + "|" + chat.updatedAt + "|" + JSON.stringify(chat.variables || {}).length) : "";
+      var stamp = chat ? (chat.id + "|" + chat.updatedAt + "|" + JSON.stringify(chat.variables || {})) : "";
       if (stamp !== lastVarsStamp) {
         lastVarsStamp = stamp;
         if (window.STATUS_SIDEBAR) window.STATUS_SIDEBAR.refreshIfVisible();
