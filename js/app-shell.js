@@ -842,6 +842,112 @@
     if (m) renderSettingsContent(m.body.querySelector("#settings-host"));
   }
 
+  function attachModelList(form, secondary) {
+    const fields = form.elements;
+    const model = secondary ? fields.secModel : fields.model;
+    const url = secondary ? fields.secBaseUrl : fields.baseUrl;
+    const key = secondary ? fields.secApiKey : fields.apiKey;
+    const box = document.createElement("div");
+    box.style.cssText = "display:grid;gap:6px;min-width:0;margin-top:5px";
+    box.innerHTML = '<button class="btn btn-sm" type="button" style="justify-self:start">拉取模型</button>' +
+      '<small role="status" aria-live="polite"></small><div hidden><input type="search" placeholder="搜索模型名称" style="width:100%">' +
+      '<select size="5" aria-label="可用模型" style="display:block;width:100%;height:auto;margin-top:5px"></select></div>';
+    model.after(box);
+    const [button,status,panel] = box.children;
+    const [filter,list] = panel.children;
+    let request, models = [];
+    function reset() {
+      request?.abort();
+      request = null;
+      panel.hidden = true;
+      status.textContent = filter.value = "";
+      button.disabled = false;
+      button.textContent = "拉取模型";
+    }
+    for (const el of [url,key,secondary ? fields.baseUrl : fields.provider]) el.addEventListener("input",reset);
+    filter.onkeydown = e => { if(e.key==="Enter") e.preventDefault(); };
+    filter.oninput = () => {
+      const q = filter.value.trim().toLowerCase();
+      const matches = models.filter(id=>id.toLowerCase().includes(q));
+      list.replaceChildren(...matches.map(id=>new Option(id,id)));
+      list.selectedIndex = matches.indexOf(model.value);
+      status.textContent = matches.length ? "找到 "+matches.length+" 个模型 · 点选填入" : "没有匹配项";
+    };
+    list.onchange = () => {
+      if(!list.value)return;
+      model.value = list.value;
+      model.dispatchEvent(new Event("input",{bubbles:true}));
+      panel.hidden = true;
+      status.textContent = "已填入，保存配置后生效";
+      button.textContent = "重新拉取";
+    };
+    button.onclick = async () => {
+      reset();
+      const provider = secondary ? "openai" : fields.provider.value;
+      const raw = url.value.trim() || fields.baseUrl.value.trim();
+      let endpoint;
+      try {
+        endpoint = new URL(raw);
+        if(!/^https?:$/.test(endpoint.protocol)||endpoint.username||endpoint.password||endpoint.search||endpoint.hash) throw Error();
+      } catch {
+        status.textContent = "请填写完整的 Base URL，例如 https://example.com/v1";
+        return;
+      }
+      let path = endpoint.pathname.replace(/\/+$/,"").replace(/\/(chat\/completions|messages|models)$/,"");
+      if(!path && provider!=="openai") path = provider==="gemini"?"/v1beta":"/v1";
+      endpoint.pathname = path+"/models";
+      const headers = {Accept:"application/json"};
+      const secret = key.value.trim();
+      if(provider==="anthropic"){
+        headers["anthropic-version"]="2023-06-01";
+        headers["anthropic-dangerous-direct-browser-access"]="true";
+        if(secret)headers["x-api-key"]=secret;
+      }else if(provider==="gemini"){
+        if(secret)headers["x-goog-api-key"]=secret;
+      }else if(secret)headers.Authorization="Bearer "+secret;
+      const ctrl = request = new AbortController();
+      const timer = setTimeout(()=>ctrl.abort(),15000);
+      button.disabled=true;
+      button.textContent="正在拉取…";
+      try {
+        const ids = new Set();
+        let more;
+        do {
+          const res = await fetch(endpoint,{headers,signal:ctrl.signal,redirect:"error",credentials:"omit",cache:"no-store"});
+          if(!res.ok)throw Error(String(res.status));
+          const json = await res.json();
+          const rows = Array.isArray(json)?json:json.data||json.models;
+          if(!Array.isArray(rows))throw Error("format");
+          const before = ids.size;
+          for(const row of rows){
+            if(provider==="gemini" && Array.isArray(row?.supportedGenerationMethods)&&!row.supportedGenerationMethods.includes("generateContent"))continue;
+            let id = typeof row==="string"?row:row?.id||row?.name;
+            if(typeof id!=="string"||!id.trim())continue;
+            ids.add(provider==="gemini"?id.replace(/^models\//,""):id.trim());
+          }
+          more = provider==="gemini"?json.nextPageToken:provider==="anthropic"&&json.has_more&&json.last_id;
+          if(more)endpoint.searchParams.set(provider==="gemini"?"pageToken":"after_id",more);
+          if(ids.size===before && provider!=="gemini")break;
+        }while(more);
+        if(request!==ctrl)return;
+        models = [...ids].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+        if(!models.length){status.textContent="没有可用模型，可手动填写";return}
+        panel.hidden=false;
+        filter.oninput();
+        filter.focus();
+      } catch(e) {
+        if(request!==ctrl)return;
+        status.textContent = ctrl.signal.aborted?"拉取超时，请重试":
+          /^(401|403)$/.test(e.message)?"鉴权失败，请检查该接口的 Key 和权限":
+          e.message==="404"?"找不到模型列表，请检查地址是否包含版本路径":
+          e.message==="429"?"请求过于频繁，请稍后再试":
+          "拉取失败，请检查网络、跨域权限或接口格式。仍可手动填写。";
+      } finally {
+        clearTimeout(timer);
+        if(request===ctrl){button.disabled=false;button.textContent="重新拉取"}
+      }
+    };
+  }
   function renderSettingsContent(host) {
     var ST = window.ST;
     var store = getStore();
@@ -909,6 +1015,7 @@
           '</div>' +
         '</form>';
 
+      for(const secondary of [false,true]) attachModelList(host.querySelector("#st-api-form"),secondary);
       host.querySelector("#st-api-form").addEventListener("submit", async function (e) {
         e.preventDefault();
         var fd = new FormData(e.target);
