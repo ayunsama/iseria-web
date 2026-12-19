@@ -12,29 +12,31 @@ function scene(body,w={}){
 }
 const icons=[[/复活|复苏/,25],[/盾|屏障/,26],[/治疗|治愈|回复/,27],[/火|焰/,16],[/冰|霜/,17],[/雷|电/,18],[/风/,19],[/毒/,20],[/双斩|交叉/,21],[/弓|箭/,22],[/锤/,23],[/圣光|神术/,24],[/诅咒/,28],[/缠绕|藤/,29],[/兽魂|狼/,30],[/暗影|黑洞/,31],[/斩|剑/,12]];
 function skills(actor){
- const a=actor?.资产与能力||{},rows=[];
- for(const [key,kind] of [['角色技能','技能'],['魔法栏','魔法'],['神术栏','神术'],['技能','技能']]){
+ const a=actor?.资产与能力||{},rows=[],seen=new Set();
+ for(const [key,kind] of [['角色技能','技能'],['魔法栏','魔法'],['神术栏','神术'],['奥义','奥义'],['权能','权能'],['规则','规则'],['技能','技能']]){
  const raw=key==='技能'?actor?.技能:a[key];
  for(const [k,v] of Object.entries(raw||{})){
  if(v==null||k.startsWith('_'))continue;
  const obj=typeof v==='object'?v:{},name=Array.isArray(raw)?obj.名称||obj.name||(typeof v==='string'?v:''):k;
- if(!name)continue;
+ if(typeof name!=='string'||!name.trim()||name.startsWith('$')||a._删除技艺?.[name]||obj.已习得===false||obj.已学会===false)continue;
+ if(seen.has(name))continue;
+ seen.add(name);
  const desc=[obj.描述,obj.效果,obj.特殊效果,obj.说明,typeof v==='string'&&name!==v?v:null].filter(x=>x!=null).map(text);
  const type=String(obj.类型||kind), passive=!!obj.被动||/被动/.test(type)||/^\s*[【\[]被动/.test(name)||/^\s*[【\[]被动/.test(desc.join(''));
  const fees=[],costs=[];
  const primary=kind==='神术'||type==='神术'?'信仰':kind==='魔法'||type==='魔法'?'MP':'SP';
  for(const [stat,key] of [['SP','sp'],['MP','mp'],['信仰','faith']]){
- const n=obj['消耗'+stat]??obj[stat+'消耗']??(primary===stat?obj.消耗:undefined);
+ const n=(stat==='信仰'?obj.消耗信仰之池:undefined)??obj['消耗'+stat]??obj[stat+'消耗']??(primary===stat?obj.消耗:undefined);
  if(n==null)continue;
  const amount=typeof n==='string'&&/^\d+$/.test(n)?Number(n):n;
  fees.push([key,amount]);costs.push(stat+' '+text(n));
  }
- const invalid=(['战技','魔法','神术'].includes(type)&&!passive&&fees.length>0&&!costs.some(x=>x.startsWith(primary+' ')))||
+ const invalid=(passive&&fees.length>0)||(['战技','魔法','神术'].includes(type)&&!passive&&fees.length>0&&!costs.some(x=>x.startsWith(primary+' ')))||
  (obj.目标!=null&&!['自身','敌方单体','单体敌人','单体','self','enemy'].includes(obj.目标))||
- obj.条件!=null||obj.冷却>0;
+ (obj.target!=null&&!['self','enemy'].includes(obj.target))||obj.条件!=null||obj.冷却>0;
  for(const f of ['目标','范围','持续','冷却','伤害','条件'])if(obj[f]!=null)desc.push(f+' '+text(obj[f]));
  const icon=icons.find(([re])=>re.test(name+' '+type))?.[1]??15;
- rows.push({fees,invalid,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,atoms:obj.effects,name,type,icon,passive,source:obj.来源||'未标注来源',cost:costs.join(' + ')||(passive?'常驻':'消耗未注明'),effect:[...new Set(desc)].join(' · ')||'效果未记录'});
+ rows.push({fees,invalid,target:obj.目标??obj.target,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,atoms:obj.effects,name,type,icon,passive,source:obj.来源||'未标注来源',cost:costs.join(' + ')||(passive?'常驻':'消耗未注明'),effect:[...new Set(desc)].join(' · ')||'效果未记录'});
  }
  }
  return rows;
@@ -87,15 +89,15 @@ window.ISERIA_BATTLE={
  host.textContent='当前战场支持 1–2 名敌人，请检查敌人名称和 HP 数据。';return {updateContext(){},unmount(){}}
  }
  frame.config={scene,foes,mate,hero:v.主角,skills:EncounterView.skills(v.主角),commit(r){
- if(ch.variables!==v||!frame.isConnected||st.activeChat()!==ch||ch.messages.at(-1)!==floor||floor.battleReport)return;
+ if(!r?.settled||r.scope!=='story'||ch.variables!==v||!frame.isConnected||st.activeChat()!==ch||ch.messages.at(-1)!==floor||floor.battleReport)return;
  for(const [id,actor] of [[1,v.主角],[0,mate?.[1]]]){
  const a=actor?.基础状态,p=r.participants[id];if(!a)continue;
- for(const [key,n] of Object.entries({HP:p.hpAfter,SP:p.spAfter,MP:p.mpAfter,信仰:p.faithAfter}))
+ for(const [key,n] of Object.entries({HP:p.hpAfter,SP:p.spAfter,MP:p.mpAfter,[a.信仰之池!=null?'信仰之池':'信仰']:p.faithAfter}))
  if(Number.isFinite(n)&&typeof a[key]?.当前==='number')a[key].当前=n;
  }
  (v.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,关键事件:r.keyEvents.slice(-12).map(x=>String(x).slice(0,160)),摘要:r.log.slice(-8).join('\n'),参战方:r.participants.filter(p=>!p.absent)};
  st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
  }};
- frame.src='impact.html?v=29';host.append(btn,frame);
+ frame.src='impact.html?v=30';host.append(btn,frame);
  return {updateContext(){},unmount(){frame.remove()}};
  }};

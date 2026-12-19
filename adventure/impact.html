@@ -303,7 +303,7 @@ const glyph=i=>'<img class="relic" alt="" src="'+art['r'+i]+'">'
 function optionsFor(mode){
  const block=(title,icon,type,cost,note,reason,id,tint)=>({title,icon,type,cost,note,reason,id,tint})
  if(mode==='skills'||mode==='divine'){
- if(cfg)return customList().filter(o=>mode!=='divine'||o.type==='神术')
+ if(cfg)return customList().filter(o=>arcIndex(learned[o.id-100])<0&&(mode!=='divine'||o.type==='神术'))
  const w=weapons[weapon]
  return [
  block('破甲斩',8,'战技 · 单体','5 SP','造成 2D'+w[2]+' + '+(w[3]+(weapon===2?4:0))+' 物理伤害'+(weapon===1?' ×2':'')+'，命中后防御 −3。',hero.sp<5?'体力不足':'',1,'#ff9562'),
@@ -331,7 +331,7 @@ function openPalette(mode,filter=0){
  const reason=o.reason||(!prep&&!skill&&!bonus?'行动已用':'')
  return '<button class="folio" style="--tone:'+o.tint+'" '+(reason?'disabled':'')+' onclick="pickRelic(\''+mode+'\','+o.id+')">'+glyph(o.icon)+'<span class="statline"><small>'+o.type+'</small><b>'+o.title+'</b></span><strong>'+o.cost+'</strong><span class="trait">'+o.note+'</span><span class="tip">'+(reason|| (skill?'选择招式':items?'使用药剂':'装备'))+'</span></button>'
  }).join('')
- modal(prep?'战前整备':mode==='divine'?'神术祈愿':skill?'战斗技艺':items?'随身药剂':'武装切换','<div class="caption">'+detail+'<b>'+meta+'</b></div>'+tabs+'<div class="tray">'+tiles+'</div>'+(prep?'<button class="gold done" onclick="dlg.close()">完成整备</button>':''))
+ modal(prep?'战前整备':mode==='divine'?'神术祈愿':skill?'战斗技艺':items?'随身药剂':'武装切换','<div class="caption">'+detail+'<b>'+meta+'</b></div>'+tabs+'<div class="tray">'+(tiles||'暂无对应技艺')+'</div>'+(prep?'<button class="gold done" onclick="dlg.close()">完成整备</button>':''))
  dlg.scrollTop=0
 }
 function pickRelic(mode,id){
@@ -513,7 +513,7 @@ function pay(fees){for(const [key,n] of fees)hero[key]-=n}
 function arcIndex(s){return arts.findIndex(([k,n])=>!s.passive&&s.name===n&&[k,'极境'].includes(s.type))}
 function arcSkill(i){return learned.find(s=>arcIndex(s)===i)}
 function arcIssue(s){
- if(!s||s.invalid||s.condition!=null||s.trigger!=null||s.atoms!=null&&(!Array.isArray(s.atoms)||s.atoms.length))return '效果未适配'
+ if(!s||s.invalid||s.target||s.condition!=null||s.trigger!=null||s.atoms!=null&&(!Array.isArray(s.atoms)||s.atoms.length))return '效果未适配'
  return s.fees.length?feeIssue(s):''
 }
 function arcMenu(){
@@ -620,7 +620,7 @@ function summary(){labelView();view.className='';view.innerHTML='<section class=
 function jsonReport(){modal('结构化战报','<p class=dim>离线战报 · 可下载保存</p><textarea readonly id=json></textarea><div class=row><button onclick="copyLog(this)">复制 JSON</button><button onclick="download()">下载战报</button></div>');$('json').value=JSON.stringify(report,null,2)}
 async function copyLog(b){$('json').select();try{await navigator.clipboard.writeText($('json').value);b.textContent='已复制'}catch{b.textContent=document.execCommand('copy')?'已复制':'请按 Ctrl+C'}}
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('json').value],{type:'application/json'}));a.download=report.battleId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function back(){if(cfg)return cfg.commit(report);phase='after';cut();let r=report.result,body={victory:'残冠从石阶上滚落，磕在裂钟旁。祭坛后，密道的齿轮一格格转动，一股冷风从地下涌了上来。',escaped:'侧门在最后一刻打开了。亡灵的脚步声停在门槛内，钟声却一路追到林间。',surrender:'武器落在地砖上。守钟者用剑尖指向地窖，命令俘虏走下石阶。',defeat:'最后一道光熄灭了。守钟者拖着断剑走回祭坛，教堂重归寂静。'}[r];
+function back(){if(cfg){if(phase==='result'&&report)cfg.commit(report);return}phase='after';cut();let r=report.result,body={victory:'残冠从石阶上滚落，磕在裂钟旁。祭坛后，密道的齿轮一格格转动，一股冷风从地下涌了上来。',escaped:'侧门在最后一刻打开了。亡灵的脚步声停在门槛内，钟声却一路追到林间。',surrender:'武器落在地砖上。守钟者用剑尖指向地窖，命令俘虏走下石阶。',defeat:'最后一道光熄灭了。守钟者拖着断剑走回祭坛，教堂重归寂静。'}[r];
 let next=hero.dead?'旅人的名字从此留在了这座教堂。':!hero.h?'你失去了意识。再往后的事，只能等醒来才知道。':r==='victory'?'你握紧了'+report.weapon+'。密道深处，有人用指节轻轻敲了三下。':r==='escaped'?'你靠在白桦树上，听着自己的心跳。':'你回头看了一眼紧闭的铁门。';
 view.innerHTML='<section class=story><article><label>战后续写　 /　 本地模拟</label><h1>'+({victory:'钟声之后',escaped:'林间余响',surrender:'阶下囚',defeat:'长夜未尽'}[r])+'</h1><p>'+body+'</p><p>'+(ally.dead?'艾琳的法杖已失去光芒。':!ally.h?'艾琳倒下后再也没有站起来。':r==='victory'?'艾琳举起法杖，照亮一串新鲜的脚印。':'')+next+'</p><div class=enc><em>'+outcome[r]+' · '+round+' 轮　 /　 HP '+hero.h+'　MP '+hero.mp+'　SP '+hero.sp+'</em><br><small>已沿用本场结算，未重复扣除物品。</small></div><div class="row wrap"><button class=gold onclick="intro()">再次挑战</button><button onclick="jsonReport()">查看战报</button><button onclick="phase=\'result\';summary()">查看结算</button></div></article></section>'}
 document.addEventListener('keydown',e=>{if(dlg.open||phase!=='fight'||busy||e.target.tagName==='SELECT')return;let i=Number(e.key)-1;if(e.key==='Escape'){page=0;action=aim=0;paint()}else if(moves[i]&&legal(i)){choose(i)}});
@@ -653,14 +653,22 @@ function protection(stats){
 }
 
 let ward;const passiveStats={}
+let sceneTexture
 function linkedStart(){
+ sceneTexture=new Image()
+ sceneTexture.src=cfg.scene.path
+ if(!quiet.matches){
+ const script=document.createElement('script')
+ script.src='js/battle-fx.js?v=1'
+ document.head.append(script)
+ }
  document.body.style.setProperty('--bg','url('+cfg.scene.path+')')
  const {hero:h,mate,foes}=cfg
- for(const [i,actor,name] of [[0,mate?.[1],mate?.[0]],[1,h,h.姓名||h.基础状态.姓名||'旅人']]){
+ for(const [i,actor,name] of [[0,mate?.[1],mate?.[0]],[1,h,h.基础信息?.姓名||h.姓名||h.基础状态.姓名||'旅人']]){
  const a=units[i],b=actor?.基础状态
  if(!b){a.absent=a.dead=true;a.n='';a.h=a.mp=0;continue}
  a.n=clean(name);a.max=b.HP.最大;a.h=b.HP.当前
- for(const [k,f] of [['MP','mp'],['SP','sp'],['信仰','faith']]){
+ for(const [k,f] of [['MP','mp'],['SP','sp'],[b.信仰之池!=null?'信仰之池':'信仰','faith']]){
  if(i===0&&k!=="MP")continue
  const n=b[k]?.当前,m=b[k]?.最大
  const valid=Number.isSafeInteger(n)&&n>=0&&(m==null||Number.isSafeInteger(m)&&m>=n)
@@ -706,7 +714,11 @@ function strike(h,remaining,raw,list,leech=0){
  return {damage,heal:Math.min(h.max-h.h,Math.floor(damage*Math.min(100,leech)/100))}
 }
 function validAtoms(s){
- if(!thresholdOK(s)||s.invalid)return false
+ if(s.invalid||!thresholdOK(s)||(!s.passive&&!['技能','战技','魔法','神术'].includes(s.type)))return false
+ if(s.target&&Array.isArray(s.atoms)){
+ const enemy=s.atoms.some(e=>['damage','burn','bleed','poison'].includes(e?.type??e?.effectType))
+ if((enemy&&['self','自身'].includes(s.target))||(!enemy&&['enemy','敌方单体','单体敌人'].includes(s.target)))return false
+ }
  if(!Array.isArray(s.atoms)||s.atoms.some(e=>!e||typeof e.type!=='string'||
   (['burn','poison','bleed','regen'].includes(e.type)&&(!Number.isInteger(e.turns)||e.turns<1||e.turns>9))||
   (e.target!=null&&!(['regen','heal','lifesteal'].includes(e.type)?['self','自身']:['enemy','单体敌人']).includes(e.target))))return false
@@ -725,7 +737,7 @@ async function cast(id){
  const o=customList()[id-100]
  if(!dlg.open||!o||o.reason||busy||phase!=='fight'||!living(target))return
  busy=true;dlg.close();pay(o.fees)
- const foe=units[target],atoms=learned[id-100].atoms
+ const targetId=target,foe=units[targetId],atoms=learned[id-100].atoms
  const sum=t=>atoms.filter(e=>e.type===t).reduce((v,e)=>v+e.value,0)
  const execute=foe.h*100<=foe.max*Math.max(0,...atoms.filter(e=>e.type==='execute').map(e=>e.value));if(execute)chronicle('斩杀 · '+foe.n);const out=strike(hero,foe.h,execute?foe.h:sum('damage'),learned,sum('lifesteal')),dmg=out.damage,heal=Math.min(hero.max-hero.h,sum('heal')+out.heal)
  for(const e of atoms)if(e.type in ongoing){
@@ -735,7 +747,10 @@ async function cast(id){
  }
  foe.h-=dmg;if(!foe.h)foe.dead=true;hero.h+=heal
  notice=o.title+' · '+o.cost+'　'+(dmg?foe.n+' −'+dmg:'')+(heal?' 回复 '+heal:'')
- log(notice);events.push(notice);paint();fx(1,dmg?target:1,dmg?'−'+dmg:heal?'+'+heal:o.title,!!dmg,dmg?{before:foe.h+dmg,crit:false,move:o.title}:null)
+ log(notice);events.push(notice);try{fx(1,dmg?targetId:1,dmg?'−'+dmg:heal?'+'+heal:o.title,!!dmg,dmg?{before:foe.h+dmg,crit:false,move:o.title}:null)
+ const offensive=atoms.some(e=>['damage','poison','burn','bleed'].includes(e.type))
+ if(!quiet.matches)window.BattleFX?.play(learned[id-100],$('u1'),$('u'+(offensive?targetId:1)),sceneTexture,rate)
+ }catch(error){console.warn('技能演出已跳过',error)}
  await advance(session)
 }
 const ongoing={burn:'灼烧',poison:'中毒',bleed:'流血',regen:'回春'}

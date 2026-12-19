@@ -13,8 +13,13 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  await p.goto('https://test.local/index.html');await p.waitForFunction(()=>window.ST?.store?.state.initialized,null,{timeout:7000});
  await p.evaluate(async()=>{
  VELLUM.closeCreationGate();VELLUM.closeDrawer();
- const st=ST.store,v=ST.initialStatData();
- v.世界.当前地点='白桦林';v.主角.基础状态.SP={当前:9,最大:12};v.主角.基础状态.HP={当前:30,最大:40};v.主角.资产与能力.角色技能={'霜刃回响':{来源:'剧情 · 守桥人',effects:[{type:'damage',value:20},{type:'lifesteal',value:20}],消耗SP:3},绝境之怒:{类型:'被动',trigger:'on_hp_change',condition:{hp_percent_below:30},effects:[{effectType:'stat_amp',value:50},{type:'lifesteal',value:25}]}};
+ const st=ST.store;let v=ST.initialStatData();
+ v.世界.当前地点='白桦林';v.主角.基础状态.SP={当前:9,最大:12};v.主角.基础状态.HP={当前:30,最大:40};const acquired={'霜刃回响':{来源:'剧情 · 守桥人',vfx:{element:'ice',form:'slash',environment:'snow',color:'#84FAFF',intensity:4},effects:[{type:'damage',value:20},{type:'lifesteal',value:20}],消耗SP:3},绝境之怒:{类型:'被动',trigger:'on_hp_change',condition:{hp_percent_below:30},effects:[{effectType:'stat_amp',value:50},{type:'lifesteal',value:25}]}};
+ const ops=Object.entries(acquired).map(([name,value])=>({op:'insert',path:'/主角/资产与能力/角色技能/'+name,value}))
+ const previous={variables:v,messages:[{role:'user',content:'向守桥人学习'}]}
+ const text='你学会了霜刃回响和绝境之怒。'
+ v=ST.settleTurn(previous,previous,{content:text,parsed:{maintext:text,unknown:{UpdateVariable:'<JSONPatch>'+JSON.stringify(ops)+'</JSONPatch>'}}},[]).finalChat.variables
+ if(v.主角.资产与能力.角色技能.霜刃回响?.vfx?.element!=='ice')throw Error('skill patch lost vfx '+JSON.stringify(v.主角.资产与能力.角色技能).slice(0,300))
  v.同伴.艾琳={人物ID:'a1',基础状态:{HP:{当前:15,最大:20}},技能:['星芒']};
  const msg='白桦林深处传来了脚步声。\n⚔️战斗轮 环境:[森林] 轮次:1 突袭:[无] 先攻:[主角,魔狼]\n敌人: [魔狼] HP [12/12] 防御[10]\n<enemy_data>\n[名称|魔狼]\n[HP|12/12]\n[防御值|10]\n</enemy_data>';
  const ch=st.activeChat();if(!ch)throw Error('missing chat');
@@ -29,6 +34,8 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  assert.match(await f.locator("dialog").innerText(),/未触发/);assert.deepEqual(await f.evaluate(()=>{const old=hero.h;try{hero.h=10;return [customList()[1].reason,strike(hero,100,20,cfg.skills)]}finally{hero.h=old}}),["生效中",{damage:30,heal:7}])
  await f.locator('.folio').first().click({timeout:2500})
  await f.getByText('确认施放').click({timeout:2500})
+ await f.waitForFunction(()=>document.querySelector('main>div>canvas'),null,{timeout:2000})
+ assert.equal(await f.evaluate(()=>BattleFX.resolve(learned[0]).form),'slash')
  await f.getByText(/返回正文/).click({timeout:5000})
  await p.waitForTimeout(650);
  const result=await p.evaluate(async()=>{
@@ -61,12 +68,12 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
      const st=ST.store,c=st.activeChat(),v=c.variables
      v.同伴={离队者:{在队:false,基础状态:{HP:{当前:10,最大:10}}}}
      const h=v.主角
-     Object.assign(h.基础状态,{HP:{当前:hp,最大:100},MP:{当前:4,最大:4},信仰:{当前:0,最大:6}})
+     Object.assign(h.基础状态,{HP:{当前:hp,最大:100},MP:{当前:4,最大:4},信仰之池:{当前:2,最大:6}})
      const hit={type:'damage',value:1}
      h.资产与能力.角色技能={
        死斗:{类型:'规则'},静默圣域:{类型:'规则'},月冕回溯:{类型:'权能'},千星坠落:{类型:'奥义'},
-       毒刃:{类型:'战技',消耗SP:2,消耗MP:4,effects:[{effectType:'poison',value:20,turns:2},{type:'bleed',value:1,turns:1}]},
-       未知:{effects:[hit]},非法:{消耗SP:0,effects:'{'},欠费:{类型:'神术',消耗信仰:1,effects:[hit]},
+       毒刃:{类型:'战技',消耗SP:2,消耗MP:4,消耗信仰:2,effects:[{effectType:'poison',value:20,turns:2},{type:'bleed',value:1,turns:1}]},
+       未知:{effects:[hit]},非法:{消耗SP:0,effects:'{'},欠费:{类型:'神术',消耗信仰:3,effects:[hit]},
        斩杀:{消耗SP:0,effects:[hit,{type:'execute',value:50}]},
        守护:{类型:'被动',effects:[{type:'revive',value:1,value2:30}]}
      }
@@ -88,7 +95,11 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  }
  const g=await encounter(100)
  assert.deepEqual(await g.evaluate(()=>[ally.absent,enemies().length,...customList().slice(5,8).map(o=>o.reason)]),[true,2,'消耗未注明','效果未适配','资源不足'])
- await g.evaluate(()=>{arcMenu();invoke(3);invoke(3)})
+ const presets=require('../Iseria-Atoms.json').presets
+ assert.deepEqual(await g.evaluate(items=>items.map(x=>BattleFX.resolve({name:x.名称,type:x.类型,vfx:x.vfx,atoms:[]})),presets),presets.map(x=>x.vfx))
+ assert.equal(await g.evaluate(()=>BattleFX.resolve({name:'霜',type:'魔法',atoms:[],vfx:{color:'url(bad)'}}).element),'ice')
+ await g.getByRole('button',{name:'极境'}).click()
+ await g.getByRole('button',{name:/死斗/}).evaluate(btn=>{btn.click();btn.click()})
  await ready(g)
  assert.equal(await g.evaluate(()=>law()),3)
  await p.locator('iframe.evstage').screenshot({path:'/tmp/mobile.png'})
@@ -108,16 +119,25 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  assert.equal(await g.evaluate(()=>enemies().length),1)
  await g.evaluate(()=>{skills();cast(104);cast(104)})
  await settle(g,'胜利')
- assert.deepEqual(await p.evaluate(()=>{const b=ST.store.activeChat().variables.主角.基础状态;return [b.SP.当前,b.MP.当前]}),[7,0])
+ assert.deepEqual(await p.evaluate(()=>{const b=ST.store.activeChat().variables.主角.基础状态;return [b.SP.当前,b.MP.当前,b.信仰之池.当前]}),[7,0,0])
  const h=await encounter(100)
  await h.evaluate(()=>{arcMenu();invoke(0)})
  await settle(h,'胜利')
+ await p.emulateMedia({reducedMotion:'reduce'})
  const escape=await encounter(100)
+ assert.equal(await escape.evaluate(()=>typeof window.BattleFX),'undefined')
  await escape.evaluate(()=>{choose(4);act()})
  await settle(escape,'撤退')
  const loss=await encounter(1)
  await loss.evaluate(()=>{choose(0);act()})
  await settle(loss,'战败')
+ await p.waitForTimeout(400)
+ await p.reload()
+ await p.waitForFunction(()=>window.ST?.store?.state.initialized)
+ assert.deepEqual(await p.evaluate(()=>{
+   const c=ST.store.activeChat()
+   return [c.messages.at(-1)?.battleReport?.结果,c.variables.主角.基础状态.HP.当前,document.querySelectorAll('iframe.evstage').length]
+ }),['战败',0,0])
  console.log('PASS second battle, rules, rewind, revive, execute, poison, escape, defeat')
  assert.deepEqual(errors,[])
  }finally{await b.close()}
