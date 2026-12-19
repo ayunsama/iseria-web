@@ -359,18 +359,19 @@
       return collected;
     },
 
-    getWorldbook: async function () {
+    getWorldbook: async function (name) {
       var st = getStore();
       var books = (st && st.state && st.state.lorebooks) || [];
       var entries = [];
       books.forEach(function (b) {
         (b.entries || []).forEach(function (e, idx) {
+          if (name && (b.name || "伊瑟利亚") !== name) return;
           entries.push({
             uid: e.uid != null ? e.uid : idx,
             name: e.comment || e.name || "",
             comment: e.comment || e.name || "",
             content: e.content || "",
-            enabled: e.enabled !== false,
+            enabled: !e.disable && e.enabled !== false,
             keys: e.keys || []
           });
         });

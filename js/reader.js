@@ -52,6 +52,7 @@
    const loc=String(w.当前地点||w.当前位置||'')
    const V=window.ISERIA_VISUALS
    const base=V.resolveScene(loc)
+   if(base.includes('/codex/plates/'))return base;
    if(base.includes('/scenes/')&&loc.includes(base.split('/').pop().replace('.webp',''))){log('场景 · '+loc,base.split('/').pop());return base}
    let i=[21,27,29,56,53,...scenes.keys()].find(k=>new RegExp(scenes[k]).test(loc))
    let src=i!=null?'assets/places/'+i+'.webp':V.resolveScene([w.当前位置,w.当前地点].filter(Boolean).join(' · '))

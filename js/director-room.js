@@ -65,14 +65,13 @@
   ];
 
   var state = {
-    mode: "narrative", // narrative | decree | orig_planner
+    mode: "narrative", // narrative | decree
     busy: false,
     deduceBusy: false,
     advOpen: false,
     advMode: "prose",
     selectedFloor: -1,
     prefillPrompt: "",
-    origPlannerUnmount: null,
     log: [
       {
         role: "world",
@@ -723,13 +722,6 @@
     }
   }
 
-  function unmountOrigPlanner() {
-    if (state.origPlannerUnmount) {
-      try { state.origPlannerUnmount(); } catch (e) {}
-      state.origPlannerUnmount = null;
-    }
-  }
-
   /* ---------------- SVG 四幕命运时间轴 & 紧张度仪表 ---------------- */
   function renderArcSvg(plan, tenVal) {
     var activeIdx = Math.max(0, STAGES.indexOf(plan.stage || "起"));
@@ -935,13 +927,10 @@
     var vars = ensureTree(window.ST ? window.ST.clone((chat && chat.variables) || window.ST.initialStatData()) : {});
     var plan = getPlan(chat, vars);
 
-    if (state.mode !== "orig_planner") unmountOrigPlanner();
 
     var bodyHtml = "";
     if (state.mode === "narrative") {
       bodyHtml = renderNarrativeTab(chat, vars, plan);
-    } else if (state.mode === "orig_planner") {
-      bodyHtml = '<div id="dc-orig-planner-host" class="vue-host"></div>';
     } else {
       bodyHtml =
         (state.advOpen ? renderAdvancedDrawer(chat, vars) : "") +
@@ -978,7 +967,6 @@
           '<div class="dc-mode-tabs">' +
             '<button class="dc-chip' + (state.mode === "narrative" ? " is-active" : "") + '" data-dc-mode="narrative" type="button">✦ 叙事导演推演</button>' +
             '<button class="dc-chip' + (state.mode === "decree" ? " is-active" : "") + '" data-dc-mode="decree" type="button">幕后裁决改档</button>' +
-            '<button class="dc-chip' + (state.mode === "orig_planner" ? " is-active" : "") + '" data-dc-mode="orig_planner" type="button">原版规划面板</button>' +
           '</div>' +
           (state.mode === "decree"
             ? '<button class="btn btn-sm" id="dc-toggle-adv" type="button">' + (state.advOpen ? "收起直改" : "高级直改") + '</button>'
@@ -993,15 +981,6 @@
         render(container);
       });
     });
-
-    if (state.mode === "orig_planner") {
-      var origHost = container.querySelector("#dc-orig-planner-host");
-      if (origHost && window.ISERIA_ORIG && typeof window.ISERIA_ORIG.mount === "function") {
-        var h = window.ISERIA_ORIG.mount("planner", origHost);
-        state.origPlannerUnmount = h && h.unmount;
-      }
-      return;
-    }
 
     if (state.mode === "narrative") {
       var lockEl = container.querySelector("#nd-lock-story");

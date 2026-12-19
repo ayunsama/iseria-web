@@ -679,7 +679,10 @@
     const alt = world.终焉纪元IF线 || vars?.终焉纪元IF线;
     const name = String(vars?.英灵?.名称 || "");
     const dlc = world.扩展 || {};
-    const entries = book.entries.filter(e => {
+    const draft = vars?.$flags?.创角世界书?.[book.name || '伊瑟利亚'];
+    const switches = draft?.switches || {};
+    const added = (draft?.added || []).filter(row=>!book.entries.some(e=>e.comment===row.comment));
+    const entries = book.entries.concat(added).filter(e => {
       if (ST.chapters.managed(e)) return false;
       const k = e.comment || '';
       if (/^(角色\/前传|\[DLC\]前传)/.test(k)) return pre;
@@ -689,7 +692,10 @@
       if (k.startsWith('[DLC]地下国度')) return dlc.underground || /^(true|是|开启|1)$/.test(world.地下国度?.开启);
       if (k.startsWith('英灵/')) return name && (k.includes(name) || name.includes(k.slice(3)));
       return true;
-    }).map(e => /^(英灵\/|\[DLC\])/.test(e.comment) ? {...e, disable:false} : e);
+    }).map(e => {
+      if (/^(英灵\/|角色\/前传|\[DLC\])/.test(e.comment)) return {...e, disable:false};
+      return Object.hasOwn(switches,e.comment) ? {...e,disable:!switches[e.comment]} : e;
+    });
     return {...book, entries, chapters:ST.chapters.catalog(book)};
   };
   ST.cardContext = function (books, vars, input, messages, render) {

@@ -106,7 +106,7 @@
     shellState.pendingOpeningSwipe = 0;
     var badge = document.getElementById("cg-opening-badge");
     if (badge) badge.textContent = "请完成角色创建并选择命运起点";
-    body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=51" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
+    body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=52" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
     gate.hidden = false;
   }
 
@@ -559,8 +559,13 @@
 
       var pinsHtml = "";
       if (isWorld) {
+        // Label positions only. Region polygons retain their original coordinates.
+        const anchors = {niflheim:[55,10],dornheim:[48,24],urgat:[26,39],aether:[54,39],
+          silvantir:[78,33],empire:[34,56],albion:[63,55],kallantia:[43,77],
+          nereitin:[75,69],morgana:[85,86],ulkan:[10,60]};
         pinsHtml = worldList.map(function (w) {
-          return '<button class="map-pin" data-reg="' + esc(w.id) + '" style="left:' + w.label[0] + '%;top:' + w.label[1] + '%;" type="button">' + '<img style="width:24px;vertical-align:middle;margin-right:4px" alt="" src="assets/banners/' + esc(w.id) + '.webp">' + esc(w.name) + '</button>';
+          const pos=anchors[w.id]||w.label;
+          return '<button class="map-pin" title="' + esc(w.name) + '" aria-label="' + esc(w.name) + '" data-reg="' + esc(w.id) + '" style="left:' + pos[0] + '%;top:' + pos[1] + '%;" type="button">' + '<img class="atlas-pin-flag" alt="" src="assets/banners/' + esc(w.id) + '.webp?v=52"><span>' + esc(w.name) + '</span></button>';
         }).join("");
       } else if (curReg && Array.isArray(curReg.pts)) {
         pinsHtml = curReg.pts.map(function (p, i) {
@@ -574,9 +579,9 @@
         detailHtml =
           '<div class="grid-2">' +
             worldList.map(function (w) {
-              return '<button class="card" data-reg="' + esc(w.id) + '" type="button" style="text-align:left;margin:0;cursor:pointer;">' +
+              return '<button class="card atlas-country" data-reg="' + esc(w.id) + '" type="button" style="text-align:left;margin:0;cursor:pointer;">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-                  '<strong style="font-family:var(--serif);font-size:14px;">' + '<img style="width:68px;vertical-align:middle;margin-right:8px" alt="" src="assets/banners/' + esc(w.id) + '.webp">' + esc(w.name) + '</strong>' +
+                  '<strong style="font-family:var(--serif);font-size:14px;">' + '<img class="atlas-card-flag" alt="" src="assets/banners/' + esc(w.id) + '.webp?v=52"><span>' + esc(w.name) + '</span></strong>' +
                   '<span class="tag">' + esc(w.cap) + '</span>' +
                 '</div>' +
                 '<div style="font-size:11.5px;color:var(--wax);margin-bottom:3px;">' + esc(w.sub) + '</div>' +
