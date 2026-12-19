@@ -379,7 +379,11 @@
     return f ? f.portrait : "";
   }
 
+  var ORG_FLAGS = [["冒险者公会", "guild"], ["圣光神教会", "church"], ["时钟塔", "clocktower"], ["机械教团", "machine"], ["魔女会", "witches"], ["跨国商会", "trade"], ["城邦诸神殿", "temple"], ["旧日终焉", "end"], ["帝国军神殿", "war"]];
   function resolveCrest(text) {
+    for (var pair of ORG_FLAGS) {
+      if (String(text || "").includes(pair[0])) return CODEX + "/svg/regions/" + pair[1] + ".svg";
+    }
     var raw = String(text || "").trim();
     if (!raw) return "";
     for (var i = 0; i < CREST_MAP.length; i++) {

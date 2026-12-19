@@ -19,7 +19,7 @@
     if (!n) return "";
     if (window.ISERIA_VISUALS && typeof window.ISERIA_VISUALS.resolvePersonAvatar === "function") {
       var u = window.ISERIA_VISUALS.resolvePersonAvatar(n);
-      if (u) return u;
+      if (u && !u.includes("/svg/")) return u;
     }
     var D = window.ISERIA || {};
     var pools = [D.HEROES || [], D.COMPANIONS || [], D.NPCS || []];
@@ -32,22 +32,27 @@
         }
       }
     }
-    return "";
+    return window.IseriaReader?.avatar(n,u) || u || "";
   }
 
   /** 将正文文本渲染为优雅羊皮纸段落 + 角色对话气泡（兼容开场白与普通楼层） */
   function renderProseHTML(rawText, userName) {
     var ST = window.ST;
     var text = String(rawText || "");
-    text = text.replace(/\{\{user\}\}/g, userName || "旅人");
+    text = text.replace(/\{\{user\}\}/g, function () { return userName || "旅人"; });
     if (ST && ST.stripThoughts) text = ST.stripThoughts(text);
 
     // 剥离世界书内嵌面板为占位符
-    var panelBlocks = [];
+    // 用输入中不可能出现的分隔符，避免正文里的 @@DLG_0@@ 等字样被二次替换。
+    text = text.replace(/\0/g, "");
+    var blocks = [];
+    function block(html) {
+      blocks.push(html);
+      return "\0" + (blocks.length - 1) + "\0";
+    }
     if (ST && ST.replaceStoryPanels && ST.renderPanelBlock) {
       text = ST.replaceStoryPanels(text, function (tag, body) {
-        panelBlocks.push(ST.renderPanelBlock(tag, body));
-        return "\n@@PANEL_" + (panelBlocks.length - 1) + "@@\n";
+        return block(ST.renderPanelBlock(tag, body));
       });
     }
 
@@ -57,11 +62,10 @@
     });
 
     // 解析 <英灵低语 | 英灵名>...</英灵低语> 与 <残响共鸣 | 英灵名>...</残响共鸣>
-    var whisperBlocks = [];
     text = text.replace(/<(?:英灵低语|残响共鸣)\s*\|\s*([^>\n]{1,32})>([\s\S]*?)<\/(?:英灵低语|残响共鸣)>/g, function (_m, hName, msgBody) {
       var who = String(hName || "").trim();
       var av = findAvatar(who);
-      whisperBlocks.push(
+      return block(
         '<div class="hero-whisper-card" data-hero-whisper="' + esc(who) + '" title="点击唤起「' + esc(who) + '」英灵私聊">' +
           (av
             ? '<img class="hw-av" src="' + esc(av) + '" alt="' + esc(who) + '" />'
@@ -72,40 +76,43 @@
           '</div>' +
         '</div>'
       );
-      return "\n@@WHISP_" + (whisperBlocks.length - 1) + "@@\n";
+    });
+
+    // 预设 4.7 / 5.1 的内心话与开局数据均不是说话人。
+    text = text.replace(/<(pp|game_data)\s*>([\s\S]*?)<\/\1\s*>/gi, function (_, tag, body) {
+      var value = esc(body.trim());
+      if (!value) return "";
+      if (tag.toLowerCase() === "pp") {
+        return block('<p class="story-thought" aria-label="内心话">' + value.replace(/\n/g, "<br>") + '</p>');
+      }
+      return block('<details class="think-fold"><summary>开局数据</summary><pre>' + value + '</pre></details>');
     });
 
     // 剥离 <角色|情绪>台词</角色> 对话气泡
-    var dlgBlocks = [];
-    text = text.replace(/<([^<>|/\n]{1,16})(?:\s*\|\s*([^<>\n]{1,20}))?>([\s\S]*?)<\/\1>/g, function (m, who, mood, speech) {
-      if (/^(?:maintext|thinking|think|思维链|sum|vars|option|选项栏|UpdateVariable|enemy_data|ally_data|npc_data|战斗结算|检定结算|小剧场|英灵低语|残响共鸣)$/i.test(who.trim())) {
+    text = text.replace(/<([^<>|/\n]{1,16}?)(?:\s*\|\s*([^<>\n]{1,20}))?>([\s\S]*?)<\/\1\s*>/g, function (m, who, mood, speech) {
+      if (/^(?:pp|game_data|maintext|thinking|think|思维链|sum|vars|option|选项栏|UpdateVariable|enemy_data|ally_data|npc_data|战斗结算|检定结算|小剧场|英灵低语|残响共鸣)$/i.test(who.trim())) {
         return m;
       }
       var av = findAvatar(who.trim());
       var avHtml = av
         ? '<img class="dlg-av" src="' + esc(av) + '" alt="' + esc(who.trim()) + '" />'
         : '<div class="dlg-av-mono">' + esc(who.trim().slice(0, 1)) + '</div>';
-      dlgBlocks.push(
+      return block(
         '<div class="dlg-row">' + avHtml +
           '<div style="flex:1;min-width:0;"><div class="dlg-who">' + esc(who.trim()) +
           (mood ? '<small>' + esc(mood.trim()) + '</small>' : '') +
           '</div><div class="dlg-body">' + esc(String(speech || "").trim()).replace(/\n/g, "<br>") + '</div></div></div>'
       );
-      return "\n@@DLG_" + (dlgBlocks.length - 1) + "@@\n";
     });
 
-    // 按段落切分渲染
-    var out = text.split(/\n{2,}/).map(function (para) {
-      var trimmed = para.trim();
-      if (!trimmed) return "";
-      if (/^@@(?:DLG|PANEL|WHISP)_\d+@@$/.test(trimmed)) return trimmed;
-      return "<p>" + esc(trimmed).replace(/\n/g, "<br>") + "</p>";
-    }).filter(Boolean).join("");
-
-    out = out.replace(/@@DLG_(\d+)@@/g, function (_m, i) { return dlgBlocks[Number(i)] || ""; });
-    out = out.replace(/@@PANEL_(\d+)@@/g, function (_m, i) { return panelBlocks[Number(i)] || ""; });
-    out = out.replace(/@@WHISP_(\d+)@@/g, function (_m, i) { return whisperBlocks[Number(i)] || ""; });
-    return out;
+    // 块级节点始终和段落并列，包括没有空行的连续对白。
+    return text.split(/\0(\d+)\0/g).map(function (part, index) {
+      if (index % 2) return blocks[Number(part)];
+      return part.split(/\n{2,}/).map(function (para) {
+        var trimmed = para.trim();
+        return trimmed ? "<p>" + esc(trimmed).replace(/\n/g, "<br>") + "</p>" : "";
+      }).join("");
+    }).join("");
   }
 
   /* 兼容 store.js / battle-bridge.js 对 window.APP 的轻量调用桥 */
@@ -263,8 +270,9 @@
     var latestRaw = streaming
       ? String(s.streamState.raw || s.streamState.maintext || "")
       : String((lastIsAssistant ? lastMsg.content : "") || "");
-    var hasBattleNow = !!window.ISERIA_BATTLE && window.ISERIA_BATTLE.isBattleMessage(latestRaw);
-    var battleKey = (chat ? chat.id : "") + "|" + (streaming ? "streaming" : (lastMsg ? lastMsg.id : ""));
+    var encounter = !lastMsg?.battleReport && !streaming && window.Expedition && window.Expedition.encounter(lastMsg);
+    var hasBattleNow = !!(encounter && window.ISERIA_BATTLE && window.ISERIA_BATTLE.isBattleMessage(encounter.body));
+    var battleKey = (chat ? chat.id : "") + "|" + (streaming ? "streaming" : (lastMsg ? lastMsg.id : "")) + (hasBattleNow ? latestRaw : "");
 
     // 若当前楼层原位战斗轮已挂载且指纹未变，仅平滑更新上下文，不破坏战斗 DOM
     if (hasBattleNow && activeBattle && activeBattle.key === battleKey) {
@@ -277,7 +285,16 @@
       return;
     }
 
-    var fp = (chat ? chat.id : "") + "|" + msgs.length + "|" + (lastMsg ? lastMsg.id + ":" + String(lastMsg.content || "").length : "") + "|" + (streaming ? "S:" + latestRaw.length : "D") + "|" + (sceneBannerCollapsed ? "C" : "O");
+    // 等长改写、切换思考显示及场景变化也要刷新。流式帧不序列化历史。
+    var world = (chat && chat.variables) || {};
+    var fp = streaming ? "streaming" : JSON.stringify([
+      chat && chat.id, msgs.length, userName, thinkMode, sceneBannerCollapsed,
+      world.世界, world.$flags && world.$flags.紧张度,
+      visibleMsgs.map(function (m) {
+        var p = m.parsed || {};
+        return [m.id, m.role, m.content, m.battleReport, p.maintextRolled, p.maintext, p.thinking, p.sum, p.options];
+      })
+    ]);
     if (fp === lastRenderedFingerprint && !streaming) return;
     lastRenderedFingerprint = fp;
 
@@ -289,14 +306,17 @@
     var wd = vNow.世界 || {};
     var locFull = (wd.当前位置 ? (wd.当前位置 + " · ") : "") + (wd.当前地点 || "未知境域");
     var V = window.ISERIA_VISUALS;
-    var sceneImg = V ? V.resolveScene(locFull) : "assets/maps/world.webp";
+    var sceneImg = window.IseriaReader?.sync(chat) || (V ? V.resolveScene(locFull) : "assets/maps/world.webp");
     var regFlag = V ? V.resolveRegionFlag(locFull) : "";
     var wIcon = V ? V.resolveWeatherIcon(wd.时间, wd.天气) : "assets/codex/svg/weather/02-sun.svg";
     var tenNow = (vNow.$flags && vNow.$flags.紧张度) || { 当前值: 35, 等级: "暗流期" };
     var bannerEl = document.createElement("div");
     bannerEl.className = "scene-banner" + (sceneBannerCollapsed ? " is-collapsed" : "");
+    const tone = /夜|凌晨|深更/.test(wd.时间||'') ? 'brightness(.76) saturate(.86) hue-rotate(12deg)' : /黄昏|傍晚|日落/.test(wd.时间||'') ? 'sepia(.28) saturate(1.2)' : '';
+    const sky = /雨|雷/.test(wd.天气||'') ? 'brightness(.82) saturate(.76)' : /雪|雾/.test(wd.天气||'') ? 'contrast(.8) brightness(1.13)' : '';
+    const scenery = [tone,sky].filter(Boolean).join(' ');
     bannerEl.innerHTML =
-      (!sceneBannerCollapsed ? '<img class="sb-bg" src="' + esc(sceneImg) + '" alt="' + esc(locFull) + '" />' : '') +
+      (!sceneBannerCollapsed ? '<img class="sb-bg" ' + (scenery ? 'style="filter:'+scenery+'"' : '') + ' src="' + esc(sceneImg) + '" alt="' + esc(locFull) + '" />' : '') +
       '<div class="sb-overlay"></div>' +
       '<div class="sb-bar">' +
         '<div class="sb-meta" style="display:flex;flex-direction:row;align-items:center;gap:10px;">' +
@@ -332,6 +352,13 @@
       }
 
       var mRaw = String(m.content || "");
+      if(m.battleReport){
+        const report=m.battleReport;
+        card.className="floor-card";
+        const pre=mRaw.split(/⚔️?战斗轮|【战斗开始】/)[0];
+        card.innerHTML=renderProseHTML(pre,userName)+'<details class="think-fold"><summary>战报 · '+esc(report.结果)+' · '+esc(report.轮次)+' 轮</summary><pre>'+esc(report.摘要)+'</pre></details>';
+        scrollEl.appendChild(card);return;
+      }
       var mIsBattle = isLatest && hasBattleNow;
       card.className = "floor-card" + (mIsBattle ? " has-battle" : (isLatest ? "" : " is-history"));
 
@@ -360,7 +387,7 @@
 
       var thinkTxt = (m.parsed && m.parsed.thinking) || "";
       var bodyTxt = (m.parsed && (m.parsed.maintextRolled || m.parsed.maintext)) || mRaw;
-      var bodyHtml = (m.parsed && m.parsed.maintextHtml) || renderProseHTML(bodyTxt, userName);
+      var bodyHtml = renderProseHTML(bodyTxt, userName);
       var thinkHtml = (thinkTxt && thinkMode !== "hide")
         ? '<details class="think-fold"' + (thinkMode === "inline" ? " open" : "") + '><summary>思考过程</summary><pre>' + esc(thinkTxt) + '</pre></details>'
         : "";
@@ -385,7 +412,7 @@
       stCard.innerHTML =
         '<div class="floor-meta"><span>正在落笔……</span></div>' +
         (stThink && thinkMode !== "hide" ? '<details class="think-fold"><summary>思考中…</summary><pre>' + esc(stThink) + '</pre></details>' : '') +
-        '<div class="story-prose"><p>' + esc(stBody).replace(/\n/g, "<br>") + '<span class="stream-caret"></span></p></div>';
+        '<div class="story-prose"><p>' + esc(stBody.replace(/<\/?pp\s*>/gi, "")).replace(/\n/g, "<br>") + '<span class="stream-caret"></span></p></div>';
       scrollEl.appendChild(stCard);
     }
 
@@ -440,7 +467,7 @@
       }
     }
 
-    scrollEl.scrollTop = scrollEl.scrollHeight;
+    if (hasBattleNow) scrollEl.querySelector(".evstage")?.scrollIntoView({block:"start"}); else scrollEl.scrollTop = scrollEl.scrollHeight;
   }
 
   /* ---------------- 启动引导 ---------------- */
@@ -488,7 +515,7 @@
     store.subscribe(function () {
       paintStory();
       var chat = store.activeChat();
-      var stamp = chat ? (chat.id + "|" + chat.updatedAt + "|" + JSON.stringify(chat.variables || {}).length) : "";
+      var stamp = chat ? (chat.id + "|" + chat.updatedAt + "|" + JSON.stringify(chat.variables || {})) : "";
       if (stamp !== lastVarsStamp) {
         lastVarsStamp = stamp;
         if (window.STATUS_SIDEBAR) window.STATUS_SIDEBAR.refreshIfVisible();

@@ -1225,3 +1225,23 @@ img { display: block; max-width: 100%; }
   text-align: center;
   background: linear-gradient(180deg, var(--vellum-1), var(--vellum-2));
 }
+
+.story-prose { overflow-wrap: anywhere; }
+.story-prose p.story-thought {
+  margin: 0 0 12px;
+  padding: 3px 0 3px 1em;
+  border-inline-start: 2px solid var(--bronze);
+  color: var(--ink-1);
+  font-style: italic;
+  text-align: start;
+}
+.evstage{margin:12px 0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.evbg{position:relative;isolation:isolate;display:flex;align-items:end;justify-content:space-between;gap:10px;min-height:150px;color:#fff2cf;padding:15px;background:#102232}
+.evbg>img,.evbg:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.evbg:after{content:"";background:linear-gradient(transparent,#07121aea);z-index:-1}
+.evbg b{font:700 20px var(--serif)}
+.evstage button{background:#15273a;color:#ffe4b1;border:1px solid #b59054;padding:6px 9px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.evstage details{padding:12px}.evstage summary{cursor:pointer;color:var(--wax);font-weight:bold}
+.evgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px;max-height:44vh;overflow:auto}
+.evskill{display:flex;gap:9px;align-items:center;font:13px/1.6 system-ui;padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.evskill div{flex:1;min-width:0}.evskill img{width:42px;height:42px;border-radius:6px}

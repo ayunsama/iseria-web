@@ -1,0 +1,44 @@
+.story-pane{position:relative;isolation:isolate}
+#landscape,#mist,#placeLine{display:none}
+#readDialog{background:#13211e;color:#f1e6d1;border:1px solid #b99c68;border-radius:10px;padding:25px;width:min(420px,94vw);max-height:75vh;overflow:auto}
+#readDialog::backdrop{background:#080d11aa;backdrop-filter:blur(5px)}
+#readDialog button{background:#203530;color:#fff1cf;border:1px solid #a68a54;border-radius:5px;padding:7px 14px;cursor:pointer}
+#readDialog button[aria-pressed=true]{background:#dec28d;color:#17251e}
+#layouts{display:flex;gap:10px;margin:18px 0}
+#matches{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#e3cfaa}
+.story-pane[data-reader] .story-prose,.story-pane[data-reader] .dlg-body{font-size:var(--reading-size);line-height:2}
+.story-pane[data-reader] .floor-card{flex-shrink:0}
+.story-pane[data-reader=scene],.story-pane[data-reader=focus]{--ink-0:#f7f0db;--ink-1:#eadfc9;--ink-2:#deceb4;--ink-3:#c1bcae;--wax:#efd399;--bronze:#c5a16e;--line:#dfbd8044;background:#101915;box-shadow:none;border-color:#ae915c}
+[data-reader=scene] #landscape,[data-reader=scene] #mist{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-2}
+[data-reader=scene][data-hour=night] #landscape{filter:brightness(.58) hue-rotate(18deg)}
+[data-reader=scene][data-hour=dusk] #landscape{filter:sepia(.35) brightness(.85)}
+[data-reader=scene] #mist{z-index:-1;background:linear-gradient(90deg,#07100ff7,#0a1411e8 39%,#0b120f94 66%,#070e0c14),linear-gradient(#08110ee0,transparent 40%,#080f0df0)}
+#mist:before{opacity:.32;mask-image:linear-gradient(90deg,transparent,black);content:"";position:absolute;inset:0;background:radial-gradient(circle at 72% 24%,#ffe3a68a 1px,transparent 2px) 0 0/113px 151px;animation:floatAir 16s linear infinite}
+[data-weather=rain] #mist:before{background:linear-gradient(110deg,transparent 47%,#c9e4ef55 50%,transparent 53%) 0 0/34px 51px;animation:weather .48s linear infinite}
+[data-weather=snow] #mist:before{background:radial-gradient(circle,#ffffffe0 1px,transparent 3px) 0 0/34px 51px;animation:weather 3s linear infinite}
+@keyframes floatAir{to{background-position:113px -151px}}
+@keyframes weather{to{background-position:-34px 102px}}
+@media(prefers-reduced-motion:reduce){#mist:before{animation:none!important}}
+[data-reader=scene] #placeLine{display:block;padding:18px 5% 8px;color:#f0d096;font:600 17px var(--serif);letter-spacing:2px;text-shadow:0 1px 4px #000;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}
+[data-reader=scene] #placeLine:before{content:'✧　'}
+.story-pane:not([data-reader=scroll]) :is(.scroll-header,.story-dock){background:#0b1512eb;border-color:#e1b47645}
+.story-pane:not([data-reader=scroll]) :is(.ico-btn,.sh-pill,.micro-btn,.opt-btn,#story-input,.think-fold){background:#1b2824e6;color:#eee5d1;border-color:#d7b67256}
+.story-pane:not([data-reader=scroll]) :is(.sh-pill b,.opt-num,.dlg-who,.think-fold summary){color:#efd099}
+.story-pane:not([data-reader=scroll]) :is(#story-send,.opt-num){background:#dbbb7e;color:#201909}
+.story-pane:not([data-reader=scroll]) #story-input::placeholder{color:#bbb6a9}
+.story-pane:not([data-reader=scroll]) .scene-banner{display:none}
+.story-pane:not([data-reader=scroll]) .floor-card{background:none;box-shadow:none;border:0;color:#f7eedc;padding:10px 0;max-width:740px;width:68%;text-shadow:0 1px 5px #000;opacity:1}
+.story-pane:not([data-reader=scroll]) .story-scroll{padding:10px 5% 25px;gap:10px}
+.story-pane:not([data-reader=scroll]) .floor-card.is-user{background:#ffffff0b;border-left:2px solid #e1bd79;padding:9px 16px}
+.story-pane:not([data-reader=scroll]) .dlg-row{background:linear-gradient(90deg,#b9924c24,transparent);border:0;border-left:2px solid #ceae72;padding:14px}
+.story-pane:not([data-reader=scroll]) .dlg-av{width:62px;height:62px;border-radius:50%;border:1px solid #dcb878;object-fit:cover}
+.story-pane:not([data-reader=scroll]) .floor-meta{color:#d6bc8a}
+.story-pane[data-reader=focus] .floor-card{margin:auto;width:100%;max-width:760px}
+.story-pane[data-reader] .floor-card.has-battle{width:100%;max-width:none;padding:0}
+.story-pane:has(.has-battle) #placeLine{display:none}
+.story-pane:has(.has-battle) .story-scroll{padding:0}
+.story-pane:not([data-reader=scroll]) .opt-btn:hover{border-color:#ffe3aa;background:#384135}
+@media(max-width:1000px){.story-pane:not([data-reader=scroll]) .floor-card{width:100%}
+[data-reader=scene] #mist{background:linear-gradient(#060f0ca6,#0a110ee6 29%,#08110ff2)}
+.story-pane .scroll-header{padding:0 6px;gap:4px}.sh-actions{gap:3px}.sh-actions .ico-btn{padding:5px;font-size:12px}
+.story-pane:not([data-reader=scroll]) .dlg-av{width:44px;height:44px}}

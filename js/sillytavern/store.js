@@ -254,7 +254,9 @@
       var ledgers=meta ? ST.readLedgerFrame(chat.messages,meta) : chat.ledgers;
       if(meta?.ledgerBase && !ledgers) return null;
       var compaction=chat.compaction && chat.compaction.coveredCount<=idx+1 ? chat.compaction : null;
-      return {messages:chat.messages.slice(0,idx+1),variables:ST.clone(vars),
+      const retained=(chat.oncePrompts||[]).filter(x=>!/^battle:|^combat_end_/.test(x.id));
+      const queued=target.role==='user'?target.battlePrompts:target.battlePrompt?[target.battlePrompt]:[];
+      return {oncePrompts:retained.concat(queued||[]),messages:chat.messages.slice(0,idx+1),variables:ST.clone(vars),
         ledgers:ST.clone(ledgers||null),compaction:ST.clone(compaction),agentState:null,
         memoryKey:idx>=chat.messages.length-2 && compaction ? (chat.memoryKey||chat.id) : ST.uuid()};
     }
@@ -284,6 +286,7 @@
         variables: patch.variables
       });
       branch.ledgers=patch.ledgers;
+      branch.oncePrompts=ST.clone(patch.oncePrompts);
       branch.compaction=patch.compaction;
       branch.messages=ST.clone(branch.messages);
       return writeJourney(async()=>{
@@ -481,7 +484,7 @@
         "11. 【战斗轮触发协议】判定战斗不可避免时，在正文前输出触发头与敌/友面板（掷骰须用 {{roll:表达式}}）：\n" +
         "    ⚔️战斗轮 环境:[简述] 轮次:1 突袭:[无/某方被突袭] 先攻:[角色1,角色2,敌1,...]\n" +
         "    敌人: [敌名] HP [当前/最大] 防御[值] | [敌名2] HP [当前/最大] 防御[值]\n" +
-        "    随后逐人输出闭合的 <enemy_data>（每项 [键|值] 单独一行：名称/种类/等阶/等级/HP/防御值/移动速度/属性/攻击/能力/弱点/抗性/免疫/状态/战利品），同行友军同格式输出 <ally_data>。\n" +
+        "    首领敌人在种类或等阶标注首领，普通敌人不得标注。随后逐人输出闭合的 <enemy_data>（每项 [键|值] 单独一行：名称/种类/等阶/等级/HP/防御值/移动速度/属性/攻击/能力/弱点/抗性/免疫/状态/战利品），同行友军同格式输出 <ally_data>。\n" +
         "    战毕输出「战斗结束 结果:[胜利/撤退/失败]」后再用 <UpdateVariable> 统一结算经验与战利品。\n" +
         "11. 家族成员禁止 remove（死亡改 存亡=已故、失踪改 失踪）；出生年月日与资质写入后永不改；培养计划里的成长进度/上次结算由脚本托管。\n" +
         "12. 产业写入 /产业/{产业名}，严格 JSON：{ 类型, 位置, 描述, 结算周期, 每期收益, 上次结算, 状态, 购入价, 其他说明 }；" +
@@ -607,6 +610,7 @@
       var userMsg = {id:ST.uuid(),role:"user",content:userText,timestamp:Date.now(),
         variablesAfter:ST.clone(chat.variables),...ST.ledgerFrame(chat.messages,chat.ledgers)};
       if (opts.kind) userMsg.kind=opts.kind;
+      userMsg.battlePrompts=(chat.oncePrompts||[]).filter(x=>/^battle:/.test(x.id));
       var withUser = Object.assign({},chat,{messages:chat.messages.concat([userMsg]),
         variables:ST.clone(chat.variables),compaction:ST.clone(chat.compaction),updatedAt:Date.now()});
       function checkTurn() {
@@ -838,6 +842,9 @@
           checkTurn();
           var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
           if (dice) asm.messages.splice(-1, 0, {role:"system",content:ST.diceInstructions(dice) + "\n正文统一包在 <maintext> 中。脚本宏已处理的数值禁止再写入变量补丁。"});
+          if (window.EncounterView && !withUser.oncePrompts?.some(x=>String(x.id).startsWith('battle:'))) {
+            asm.messages.splice(-1,0,{role:'system',content:'仅在正文明确习得新技能时，沿用现有变量更新协议（新增使用insert），写入主角/资产与能力下角色技能、魔法栏或神术栏之一。保留来源、类型、描述、明确的消耗SP或消耗MP或消耗信仰、持续与目标。不要将尝试、旁观或未学会的招式加入。技能值必须为JSON对象，例如{"类型":"战技","消耗SP":3,"描述":"霜刃","effects":[{"type":"damage","value":12},{"type":"lifesteal","value":20}]}。仅在已习得时记录极境，类型与名称配对为奥义/千星坠落、权能/月冕回溯、规则/静默圣域或死斗，使用内置效果，不填effects。演出可选填vfx对象，如{"element":"ice","form":"slash","color":"#84FAFF","intensity":4}，不得写脚本。普通主动需明确消耗，免费写0。可用burn、poison、bleed对单敌或regen对自身，turns为1到9轮；execute斩杀百分比须搭配damage。被动true_dmg_aura每轮全敌真伤。主动可用damage对单敌、heal对自身、lifesteal按本次伤害百分比吸血。被动可用self_regen每轮回血、dmg_reduce减伤百分比、reflect反伤百分比、shield_regen每轮补盾、dmg_cap_pct单击伤害上限百分比、revive复活次数(1到5且另填value2为复活血量百分比)。value用正整数。被动stat_amp伤害增幅与lifesteal吸血(各1到100%)可常驻或在技能对象增加"trigger":"on_hp_change","condition":{"hp_percent_below":30}表示生命严格低于30%才生效。未知数值留空。'});
+          }
           /* 战斗轮一次性战果摘要注入（对应原卡 injectPrompts(..., { once: true })） */
           if (Array.isArray(withUser.oncePrompts) && withUser.oncePrompts.length) {
             withUser.oncePrompts.forEach(function (item) {
@@ -1185,12 +1192,22 @@
     function queueOnceSystemPrompt(id, content, role) {
       var chat = activeChat();
       if (!chat || !content) return;
+      if (/^combat_end_/.test(id) && window.EncounterView && chat.variables?.$flags?.战斗结果) {
+        const floor=chat.messages.at(-1);
+        if (floor?.role!=='assistant' || !window.Expedition.encounter(floor)) return;
+        const item=window.EncounterView.result(chat,chat.variables.$flags.战斗结果);
+        id=item.id; content=item.content;
+        floor.battleReport=ST.clone(chat.variables.$flags.战斗结果);
+        floor.variablesAfter=ST.clone(chat.variables);
+        floor.battlePrompt=item;
+      }
       var list = Array.isArray(chat.oncePrompts) ? chat.oncePrompts.slice() : [];
       list = list.filter(function (x) { return x && x.id !== id; });
       list.push({ id: id || ST.uuid(), role: role || "system", content: String(content) });
       chat.oncePrompts = list;
+      if (String(id).startsWith('battle:')) notify();
       chat.updatedAt = Date.now();
-      ST.saveChat(chat).catch(function () {});
+      ST.saveChat(chat).catch(function () { showToast("战报保存失败，请勿刷新页面","danger"); });
     }
     /** 向正文流插入一条标准原卡开战楼层（用于测试或随时切入原版战斗轮） */
     async function appendBattleFloor(rawBattleMessage) {
