@@ -26,12 +26,27 @@
       <span class="cg-opening-badge" id="cg-opening-badge">请完成角色创建并选择命运起点</span>
     </div>
     <div class="cg-actions">
-      <button class="btn btn-sm" id="gate-saves">存档</button>
+      <button class="btn btn-sm" id="gate-new">重新创角</button><button class="btn btn-sm" id="gate-saves">存档</button>
       <button class="btn btn-sm" id="gate-api">模型设置</button>
       <button class="btn btn-wax" id="btn-enter-iseria">签订契约</button>
     </div>
   </header>
-  <style>#creation-gate .cg-actions{display:flex;gap:6px;flex-shrink:0}#creation-gate .cg-actions button{white-space:nowrap}#creation-gate .cg-header{flex-wrap:wrap;height:auto;gap:6px}#cg-status{padding:8px 16px;text-align:center;background:#29473e;color:#fff5d4;font-size:14px}@media(max-width:600px){#creation-gate .cg-brand{display:none}#creation-gate .cg-actions{margin:auto}}</style>
+  <style>
+#st-api-form .field{min-width:0}
+#st-api-form .field :is(input,select){min-width:0;max-width:100%;box-sizing:border-box}
+#st-api-form .save-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#api-status{flex:1 1 180px;font-size:13px;line-height:1.6;color:#275443}
+#api-status[data-error=true]{color:#972918}
+#btn-api-pill{max-width:145px;overflow:hidden;display:block;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){
+.story-pane .scroll-header{height:auto;min-height:46px;padding-block:4px}
+.story-pane .sh-meta{display:none}
+.story-pane .sh-actions{flex-wrap:wrap;width:100%}
+#creation-gate .cg-actions{flex-wrap:wrap;justify-content:center;flex-shrink:1!important}
+#creation-gate .cg-actions button{font-size:12px;padding:6px}
+#st-api-form .field{grid-column:1/-1!important}
+}
+#creation-gate .cg-actions{display:flex;gap:6px;flex-shrink:0}#creation-gate .cg-actions button{white-space:nowrap}#creation-gate .cg-header{flex-wrap:wrap;height:auto;gap:6px}#cg-status{padding:8px 16px;text-align:center;background:#29473e;color:#fff5d4;font-size:14px}@media(max-width:600px){#creation-gate .cg-brand{display:none}#creation-gate .cg-actions{margin:auto}}</style>
   <div id="cg-status" role="status" hidden></div>
   <div class="cg-body" id="cg-body"></div>
 </section>
@@ -71,7 +86,7 @@
 
     <button class="bm-btn" id="btn-new-journey" type="button" title="开启新旅途（回到首页全屏原卡创角大厅）">
       <span class="bm-ico" aria-hidden="true"><img src="assets/codex/svg/nav/01-compass.svg" alt="" /></span>
-      <span class="bm-lbl">新旅途</span>
+      <span class="bm-lbl">创角中心</span>
     </button>
     <button class="bm-btn" id="btn-open-settings" type="button" title="模型接口、预设策展、世界书与旅途存档">
       <span class="bm-ico" aria-hidden="true"><img src="assets/codex/svg/nav/12-gear.svg" alt="" /></span>
@@ -90,7 +105,7 @@
           <span class="sh-pill" id="tb-vitals">旅人 · <b>HP —</b></span>
         </div>
         <div class="sh-actions">
-          <button class="ico-btn" id="story-saves">存档</button><button class="ico-btn" id="reading" title="阅读设置">沉浸 ▾</button>
+          <button class="ico-btn" id="story-new">新开档</button><button class="ico-btn" id="story-saves">存档</button><button class="ico-btn" id="reading" title="阅读设置">沉浸 ▾</button>
           <button class="ico-btn" id="btn-story-history" type="button" title="历史楼层与回档">历史</button>
           <button class="ico-btn" id="btn-story-regen" type="button" title="重新生成上一楼">↺ 重roll</button>
           <button class="btn btn-sm btn-wax" id="btn-story-stop" type="button" hidden>停止</button>
@@ -204,7 +219,7 @@
 <script src="js/expedition.js?v=31"></script>
 <script src="js/journal.js?v=31"></script>
 <script src="js/contract.js?v=1"></script>
-<script src="js/app-shell.js?v=55"></script>
+<script src="js/app-shell.js?v=56"></script>
 <link rel="stylesheet" href="css/reader.css?v=1">
 <script src="js/reader.js?v=52"></script>
 <script src="js/ui-story.js?v=35"></script>
