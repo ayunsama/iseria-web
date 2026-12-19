@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "fields": {
+    "element": [
+      "元素",
+      {
+        "lightning": "雷霆",
+        "fire": "烈火",
+        "void": "虚空",
+        "ice": "冰霜",
+        "holy": "圣光",
+        "blood": "鲜血",
+        "nature": "自然",
+        "star": "星辰"
+      }
+    ],
+    "form": [
+      "形态",
+      {
+        "slash": "斩击",
+        "meteor": "陨落",
+        "vortex": "黑洞",
+        "beam": "贯穿",
+        "nova": "爆发",
+        "domain": "领域"
+      }
+    ],
+    "environment": [
+      "环境",
+      {
+        "none": "原景",
+        "storm": "雷暴",
+        "snow": "飞雪",
+        "embers": "余烬",
+        "eclipse": "日蚀",
+        "mist": "薄雾"
+      }
+    ],
+    "casting": [
+      "法阵",
+      {
+        "none": "关闭",
+        "runic_circle": "符文环",
+        "clock": "时钟阵",
+        "hex": "六芒星"
+      }
+    ],
+    "impact": [
+      "命中",
+      {
+        "none": "关闭",
+        "electric_burst": "电弧",
+        "shards": "碎片",
+        "wave": "震波",
+        "pillar": "光柱"
+      }
+    ],
+    "camera": [
+      "镜头",
+      {
+        "none": "固定",
+        "zoom": "推进",
+        "heavy_shake": "强震",
+        "pull": "拉远"
+      }
+    ],
+    "aura": [
+      "领域",
+      {
+        "none": "关闭",
+        "rim": "边界",
+        "chains": "锁链",
+        "stars": "星轨"
+      }
+    ]
+  },
+  "presets": [
+    {
+      "名称": "天雷断界",
+      "类型": "奥义",
+      "vfx": {
+        "element": "lightning",
+        "form": "slash",
+        "environment": "storm",
+        "casting": "runic_circle",
+        "impact": "electric_burst",
+        "camera": "heavy_shake",
+        "aura": "none",
+        "color": "#80ccff",
+        "intensity": 4
+      }
+    },
+    {
+      "名称": "千星坠落",
+      "类型": "奥义",
+      "vfx": {
+        "element": "fire",
+        "form": "meteor",
+        "environment": "embers",
+        "casting": "none",
+        "impact": "wave",
+        "camera": "heavy_shake",
+        "aura": "none",
+        "color": "#ff7735",
+        "intensity": 4
+      }
+    },
+    {
+      "名称": "虚空吞噬",
+      "类型": "权能",
+      "vfx": {
+        "element": "void",
+        "form": "vortex",
+        "environment": "eclipse",
+        "casting": "clock",
+        "impact": "shards",
+        "camera": "zoom",
+        "aura": "stars",
+        "color": "#c28bff",
+        "intensity": 4
+      }
+    },
+    {
+      "名称": "死斗",
+      "类型": "规则",
+      "vfx": {
+        "element": "blood",
+        "form": "domain",
+        "environment": "embers",
+        "casting": "runic_circle",
+        "impact": "wave",
+        "camera": "none",
+        "aura": "chains",
+        "color": "#ff384d",
+        "intensity": 4
+      }
+    },
+    {
+      "名称": "晨曦裁决",
+      "类型": "神术",
+      "vfx": {
+        "element": "holy",
+        "form": "beam",
+        "environment": "mist",
+        "casting": "hex",
+        "impact": "pillar",
+        "camera": "pull",
+        "aura": "none",
+        "color": "#ffdc82",
+        "intensity": 4
+      }
+    },
+    {
+      "名称": "霜雪葬歌",
+      "类型": "魔法",
+      "vfx": {
+        "element": "ice",
+        "form": "nova",
+        "environment": "snow",
+        "casting": "hex",
+        "impact": "shards",
+        "camera": "zoom",
+        "aura": "rim",
+        "color": "#84faff",
+        "intensity": 4
+      }
+    }
+  ],
+  "colors": [
+    "#80ccff",
+    "#ff7735",
+    "#c28bff",
+    "#84faff",
+    "#ffdc82",
+    "#ff384d",
+    "#66ffae",
+    "#929aff"
+  ]
+}
