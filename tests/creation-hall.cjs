@@ -10,6 +10,7 @@ for(const width of [1280,390]){
 console.log('Width',width)
 const p=await browser.newPage({viewport:{width,height:850}});p.setDefaultTimeout(4000);
 let errors=[];
+p.on('console',m=>{if(/ReferenceError|同步.*失败|世界书.*失败/.test(m.text())) errors.push(m.text().slice(0,160))});
 p.on('pageerror',e=>errors.push(e.stack.slice(0,200)))
 await p.route('**/*',r=>{
  const u=new URL(r.request().url());
@@ -27,6 +28,10 @@ await f.locator('#iz-workbench').waitFor();
 await f.locator('#open-btn-9').click();
 await f.getByRole('button',{name:'应用开场'}).click();
 await f.locator('#cc-name').fill('验收旅人');
+await f.locator('#iz-open-dlc').click();
+await f.getByRole('button',{name:/^大炎龙朝/}).click();
+await f.getByRole('button',{name:'启用扩展'}).click();
+await f.locator('#enable-dayan-dlc:checked').waitFor({state:'attached'});
 if(width===1280){
  const before=prompts;
  await f.locator('.izwb-submit').click();
@@ -39,14 +44,45 @@ await p.locator('#creation-gate').waitFor({state:'hidden'});
 const verify=async label=>{
  const result=await p.evaluate(()=>{
    const chat=ST.store.activeChat(),msg=chat.messages[0];
-   return {name:chat.variables?.主角?.基础信息?.姓名,snapshot:msg?.variablesAfter?.主角?.基础信息?.姓名,
+   const book=ST.store.state.lorebooks.find(b=>b.description==='ayunsama/iseria-card@de9e3f3');
+   const entries=ST.cardBookForTurn(book,chat.variables).entries;
+   return {yan:chat.variables.世界.扩展?.yan,active:entries.some(e=>e.comment.startsWith('[DLC]大炎王朝')&&!e.disable),
+     name:chat.variables?.主角?.基础信息?.姓名,snapshot:msg?.variablesAfter?.主角?.基础信息?.姓名,
      opening:msg?.content===ISERIA.OPENINGS[8].text,entered:document.querySelector('#creation-gate').hidden};
  });
- check(label,result.entered&&result.opening&&result.name==='验收旅人'&&result.snapshot===result.name,result);
+ check(label,result.yan&&result.active&&result.entered&&result.opening&&result.name==='验收旅人'&&result.snapshot===result.name,result);
 };
 await verify('created');
 await p.reload();await p.waitForFunction(()=>window.ST?.store?.state.initialized);
 await verify('restored');
+await p.evaluate(()=>VELLUM.openPane('atlas',true));
+await p.locator('.map-stage>img').evaluate(img=>img.decode());
+const layout=await p.evaluate(()=>{
+ const rects=Array.from(document.querySelectorAll('.map-pin[data-reg]'),b=>b.getBoundingClientRect());
+ const stage=document.querySelector('.map-stage').getBoundingClientRect();
+ const overlaps=rects.filter((a,i)=>rects.slice(i+1).some(b=>a.right>b.left&&a.left<b.right&&a.bottom>b.top&&a.top<b.bottom));
+ return [stage.width,rects.length,overlaps.length,rects.filter(a=>a.left<stage.left||a.right>stage.right||a.top<stage.top||a.bottom>stage.bottom).length];
+});
+check('atlas',layout[1]===11&&layout[2]===0&&layout[3]===0,layout);
+await p.locator('[data-atab=codex]').click();
+const banners=new Set();
+for(const cat of ['迷宫','秘境','体系']){
+ await p.locator('[data-ccat="'+cat+'"]').click();
+ const urls=await p.locator('[data-codex-i] img[src*="codex/plates/"]').evaluateAll(async imgs=>{
+   await Promise.all(imgs.map(img=>img.decode()));
+   return imgs.map(img=>img.src);
+ });
+ urls.forEach(url=>banners.add(url));
+}
+check('20 distinct codex plates',banners.size===20,banners.size);
+await p.evaluate(()=>VELLUM.openPane('director',true));
+const tabs=await p.locator('[data-dc-mode]').evaluateAll(nodes=>nodes.map(n=>n.dataset.dcMode));
+check('director tabs',tabs.join(',')==='narrative,decree',tabs);
+await p.locator('[data-dc-mode=decree]').click();
+await p.locator('#dc-toggle-adv').click();
+check('advanced editor',await p.locator('#dc-toggle-adv').innerText()==='收起直改');
+await p.locator('[data-dc-mode=narrative]').click();
+await p.locator('#nd-director-note').waitFor({state:'attached'});
 check('runtime errors',errors.length===0,errors.slice(0,2));
 await p.close();
 }

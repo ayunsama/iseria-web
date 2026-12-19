@@ -4,7 +4,7 @@
   <!-- 本地离线基础库与 Web 宿主桥接垫片（1:1 原版 3.9 开局.html） -->
   <script src="../js/vendor/jquery.min.js"></script>
   <script src="../js/vendor/lodash.min.js"></script>
-  <script src="../js/st-iframe-shim.js?v=7"></script>
+  <script src="../js/st-iframe-shim.js?v=52"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>转生契约 - 角色创建</title>
@@ -12776,6 +12776,16 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       
                       // 初始化世界
                       stat.世界 = stat.世界 || {};
+                      const enabled = key => !!document.getElementById('enable-'+key+'-dlc')?.checked;
+                      stat.世界.扩展 = Object.assign({},stat.世界.扩展,{
+                        yan:enabled('dayan'), sheep:enabled('meimei'), underground:enabled('underground')
+                      });
+                      stat.世界.终焉纪元IF线 = enabled('apocalypse');
+                      stat.世界.前传开启 = enabled('prequel');
+                      stat.世界.历史任务开启 = !!includeQuest;
+                      stat.世界.地下国度 = Object.assign({},stat.世界.地下国度,{开启:enabled('underground')});
+                      stat.$flags = stat.$flags || {};
+                      if (window.izBookSwitches) stat.$flags.创角世界书 = window.izBookSwitches();
                       stat.世界.当前位置 = loc;
                       stat.世界.当前地点 = loc;
                       

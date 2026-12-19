@@ -268,9 +268,23 @@
     return String(s || "").trim().toLowerCase().replace(/[·・\s\-_.()（）]/g, "");
   }
 
+  const plates = {
+    maze:['混沌迷宫','圣辉陵窟','钢核地脉','沉钟回廊','银叶古殿|渊蚀根冠','风骸迷窟','渊冰深井','无光倒影井'],
+    realm:['圣光之初|远古战争的终结','圣女的终祷','帝国铁血','神龙陨落','裂痕之战','该死的命运'],
+    lore:['魔法与魔力回路|魔法（七大学派）','神术与信仰之池','本源加护与神选','冒险者等阶与公会体系','大陆货币与商路物价','交通、驿站与通用语']
+  };
+  function plateFor(name){
+    for(const [group,keys] of Object.entries(plates)){
+      const i=keys.findIndex(key=>key.split('|').some(part=>name.includes(part)));
+      if(i>=0)return 'assets/codex/plates/'+group+i+'.webp';
+    }
+    return '';
+  }
   function resolveScene(locationText) {
     var txt = String(locationText || "").trim();
     if (!txt) return "assets/maps/world.webp";
+    const plate=plateFor(txt);
+    if(plate)return plate;
     for (var i = 0; i < SCENE_FILES.length; i++) {
       if (txt.indexOf(SCENE_FILES[i]) >= 0) return "assets/scenes/" + SCENE_FILES[i] + ".webp";
     }
@@ -649,6 +663,8 @@
       };
     }
     if (cat === "体系") {
+      const plate=plateFor(n);
+      if(plate)return {banner:plate,badge:CODEX+"/svg/nav/09-scroll.svg"};
       if (/魔法/.test(n)) return { banner: "assets/scenes/阿尔卡纳.webp", badge: CODEX + "/svg/skills/vespera-book.svg".replace("vespera-book","moon-book") };
       if (/神术/.test(n)) return { banner: "assets/scenes/白崖修道院.webp", badge: CODEX + "/svg/nav/07-sun.svg" };
       if (/加护|神选/.test(n)) return { banner: "assets/scenes/圣光之初.webp", badge: CODEX + "/svg/resources/18-crown.svg" };

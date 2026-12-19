@@ -1245,3 +1245,27 @@ img { display: block; max-width: 100%; }
 .evgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px;max-height:44vh;overflow:auto}
 .evskill{display:flex;gap:9px;align-items:center;font:13px/1.6 system-ui;padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .evskill div{flex:1;min-width:0}.evskill img{width:42px;height:42px;border-radius:6px}
+
+/* Atlas labels scale with the map panel rather than the window. */
+.map-stage{container-type:inline-size}
+.map-stage .map-pin[data-reg]{
+ display:flex;align-items:center;gap:3px;line-height:1.15;width:max-content;
+ padding:3px 5px;border-radius:5px;font-size:clamp(10px,2.45cqw,13px);
+ border:1px solid #936536;min-height:23px
+}
+.map-pin img.atlas-pin-flag{display:inline-block;width:clamp(22px,6.5cqw,36px);aspect-ratio:2;object-fit:cover;box-shadow:0 0 0 1px #74482080}
+.atlas-country{min-width:0;container-type:inline-size;display:flex;flex-direction:column;align-items:stretch}
+.atlas-country>div:first-child{align-items:flex-start!important;gap:4px;flex-wrap:wrap}
+.atlas-country strong{display:grid;gap:6px;line-height:1.4}
+.atlas-country .atlas-card-flag{display:block;width:clamp(72px,49cqw,110px);aspect-ratio:2;object-fit:fill;outline:1px solid #987341}
+.atlas-country .tag{white-space:nowrap}
+@container (max-width:460px){
+ .map-stage .map-pin[data-reg]{padding:2px 3px;gap:2px;min-height:21px;font-size:10px}
+ .map-pin img.atlas-pin-flag{width:21px}
+}
+@container (max-width:385px){
+ .map-stage .map-pin[data-reg]{padding:3px}
+ .map-pin img.atlas-pin-flag{width:32px}
+ .map-pin[data-reg] span{display:none}
+ .map-pin[data-reg]:focus-visible span,.map-pin[data-reg]:hover span{display:block;position:absolute;top:100%;background:#fff4d9;color:#482b18;padding:3px;border-radius:3px}
+}

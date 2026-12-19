@@ -23,7 +23,46 @@
   window.getChatMessages = function (r, o) { return B.getChatMessages(r, o); };
   window.setChatMessages = function (u, o) { return B.setChatMessages(u, o); };
   window.generateRaw = function (o) { return B.generateRaw(o); };
-  window.getWorldbook = function (n) { return B.getWorldbook(n); };
+  // Keep creation-time switches local to this iframe. Never overwrite the shared library.
+  const books = new Map(), drafts = new Map();
+  function book(name) {
+    if (!books.has(name)) books.set(name, B.getWorldbook(name).then(entries => {
+      const draft={entries,switches:new Map(),added:new Map()};
+      drafts.set(name,draft);
+      return draft;
+    }));
+    return books.get(name);
+  }
+  window.getWorldbook = async function (name) {
+    const state = await book(name);
+    return [...state.entries,...state.added.values()].map(row=>{
+      const enabled = state.switches.get(row.name) ?? row.enabled;
+      return {...row, enabled, initialEnabled:enabled};
+    });
+  };
+  window.replaceWorldbook = async function (name, entries) {
+    const state = await book(name);
+    // Apply only edited rows, since the DLC toggles can read the same snapshot concurrently.
+    for (const row of entries) {
+      if (row.name && typeof row.enabled==='boolean' && row.enabled!==row.initialEnabled)
+        state.switches.set(row.name,row.enabled);
+    }
+    return window.getWorldbook(name);
+  };
+  window.createWorldbookEntries = async function (name, entries) {
+    const state = await book(name);
+    for (const row of entries) if (row.name && !state.entries.some(e=>e.name===row.name))
+      state.added.set(row.name,{...row,enabled:row.enabled!==false});
+    return window.getWorldbook(name);
+  };
+  window.izBookSwitches = function () {
+    return Object.fromEntries(Array.from(drafts,([name,state])=>[name,{
+      switches:Object.fromEntries(state.switches),
+      added:Array.from(state.added.values()).filter(e=>e.content?.trim()).map(e=>({
+        comment:e.name,content:e.content,disable:!e.enabled,constant:e.strategy?.type==='constant',keys:e.strategy?.keys||[]
+      }))
+    }]));
+  };
   window.getWorldbookNames = function () { return B.getWorldbookNames(); };
   window.getCharWorldbookNames = function () { return B.getCharWorldbookNames(); };
   window.injectPrompts = function (l, o) { return B.injectPrompts(l, o); };
@@ -62,6 +101,8 @@
     setChatMessages: window.setChatMessages,
     generateRaw: window.generateRaw,
     getWorldbook: window.getWorldbook,
+    replaceWorldbook: window.replaceWorldbook,
+    createWorldbookEntries: window.createWorldbookEntries,
     getWorldbookNames: window.getWorldbookNames,
     getCharWorldbookNames: window.getCharWorldbookNames,
     injectPrompts: window.injectPrompts,
