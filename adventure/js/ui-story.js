@@ -270,8 +270,9 @@
     var latestRaw = streaming
       ? String(s.streamState.raw || s.streamState.maintext || "")
       : String((lastIsAssistant ? lastMsg.content : "") || "");
-    var hasBattleNow = !!window.ISERIA_BATTLE && window.ISERIA_BATTLE.isBattleMessage(latestRaw);
-    var battleKey = (chat ? chat.id : "") + "|" + (streaming ? "streaming" : (lastMsg ? lastMsg.id : ""));
+    var encounter = !lastMsg?.battleReport && !streaming && window.Expedition && window.Expedition.encounter(lastMsg);
+    var hasBattleNow = !!(encounter && window.ISERIA_BATTLE && window.ISERIA_BATTLE.isBattleMessage(encounter.body));
+    var battleKey = (chat ? chat.id : "") + "|" + (streaming ? "streaming" : (lastMsg ? lastMsg.id : "")) + (hasBattleNow ? latestRaw : "");
 
     // 若当前楼层原位战斗轮已挂载且指纹未变，仅平滑更新上下文，不破坏战斗 DOM
     if (hasBattleNow && activeBattle && activeBattle.key === battleKey) {
@@ -291,7 +292,7 @@
       world.世界, world.$flags && world.$flags.紧张度,
       visibleMsgs.map(function (m) {
         var p = m.parsed || {};
-        return [m.id, m.role, m.content, p.maintextRolled, p.maintext, p.thinking, p.sum, p.options];
+        return [m.id, m.role, m.content, m.battleReport, p.maintextRolled, p.maintext, p.thinking, p.sum, p.options];
       })
     ]);
     if (fp === lastRenderedFingerprint && !streaming) return;
@@ -311,8 +312,11 @@
     var tenNow = (vNow.$flags && vNow.$flags.紧张度) || { 当前值: 35, 等级: "暗流期" };
     var bannerEl = document.createElement("div");
     bannerEl.className = "scene-banner" + (sceneBannerCollapsed ? " is-collapsed" : "");
+    const tone = /夜|凌晨|深更/.test(wd.时间||'') ? 'brightness(.76) saturate(.86) hue-rotate(12deg)' : /黄昏|傍晚|日落/.test(wd.时间||'') ? 'sepia(.28) saturate(1.2)' : '';
+    const sky = /雨|雷/.test(wd.天气||'') ? 'brightness(.82) saturate(.76)' : /雪|雾/.test(wd.天气||'') ? 'contrast(.8) brightness(1.13)' : '';
+    const scenery = [tone,sky].filter(Boolean).join(' ');
     bannerEl.innerHTML =
-      (!sceneBannerCollapsed ? '<img class="sb-bg" src="' + esc(sceneImg) + '" alt="' + esc(locFull) + '" />' : '') +
+      (!sceneBannerCollapsed ? '<img class="sb-bg" ' + (scenery ? 'style="filter:'+scenery+'"' : '') + ' src="' + esc(sceneImg) + '" alt="' + esc(locFull) + '" />' : '') +
       '<div class="sb-overlay"></div>' +
       '<div class="sb-bar">' +
         '<div class="sb-meta" style="display:flex;flex-direction:row;align-items:center;gap:10px;">' +
@@ -348,6 +352,13 @@
       }
 
       var mRaw = String(m.content || "");
+      if(m.battleReport){
+        const report=m.battleReport;
+        card.className="floor-card";
+        const pre=mRaw.split(/⚔️?战斗轮|【战斗开始】/)[0];
+        card.innerHTML=renderProseHTML(pre,userName)+'<details class="think-fold"><summary>战报 · '+esc(report.结果)+' · '+esc(report.轮次)+' 轮</summary><pre>'+esc(report.摘要)+'</pre></details>';
+        scrollEl.appendChild(card);return;
+      }
       var mIsBattle = isLatest && hasBattleNow;
       card.className = "floor-card" + (mIsBattle ? " has-battle" : (isLatest ? "" : " is-history"));
 
@@ -456,7 +467,7 @@
       }
     }
 
-    scrollEl.scrollTop = scrollEl.scrollHeight;
+    if (hasBattleNow) scrollEl.querySelector(".evstage")?.scrollIntoView({block:"start"}); else scrollEl.scrollTop = scrollEl.scrollHeight;
   }
 
   /* ---------------- 启动引导 ---------------- */

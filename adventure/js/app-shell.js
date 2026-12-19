@@ -533,20 +533,25 @@
 
     var headHtml =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;flex-wrap:wrap;">' +
-        '<div style="display:flex;gap:7px;">' +
+        '<div style="display:flex;gap:7px;flex-wrap:wrap">' +
           '<button class="btn btn-sm ' + (shellState.atlasTab === "map" ? "btn-wax" : "") + '" data-atab="map" type="button">✦ 世界地图</button>' +
-          '<button class="btn btn-sm ' + (shellState.atlasTab === "codex" ? "btn-wax" : "") + '" data-atab="codex" type="button">◈ 大陆图鉴志</button>' +
+          '<button class="btn btn-sm ' + (shellState.atlasTab === "codex" ? "btn-wax" : "") + '" data-atab="codex" type="button">◈ 大陆图鉴志</button><button type="button" class="btn btn-sm" data-atab="journal">✦ 旅者手卷</button>' +
         '</div>' +
         (shellState.atlasTab === "map"
           ? (shellState.atlasRegion !== "world"
               ? '<button class="btn btn-sm" id="atlas-back-world" type="button">← 返回世界地图</button>'
               : '<span class="tag">点击势力可钻取局部地图</span>')
-          : (shellState.codexSelected
+          : (shellState.atlasTab==="journal" ? '<span class="tag">旅者手卷 · 典籍与存档</span>' : shellState.codexSelected
               ? '<button class="btn btn-sm" id="codex-back-list" type="button">← 返回图鉴目录</button>'
               : '<span class="tag">学者编年手记 · 点击词条阅览详录</span>')) +
       '</div>';
 
-    if (shellState.atlasTab === "map") {
+    if (shellState.atlasTab === "journal") {
+      host.innerHTML = headHtml + '<section id="ij"></section>';
+      window.IseriaJournal.mount(host,function(id){
+        shellState.atlasRegion=id;shellState.atlasTab="map";shellState.atlasSelectedPt=null;renderAtlas(host);
+      });
+    } else if (shellState.atlasTab === "map") {
       var isWorld = shellState.atlasRegion === "world";
       var curReg = !isWorld ? regions[shellState.atlasRegion] : null;
       var curWorldMeta = !isWorld ? worldList.filter(function (w) { return w.id === shellState.atlasRegion; })[0] : null;
@@ -555,12 +560,12 @@
       var pinsHtml = "";
       if (isWorld) {
         pinsHtml = worldList.map(function (w) {
-          return '<button class="map-pin" data-reg="' + esc(w.id) + '" style="left:' + w.label[0] + '%;top:' + w.label[1] + '%;" type="button">' + esc(w.name) + '</button>';
+          return '<button class="map-pin" data-reg="' + esc(w.id) + '" style="left:' + w.label[0] + '%;top:' + w.label[1] + '%;" type="button">' + '<img style="width:24px;vertical-align:middle;margin-right:4px" alt="" src="assets/banners/' + esc(w.id) + '.webp">' + esc(w.name) + '</button>';
         }).join("");
       } else if (curReg && Array.isArray(curReg.pts)) {
         pinsHtml = curReg.pts.map(function (p, i) {
           var active = shellState.atlasSelectedPt && shellState.atlasSelectedPt.n === p.n;
-          return '<button class="map-pin' + (active ? " is-active" : "") + '" data-pti="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%;" type="button">' + esc(p.n) + '</button>';
+          return '<button class="map-pin' + (active ? " is-active" : "") + '" data-pti="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%;" type="button">' + esc([p.n,window.ST.siteStatus(getStore()?.activeChat()?.variables,p.n)].filter(Boolean).join(' · ')) + '</button>';
         }).join("");
       }
 
@@ -571,7 +576,7 @@
             worldList.map(function (w) {
               return '<button class="card" data-reg="' + esc(w.id) + '" type="button" style="text-align:left;margin:0;cursor:pointer;">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-                  '<strong style="font-family:var(--serif);font-size:14px;">' + esc(w.name) + '</strong>' +
+                  '<strong style="font-family:var(--serif);font-size:14px;">' + '<img style="width:68px;vertical-align:middle;margin-right:8px" alt="" src="assets/banners/' + esc(w.id) + '.webp">' + esc(w.name) + '</strong>' +
                   '<span class="tag">' + esc(w.cap) + '</span>' +
                 '</div>' +
                 '<div style="font-size:11.5px;color:var(--wax);margin-bottom:3px;">' + esc(w.sub) + '</div>' +

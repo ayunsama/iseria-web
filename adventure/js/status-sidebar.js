@@ -470,6 +470,7 @@
               ? '<div style="font-size:12px;color:var(--ink-3);">当前暂无在案' + esc(title) + '。</div>'
               : ks.map(function (nm) {
                   var p = map[nm] || {};
+                  var hp = p.基础状态?.HP ?? p.HP, details=window.EncounterView.sheet(p);
                   var fav = p.好感度 != null ? p.好感度 : "—";
                   var favNum = typeof p.好感度 === "number" ? Math.max(0, Math.min(100, p.好感度)) : 0;
                   var av = window.ISERIA_VISUALS ? window.ISERIA_VISUALS.resolvePersonAvatar(nm) : "";
@@ -494,7 +495,8 @@
                       (typeof p.好感度 === "number" ? '<div style="height:4px;border-radius:99px;background:rgba(145,108,52,0.14);overflow:hidden;margin-bottom:5px;"><i style="display:block;height:100%;width:' + favNum + '%;background:linear-gradient(90deg,#c58a3c,#962920);"></i></div>' : '') +
                       '<div style="font-size:12px;color:var(--ink-2);line-height:1.6;">' +
                         (p.当前位置 || p.位置 ? ('<b>位置：</b>' + esc(p.当前位置 || p.位置) + '　') : '') +
-                        (p.HP ? ('<b>HP：</b>' + esc(p.HP.当前 != null ? (p.HP.当前 + "/" + p.HP.最大) : p.HP) + '　') : '') +
+                        (hp != null ? ('<b>HP：</b>' + esc(hp.当前 != null ? (hp.当前 + "/" + hp.最大) : hp) + '　') : '') +
+                        (details ? '<details><summary>人物技艺</summary>'+details+'</details>' : '') +
                         (p.心里话 ? ('<div style="margin-top:3px;font-style:italic;color:var(--ink-1);">「' + esc(p.心里话) + '」</div>') : '') +
                       '</div>' +
                     '</div>' +
@@ -897,6 +899,7 @@
 
   window.STATUS_SIDEBAR = {
     render: render,
+    showAllies: function () { sbState.tab="ally"; window.VELLUM.openPane("status",true); },
     refreshIfVisible: function () {
       if (sbState.lastMount && document.body.contains(sbState.lastMount)) {
         render(sbState.lastMount);

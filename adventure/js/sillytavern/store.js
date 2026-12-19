@@ -254,7 +254,9 @@
       var ledgers=meta ? ST.readLedgerFrame(chat.messages,meta) : chat.ledgers;
       if(meta?.ledgerBase && !ledgers) return null;
       var compaction=chat.compaction && chat.compaction.coveredCount<=idx+1 ? chat.compaction : null;
-      return {messages:chat.messages.slice(0,idx+1),variables:ST.clone(vars),
+      const retained=(chat.oncePrompts||[]).filter(x=>!/^battle:|^combat_end_/.test(x.id));
+      const queued=target.role==='user'?target.battlePrompts:target.battlePrompt?[target.battlePrompt]:[];
+      return {oncePrompts:retained.concat(queued||[]),messages:chat.messages.slice(0,idx+1),variables:ST.clone(vars),
         ledgers:ST.clone(ledgers||null),compaction:ST.clone(compaction),agentState:null,
         memoryKey:idx>=chat.messages.length-2 && compaction ? (chat.memoryKey||chat.id) : ST.uuid()};
     }
@@ -284,6 +286,7 @@
         variables: patch.variables
       });
       branch.ledgers=patch.ledgers;
+      branch.oncePrompts=ST.clone(patch.oncePrompts);
       branch.compaction=patch.compaction;
       branch.messages=ST.clone(branch.messages);
       return writeJourney(async()=>{
@@ -607,6 +610,7 @@
       var userMsg = {id:ST.uuid(),role:"user",content:userText,timestamp:Date.now(),
         variablesAfter:ST.clone(chat.variables),...ST.ledgerFrame(chat.messages,chat.ledgers)};
       if (opts.kind) userMsg.kind=opts.kind;
+      userMsg.battlePrompts=(chat.oncePrompts||[]).filter(x=>/^battle:/.test(x.id));
       var withUser = Object.assign({},chat,{messages:chat.messages.concat([userMsg]),
         variables:ST.clone(chat.variables),compaction:ST.clone(chat.compaction),updatedAt:Date.now()});
       function checkTurn() {
@@ -838,6 +842,9 @@
           checkTurn();
           var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
           if (dice) asm.messages.splice(-1, 0, {role:"system",content:ST.diceInstructions(dice) + "\n正文统一包在 <maintext> 中。脚本宏已处理的数值禁止再写入变量补丁。"});
+          if (window.EncounterView && !withUser.oncePrompts?.some(x=>String(x.id).startsWith('battle:'))) {
+            asm.messages.splice(-1,0,{role:'system',content:'仅在正文明确习得新技能时，沿用现有变量更新协议，写入主角/资产与能力下角色技能、魔法栏或神术栏之一。保留来源、类型、描述、明确的消耗SP或消耗MP或消耗信仰、持续与目标。不要将尝试、旁观或未学会的招式加入。技能值必须为JSON对象，例如{"类型":"战技","消耗SP":3,"描述":"霜刃","effects":[{"type":"damage","value":12},{"type":"lifesteal","value":20}]}。主动可用damage对单敌、heal对自身、lifesteal按本次伤害百分比吸血。被动可用self_regen每轮回血、dmg_reduce减伤百分比、reflect反伤百分比。value用正整数。未知数值留空。'});
+          }
           /* 战斗轮一次性战果摘要注入（对应原卡 injectPrompts(..., { once: true })） */
           if (Array.isArray(withUser.oncePrompts) && withUser.oncePrompts.length) {
             withUser.oncePrompts.forEach(function (item) {
@@ -1185,12 +1192,22 @@
     function queueOnceSystemPrompt(id, content, role) {
       var chat = activeChat();
       if (!chat || !content) return;
+      if (/^combat_end_/.test(id) && window.EncounterView && chat.variables?.$flags?.战斗结果) {
+        const floor=chat.messages.at(-1);
+        if (floor?.role!=='assistant' || !window.Expedition.encounter(floor)) return;
+        const item=window.EncounterView.result(chat,chat.variables.$flags.战斗结果);
+        id=item.id; content=item.content;
+        floor.battleReport=ST.clone(chat.variables.$flags.战斗结果);
+        floor.variablesAfter=ST.clone(chat.variables);
+        floor.battlePrompt=item;
+      }
       var list = Array.isArray(chat.oncePrompts) ? chat.oncePrompts.slice() : [];
       list = list.filter(function (x) { return x && x.id !== id; });
       list.push({ id: id || ST.uuid(), role: role || "system", content: String(content) });
       chat.oncePrompts = list;
+      if (String(id).startsWith('battle:')) notify();
       chat.updatedAt = Date.now();
-      ST.saveChat(chat).catch(function () {});
+      ST.saveChat(chat).catch(function () { showToast("战报保存失败，请勿刷新页面","danger"); });
     }
     /** 向正文流插入一条标准原卡开战楼层（用于测试或随时切入原版战斗轮） */
     async function appendBattleFloor(rawBattleMessage) {

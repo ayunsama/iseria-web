@@ -1,0 +1,16 @@
+global.window=global;
+require('../adventure/js/world-preview');
+const assert=require('node:assert/strict'),{replay,example}=WorldPreview;
+const x=example(18),a=replay(x);
+assert.equal(a.log.length,7);assert.equal(a.wars.length,0);
+assert.equal(a.edges[0][1],20);
+x.states.reverse();x.events.reverse();x.events.push(x.events.at(-1));
+assert.deepEqual(replay(x),a);
+assert.equal(replay(example(10)).wars[0][1].supply,1);
+assert.equal(replay(example(17)).wars[0][1].supply,0);
+assert.equal(replay(example(25)).log.length,7);
+const y=example(10);y.states[0].truceUntil=11;
+assert.equal(replay(y).wars.length,0);
+y.events[0].public=false;assert.equal(replay(y).edges.length,0);
+assert.equal(replay(example(18),{}).log.length,0);
+console.log('PASS deterministic replay, truce, public scope, resupply, switches and peace');

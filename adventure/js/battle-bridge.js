@@ -66,43 +66,53 @@
     });
     var target = aliveEnemies[0] || "敌方目标";
     var enemyData = enemiesObj[target] || { hp: [40, 40], def: 12 };
-    var pcName = (vars.主角 && vars.主角.基础信息 && vars.主角.基础信息.姓名) || "旅人";
-    var pcSnap = (snap.friendlies && snap.friendlies[pcName]) || {};
-    var pcHp = Number((pcSnap.基础状态 && pcSnap.基础状态.HP && pcSnap.基础状态.HP.当前) || (vars.主角 && vars.主角.基础状态 && vars.主角.基础状态.HP && vars.主角.基础状态.HP.当前) || 50);
-    var pcHpMax = Number((pcSnap.基础状态 && pcSnap.基础状态.HP && pcSnap.基础状态.HP.最大) || 50);
-    var pcMp = Number((pcSnap.基础状态 && pcSnap.基础状态.MP && pcSnap.基础状态.MP.当前) || 30);
-    var pcMpMax = Number((pcSnap.基础状态 && pcSnap.基础状态.MP && pcSnap.基础状态.MP.最大) || 30);
-
+    var pcName = "主角";
+    var pcSnap = snap.friendlies?.主角 || snap.friendlies?.[pcName] || {};
+    var stat = vars.主角?.基础状态 || {};
+    function amount(k,i) {
+      return Number(pcSnap[k.toLowerCase()]?.[i] ?? pcSnap.基础状态?.[k]?.[i?'最大':'当前'] ?? stat[k]?.[i?'最大':'当前'] ?? 0);
+    }
+    var pcHp=amount('HP',0), pcHpMax=amount('HP',1);
     var text = String(userInput || "").trim();
     var isHeal = /药水|药剂|治疗|防御|格挡|闪避|观察/.test(text);
     var isSkill = /使用【|奥义|战技|斩|火球|圣光/.test(text);
     var lines = [];
     lines.push("<output>");
     lines.push("【第 " + (Number(snap.round) || 1) + " 轮 · " + pcName + " 的回合（本地演武推演）】");
+    const named=text.match(/使用【([^】]+)】/);
+    if(named) {
+      const matches=window.EncounterView.skills(vars.主角).filter(x=>x.name===named[1]);
+      const ability=matches[0];
+      const fee=ability?.cost.match(/^(SP|MP)\s*(\d+)$/);
+      if(matches.length!==1 || ability.passive || !fee || !Number.isSafeInteger(+fee[2]))
+        throw Error('本地演武仅支持明确单一 SP 或 MP 费用的主动技。此招请交由战斗主持人裁定。');
+      const k=fee[1], before=amount(k,0), cost=+fee[2];
+      if(!Number.isFinite(before)||before<cost)throw Error(k+' 不足，未施放。');
+      lines.push('状态变更：主角 '+k+' '+before+' -> '+(before-cost)+'/'+amount(k,1));
+      lines.push('本地演武仅模拟基础攻防，不自动执行自定义特效。');
+      isHeal=/治疗|治愈|回复/.test(ability.name);
+    }
     if (isHeal) {
       var nextHp = Math.min(pcHpMax, pcHp + 18);
       lines.push("你稳住呼吸执行动作「" + text + "」，周身防势收紧，伤势有所缓和。");
-      lines.push("状态变更：" + pcName + " HP " + pcHp + "→" + nextHp);
+      lines.push("状态变更：" + pcName + " HP " + pcHp + " -> " + nextHp);
     } else {
       var dmg = isSkill ? (16 + Math.floor(Math.random() * 14)) : (10 + Math.floor(Math.random() * 10));
-      var mpCost = isSkill ? Math.min(pcMp, 6) : 0;
+
       var curEnemyHp = Number(enemyData.hp && enemyData.hp[0]) || 40;
       var nextEnemyHp = Math.max(0, curEnemyHp - dmg);
       lines.push("你果断施展「" + (text || "挥剑斩击") + "」，直取 " + target + " 要害！");
-      lines.push("命中检定：{{roll:1d20+4}} vs 防御 " + (Number(enemyData.def) || 12) + " → 命中！");
-      lines.push("伤害检定：{{roll:" + (isSkill ? "2d8+6" : "1d10+4") + "}} → 造成 " + dmg + " 点伤害");
-      lines.push("状态变更：" + target + " HP " + curEnemyHp + "→" + nextEnemyHp);
-      if (mpCost > 0) {
-        lines.push("资源消耗：" + pcName + " MP " + pcMp + "→" + (pcMp - mpCost) + "/" + pcMpMax);
-      }
+      lines.push("本地演武：模拟命中 · 防御 " + (Number(enemyData.def) || 12) + "  ->  命中！");
+      lines.push("模拟伤害：造成 " + dmg + " 点伤害");
+      lines.push("状态变更：" + target + " HP " + curEnemyHp + " -> " + nextEnemyHp);
       if (nextEnemyHp > 0) {
         var eDmg = 4 + Math.floor(Math.random() * 7);
-        var nextPcHp = Math.max(1, pcHp - eDmg);
+        var nextPcHp = pcHp > 0 ? Math.max(1, pcHp - eDmg) : 0;
         lines.push("");
         lines.push("【" + target + " 的回合】");
         lines.push(target + " 趁隙反扑，凶猛的攻势划过你的防线！");
-        lines.push("命中检定：{{roll:1d20+2}} → 擦伤命中，造成 " + eDmg + " 点伤害");
-        lines.push("状态变更：" + pcName + " HP " + pcHp + "→" + nextPcHp);
+        lines.push("模拟反击：擦伤命中，造成 " + eDmg + " 点伤害");
+        lines.push("状态变更：" + pcName + " HP " + pcHp + " -> " + nextPcHp);
       } else {
         lines.push("");
         lines.push(target + " 发出最后一声低嚎，轰然倒地失去战斗能力！");
