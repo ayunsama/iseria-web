@@ -973,7 +973,7 @@
       var sec = api.secondary || {};
       var varMode = api.varUpdateMode || "assist";
       host.innerHTML = tabsHtml +
-        '<form id="st-api-form">' +
+        '<form id="st-api-form" autocomplete="off">' +
           '<div class="card">' +
             '<div class="card-head"><span class="card-title">主 API · 叙事正文生成</span><span class="tag">仅存于本机浏览器</span></div>' +
             '<div class="grid-2">' +
@@ -983,8 +983,8 @@
                 '<option value="gemini"' + (api.provider === "gemini" ? " selected" : "") + '>Google Gemini 原生</option>' +
               '</select></div>' +
               '<div class="field"><label>主模型名称</label><input name="model" value="' + esc(api.model || "") + '" placeholder="如：gemini-2.5-pro / claude-sonnet-4-5" /></div>' +
-              '<div class="field" style="grid-column:1/3;"><label>Base URL（主接口地址）</label><input name="baseUrl" value="' + esc(api.baseUrl || "") + '" placeholder="https://api.openai.com/v1" /></div>' +
-              '<div class="field" style="grid-column:1/3;"><label>主 API Key</label><input type="password" name="apiKey" value="' + esc(api.apiKey || "") + '" placeholder="sk-..." autocomplete="off" /></div>' +
+              '<div class="field" style="grid-column:1/3;"><label>Base URL（主接口地址）</label><input inputmode="url" autocomplete="off" name="baseUrl" value="' + esc(api.baseUrl || "") + '" placeholder="https://api.openai.com/v1" /></div>' +
+              '<div class="field" style="grid-column:1/3;"><label>主 API Key</label><input type="password" data-1p-ignore data-lpignore="true" name="apiKey" value="' + esc(api.apiKey || "") + '" placeholder="sk-..." autocomplete="new-password" /></div>' +
               '<div class="field"><label>温度 (Temperature)</label><input type="number" step="0.05" min="0" max="2" name="temperature" value="' + esc(api.temperature != null ? api.temperature : 0.9) + '" /></div>' +
               '<div class="field"><label>思维链显示方式</label><select name="thinkingDisplay">' +
                 '<option value="fold"' + ((settings.thinkingDisplay || "fold") === "fold" ? " selected" : "") + '>默认折叠</option>' +
@@ -1005,28 +1005,66 @@
                 '<option value="offload"' + (varMode === "offload" ? " selected" : "") + '>全权副 API 托管（每回合正文后强制交由副 API 结算变量，解放主叙事模型）</option>' +
                 '<option value="off"' + (varMode === "off" ? " selected" : "") + '>关闭（仅由主模型自行输出变量更新）</option>' +
               '</select></div>' +
-              '<div class="field" style="grid-column:1/3;"><label>副 API Base URL（OpenAI 兼容地址）</label><input name="secBaseUrl" value="' + esc(sec.baseUrl || "") + '" placeholder="https://api.openai.com/v1（留空则沿用主地址）" /></div>' +
-              '<div class="field"><label>副 API Key</label><input type="password" name="secApiKey" value="' + esc(sec.apiKey || "") + '" placeholder="sk-..." autocomplete="off" /></div>' +
+              '<div class="field" style="grid-column:1/3;"><label>副 API Base URL（OpenAI 兼容地址）</label><input autocomplete="off" name="secBaseUrl" value="' + esc(sec.baseUrl || "") + '" placeholder="https://api.openai.com/v1（留空则沿用主地址）" /></div>' +
+              '<div class="field"><label>副 API Key</label><input type="password" data-1p-ignore data-lpignore="true" name="secApiKey" value="' + esc(sec.apiKey || "") + '" placeholder="sk-..." autocomplete="new-password" /></div>' +
               '<div class="field"><label>副 API 模型名称</label><input name="secModel" value="' + esc(sec.model || "") + '" placeholder="如：gemini-2.5-flash / deepseek-chat" /></div>' +
             '</div>' +
-            '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">' +
+            '<div class="save-actions"><span id="api-status" role="status" aria-live="polite"></span>' +
+              '<button class="btn btn-sm" type="button" id="restore-api">恢复已保存配置</button>' +
               '<button class="btn btn-wax" type="submit">保存主 / 副接口配置</button>' +
             '</div>' +
           '</div>' +
         '</form>';
 
       for(const secondary of [false,true]) attachModelList(host.querySelector("#st-api-form"),secondary);
-      host.querySelector("#st-api-form").addEventListener("submit", async function (e) {
+      const form=host.querySelector("#st-api-form"), fields=form.elements;
+      const status=form.querySelector("#api-status"), submit=form.querySelector("[type=submit]");
+      const temporary=ST.getBackendKind()!=="indexeddb";
+      function report(text,error=false){
+        status.dataset.error=String(error||temporary);
+        status.textContent=(temporary?"浏览器存储不可用，刷新会丢失配置。":"")+text;
+      }
+      function validUrl(value){
+        try{
+          const u=new URL(value);
+          return /^https?:$/.test(u.protocol)&&!u.username&&!u.password&&!u.hash&&!u.search;
+        }catch{return false}
+      }
+      function invalid(input,message){
+        report(message,true);
+        input.focus();
+        input.setCustomValidity(message);
+        input.reportValidity();
+        input.setCustomValidity("");
+      }
+      report(api.model&&validUrl(api.baseUrl)?"已载入："+api.model:"填写接口地址和模型名后保存。");
+      form.addEventListener("input",e=>{if(e.target.name)report("有未保存的更改")});
+      form.querySelector("#restore-api").onclick=()=>renderSettingsContent(host);
+      form.addEventListener("submit", async function (e) {
         e.preventDefault();
+        if(submit.disabled)return;
         var fd = new FormData(e.target);
         var mainUrl = String(fd.get("baseUrl") || "").trim();
         var secUrl = String(fd.get("secBaseUrl") || "").trim() || mainUrl;
+        if(!validUrl(mainUrl)){
+          if(!fields.model.value.trim() && /^[a-z0-9._:/-]+$/i.test(mainUrl) && !mainUrl.includes("://")){
+            fields.model.value=mainUrl;
+            fields.baseUrl.value=validUrl(api.baseUrl)?api.baseUrl:"";
+            return invalid(fields.baseUrl,"已将疑似模型名移至主模型栏。请核对接口地址后再保存。");
+          }
+          return invalid(fields.baseUrl,"主接口请填写完整地址，例如 https://example.com/v1");
+        }
+        if(!fields.model.value.trim())return invalid(fields.model,"请填写或拉取主模型名称");
+        if(fields.secEnabled.checked){
+          if(!validUrl(secUrl))return invalid(fields.secBaseUrl,"请填写完整副接口地址，或留空沿用主地址");
+          if(!fields.secModel.value.trim())return invalid(fields.secModel,"请填写副模型名称");
+        }
         var nextApi = Object.assign({}, api, {
           provider: String(fd.get("provider") || "openai"),
           model: String(fd.get("model") || "").trim(),
           baseUrl: mainUrl,
           apiKey: String(fd.get("apiKey") || "").trim(),
-          temperature: Number(fd.get("temperature")) || 0.9,
+          temperature: fields.temperature.value==="" ? 0.9 : Number(fd.get("temperature")),
           varUpdateMode: String(fd.get("varUpdateMode") || "assist"),
           secondary: {
             enabled: !!fd.get("secEnabled"),
@@ -1035,12 +1073,19 @@
             model: String(fd.get("secModel") || "").trim()
           }
         });
-        await store.updateSettings({
-          api: nextApi,
-          thinkingDisplay: String(fd.get("thinkingDisplay") || "fold")
-        });
-        syncHeader();
-        toast("接口配置已保存", nextApi.secondary.enabled ? "主 API 与副 API（变量/摘要/Agent）已同步启用。" : "主 API 已保存。", "success");
+        submit.disabled=true;
+        report("正在保存…");
+        try{
+          await store.updateSettings({api:nextApi,thinkingDisplay:String(fd.get("thinkingDisplay")||"fold")});
+          const saved=(await ST.getSettings())?.api;
+          if(!saved || JSON.stringify(saved)!==JSON.stringify(nextApi))throw Error("verify");
+          syncHeader();
+          report((temporary?"仅本次有效：":"已保存并回读确认：")+saved.model);
+          fields.baseUrl.value=saved.baseUrl;
+          fields.model.value=saved.model;
+        }catch{
+          report("保存未确认，请检查浏览器存储权限或可用空间，当前输入已保留。",true);
+        }finally{submit.disabled=false}
       });
     } else if (shellState.settingsTab === "agent") {
       var agCfg = Object.assign({}, (ST && ST.AGENT_DEFAULTS) || {}, settings.agent || {});
@@ -1239,7 +1284,7 @@
         '<div class="card">' +
           '<div class="card-head" style="flex-wrap:wrap"><span class="card-title">' + (ST.getBackendKind()==="memory"?"临时模式 · 刷新将丢失进度，请导出":"本机存档 · 签约及每回合自动保存") + '</span>' +
             '<div style="display:flex;gap:6px;">' +
-              '<button class="btn btn-sm btn-wax" id="st-new-chat" type="button">+ 新旅途</button>' +
+              '<button class="btn btn-sm btn-wax" id="st-new-chat" type="button">＋ 新开档 · 创角中心</button>' +
               '<button class="btn btn-sm" id="save-slot">另存进度</button><button class="btn btn-sm" id="st-export-chat" type="button">导出当前 JSON</button>' +
             '</div>' +
           '</div>' +
@@ -1308,6 +1353,8 @@
   async function startNewJourney() {
     var store = getStore();
     if (!store) return;
+    if(shellState.entering || store.state.isSending){toast("正在生成","请等待生成完成或先停止。","warn");return}
+    if(!confirm("新开独立存档，返回创角中心？已保存的旅途和接口设置都会保留。未签约的表单修改不会保留。"))return;
     if(!await store.createChat("伊瑟利亚 · 新旅途"))return;
     openCreationGate();
   }
@@ -1334,6 +1381,7 @@
     });
 
     // 新旅途（回到全屏原卡创角大厅）
+    for(const id of ["gate-new","story-new"]) document.getElementById(id).onclick=startNewJourney;
     var newJourneyBtn = document.getElementById("btn-new-journey");
     if (newJourneyBtn) newJourneyBtn.addEventListener("click", startNewJourney);
 
