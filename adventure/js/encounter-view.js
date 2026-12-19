@@ -35,7 +35,7 @@ function skills(actor){
  }
  for(const f of ['目标','范围','持续','冷却','伤害','条件'])if(obj[f]!=null)desc.push(f+' '+text(obj[f]));
  const icon=icons.find(([re])=>re.test(name+' '+type))?.[1]??15;
- rows.push({atoms:obj.effects,name,type,icon,passive,source:obj.来源||'未标注来源',cost:costs.join(' + ')||(passive?'常驻':'消耗未注明'),effect:[...new Set(desc)].join(' · ')||'效果未记录'});
+ rows.push({trigger:obj.trigger,condition:obj.condition,atoms:obj.effects,name,type,icon,passive,source:obj.来源||'未标注来源',cost:costs.join(' + ')||(passive?'常驻':'消耗未注明'),effect:[...new Set(desc)].join(' · ')||'效果未记录'});
  }
  }
  return rows;
@@ -95,6 +95,6 @@ window.ISERIA_BATTLE={
  (v.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,摘要:r.log.slice(-8).join('\n'),参战方:r.participants.filter(p=>!p.absent)};
  st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
  }};
- frame.src='impact.html?v=27';host.append(btn,frame);
+ frame.src='impact.html?v=28';host.append(btn,frame);
  return {updateContext(){},unmount(){frame.remove()}};
  }};

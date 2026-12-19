@@ -357,7 +357,10 @@ function fx(from,to,txt,hit,info){
 function attack(i,j,name,plus,n,sides,flat,multi=1,head=0,breaks=false){
  const a=units[i],b=units[j],r=die(20),dc=ac(b)+head*4,hit=r===20||r!==1&&r+plus>=dc,crit=r===20;
  let dice=[],dmg=0,before=b.h;
- if(hit){dice=Array.from({length:n*(crit?2:1)},()=>die(sides));dmg=Math.floor((dice.reduce((x,y)=>x+y,0)+flat)*multi);if(cfg&&b===hero){const hitInfo=ward.receive(b,dmg);dmg=hitInfo.damage;if(hitInfo.absorbed)log('护盾吸收 '+hitInfo.absorbed);const ref=hitInfo.reflected;if(ref){a.h=Math.max(0,a.h-ref);log('反伤 '+ref)}}
+ if(hit){dice=Array.from({length:n*(crit?2:1)},()=>die(sides));dmg=Math.floor((dice.reduce((x,y)=>x+y,0)+flat)*multi);if(cfg&&a===hero){
+ const out=strike(hero,b.h,dmg,cfg.skills);dmg=out.damage;hero.h+=out.heal
+ if(out.heal)log('吸血回复 '+out.heal)
+ }if(cfg&&b===hero){const hitInfo=ward.receive(b,dmg);dmg=hitInfo.damage;if(hitInfo.absorbed)log('护盾吸收 '+hitInfo.absorbed);const ref=hitInfo.reflected;if(ref){a.h=Math.max(0,a.h-ref);log('反伤 '+ref)}}
  b.h=Math.max(0,b.h-dmg);
  if(crit&&head)b.stun=true;if(breaks)b.weak=2;
  if(cfg&&b===hero&&ward.rescue(b)){log('复活 · HP '+b.h);events.push(logs[0])}else if(!b.h){if(dmg-before>=b.max||j>1)b.dead=true;events.push(b.n+(b.dead?'被击败':'倒地'))}}
@@ -404,7 +407,7 @@ document.addEventListener('keydown',e=>{if(dlg.open||phase!=='fight'||busy||e.ta
 const cfg=window.frameElement?.config
 if(cfg)for(const skill of cfg.skills)if(Array.isArray(skill.atoms))skill.atoms=skill.atoms.map(e=>({...e,type:e?.type??e?.effectType}))
 const clean=x=>String(x??'').replace(/[<>&"']/g,'').slice(0,90)
-const rules={shield_regen:'每轮补盾至',dmg_cap_pct:'单次伤害上限 · 最大生命',revive:'复活次数',damage:'对目标造成伤害',heal:'自身恢复生命',lifesteal:'吸血',reflect:'反伤',self_regen:'每轮回血',dmg_reduce:'减伤'}
+const rules={stat_amp:'伤害提升',shield_regen:'每轮补盾至',dmg_cap_pct:'单次伤害上限 · 最大生命',revive:'复活次数',damage:'对目标造成伤害',heal:'自身恢复生命',lifesteal:'吸血',reflect:'反伤',self_regen:'每轮回血',dmg_reduce:'减伤'}
 // 3.9 演武台受击顺序。每场战斗独立计数。
 function protection(stats){
  let shield=0, lives=stats.revive||0
@@ -453,6 +456,7 @@ function linkedStart(){
  for(const s of cfg.skills){
  const ok=validAtoms(s)
  if(s.passive&&ok)for(const e of s.atoms){
+  if(['stat_amp','lifesteal'].includes(e.type))continue
   if(e.type==='revive'){if(!passiveStats.revive||e.value2>passiveStats.revivePct){passiveStats.revive=e.value;passiveStats.revivePct=e.value2}}
   else if(e.type==='dmg_cap_pct')passiveStats[e.type]=Math.min(passiveStats[e.type]||100,e.value)
   else passiveStats[e.type]=(passiveStats[e.type]||0)+e.value
@@ -460,16 +464,35 @@ function linkedStart(){
  }
  ward=protection(passiveStats);ward.refresh()
 }
+function thresholdOK(s){
+ if(s.trigger==null&&s.condition==null)return true
+ const n=s.condition?.hp_percent_below
+ return s.passive&&s.trigger==='on_hp_change'&&Number.isInteger(n)&&n>0&&n<=100&&Object.keys(s.condition).length===1&&Array.isArray(s.atoms)&&s.atoms.every(e=>['stat_amp','lifesteal'].includes(e?.type))
+}
+function enabled(s,h){return !s.condition||h.h*100<h.max*s.condition.hp_percent_below}
+function strike(h,remaining,raw,list,leech=0){
+ let amp=0
+ for(const s of list){
+  if(!s.passive||!validAtoms(s)||!enabled(s,h))continue
+  for(const e of s.atoms){
+   if(e.type==='stat_amp')amp+=e.value
+   if(e.type==='lifesteal')leech+=e.value
+  }
+ }
+ const damage=Math.min(remaining,Math.floor(raw*(100+Math.min(300,amp))/100))
+ return {damage,heal:Math.min(h.max-h.h,Math.floor(damage*Math.min(100,leech)/100))}
+}
 function validAtoms(s){
+ if(!thresholdOK(s))return false
  return Array.isArray(s.atoms)&&s.atoms.length>0&&s.atoms.length<=8&&s.atoms.every(e=>e&&
- (s.passive?['shield_regen','dmg_cap_pct','revive','self_regen','reflect','dmg_reduce']:['damage','heal','lifesteal']).includes(e.type)&&(e.type!=='revive'||(e.value<=5&&Number.isInteger(e.value2)&&e.value2>=1&&e.value2<=100))&&Number.isInteger(e.value)&&e.value>0&&e.value<=(['dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?100:9999))&&(s.passive||s.atoms.some(e=>e.type!=='lifesteal'))
+ (s.passive?['stat_amp','lifesteal','shield_regen','dmg_cap_pct','revive','self_regen','reflect','dmg_reduce']:['damage','heal','lifesteal']).includes(e.type)&&(e.type!=='revive'||(e.value<=5&&Number.isInteger(e.value2)&&e.value2>=1&&e.value2<=100))&&Number.isInteger(e.value)&&e.value>0&&e.value<=(['stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?100:9999))&&(s.passive||s.atoms.some(e=>e.type!=='lifesteal'))
 }
 function customList(){
  return cfg.skills.map((s,i)=>{
  const fee=/^(SP|MP|信仰) (\d+)$/.exec(s.cost),key=fee&&(fee[1]==='信仰'?'faith':fee[1].toLowerCase())
  const ok=validAtoms(s)
- const note=ok?s.atoms.map(e=>rules[e.type]+' '+e.value+(e.type==='revive'?' · 回复 '+e.value2+'% HP':'')+(['dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
- return {title:clean(s.name),type:s.type==='技能'?'战技':clean(s.type),icon:s.icon,cost:clean(s.cost),note,id:100+i,tint:'#9edcff',key,n:Number(fee?.[2]),reason:!ok?'效果未适配':s.passive?'常驻生效':!fee?'消耗未适配':hero[key]<+fee[2]?'资源不足':''}
+ const note=ok?(s.condition?'生命低于 '+s.condition.hp_percent_below+'% 时 · ':'')+s.atoms.map(e=>rules[e.type]+' '+e.value+(e.type==='revive'?' · 回复 '+e.value2+'% HP':'')+(['stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
+ return {title:clean(s.name),type:s.type==='技能'?'战技':clean(s.type),icon:s.icon,cost:clean(s.cost),note,id:100+i,tint:'#9edcff',key,n:Number(fee?.[2]),reason:!ok?'效果未适配':s.passive?(enabled(s,hero)?'生效中':'未触发'):!fee?'消耗未适配':hero[key]<+fee[2]?'资源不足':''}
  })
 }
 async function cast(id){
@@ -478,7 +501,7 @@ async function cast(id){
  busy=true;dlg.close();hero[o.key]-=o.n
  const foe=units[target],atoms=cfg.skills[id-100].atoms
  const sum=t=>atoms.filter(e=>e.type===t).reduce((v,e)=>v+e.value,0)
- const dmg=Math.min(foe.h,sum('damage')),heal=Math.min(hero.max-hero.h,sum('heal')+Math.floor(dmg*Math.min(100,sum('lifesteal'))/100))
+ const out=strike(hero,foe.h,sum('damage'),cfg.skills,sum('lifesteal')),dmg=out.damage,heal=Math.min(hero.max-hero.h,sum('heal')+out.heal)
  foe.h-=dmg;if(!foe.h)foe.dead=true;hero.h+=heal
  notice=o.title+' · '+o.cost+'　'+(dmg?foe.n+' −'+dmg:'')+(heal?' 回复 '+heal:'')
  log(notice);events.push(notice);paint();fx(1,dmg?target:1,dmg?'−'+dmg:'+'+heal,!!dmg,{before:foe.h+dmg,crit:false})

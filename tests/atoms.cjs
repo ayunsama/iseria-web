@@ -10,3 +10,12 @@ assert.equal(w.receive(u,12).damage,6)
 w.refresh();assert.equal(w.receive(u,10).reflected,0)
 u.h=0;assert(w.rescue(u));assert.equal(u.h,12);u.h=0;assert(!w.rescue(u))
 console.log('atoms OK')
+const strike=require('node:vm').runInNewContext(source.slice(source.indexOf('function thresholdOK('),source.indexOf('function customList('))+';strike')
+const rage={passive:true,trigger:'on_hp_change',condition:{hp_percent_below:30},atoms:[{type:'stat_amp',value:50},{type:'lifesteal',value:25}]}
+function run(h,remaining=100,s=rage){return Object.values(strike({h,max:100},remaining,20,[s]))}
+assert.deepEqual(run(30),[20,0])
+assert.deepEqual(run(29),[30,7])
+assert.deepEqual(run(36),[20,0])
+assert.deepEqual(run(15,4),[4,1])
+assert.deepEqual(run(15,100,{...rage,trigger:'unknown'}),[20,0])
+console.log('conditional attacks OK')

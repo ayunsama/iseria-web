@@ -14,7 +14,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  await p.evaluate(async()=>{
  VELLUM.closeCreationGate();VELLUM.closeDrawer();
  const st=ST.store,v=ST.initialStatData();
- v.世界.当前地点='白桦林';v.主角.基础状态.SP={当前:9,最大:12};v.主角.基础状态.HP={当前:30,最大:40};v.主角.资产与能力.角色技能={'霜刃回响':{来源:'剧情 · 守桥人',effects:[{type:'damage',value:20},{type:'lifesteal',value:20}],消耗SP:3},沉着:{类型:'被动',描述:'抗恐惧'}};
+ v.世界.当前地点='白桦林';v.主角.基础状态.SP={当前:9,最大:12};v.主角.基础状态.HP={当前:30,最大:40};v.主角.资产与能力.角色技能={'霜刃回响':{来源:'剧情 · 守桥人',effects:[{type:'damage',value:20},{type:'lifesteal',value:20}],消耗SP:3},绝境之怒:{类型:'被动',trigger:'on_hp_change',condition:{hp_percent_below:30},effects:[{effectType:'stat_amp',value:50},{type:'lifesteal',value:25}]}};
  v.同伴.艾琳={人物ID:'a1',基础状态:{HP:{当前:15,最大:20}},技能:['星芒']};
  const msg='白桦林深处传来了脚步声。\n⚔️战斗轮 环境:[森林] 轮次:1 突袭:[无] 先攻:[主角,魔狼]\n敌人: [魔狼] HP [12/12] 防御[10]\n<enemy_data>\n[名称|魔狼]\n[HP|12/12]\n[防御值|10]\n</enemy_data>';
  const ch=st.activeChat();if(!ch)throw Error('missing chat');
@@ -26,6 +26,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  await p.waitForTimeout(750);await p.screenshot({path:"/tmp/field.jpg"})
  await f.getByRole("button",{name:/技能/}).first().click({timeout:2000})
  await p.screenshot({path:'/tmp/new.jpg'})
+ assert.match(await f.locator("dialog").innerText(),/未触发/);assert.deepEqual(await f.evaluate(()=>{const old=hero.h;try{hero.h=10;return [customList()[1].reason,strike(hero,100,20,cfg.skills)]}finally{hero.h=old}}),["生效中",{damage:30,heal:7}])
  await f.locator('.folio').first().click({timeout:2500})
  await f.getByText('确认施放').click({timeout:2500})
  await f.getByText(/返回正文/).click({timeout:5000})
