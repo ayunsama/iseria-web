@@ -106,7 +106,7 @@
     shellState.pendingOpeningSwipe = 0;
     var badge = document.getElementById("cg-opening-badge");
     if (badge) badge.textContent = "请完成角色创建并选择命运起点";
-    body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=50" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
+    body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=51" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
     gate.hidden = false;
   }
 
@@ -123,46 +123,34 @@
     if (!store) { closeCreationGate(); return; }
     var chat = store.activeChat();
 
-    // 非跳过模式：先尝试自动触发原卡创角器内的 submitCC()，把所有已填角色属性写入变量树
-    if (!isSkip) {
-      try {
-        var ifr = document.getElementById("creation-iframe");
-        var win = ifr && ifr.contentWindow;
-        var doc = win && win.document;
-        if (win && doc && typeof win.submitCC === "function") {
-          var resEl = doc.getElementById("jrpg-result-text");
-          if (!resEl || !String(resEl.value || "").trim()) {
-            win.submitCC();
-            await new Promise(function (r) { setTimeout(r, 120); });
-          }
+    if (shellState.entering) return;
+    shellState.entering = true;
+    var op;
+    try {
+      if (!isSkip) {
+        var frame = document.getElementById('creation-iframe');
+        var win = frame && frame.contentWindow;
+        if (!win || !win.submitCC || win.submitCC(true) !== true) {
+          toast('未完成创角', '请等待大厅加载，并检查角色信息。', 'warn');
+          return;
         }
-      } catch (e) {
-        console.warn("[creation-gate] 自动采集创角表单跳过:", e);
       }
-    }
-
-    // 保留原卡创角器已写入的完整变量快照
-    var latestChat = store.activeChat() || chat;
-    var keepVars = window.ST && window.ST.clone ? window.ST.clone((latestChat && latestChat.variables) || {}) : {};
-
-    var ops = (window.ISERIA && window.ISERIA.OPENINGS) || [];
-    var pickedIdx = shellState.pendingOpeningSwipe > 0 ? (shellState.pendingOpeningSwipe - 1) : 0;
-    var op = ops[pickedIdx] || ops[0];
-
-    if (op && store.startWithOpening && (!latestChat || !latestChat.messages || latestChat.messages.length === 0)) {
-      await store.startWithOpening(op);
-      var afterCh = store.activeChat();
-      if (afterCh && !isSkip && keepVars && keepVars.主角) {
-        var afterVars = window.ST.clone(afterCh.variables || {});
-        var merged = Object.assign({}, afterVars, {
-          主角: Object.assign({}, afterVars.主角 || {}, keepVars.主角 || {}),
-          英灵: keepVars.英灵 || afterVars.英灵,
-          同伴: Object.assign({}, afterVars.同伴 || {}, keepVars.同伴 || {}),
-          $customSkillTrees: keepVars.$customSkillTrees || afterVars.$customSkillTrees,
-          $flags: Object.assign({}, afterVars.$flags || {}, keepVars.$flags || {})
-        });
-        await store.setChatVariables(merged, afterCh);
+      var current = store.activeChat();
+      if (!current || current.id !== chat.id) return;
+      var ops = (window.ISERIA && window.ISERIA.OPENINGS) || [];
+      op = ops[shellState.pendingOpeningSwipe - 1] || ops[0];
+      if (!current.messages || !current.messages.length) {
+        if (!op || !await store.startWithOpening(op.id, isSkip ? null : current.variables)) {
+          toast('开场未保存', '请检查开场选择与本地存储后重试。', 'warn');
+          return;
+        }
       }
+    } catch (err) {
+      console.error('[creation-gate]',err);
+      toast('创角失败', '角色信息未能写入，请检查后重试。', 'warn');
+      return;
+    } finally {
+      shellState.entering = false;
     }
 
     closeCreationGate();
