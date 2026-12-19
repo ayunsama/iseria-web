@@ -300,7 +300,7 @@ function pickRelic(mode,id){
 
 let notice='',lastImpact=''
 function nextRound(){
- idx=0;round++;if(cfg&&hero.h)hero.h=Math.min(hero.max,hero.h+(passiveStats.self_regen||0));for(let a of units)if(a.weak)a.weak--
+ idx=0;round++;if(cfg)ward.refresh();if(cfg&&hero.h)hero.h=Math.min(hero.max,hero.h+(passiveStats.self_regen||0));for(let a of units)if(a.weak)a.weak--
  feedback=null;notice='';log('第 '+round+' 轮');paint();tone(294)
  splash('✦　第 '+round+' 轮　✦',round%3===0&&living(3)?'守钟者即将发动重击':queue.filter(living).map(i=>units[i].n).join('　›　'))
 }
@@ -316,7 +316,7 @@ function forecast(){
 function menu(p,desc,u){
  const btn=(s,f,d=false,icon='')=>'<button '+(busy||d?'disabled':'')+' onclick="'+f+'">'+(icon?pic(icon):'')+s+'</button>'
  let commands=page===3?btn('破甲斩　5 SP','choose(1)',!legal(1),'axe')+btn('圣光矢　6 MP','choose(2)',!legal(2),'sun')+btn('返回','page=0;paint()'):page!==2?btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('英灵','choose(6)',!spirit,'r11')+btn('物品','bag(true)',!!cfg,'r7')+btn('装备','bag(false)',!!cfg,'r0')+btn('战术','tactics()',!!ally.absent,'r3')+btn('交涉','parley()',!!cfg,'r15')+btn('逃跑','choose(4)',false,'r14'):btn('确认'+moves[action],'act()',!legal(action))+(offensive()?btn(aim?'瞄准头部':'瞄准躯干','aim=1-aim;paint()')+btn('切换目标','target=enemies().find(i=>i!==target)??target;paint()',enemies().length<2):'')+btn('返回','page=0;action=aim=0;paint()')
- return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class=party>'+[hero,ally].filter(a=>!a.absent).map(a=>'<div class="member '+(u===a?'now':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b>'+a.n+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(a===ally?'自动 · '+strategy:auto?'托管':'手动')+'</small></b>'+meters(a)+'</div>').join('')+'<div class=footer><span>'+weapons[weapon][0]+' · '+off()+'</span><button '+(busy?'disabled':'')+' onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ 艾琳预计行动　'+forecast()+'　 ·　'+(bonus?'可换装或用药':'已用附赠动作')+'</div></div></div>'
+ return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class=party>'+[hero,ally].filter(a=>!a.absent).map(a=>'<div class="member '+(u===a?'now':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b>'+a.n+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(cfg&&a===hero&&ward.shield?'盾 '+ward.shield+' · ':'')+(a===ally?'自动 · '+strategy:auto?'托管':'手动')+'</small></b>'+meters(a)+'</div>').join('')+'<div class=footer><span>'+weapons[weapon][0]+' · '+off()+'</span><button '+(busy?'disabled':'')+' onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ 艾琳预计行动　'+forecast()+'　 ·　'+(bonus?'可换装或用药':'已用附赠动作')+'</div></div></div>'
 }
 function paint(){if(phase!=='fight')return;if(!living(target))target=enemies()[0]??2;
 let p=preview(),u=units[queue[idx]],lock=busy?'disabled':'',desc=action===9?'圣盾祷言 · 全队防御 +4，旅人恢复 8 HP':action===5?'晨祷 · 全队恢复 12 HP':action===6?'英灵护阵 · 每战一次　全队防御 +4 至各自行动，恢复 6 SP':offensive()?moves[action]+' · '+(aim?'头部':'躯干')+'　命中率 '+p.chance+'%'+(action===1?' · 破甲':action===2||action!==8&&weapon===1?' · 克制':''):action===3?'防御 +4　回复 4 SP':'脱离概率 65% · 失败消耗本回合';
@@ -357,10 +357,10 @@ function fx(from,to,txt,hit,info){
 function attack(i,j,name,plus,n,sides,flat,multi=1,head=0,breaks=false){
  const a=units[i],b=units[j],r=die(20),dc=ac(b)+head*4,hit=r===20||r!==1&&r+plus>=dc,crit=r===20;
  let dice=[],dmg=0,before=b.h;
- if(hit){dice=Array.from({length:n*(crit?2:1)},()=>die(sides));dmg=Math.floor((dice.reduce((x,y)=>x+y,0)+flat)*multi);if(cfg&&b===hero){dmg=Math.floor(dmg*(1-Math.min(100,passiveStats.dmg_reduce||0)/100));const ref=Math.floor(Math.min(b.h,dmg)*Math.min(100,passiveStats.reflect||0)/100);if(ref){a.h=Math.max(0,a.h-ref);log('反伤 '+ref)}}
+ if(hit){dice=Array.from({length:n*(crit?2:1)},()=>die(sides));dmg=Math.floor((dice.reduce((x,y)=>x+y,0)+flat)*multi);if(cfg&&b===hero){const hitInfo=ward.receive(b,dmg);dmg=hitInfo.damage;if(hitInfo.absorbed)log('护盾吸收 '+hitInfo.absorbed);const ref=hitInfo.reflected;if(ref){a.h=Math.max(0,a.h-ref);log('反伤 '+ref)}}
  b.h=Math.max(0,b.h-dmg);
  if(crit&&head)b.stun=true;if(breaks)b.weak=2;
- if(!b.h){if(dmg-before>=b.max||j>1)b.dead=true;events.push(b.n+(b.dead?'被击败':'倒地'))}}
+ if(cfg&&b===hero&&ward.rescue(b)){log('复活 · HP '+b.h);events.push(logs[0])}else if(!b.h){if(dmg-before>=b.max||j>1)b.dead=true;events.push(b.n+(b.dead?'被击败':'倒地'))}}
  const msg=a.n+' · '+name+' → '+b.n+'　D20['+r+']+'+plus+' / 防 '+dc+'　'+(hit?(crit?'暴击 ':'')+'('+dice.join('+')+'+'+flat+')×'+multi+' = '+dmg+'　HP '+before+'→'+b.h:r===1?'大失败':'未命中');
  let part=head?'头部':'躯干',move=name.split(' · ')[0]
  notice=hit?a.n+'的'+move+'击中'+b.n+'的'+part+'，造成 '+dmg+' 点伤害'+(!b.h?(b.dead?' · 击败':' · 倒地'):breaks?' · 破甲':b.stun?' · 眩晕':''):b.n+'避开了'+a.n+'的'+move
@@ -402,9 +402,34 @@ let next=hero.dead?'旅人的名字从此留在了这座教堂。':!hero.h?'你�
 view.innerHTML='<section class=story><article><label>战后续写　 /　 本地模拟</label><h1>'+({victory:'钟声之后',escaped:'林间余响',surrender:'阶下囚',defeat:'长夜未尽'}[r])+'</h1><p>'+body+'</p><p>'+(ally.dead?'艾琳的法杖已失去光芒。':!ally.h?'艾琳倒下后再也没有站起来。':r==='victory'?'艾琳举起法杖，照亮一串新鲜的脚印。':'')+next+'</p><div class=enc><em>'+outcome[r]+' · '+round+' 轮　 /　 HP '+hero.h+'　MP '+hero.mp+'　SP '+hero.sp+'</em><br><small>已沿用本场结算，未重复扣除物品。</small></div><div class="row wrap"><button class=gold onclick="intro()">再次挑战</button><button onclick="jsonReport()">查看战报</button><button onclick="phase=\'result\';summary()">查看结算</button></div></article></section>'}
 document.addEventListener('keydown',e=>{if(dlg.open||phase!=='fight'||busy||e.target.tagName==='SELECT')return;let i=Number(e.key)-1;if(e.key==='Escape'){page=0;action=aim=0;paint()}else if(moves[i]&&legal(i)){choose(i)}});
 const cfg=window.frameElement?.config
+if(cfg)for(const skill of cfg.skills)if(Array.isArray(skill.atoms))skill.atoms=skill.atoms.map(e=>({...e,type:e?.type??e?.effectType}))
 const clean=x=>String(x??'').replace(/[<>&"']/g,'').slice(0,90)
-const rules={damage:'对目标造成伤害',heal:'自身恢复生命',lifesteal:'吸血',reflect:'反伤',self_regen:'每轮回血',dmg_reduce:'减伤'}
-const passiveStats={}
+const rules={shield_regen:'每轮补盾至',dmg_cap_pct:'单次伤害上限 · 最大生命',revive:'复活次数',damage:'对目标造成伤害',heal:'自身恢复生命',lifesteal:'吸血',reflect:'反伤',self_regen:'每轮回血',dmg_reduce:'减伤'}
+// 3.9 演武台受击顺序。每场战斗独立计数。
+function protection(stats){
+ let shield=0, lives=stats.revive||0
+ return {
+  get shield(){return shield},
+  refresh(){shield=Math.max(shield,stats.shield_regen||0)},
+  receive(unit,amount){
+   const reduced=Math.max(1,Math.round(amount*(1-Math.min(85,stats.dmg_reduce||0)/100)))
+   const cap=stats.dmg_cap_pct?Math.max(1,Math.round(unit.max*stats.dmg_cap_pct/100)):Infinity
+   const damage=Math.min(reduced,cap),absorbed=Math.min(shield,damage)
+   shield-=absorbed
+   const loss=Math.min(unit.h,damage-absorbed)
+   const reflected=Math.floor(loss*Math.min(100,stats.reflect||0)/100)
+   return {damage:damage-absorbed,absorbed,reflected}
+  },
+  rescue(unit){
+   if(unit.h||!lives)return false
+   lives--;unit.h=Math.max(1,Math.round(unit.max*(stats.revivePct||50)/100))
+   unit.dead=false;unit.fails=unit.saves=unit.weak=0;unit.stun=false
+   return true
+  }
+ }
+}
+
+let ward;const passiveStats={}
 function linkedStart(){
  document.body.style.setProperty('--bg','url('+cfg.scene.path+')')
  const {hero:h,mate,foes}=cfg
@@ -427,18 +452,23 @@ function linkedStart(){
  inventory=[0,0];spirit=false
  for(const s of cfg.skills){
  const ok=validAtoms(s)
- if(s.passive&&ok)for(const e of s.atoms)passiveStats[e.type]=(passiveStats[e.type]||0)+e.value
+ if(s.passive&&ok)for(const e of s.atoms){
+  if(e.type==='revive'){if(!passiveStats.revive||e.value2>passiveStats.revivePct){passiveStats.revive=e.value;passiveStats.revivePct=e.value2}}
+  else if(e.type==='dmg_cap_pct')passiveStats[e.type]=Math.min(passiveStats[e.type]||100,e.value)
+  else passiveStats[e.type]=(passiveStats[e.type]||0)+e.value
  }
+ }
+ ward=protection(passiveStats);ward.refresh()
 }
 function validAtoms(s){
  return Array.isArray(s.atoms)&&s.atoms.length>0&&s.atoms.length<=8&&s.atoms.every(e=>e&&
- (s.passive?['self_regen','reflect','dmg_reduce']:['damage','heal','lifesteal']).includes(e.type)&&Number.isInteger(e.value)&&e.value>0&&e.value<=(['reflect','lifesteal','dmg_reduce'].includes(e.type)?100:9999))&&(s.passive||s.atoms.some(e=>e.type!=='lifesteal'))
+ (s.passive?['shield_regen','dmg_cap_pct','revive','self_regen','reflect','dmg_reduce']:['damage','heal','lifesteal']).includes(e.type)&&(e.type!=='revive'||(e.value<=5&&Number.isInteger(e.value2)&&e.value2>=1&&e.value2<=100))&&Number.isInteger(e.value)&&e.value>0&&e.value<=(['dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?100:9999))&&(s.passive||s.atoms.some(e=>e.type!=='lifesteal'))
 }
 function customList(){
  return cfg.skills.map((s,i)=>{
  const fee=/^(SP|MP|信仰) (\d+)$/.exec(s.cost),key=fee&&(fee[1]==='信仰'?'faith':fee[1].toLowerCase())
  const ok=validAtoms(s)
- const note=ok?s.atoms.map(e=>rules[e.type]+' '+e.value+(['reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
+ const note=ok?s.atoms.map(e=>rules[e.type]+' '+e.value+(e.type==='revive'?' · 回复 '+e.value2+'% HP':'')+(['dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
  return {title:clean(s.name),type:s.type==='技能'?'战技':clean(s.type),icon:s.icon,cost:clean(s.cost),note,id:100+i,tint:'#9edcff',key,n:Number(fee?.[2]),reason:!ok?'效果未适配':s.passive?'常驻生效':!fee?'消耗未适配':hero[key]<+fee[2]?'资源不足':''}
  })
 }

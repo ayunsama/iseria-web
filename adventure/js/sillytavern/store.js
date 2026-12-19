@@ -843,7 +843,7 @@
           var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
           if (dice) asm.messages.splice(-1, 0, {role:"system",content:ST.diceInstructions(dice) + "\n正文统一包在 <maintext> 中。脚本宏已处理的数值禁止再写入变量补丁。"});
           if (window.EncounterView && !withUser.oncePrompts?.some(x=>String(x.id).startsWith('battle:'))) {
-            asm.messages.splice(-1,0,{role:'system',content:'仅在正文明确习得新技能时，沿用现有变量更新协议，写入主角/资产与能力下角色技能、魔法栏或神术栏之一。保留来源、类型、描述、明确的消耗SP或消耗MP或消耗信仰、持续与目标。不要将尝试、旁观或未学会的招式加入。技能值必须为JSON对象，例如{"类型":"战技","消耗SP":3,"描述":"霜刃","effects":[{"type":"damage","value":12},{"type":"lifesteal","value":20}]}。主动可用damage对单敌、heal对自身、lifesteal按本次伤害百分比吸血。被动可用self_regen每轮回血、dmg_reduce减伤百分比、reflect反伤百分比。value用正整数。未知数值留空。'});
+            asm.messages.splice(-1,0,{role:'system',content:'仅在正文明确习得新技能时，沿用现有变量更新协议，写入主角/资产与能力下角色技能、魔法栏或神术栏之一。保留来源、类型、描述、明确的消耗SP或消耗MP或消耗信仰、持续与目标。不要将尝试、旁观或未学会的招式加入。技能值必须为JSON对象，例如{"类型":"战技","消耗SP":3,"描述":"霜刃","effects":[{"type":"damage","value":12},{"type":"lifesteal","value":20}]}。主动可用damage对单敌、heal对自身、lifesteal按本次伤害百分比吸血。被动可用self_regen每轮回血、dmg_reduce减伤百分比、reflect反伤百分比、shield_regen每轮补盾、dmg_cap_pct单击伤害上限百分比、revive复活次数(1到5且另填value2为复活血量百分比)。value用正整数。未知数值留空。'});
           }
           /* 战斗轮一次性战果摘要注入（对应原卡 injectPrompts(..., { once: true })） */
           if (Array.isArray(withUser.oncePrompts) && withUser.oncePrompts.length) {

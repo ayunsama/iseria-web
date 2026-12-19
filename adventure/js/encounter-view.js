@@ -95,6 +95,6 @@ window.ISERIA_BATTLE={
  (v.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,摘要:r.log.slice(-8).join('\n'),参战方:r.participants.filter(p=>!p.absent)};
  st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
  }};
- frame.src='impact.html?v=26';host.append(btn,frame);
+ frame.src='impact.html?v=27';host.append(btn,frame);
  return {updateContext(){},unmount(){frame.remove()}};
  }};

@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict')
+const source=require('fs').readFileSync(__dirname+'/../adventure/impact.html','utf8')
+const protection=require('node:vm').runInNewContext('('+source.slice(source.indexOf('function protection('),source.indexOf('let ward;'))+')')
+const w=protection({shield_regen:6,dmg_reduce:50,dmg_cap_pct:25,reflect:50,revive:1,revivePct:30})
+const u={max:40,h:40}
+w.refresh();w.refresh();assert.equal(w.shield,6)
+let hit=w.receive(u,80)
+assert.deepEqual([hit.damage,hit.absorbed,hit.reflected],[4,6,2])
+assert.equal(w.receive(u,12).damage,6)
+w.refresh();assert.equal(w.receive(u,10).reflected,0)
+u.h=0;assert(w.rescue(u));assert.equal(u.h,12);u.h=0;assert(!w.rescue(u))
+console.log('atoms OK')
