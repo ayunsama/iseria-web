@@ -180,7 +180,50 @@ dialog:has(.tray) h2{font:700 24px Georgia,"Noto Serif CJK SC",serif;letter-spac
 .school{display:flex;gap:5px;margin:0 0 9px}.school button{flex:1;padding:4px;font-size:13px}.school [aria-pressed=true]{background:#59442e;color:#ffe4ab;border-color:#bc9c62}
 @media(min-width:741px){dialog:has(.school) .folio{padding:8px;row-gap:3px;grid-template-columns:62px 1fr auto}dialog:has(.school) .tray .folio img.relic{width:100%;max-width:62px;height:auto;aspect-ratio:1;box-sizing:border-box}dialog:has(.school) .tip{padding-top:2px}dialog:has(.school) .tray{gap:5px}}
 @media(max-width:620px){.classic .unit .intent{top:auto;bottom:101%;padding:3px 7px}.party .footer{display:flex;flex-wrap:wrap;justify-content:space-between}.party .footer span{width:100%}.party .footer button{padding:4px 10px}.ribbon{top:49px}.ribbon div{font-size:11px}.ribbon img.relic{width:22px;height:22px}.tray .folio{padding-block:6px}}
-.unit img[src*="enemies/"]{mask-image:radial-gradient(ellipse,#000 46%,transparent 72%)} </style>
+.unit img[src*="enemies/"]{mask-image:radial-gradient(ellipse,#000 46%,transparent 72%)} .pilot,.arc,.orders button{display:flex;align-items:center;gap:14px;text-align:left}
+.pilot{background:linear-gradient(110deg,#214457,#101829);padding:14px;border-block:1px solid #b7d9ff47;margin-top:12px}
+.pilot>img{width:76px;border-radius:50%;border:2px solid #e0c891}
+.pilot>div,.arc span{flex:1;min-width:0}.pilot b{color:#ffebc0;font-size:19px}.pilot .resgrid{display:grid;grid-template-columns:1fr}
+.orders{display:grid;grid-template-columns:1fr 1fr;gap:9px}.orders button,.arc{background:linear-gradient(115deg,#1d3045,#101929);padding:12px;border:1px solid #41506a}
+.orders button[aria-pressed=true]{background:linear-gradient(120deg,#59422b,#243145);border-color:#ebc888;color:#ffdfa2}
+.orders small,.arc small{display:block;color:#c3cede;line-height:1.55;margin-top:4px;font-weight:400}
+.orders img.relic,.arc img.relic,.sigil img.relic{position:static;width:54px;height:54px;flex:none;transform:none;margin:0}
+.intel{padding:14px 0;color:#cfdef2;font-size:13px}.intel b{color:#8debce}
+.arc{width:100%;margin-bottom:10px;border-left:3px solid var(--ink)}.arc b,.arc em{color:var(--ink)}.arc:hover,.orders button:hover{filter:brightness(1.22)}
+.ritual{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;pointer-events:none;background:radial-gradient(circle,#132638ee,#020612e8);color:var(--ink)}
+.seal,.seal:before,.seal:after{position:absolute;aspect-ratio:1;width:min(72vw,56vh);border:2px solid;border-radius:50%;box-shadow:0 0 34px,inset 0 0 24px;animation:reveal 1.3s ease-out forwards}
+.seal:before,.seal:after{content:"";width:72%;left:14%;top:14%;border-radius:0;animation:none;transform:rotate(45deg)}.seal:after{transform:none}.r0 .seal{background:repeating-conic-gradient(currentColor 0 1deg,transparent 1deg 15deg);mask:radial-gradient(transparent 42%,black 64%)}.r1 .seal{border-left-width:22px;animation-direction:reverse}.r2 .seal{border-style:dashed}
+.sigil{z-index:1;text-align:center;text-shadow:0 2px 9px #000}.sigil img.relic{width:84px;height:84px}.sigil small,.sigil strong{display:block;letter-spacing:.25em}.sigil strong{font-size:clamp(24px,5vw,50px)}
+@keyframes reveal{from{transform:scale(.35) rotate(-110deg);opacity:0}to{transform:scale(1) rotate(45deg);opacity:.85}}
+@media(max-width:650px){.orders{grid-template-columns:1fr}.orders button,.arc{padding:8px;gap:8px}.pilot>img{width:52px}.pilot{padding:8px}.orders img.relic,.arc img.relic{width:42px;height:42px}}
+
+.edict,.cine,.edict canvas,.cine canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.edict{z-index:6;--rim:#a245ff;--fg:#eccaff}
+.blood{--rim:#fa3217;--fg:#ffbe89}
+.edict:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 66px 5px var(--rim);animation:breath 2.7s ease-in-out infinite alternate}
+@keyframes breath{from{opacity:.35}to{opacity:.85}}
+.edict span{position:absolute;left:50%;transform:translateX(-50%);top:60px;white-space:nowrap;font-size:13px;padding:3px 20px;color:var(--fg);border-block:1px solid var(--rim);background:linear-gradient(90deg,transparent,#090915fa 9% 91%,transparent);text-shadow:0 0 9px var(--rim)}
+.edict~.ribbon{top:96px}
+.cine{z-index:30;display:grid;place-items:center}
+.cine div{position:relative;color:var(--gold);text-align:center;text-shadow:0 0 6px black,0 0 18px #000,0 0 32px var(--gold)}
+.cine b,.cine small{display:block;letter-spacing:.22em;font-size:clamp(30px,5vw,68px);font-family:serif}
+.cine small{font-size:18px}
+@media(max-width:700px){.edict span{top:46px;font-size:11px;padding:2px 13px}.edict~.ribbon{top:74px}.edict:before{box-shadow:inset 0 0 32px var(--rim)}}
+@media(prefers-reduced-motion:reduce){.edict:before{animation:none;opacity:.45}.cine{background:#071121aa}}
+@media(max-width:440px){
+ .classic .field{height:calc(100vh - 390px);min-height:320px}
+ .windows{height:246px;grid-template-columns:38% 1fr}
+ .cmd{padding:4px;gap:2px}
+ .cmd button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;white-space:nowrap;letter-spacing:0}
+ .cmd button img.icoimg{width:18px;height:18px;margin:0 0 2px}
+ .classic .field:has(.edict) .unit .intent{display:none}
+ .party{padding:5px}
+ .party .footer button{padding:3px}
+ .edict span{font-size:10px;padding:3px 6px}
+ .arc{padding:8px;gap:7px}
+ .arc img.relic{width:36px;height:36px}
+}
+</style>
 <div id=game><header><div class=row><img id=flag alt=""><div><strong id=title>伊瑟利亚</strong><small>ISERIA　 /　断钟之夜</small></div></div><nav><button id=sound onclick="music()">音效 关</button><button id=fast onclick="speed()">1×</button><button onclick="help()">规则</button><button onclick="reset()">重来</button></nav></header><main id=view></main></div>
 <dialog id=dlg></dialog>
 <script>
@@ -197,15 +240,17 @@ function tone(f){if(!sound||!window.AudioContext)return;try{audio=audio||new Aud
 function speed(){rate=rate===1?2:rate===2?4:1;$('fast').textContent=rate+'×'}
 function modal(name,html){dlg.innerHTML='<div class="row spread"><h2>'+name+'</h2><button onclick="dlg.close()">关闭</button></div>'+html;if(!dlg.open)dlg.showModal()}
 function reset(){if(cfg)return;if(phase==='fight'||phase==='result'){modal('重新开始？','<p>本场进度和战报会被清除。</p><button class=gold onclick="intro()">返回遭遇前</button>')}else intro()}
-function help(){modal('战斗手册','<p>点击敌人或选择目标，再选招式和部位，最后确认行动。先攻为 D20 加修正。每轮一次主动作，换装或喝药共用一次附赠动作，先用附赠再用主动作。艾琳自动行动，可在战术中调整。固守时若主角倒地会改用均衡。预计行动会随战况变化。主角托管会自动消耗药剂。</p><p>命中需 D20 ＋ 命中加值 ≥ 防御。自然 1 必失，20 必中并翻倍伤害骰。瞄准头部难度 +4，伤害 ×1.5，暴击眩晕。防御 +4 持续到下次行动，恢复 4 SP。撤退需 D20＋4 ≥ 12。</p><p>全队倒地判负。仍有队友时，倒地者轮到自己会进行死亡豁免。战技消耗 SP，魔法消耗 MP，神术只消耗信仰。确认前的斜纹显示预计消耗。圣光矢与银剑克制本场亡灵。结算后 HP、消耗和装备原样带回。</p><small>依据 3.9 战斗轮协议简化。角色数值、技能、附赠动作成本及撤退难度为演示设定。未连接存档或大模型。</small>')}
+function help(){
+ if(cfg)return modal('战斗手册','<p>先选敌人，再确认攻击或施法。基础攻击不附带装备加成。防御提高 4 点防御，并恢复至多 4 SP。</p><p>轮初结算灼烧、中毒、流血和回春。同类覆盖刷新，不同类并存。随后结算真伤、圣域、补盾和自愈。</p><p>反伤与吸血按实际损血计算。致死时先触发回溯，再考虑有限复活。死斗只强化掷骰攻击。</p>')
+ modal('战斗手册','<p>点击敌人或选择目标，再选招式和部位，最后确认行动。先攻为 D20 加修正。每轮一次主动作，换装或喝药共用一次附赠动作，先用附赠再用主动作。艾琳自动行动，可在战术中调整。固守时若主角倒地会改用均衡。预计行动会随战况变化。主角托管会自动消耗药剂。</p><p>命中需 D20 ＋ 命中加值 ≥ 防御。自然 1 必失，20 必中并翻倍伤害骰。瞄准头部难度 +4，伤害 ×1.5，暴击眩晕。防御 +4 持续到下次行动，恢复 4 SP。撤退需 D20＋4 ≥ 12。</p><p>全队倒地判负。仍有队友时，倒地者轮到自己会进行死亡豁免。战技消耗 SP，魔法消耗 MP，神术只消耗信仰。确认前的斜纹显示预计消耗。圣光矢与银剑克制本场亡灵。结算后 HP、消耗和装备原样带回。</p><small>依据 3.9 战斗轮协议简化。角色数值、技能、附赠动作成本及撤退难度为演示设定。未连接存档或大模型。</small>')}
 function cut(){let e=document.createElement('div');e.className='cut';document.body.append(e);setTimeout(()=>e.remove(),800);window.scrollTo(0,0)}
 function intro(){if(cfg)return;session++;dlg.close();phase='intro';labelView();view.className='';report=null;auto=false;$('title').textContent='伊瑟利亚 · 羊皮手卷';view.innerHTML='<section class=story><img class=ghost src="'+art[3]+'" alt="守钟者"><article><label>阿尔比恩　 /　 废弃教堂　 ·　 午夜</label><h1>断钟之夜</h1><p>艾琳的杖尖刚刚照亮祭坛，身后的铁门便轰然合拢。地上那口碎成两半的铜钟，竟在此刻响了。</p><p>一柄锈剑从石阶上拖过。戴着残冠的守钟者举起重盾，另一具枯骨从长椅间绕向艾琳。</p><p><em>「它们怕银。你还带着那把剑吗？」</em></p><div class="row enc">'+pic(2)+pic(3)+'<div><em>遭遇战　·　封锁的中殿</em><br><small>亡灵守卫 × 1　残冠守钟者 × 1</small></div></div><div class="row wrap"><button class=gold onclick="start()">拔剑迎战　›</button><button onclick="loadout()">战前整备</button><button onclick="repertoire()">技艺图谱</button><select aria-label="难度" onchange="mode=this.value"><option '+(mode==='普通'?'selected':'')+'>普通</option><option '+(mode==='险境'?'selected':'')+'>险境</option></select></div><p id=kit class=dim></p></article></section>';weapon=gear=0;kit()}
 function kit(){$('kit').textContent=weapons[weapon][0]+'　·　'+(weapon===2?'双手持握':equips[gear][0])+'　 /　 同伴：艾琳'}
 function unit(id,n,h,def,mod){let r=die(20);return{id,n,h,max:h,def,init:r+mod,r,mod,guard:false,weak:0,stun:false,saves:0,fails:0,dead:false}}
-const living=i=>units[i].h>0,enemies=()=>[2,3].filter(living),ac=u=>u.def+(u===hero&&weapon!==2?equips[gear][1]:0)+(u.guard?4:0)-(u.weak?3:0);
+const living=i=>units[i].h>0,enemies=()=>[2,3].filter(living),ac=u=>u.def+(!cfg&&u===hero&&weapon!==2?equips[gear][1]:0)+(u.guard?4:0)-(u.weak?3:0);
 function log(s){logs.unshift('R'+round+'　'+s)}
-function start(){notice=lastImpact="";spirit=true;page=0;session++;phase='fight';busy=true;battleId='chapel-'+Date.now();const hard=mode==='险境';units=[unit(0,'艾琳',32,12,2),unit(1,'旅人',54,13,5),unit(2,'亡灵守卫',hard?52:32,13,1),unit(3,'残冠守钟者',hard?96:64,16,0)];[ally,hero]=units;hero.mp=16;hero.sp=12;hero.faith=16;feedback=null;ally.mp=12;inventory=[2,1];bonus=true;target=2;action=aim=0;round=1;idx=0;logs=[];historyLog=[];events=[];strategy='均衡';if(cfg)linkedStart();queue=units.filter(a=>!a.absent).sort((a,b)=>b.init-a.init||b.mod-a.mod).map(u=>u.id);log('先攻　'+queue.map(i=>units[i].n+' '+units[i].r+'+'+units[i].mod).join(' › '));log('战前装备　'+weapons[weapon][0]+' · '+off());cut();paint();splash('第一轮 · 先攻',queue.map(i=>units[i].n).join('　›　'));tone(140);let s=session;delay(1850).then(()=>{if(s===session)turn(s)})}
-function off(){return weapon===2?'双手持握':equips[gear][0]}
+function start(){duel=false;used=[false,false,false,false];until=0;rewind=false;notice=lastImpact="";spirit=true;page=0;session++;phase='fight';busy=true;battleId=(cfg?'story-':'chapel-')+Date.now();const hard=mode==='险境';units=[unit(0,'艾琳',32,12,2),unit(1,'旅人',54,13,5),unit(2,'亡灵守卫',hard?52:32,13,1),unit(3,'残冠守钟者',hard?96:64,16,0)];[ally,hero]=units;hero.mp=16;hero.sp=12;hero.faith=16;feedback=null;ally.mp=12;inventory=[2,1];bonus=true;target=2;action=aim=0;round=1;idx=0;logs=[];historyLog=[];events=[];strategy='均衡';if(cfg)linkedStart();else units.forEach(u=>u.before=u.h);initWard();queue=units.filter(a=>!a.absent).sort((a,b)=>b.init-a.init||b.mod-a.mod).map(u=>u.id);log('先攻　'+queue.map(i=>units[i].n+' '+units[i].r+'+'+units[i].mod).join(' › '));if(!cfg)log('战前装备　'+weapons[weapon][0]+' · '+off());cut();paint();splash('第一轮 · 先攻',queue.map(i=>units[i].n).join('　›　'));tone(140);let s=session;delay(1850).then(()=>{if(s===session)turn(s)})}
+function off(){if(cfg)return '装备未接入';return weapon===2?'双手持握':equips[gear][0]}
 function splash(a,b){let d=document.createElement('div');d.className='splash';d.style.animationDuration=1.4/rate+'s';d.innerHTML='<b>'+a+'</b><em>'+b+'</em>';$('field').append(d);setTimeout(()=>d.remove(),1500/rate)}
 function bar(n,m,c){return '<span class=bar><i style="width:'+n/m*100+'%;--color:'+c+'"></i></span>'}
 function gauge(k,n,m,c){return '<div class=meter>'+k+bar(n,m,c)+'<span>'+n+'/'+m+'</span></div>'}
@@ -267,7 +312,7 @@ function optionsFor(mode){
  block('英灵护阵',11,'英灵 · 群体','每战一次','全队防御 +4，持续至各自行动。旅人恢复 6 SP。',spirit?'':'本战已施放',6,'#87d9ff'),
  block('交叉斩',21,'战技 · 精准','4 SP','一次判定，命中 +2，造成 2D6 + 4 伤害。银剑对亡灵翻倍。',hero.sp<4?'体力不足':'',7,'#ffb16c'),
  block('火球术',16,'魔法 · 火焰','5 MP','造成 3D6 + 2 火焰伤害。',hero.mp<5?'魔力不足':'',8,'#ff8767'),
- block('圣盾祷言',26,'神术 · 保护','8 信仰','全队防御 +4 至各自行动，旅人恢复 8 HP。',hero.faith<8?'信仰不足':'',9,'#ffe095')].filter(o=>mode!=='divine'||o.id===5||o.id===9)
+ block('圣盾祷言',26,'神术 · 保护','8 信仰','全队防御 +4 至各自行动，旅人恢复 8 HP。',hero.faith<8?'信仰不足':'',9,'#ffe095')].concat(customList()).filter(o=>mode!=='divine'||o.type==='神术'||o.id===5||o.id===9)
  }
  if(mode==='items')return [
  block('疗伤药',5,'生命恢复','× '+inventory[0],'恢复 22 HP　·　'+hero.h+' → '+Math.min(54,hero.h+22)+' HP',!inventory[0]?'已用尽':hero.h>=54?'生命已满':'',5,'#ff9580'),
@@ -290,7 +335,7 @@ function openPalette(mode,filter=0){
  dlg.scrollTop=0
 }
 function pickRelic(mode,id){
- if(cfg&&id>=100){const o=customList()[id-100];if(o&&!o.reason)modal(o.title,'<p>'+o.note+'</p><p>'+units[target].n+' · '+o.cost+'</p><button class=gold onclick="cast('+id+')">确认施放</button>');return}
+ if(id>=100){const o=customList()[id-100];if(o&&!o.reason)modal(o.title,'<p>'+o.note+'</p><p>'+(learned[id-100].atoms.some(e=>['damage','burn','bleed','poison'].includes(e.type))?units[target].n:'旅人')+' · '+o.cost+'</p><button class=gold onclick="cast('+id+')">确认施放</button>');return}
  const o=optionsFor(mode).find(x=>x.id===id)
  if(!dlg.open||!o||o.reason)return
  if(mode==='prep'&&phase==='intro'){if(id<3)weapon=id;else gear=id-3;kit();loadout();return}
@@ -300,14 +345,17 @@ function pickRelic(mode,id){
 
 let notice='',lastImpact=''
 function nextRound(){
- idx=0;round++;if(cfg)ward.refresh();if(cfg&&hero.h)hero.h=Math.min(hero.max,hero.h+(passiveStats.self_regen||0));for(let a of units)if(a.weak)a.weak--
+ idx=0;round++;ticks();if(hero.h&&passiveStats.true_dmg_aura)for(const id of enemies())harm(units[id],passiveStats.true_dmg_aura,"领域真伤");if(round<=until)for(const id of enemies())harm(units[id],6,'静默圣域');ward.refresh();if(hero.h)hero.h=Math.min(hero.max,hero.h+(passiveStats.self_regen||0));for(let a of units)if(a.weak)a.weak--
  feedback=null;notice='';log('第 '+round+' 轮');paint();tone(294)
- splash('✦　第 '+round+' 轮　✦',round%3===0&&living(3)?'守钟者即将发动重击':queue.filter(living).map(i=>units[i].n).join('　›　'))
+ splash('✦　第 '+round+' 轮　✦',!cfg&&round%3===0&&living(3)?'守钟者即将发动重击':queue.filter(living).map(i=>units[i].n).join('　›　'))
 }
 function parley(){modal('交涉 · 守钟者','<p>「誓言未尽，钟声不息。」</p><p>亡灵拒绝停战。你可以放下武器，或继续战斗。</p><button onclick="yieldFight()">放下武器</button>')}
+function mateTarget(){return strategy==='集火'&&living(target)?target:enemies().sort((a,b)=>units[a].h-units[b].h)[0]??target}
 function forecast(){
+ if(ally.absent)return '无同伴'
  if(ally.dead)return '阵亡'
  if(!ally.h)return '倒地'
+ if(cfg)return strategy==="固守"&&hero.h?"防御":"普攻 → "+units[mateTarget()].n
  let low=[hero,ally].filter(a=>!a.dead).sort((a,b)=>a.h/a.max-b.h/b.max)[0]
  if(strategy==='固守'&&hero.h)return '防御'
  if(strategy!=='集火'&&ally.mp>=4&&low.h/low.max<(['均衡','固守'].includes(strategy)?.5:1))return '治疗'+low.n
@@ -315,20 +363,188 @@ function forecast(){
 }
 function menu(p,desc,u){
  const btn=(s,f,d=false,icon='')=>'<button '+(busy||d?'disabled':'')+' onclick="'+f+'">'+(icon?pic(icon):'')+s+'</button>'
- let commands=page===3?btn('破甲斩　5 SP','choose(1)',!legal(1),'axe')+btn('圣光矢　6 MP','choose(2)',!legal(2),'sun')+btn('返回','page=0;paint()'):page!==2?btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('英灵','choose(6)',!spirit,'r11')+btn('物品','bag(true)',!!cfg,'r7')+btn('装备','bag(false)',!!cfg,'r0')+btn('战术','tactics()',!!ally.absent,'r3')+btn('交涉','parley()',!!cfg,'r15')+btn('逃跑','choose(4)',false,'r14'):btn('确认'+moves[action],'act()',!legal(action))+(offensive()?btn(aim?'瞄准头部':'瞄准躯干','aim=1-aim;paint()')+btn('切换目标','target=enemies().find(i=>i!==target)??target;paint()',enemies().length<2):'')+btn('返回','page=0;action=aim=0;paint()')
- return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class=party>'+[hero,ally].filter(a=>!a.absent).map(a=>'<div class="member '+(u===a?'now':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b>'+a.n+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(cfg&&a===hero&&ward.shield?'盾 '+ward.shield+' · ':'')+(a===ally?'自动 · '+strategy:auto?'托管':'手动')+'</small></b>'+meters(a)+'</div>').join('')+'<div class=footer><span>'+weapons[weapon][0]+' · '+off()+'</span><button '+(busy?'disabled':'')+' onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ 艾琳预计行动　'+forecast()+'　 ·　'+(bonus?'可换装或用药':'已用附赠动作')+'</div></div></div>'
+ let commands=page===3?btn('破甲斩　5 SP','choose(1)',!legal(1),'axe')+btn('圣光矢　6 MP','choose(2)',!legal(2),'sun')+btn('返回','page=0;paint()'):page!==2?btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('极境','arcMenu()',false,'r24')+btn('物品','bag(true)',!!cfg,'r7')+btn('装备','bag(false)',!!cfg,'r0')+btn('战术','tactics()',!!ally.absent,'r3')+btn('交涉','parley()',!!cfg,'r15')+btn('逃跑','choose(4)',false,'r14'):btn('确认'+moves[action],'act()',!legal(action))+(offensive()?btn(aim?'瞄准头部':'瞄准躯干','aim=1-aim;paint()')+btn('切换目标','target=enemies().find(i=>i!==target)??target;paint()',enemies().length<2):'')+btn('返回','page=0;action=aim=0;paint()')
+ return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class=party>'+[hero,ally].filter(a=>!a.absent).map(a=>'<div class="member '+(u===a?'now':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b>'+a.n+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(a===hero&&ward.shield?'盾 '+ward.shield+' · ':'')+(tags(a)+' ')+(a===ally?'自动 · '+strategy:auto?'托管':'手动')+'</small></b>'+meters(a)+'</div>').join('')+'<div class=footer><span>'+weapons[weapon][0]+' · '+off()+'</span><button '+(busy?'disabled':'')+' onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ '+(ally.absent?'独自作战':ally.n+' · '+forecast())+(cfg?'':bonus?' · 可换装或用药':' · 已用附赠动作')+'</div></div></div>'
 }
-function paint(){if(phase!=='fight')return;if(!living(target))target=enemies()[0]??2;
+function paint(){renderBattle();aura(document.querySelector('.edict canvas'))}
+function renderBattle(){if(phase!=='fight')return;if(!living(target))target=enemies()[0]??2;
 let p=preview(),u=units[queue[idx]],lock=busy?'disabled':'',desc=action===9?'圣盾祷言 · 全队防御 +4，旅人恢复 8 HP':action===5?'晨祷 · 全队恢复 12 HP':action===6?'英灵护阵 · 每战一次　全队防御 +4 至各自行动，恢复 6 SP':offensive()?moves[action]+' · '+(aim?'头部':'躯干')+'　命中率 '+p.chance+'%'+(action===1?' · 破甲':action===2||action!==8&&weapon===1?' · 克制':''):action===3?'防御 +4　回复 4 SP':'脱离概率 65% · 失败消耗本回合';
-$('title').textContent=cfg?cfg.scene.name+' · '+cfg.scene.weather:'废弃教堂 · '+mode;
-view.className=classic?'classic':'cards';view.innerHTML='<section class=field id=field><div class=order><em>第 '+round+' 轮</em>'+queue.map(i=>'<img class="'+(i>1?'foe ':'')+(u.id===i?'active':'')+'" style="opacity:'+(living(i)?1:.35)+'" src="'+art['face'+i]+'" title="'+units[i].n+'">').join('')+'<span>'+u.n+'行动</span></div>'+
-units.map((a,i)=>a.absent?'':classic&&i<2?'':'<button data-job="'+['星术师','剑士','不死族','首领'][i]+'" id=u'+i+' class="unit '+(u===a?'turn ':'')+(i===target&&offensive()?'picked ':'')+(a.h?'':'dead')+'" style="--x:'+[14,35,65,86][i]+'%;--h:'+ [48,59,52,61][i]+'%;--dx:'+(i<2?34:-34)+'%" onclick="focusUnit('+i+')">'+(i===target&&a.h&&offensive()?'<span class=pointer>◆</span>':'')+(i>1&&a.h&&!busy?'<span class=intent>'+(a.stun?'眩晕':i===2?'突刺 · '+(ally.h?ally.n:hero.n)+'':round%3===0?'重击 · 旅人':round%3===2?'蓄力 · 下轮重击':'盾击 · 旅人')+'</span>':'')+pic(i)+'<div class=plate>'+a.n+(a.guard?' ⛨':'')+(a.weak?' 破甲':'')+bar(a.h,a.max,i<2?'#60d3b8':'#e16d60')+'<small>'+(a.h?a.h+' / '+a.max+'　防 '+ac(a):a.dead?'死亡':i>1?'已击败':a.saves>=3?'稳定':'倒地')+'</small></div></button>').join('')+(classic?banner(u,desc):'')+'</section>'+
+$('title').textContent=cfg?cfg.scene.name+' · '+cfg.scene.weather:'废弃教堂 · '+mode+(rewind?'　◈ 回溯':'')+(until>=round?'　◈ 圣域 '+(until-round+1):'');
+view.className=classic?'classic':'cards';view.innerHTML='<section class=field id=field>'+decree()+'<div class=order><em>第 '+round+' 轮</em>'+queue.map(i=>'<img class="'+(i>1?'foe ':'')+(u.id===i?'active':'')+'" style="opacity:'+(living(i)?1:.35)+'" src="'+art['face'+i]+'" title="'+units[i].n+'">').join('')+'<span>'+u.n+'行动</span></div>'+
+units.map((a,i)=>a.absent?'':classic&&i<2?'':'<button data-job="'+(cfg?['同伴','主角','敌方','敌方'][i]:['星术师','剑士','不死族','首领'][i])+'" id=u'+i+' class="unit '+(u===a?'turn ':'')+(i===target&&offensive()?'picked ':'')+(a.h?'':'dead')+'" style="--x:'+[14,35,65,86][i]+'%;--h:'+ [48,59,52,61][i]+'%;--dx:'+(i<2?34:-34)+'%" onclick="focusUnit('+i+')">'+(i===target&&a.h&&offensive()?'<span class=pointer>◆</span>':'')+(i>1&&a.h&&!busy?'<span class=intent>'+(a.stun?'眩晕':cfg?'攻击 · '+units[i===2?(living(0)?0:1):(living(1)?1:0)].n:i===2?'突刺 · '+(ally.h?ally.n:hero.n)+'':round%3===0?'重击 · 旅人':round%3===2?'蓄力 · 下轮重击':'盾击 · 旅人')+'</span>':'')+pic(i)+'<div class=plate>'+a.n+(a.guard?' ⛨':'')+(' '+tags(a))+(a.weak?' 破甲':'')+bar(a.h,a.max,i<2?'#60d3b8':'#e16d60')+'<small>'+(a.h?a.h+' / '+a.max+'　防 '+ac(a):a.dead?'死亡':i>1?'已击败':a.saves>=3?'稳定':'倒地')+'</small></div></button>').join('')+(classic?banner(u,desc):'')+'</section>'+
 (classic?menu(p,desc,u):'<div class=dock><div class=profile><div><h2>旅人 <small>Lv. 6</small></h2><span class=dim>'+weapons[weapon][0]+' · '+off()+'</span></div><div>'+gauge('HP',hero.h,54,'#d55757')+gauge('MP',hero.mp,16,'#60a5ee')+gauge('SP',hero.sp,12,'#e2b85b')+'</div><div class=tools><button '+(busy||!bonus?'disabled':'')+' onclick="bag()">装备 / 药水</button><button '+lock+' onclick="tactics()">战术</button><button '+lock+' onclick="yieldFight()">投降</button></div><small>'+(bonus?'◆ 附赠动作可用':'◇ 附赠动作已用')+'</small></div>'+
 '<div class=center><div class="row spread"><select aria-label="敌方目标" '+lock+' onchange="target=+this.value;paint()">'+enemies().map(i=>'<option value="'+i+'" '+(target===i?'selected':'')+'>'+units[i].n+' · 防 '+ac(units[i])+'</option>').join('')+'</select><select aria-label="瞄准部位" '+(busy||!offensive()?'disabled':'')+' onchange="aim=+this.value;paint()"><option value=0>躯干 · 稳定</option><option value=1 '+(aim?'selected':'')+'>头部 · ×1.5</option></select></div><div class=actions>'+moves.map((m,i)=>'<button '+(busy||!legal(i)?'disabled':'')+' class="'+(i===action?'sel':'')+'" onclick="action='+i+';paint()"><sup>'+(i+1)+'</sup>'+pic(icons[i])+'<b>'+m+'</b><small>'+['无消耗','5 SP','6 MP','回复 SP','敏捷判定'][i]+'</small></button>').join('')+'</div><div class="row spread"><div><div class=hint>'+(busy?u.n+' 正在行动…':desc)+'</div><small>'+(offensive()?'D20 '+num(p.bonusHit)+' 对抗 '+p.dc:'本轮主动作')+'</small></div><button class=gold '+(busy||!legal(action)?'disabled':'')+' onclick="act()">'+(busy?'结算中':'确认'+moves[action])+'</button></div></div>'+
 '<div class=record><div class="row spread"><em>行动记录</em><button '+(busy?'disabled':'')+' onclick="toggleAuto()" >'+(auto?'停止托管':'自动战斗')+'</button><button onclick="showLog()">展开</button></div><div id=lines>'+logs.slice(0,8).map(l=>'<div>'+l+'</div>').join('')+'</div></div></div>')}
 function showLog(){modal('完整行动记录','<div class=log>'+logs.map(l=>'<div>'+l+'</div>').join('')+'</div>')}
 function focusUnit(i){if(busy)return;if(i>1&&living(i)){target=i;paint()}else if(i<2)tactics()}
-function tactics(){modal('同伴战术 · 艾琳','<p>生命 '+ally.h+' / 32　魔力 '+ally.mp+' / 12</p>'+['均衡','优先治疗','集火','固守'].map((s,i)=>'<button class=item onclick="strategy=\''+s+'\';dlg.close();log(\'战术 · '+s+'\');paint()">'+s+(s===strategy?' ✓':'')+'<small>'+['生命低于一半时治疗','有损伤即治疗','攻击你选中的敌人，不治疗','防御 +4 至下次行动'][i]+'</small></button>').join(''))}
+const plans=['均衡','优先治疗','集火','固守']
+function tactics(){
+ if(cfg){
+ if(busy||ally.absent)return
+ const cards=[['均衡',11,'攻击血量最低的敌人'],['集火',21,'优先攻击选中目标'],['固守',26,'防御 +4 至下次行动']]
+ return modal(ally.n+' · 同伴战术','<div class="orders">'+cards.map(([name,icon,note])=>
+ '<button aria-pressed="'+(strategy===name)+'" onclick="order('+plans.indexOf(name)+')">'+glyph(icon)+'<b>'+name+'</b><small>'+note+'</small></button>').join('')+'</div>')
+ }
+ if(busy)return
+ modal('同伴战术',`<div class="pilot"><img src="${art.face0}"><div><b>艾琳　<small>星术师</small></b>${meters(ally)}</div></div>
+ <div class="intel">预计行动　<b>${forecast()}</b>　${ally.mp<4?'魔力不足，无法治疗':'治疗消耗 4 MP'}</div>
+ <div class="orders">${plans.map((name,i)=>`<button aria-pressed="${name===strategy}" onclick="order(${i})">${glyph([11,27,21,26][i])}<span><b>${name} ${name===strategy?'◆':''}</b><small>${['生命低于一半时治疗','优先治疗受伤最重者','攻击选中目标，放弃治疗','防御 +4 至下次行动'][i]}</small></span></button>`).join('')}</div><p class=dim>点击切换，下次行动生效。切换不消耗回合。</p>`)
+}
+function order(i){strategy=plans[i];log(ally.n+' · '+strategy);paint();tactics()}
+let duel=false
+const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+function law(){return duel?3:until>=round?2:-1}
+function decree(){
+ const i=law()
+ if(i<0)return ''
+ return '<div class="edict '+(duel?'blood':'veil')+'"><canvas></canvas><span>◆　规则已启用　<b>'+arts[i][1]+'</b>　'+(duel?'掷骰伤害 +50% · 至终局':'敌方伤害上限 4 · 剩 '+(until-round+1)+' 轮')+'</span></div>'
+}
+const tau=2*Math.PI
+function line(ctx,x,y,X,Y,color,w){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()}
+function glow(ctx,x,y,r,color){
+ const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fffbe8');g.addColorStop(.15,color);g.addColorStop(1,color+'00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)
+}
+function fit(c){
+ const w=c.clientWidth,h=c.clientHeight,d=Math.min(1.5,devicePixelRatio)
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const a=c.getContext('2d');a.setTransform(d,0,0,d,0,0);a.clearRect(0,0,w,h);a.globalCompositeOperation='lighter';return [a,w,h]
+}
+function aura(c){
+ if(!c||!c.getContext("2d"))return
+ let prev=-100
+ function step(t){
+ if(!c.isConnected)return
+ if(!quiet.matches&&phase==='fight')requestAnimationFrame(step)
+ if(t-prev<33)return;prev=t
+ const [a,w,h]=fit(c)
+ for(let j=0;j<90;j++){
+ const p=(j*.731+t*(.00012+.000035*(j%5)))%1
+ const x=(j%3===0?w*((j*.617)%1):j%3===1?w*.11*(j*.321%1):w*(1-.11*(j*.321%1)))+Math.sin(t*.002+j)*14
+ const y=h*(1-p)
+ a.globalAlpha=.75*Math.sin(p*Math.PI)
+ if(duel){line(a,x,y,x+2,y+3+j%6,'#ff692a',1+j%2);glow(a,x,y,3+j%6,'#ff4513')}
+ else{line(a,x-4,y,x+4,y,'#efccff',1);line(a,x,y-6,x,y+6,'#d394ff',1)}
+ }
+ }
+ step(performance.now())
+}
+async function theatre(i,s){
+ const [kind,name,,col]=arts[i],f=$('field')
+ const box=document.createElement('div')
+ box.className='cine';box.style.setProperty('--gold',col)
+ box.innerHTML='<canvas></canvas><div><small>✦　'+kind+'　✦</small><b>'+name+'</b></div>'
+ f.append(box)
+ const c=box.firstChild,begin=performance.now(),ms=quiet.matches?650:(i===0?3400:2700)/Math.min(rate,2)
+ const targets=enemies().map(id=>{const r=$('u'+id).getBoundingClientRect(),b=f.getBoundingClientRect();return [(r.left+r.width/2-b.left)/b.width,(r.top+r.height*.65-b.top)/b.height]})
+ tone([520,780,260,145][i])
+ await new Promise(done=>{
+ let beat=-1,raf
+ const timer=setTimeout(end,ms+300)
+ function end(){clearTimeout(timer);cancelAnimationFrame(raf);box.remove();done()}
+ function frame(now){try{draw(now)}catch{end()}}
+ function draw(now){
+ const t=Math.max(0,Math.min(1,(now-begin)/ms))
+ if(s!==session||!box.isConnected||t>=1){return end()}
+ raf=requestAnimationFrame(frame)
+ if(quiet.matches)return
+ box.style.opacity=Math.min(1,(1-t)*7)
+ box.lastChild.style.opacity=Math.min(1,Math.max(0,(.54-t)*6))
+ const [a,w,h]=fit(c),m=Math.min(w,h)
+ const dark=a.createLinearGradient(0,0,0,h);dark.addColorStop(0,'#030512f0');dark.addColorStop(1,'#0a001834')
+ a.globalCompositeOperation='source-over';a.fillStyle=dark;a.fillRect(0,0,w,h);a.globalCompositeOperation='lighter'
+ if(i===0){
+ for(let j=0;j<95;j++)glow(a,(j*.618%1)*w,((j*.273+t*.05)%1)*h,1+j%3,'#b6cfff')
+ for(let j=0;j<22;j++){
+ const [x0,y0]=targets[j%targets.length],big=j>=20
+ const X=w*x0+(big?0:Math.sin(j*23)*m*.12),Y=h*y0+(big?0:Math.cos(j*7)*m*.12)
+ const q=(t-.035-j*.029)/.215
+ if(q<0||q>1.7)continue
+ const R=big?m*.067:m*(.011+.004*(j%4))
+ if(q<1){
+ const y=-R+(Y+R)*q*q,x=X-(Y-y)*.58
+ const trail=a.createLinearGradient(x,y,x-m*.24,y-m*.42)
+ trail.addColorStop(0,'#fff4bf');trail.addColorStop(.2,'#ff782b');trail.addColorStop(.55,'#e7402866');trail.addColorStop(1,'#ed331200')
+ a.fillStyle=trail;a.beginPath();a.moveTo(x+R,y-R*.5);a.lineTo(x-m*.31,y-m*.54);a.lineTo(x-R,y+R*.5);a.fill()
+ line(a,x,y,x-m*.24,y-m*.42,trail,R*.37);glow(a,x,y,R*2.8,'#ff6612');glow(a,x,y,R,'#ffdc67')
+ }else{
+ const p=(q-1)/.7;a.globalAlpha=1-p
+ if(j>beat&&(j%4===0||big)){beat=j;tone(big?70:130);f.animate([{transform:'translateY(-4px)'},{transform:'translateY(2px)'},{transform:'none'}],150)}
+ glow(a,X,Y,R*(4+3*p),'#ff550b')
+ a.beginPath();a.ellipse(X,Y,R*(1+6*p),R*(.3+1.4*p),0,0,tau);a.strokeStyle='#ffbd54';a.lineWidth=3;a.stroke()
+ for(let k=0;k<16;k++){const dx=Math.cos(k*7)*R*6,dy=-Math.abs(Math.sin(k*7))*R*7;line(a,X+dx*p,Y+dy*p+R*p*p*4,X+dx*p*.84,Y+dy*p*.84+R*p*p*4,'#ffca78',2)}
+ a.globalAlpha=1
+ }
+ }
+ }else{
+ a.translate(w/2,h*.51)
+ for(let j=0;j<3;j++){
+ a.save();a.rotate((j===1?-1:1)*t*4)
+ const r=m*(.44-.075*j)*Math.min(1,t*5)
+ a.strokeStyle=col;a.lineWidth=1.5;a.beginPath();a.arc(0,0,r,0,tau);a.stroke()
+ for(let k=0;k<60;k++){a.rotate(tau/60);line(a,0,r,0,r-(k%5?4:15),col,1.4)}
+ if(j===1){for(let k=0;k<6;k++){a.rotate(tau/6);line(a,0,r,r*.866,-r*.5,col,1)}}
+ a.restore()
+ }
+ if(i===1){for(let j=1;j<=2;j++){const theta=-t*(j===1?14:4);line(a,0,0,Math.sin(theta)*m*.16*j,-Math.cos(theta)*m*.16*j,col,4)}}
+ for(let j=0;j<96;j++){const p=(j*.618+t)%1,rad=(i===1?1-p:p)*m*.85,ang=j*16+t*1.7;glow(a,rad*Math.cos(ang),rad*Math.sin(ang),2+5*p,col)}
+ if(t>.56){const p=(t-.56)/.44;a.globalAlpha=1-p;glow(a,0,0,m*(.15+p),col);if(i===3)for(const d of [-1,1])line(a,-m*.4,-d*m*.4,m*.4,d*m*.4,'#ff6833',6)}
+ }
+ }
+ raf=requestAnimationFrame(frame)
+ })
+}
+const arts=[
+ ['奥义','千星坠落',24,'#ffd484','对所有敌人造成 18 点伤害。生命不高于 25% 的敌人直接斩杀。'],
+ ['权能','月冕回溯',25,'#8eeaff','全队恢复 12 点生命，并为旅人保留一次致死回溯，恢复一半生命。'],
+ ['规则','静默圣域',31,'#dab3ff','本轮及下一轮，敌人单次攻击最多造成 4 点伤害。下一轮开始全敌受到 6 点真伤。'],
+ ['规则','死斗',21,'#ff613b','双方命中后的掷骰攻击伤害提高 50%，持续至战斗结束。与静默圣域互相替换。']
+]
+let used,rewind,until
+function feeIssue(s){
+ if(!s.fees?.length)return '消耗未注明'
+ for(const [key,n] of s.fees){
+ if(!Number.isSafeInteger(n)||n<0)return '消耗未适配'
+ if(hero[key]==null)return '资源未记录'
+ if(hero[key]<n)return '资源不足'
+ }
+ return ''
+}
+function pay(fees){for(const [key,n] of fees)hero[key]-=n}
+function arcIndex(s){return arts.findIndex(([k,n])=>!s.passive&&s.name===n&&[k,'极境'].includes(s.type))}
+function arcSkill(i){return learned.find(s=>arcIndex(s)===i)}
+function arcIssue(s){
+ if(!s||s.invalid||s.condition!=null||s.trigger!=null||s.atoms!=null&&(!Array.isArray(s.atoms)||s.atoms.length))return '效果未适配'
+ return s.fees.length?feeIssue(s):''
+}
+function arcMenu(){
+ if(cfg){
+ if(busy)return
+ const cards=arts.map(([k,n,g,c,d],i)=>{
+ const s=arcSkill(i);if(!s)return ''
+ const reason=used[i]?'已用':arcIssue(s)
+ return '<button class="arc" style="--ink:'+c+'" onclick="invoke('+i+')" '+(reason?'disabled':'')+'>'+glyph(g)+'<span><b>'+k+'　'+n+'</b><small>'+d+'</small></span><em>'+(reason||(s.fees.length?clean(s.cost):'施放'))+'</em></button>'
+ }).join('')
+ return modal('极境 · 神秘技艺',cards?'<p>每招每战一次 · 新规则替换旧规则</p>'+cards:'尚未习得极境技艺')
+ }
+ if(busy)return
+ modal('极境 · 神秘技艺','<p class=dim>每招每战一次 · 占用主行动 · 新规则替换旧规则</p>'+arts.map(([k,n,g,c,d],i)=>`<button class="arc" style="--ink:${c}" onclick="invoke(${i})" ${used[i]?'disabled':''}>${glyph(g)}<span><b>${k}　${n}</b><small>${d}</small></span><em>${used[i]?'已用':'施放'}</em></button>`).join('')+'<button style="width:100%" onclick="dlg.close();choose(6)" '+(!spirit?'disabled':'')+'>英灵护阵 · 全队防御 +4　体力 +6</button>')
+}
+function chronicle(m){log(m);events.push(m)}
+function harm(u,n,label){const lost=Math.min(u.h,n);u.h-=lost;if(!u.h)u.dead=true;chronicle(label+' · '+u.n+' −'+lost+' HP'+(!u.h?' · 击败':''))}
+async function invoke(i){
+ if(busy||used[i]||phase!=='fight'||!dlg.open||!arts[i])return
+ if(cfg){const skill=arcSkill(i);if(arcIssue(skill))return;pay(skill.fees)}
+ const s=session,[k,n,g,c]=arts[i];busy=true;used[i]=true;dlg.close();feedback=null;notice=k+' · '+n;paint();chronicle(notice)
+ try{await theatre(i,s)}catch{document.querySelector(".cine")?.remove()}if(s!==session)return
+ if(i===0){
+ for(const id of enemies()){const a=units[id],execute=a.h*4<=a.max;harm(a,execute?a.h:18,execute?'斩杀':n)}
+ notice='千星坠落 · '+units.slice(2).filter(a=>!a.absent).map(a=>a.n+' '+a.h+' HP').join('　')
+ }else if(i===1){
+ rewind=true;for(const u of [hero,ally]){if(u.absent)continue;u.dead=false;u.saves=u.fails=0;u.h=Math.min(u.max,u.h+12)}
+ notice='月冕回溯 · 全队恢复　致死回溯已就绪'
+  }else if(i===3){duel=true;until=0;notice='死斗 · 双方掷骰攻击伤害 +50%'}else{duel=false;until=round+1;notice='静默圣域 · 单次伤害上限 4　至第 '+until+' 轮结束'}
+ lastImpact=notice;paint();tone(420);await advance(s)
+}
 function yieldFight(){modal('向敌方投降？','<p>放下武器，接受俘虏结局。战后不自动恢复。</p><button onclick="finish(\'surrender\')">确认投降</button>')}
 function useItem(i){if(busy||!bonus||phase!=='fight')return;let msg;if(i<3){weapon=i;msg='换上'+weapons[i][0]}else if(i<5){if(weapon===2)return;gear=i-3;msg='换上'+off()}else{if(!inventory[i-5]||i===5&&hero.h>=54||i===6&&hero.mp>=16&&hero.sp>=12)return;inventory[i-5]--;let old=[hero.h,hero.mp,hero.sp];if(i===5)hero.h=Math.min(54,hero.h+22);else{hero.mp=Math.min(16,hero.mp+10);hero.sp=Math.min(12,hero.sp+6)}msg=i===5?'疗伤药　HP +'+(hero.h-old[0]):'星露　MP +'+(hero.mp-old[1])+' SP +'+(hero.sp-old[2])}
 bonus=false;lastImpact=msg;log(msg);events.push(msg);tone(720);dlg.close();paint()}
@@ -357,13 +573,13 @@ function fx(from,to,txt,hit,info){
 function attack(i,j,name,plus,n,sides,flat,multi=1,head=0,breaks=false){
  const a=units[i],b=units[j],r=die(20),dc=ac(b)+head*4,hit=r===20||r!==1&&r+plus>=dc,crit=r===20;
  let dice=[],dmg=0,before=b.h;
- if(hit){dice=Array.from({length:n*(crit?2:1)},()=>die(sides));dmg=Math.floor((dice.reduce((x,y)=>x+y,0)+flat)*multi);if(cfg&&a===hero){
- const out=strike(hero,b.h,dmg,cfg.skills);dmg=out.damage;hero.h+=out.heal
+ if(hit){dice=Array.from({length:n*(crit?2:1)},()=>die(sides));dmg=Math.floor((dice.reduce((x,y)=>x+y,0)+flat)*multi);if(duel){const bonus=Math.floor(dmg/2);dmg+=bonus;chronicle("死斗 · "+a.n+" 伤害 +"+bonus)}if(a===hero){
+ const out=strike(hero,b.h,dmg,learned);dmg=out.damage;hero.h+=out.heal
  if(out.heal)log('吸血回复 '+out.heal)
- }if(cfg&&b===hero){const hitInfo=ward.receive(b,dmg);dmg=hitInfo.damage;if(hitInfo.absorbed)log('护盾吸收 '+hitInfo.absorbed);const ref=hitInfo.reflected;if(ref){a.h=Math.max(0,a.h-ref);log('反伤 '+ref)}}
+ }if(i>1&&round<=until&&dmg>4){chronicle("静默圣域 · 拦截 "+(dmg-4)+" 点伤害");dmg=4}if(b===hero){const hitInfo=ward.receive(b,dmg);dmg=hitInfo.damage;if(hitInfo.absorbed)log('护盾吸收 '+hitInfo.absorbed);const ref=hitInfo.reflected;if(ref){harm(a,ref,'反伤')}}
  b.h=Math.max(0,b.h-dmg);
  if(crit&&head)b.stun=true;if(breaks)b.weak=2;
- if(cfg&&b===hero&&ward.rescue(b)){log('复活 · HP '+b.h);events.push(logs[0])}else if(!b.h){if(dmg-before>=b.max||j>1)b.dead=true;events.push(b.n+(b.dead?'被击败':'倒地'))}}
+ if(b===hero&&!b.h&&rewind){rewind=false;b.h=Math.ceil(b.max/2);b.stun=false;b.weak=0;chronicle("月冕回溯 · HP "+b.h)}else if(b===hero&&ward.rescue(b)){log('复活 · HP '+b.h);events.push(logs[0])}else if(!b.h){if(dmg-before>=b.max||j>1)b.dead=true;events.push(b.n+(b.dead?'被击败':'倒地'))}}
  const msg=a.n+' · '+name+' → '+b.n+'　D20['+r+']+'+plus+' / 防 '+dc+'　'+(hit?(crit?'暴击 ':'')+'('+dice.join('+')+'+'+flat+')×'+multi+' = '+dmg+'　HP '+before+'→'+b.h:r===1?'大失败':'未命中');
  let part=head?'头部':'躯干',move=name.split(' · ')[0]
  notice=hit?a.n+'的'+move+'击中'+b.n+'的'+part+'，造成 '+dmg+' 点伤害'+(!b.h?(b.dead?' · 击败':' · 倒地'):breaks?' · 破甲':b.stun?' · 眩晕':''):b.n+'避开了'+a.n+'的'+move
@@ -378,26 +594,30 @@ if(offensive()){if(action===1||action===7)hero.sp-=expenses[action][1];if(action
 else if(action===9){hero.faith-=8;hero.guard=true;if(!ally.dead)ally.guard=true;const old=hero.h;hero.h=Math.min(hero.max,hero.h+8);log('圣盾祷言 · 全队防御 +4，旅人 HP +'+(hero.h-old));events.push(logs[0]);fx(1,1,'圣盾',false)}
 else if(action===5){hero.faith-=4;for(let a of [hero,ally])if(!a.dead){a.h=Math.min(a.max,a.h+12);a.saves=a.fails=0}log('晨祷 · 全队恢复至 '+hero.h+' / '+ally.h+' HP');events.push(logs[0]);fx(1,1,'晨祷',false)}
 else if(action===6){spirit=false;hero.guard=ally.guard=true;hero.sp=Math.min(12,hero.sp+6);log('英灵护阵 · 全队防御 +4');events.push(logs[0]);fx(1,1,'护阵',false)}
-else if(action===3){hero.guard=true;hero.sp=Math.min(hero.spMax??12,hero.sp+4);log('旅人防御 +4，体力恢复至 '+hero.sp);fx(1,1,'防御',false)}
+else if(action===3){hero.guard=true;if(hero.sp!=null)hero.sp=Math.min(hero.spMax??12,hero.sp+4);log(hero.n+' 防御 +4'+(hero.sp==null?'':'，体力恢复至 '+hero.sp));fx(1,1,'防御',false)}
 else{let r=die(20);log('撤退　D20['+r+']+4 / 12');if(r>=8)return finish('escaped');fx(1,1,'失败',false)}
 await advance(s)}
 function ai(i){let a=units[i];if(a.stun){a.stun=false;log(a.n+' 眩晕，失去行动');fx(i,i,'眩晕',false);return}
+if(cfg&&i===0){
+ if(strategy==='固守'&&hero.h){ally.guard=true;log(ally.n+' · 固守');fx(0,0,'固守',false);return}
+ return attack(0,mateTarget(),'普攻',5,1,6,2)
+}
 if(i===0&&strategy==='固守'&&hero.h){ally.guard=true;log('艾琳 · 固守 防御 +4');fx(0,0,'固守',false);return}
 if(i===0){let low=[hero,ally].filter(u=>!u.dead).sort((x,y)=>x.h/x.max-y.h/y.max)[0];if(strategy!=='集火'&&low.h/low.max<(['均衡','固守'].includes(strategy)?.5:1)&&a.mp>=4){a.mp-=4;let v=low.h;low.h=Math.min(low.max,v+15);low.fails=low.saves=0;log('艾琳 · 治愈术 → '+low.n+'　HP '+v+'→'+low.h);events.push('艾琳治疗了'+low.n);fx(i,low.id,'+'+(low.h-v),false)}
 else attack(i,living(target)?target:enemies()[0],'星芒',6,1,8,3);return}
-if(i===3&&round%3===2){a.guard=true;log('守钟者举盾蓄力，下轮重击');fx(3,3,'蓄力',false);return}
-const j=i===2?(living(0)?0:1):(living(1)?1:0),heavy=i===3&&round%3===0;attack(i,j,i===2?'突刺':heavy?'断钟重击':'盾击',(i===2?4:6)+(mode==='险境'?3:0),heavy?2:1,i===2?6:10,(i===2?3:5)+(mode==='险境'?4:0))}
-async function advance(s){await delay(1480);if(s!==session||phase!=='fight')return;if(!enemies().length)return finish('victory');if(!hero.h&&!ally.h)return finish('defeat');idx++;if(idx===queue.length){nextRound();await delay(1500);if(s!==session)return}
+if(!cfg&&i===3&&round%3===2){a.guard=true;log('守钟者举盾蓄力，下轮重击');fx(3,3,'蓄力',false);return}
+const j=i===2?(living(0)?0:1):(living(1)?1:0),heavy=!cfg&&i===3&&round%3===0;attack(i,j,i===2?'突刺':heavy?'断钟重击':'盾击',(i===2?4:6)+(mode==='险境'?3:0),heavy?2:1,i===2?6:10,(i===2?3:5)+(mode==='险境'?4:0))}
+async function advance(s){await delay(1480);if(s!==session||phase!=='fight')return;if(!enemies().length)return finish('victory');if(!hero.h&&!ally.h)return finish('defeat');idx++;if(idx===queue.length){nextRound();if(!enemies().length)return finish("victory");await delay(1500);if(s!==session)return}
 return turn(s)}
-async function turn(s){if(s!==session||phase!=='fight')return;let i=queue[idx],a=units[i];a.guard=false;busy=true;feedback=null;notice=a.n+'准备行动';
-if(!a.h){if(!a.dead&&i<2&&a.saves<3){let r=die(20);if(r===20){a.h=1;a.fails=a.saves=0}else if(r<10)a.fails+=r===1?2:1;else a.saves++;if(a.fails>=3)a.dead=true;log(a.n+' 死亡豁免 '+r+(a.h?' 苏醒':'　成功 '+a.saves+' 失败 '+a.fails));notice=a.n+(a.dead?'伤重阵亡':a.h?'重新站了起来':'仍在生死边缘');paint();await delay(900);if(s!==session)return}if(!a.h){idx++;if(idx===queue.length){nextRound();await delay(1500);if(s!==session)return}return turn(s)}}
+async function turn(s){if(s!==session||phase!=='fight')return;if(!enemies().length)return finish('victory');let i=queue[idx],a=units[i];a.guard=false;busy=true;feedback=null;notice=a.n+'准备行动';
+if(!a.h){if(!a.dead&&i<2&&a.saves<3){let r=die(20);if(r===20){a.h=1;a.fails=a.saves=0}else if(r<10)a.fails+=r===1?2:1;else a.saves++;if(a.fails>=3)a.dead=true;log(a.n+' 死亡豁免 '+r+(a.h?' 苏醒':'　成功 '+a.saves+' 失败 '+a.fails));notice=a.n+(a.dead?'伤重阵亡':a.h?'重新站了起来':'仍在生死边缘');paint();await delay(900);if(s!==session)return}if(!a.h){idx++;if(idx===queue.length){nextRound();if(!enemies().length)return finish("victory");await delay(1500);if(s!==session)return}return turn(s)}}
 if(i===1){page=0;busy=false;bonus=true;action=aim=0;log('轮到你行动');paint();if(auto)bot();return}
-notice=i===0?'艾琳 · '+forecast():i===2?'亡灵守卫举剑突刺':round%3===2?'守钟者举盾蓄力':round%3===0?'守钟者挥下重击':'守钟者发动盾击';paint();await delay(610);if(s!==session)return;ai(i);return advance(s)}
-function finish(result){session++;busy=true;auto=false;phase='result';dlg.close();log(outcome[result]);tone(result==='victory'?784:120);
-report={companion:{name:'艾琳',control:'auto',strategy},spiritUsed:!spirit,battleId,result,rounds:round,location:'废弃教堂',difficulty:mode,initiative:queue.map(i=>[units[i].n,units[i].init]),participants:units.map(u=>({id:u.id,name:u.n,absent:u.absent,hpBefore:u.before??u.max,hpAfter:u.h,mpAfter:u.mp,spAfter:u.sp,faithAfter:u.faith,status:u.dead?'dead':u.h?'alive':u.saves>=3?'stable':'down'})),weapon:weapons[weapon][0],offhand:off(),itemsConsumed:{疗伤药:2-inventory[0],星露:1-inventory[1]},keyEvents:events,attacks:historyLog,log:logs.slice().reverse(),settled:true,scope:'local-demo',instruction:'仅续写后果，不重复结算或更改战果。'};
-if(cfg){report.scope="story";report.location=cfg.scene.name;report.itemsConsumed={};report.companion=cfg.mate?.[0]||null}summary()}
-function summary(){labelView();view.className='';view.innerHTML='<section class=story><article><label>遭遇结算　 /　 '+round+' 轮</label><h1>'+outcome[report.result]+'</h1>'+units.filter(a=>!a.absent).map(a=>'<div class="row spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+a.n+'</b><span>'+a.max+' → '+a.h+' HP　'+(a.h?'存活':a.dead?'阵亡':'倒地')+'</span></div>').join('')+'<p>'+report.weapon+' · '+off()+'<br><small>剩余 MP '+hero.mp+'　SP '+hero.sp+'　信仰 '+hero.faith+'　疗伤药 × '+inventory[0]+'　星露 × '+inventory[1]+'</small></p><div class="row wrap"><button class=gold onclick="back()">返回正文　›</button><button onclick="jsonReport()">结构化战报</button><button onclick="showLog()">回放记录</button></div></article></section>';cut()}
-function jsonReport(){modal('结构化战报','<p class=dim>本地演示 · 未发送给任何 API</p><textarea readonly id=json></textarea><div class=row><button onclick="copyLog(this)">复制 JSON</button><button onclick="download()">下载战报</button></div>');$('json').value=JSON.stringify(report,null,2)}
+notice=i===0?ally.n+' · '+forecast():cfg?a.n+' 准备行动':i===2?'亡灵守卫举剑突刺':round%3===2?'守钟者举盾蓄力':round%3===0?'守钟者挥下重击':'守钟者发动盾击';paint();await delay(610);if(s!==session)return;ai(i);return advance(s)}
+function finish(result){if(phase!=='fight')return;duel=rewind=false;until=0;session++;busy=true;auto=false;phase='result';dlg.close();log(outcome[result]);tone(result==='victory'?784:120);
+report={companion:{name:'艾琳',control:'auto',strategy},spiritUsed:!spirit,battleId,result,rounds:round,location:'废弃教堂',difficulty:mode,initiative:queue.map(i=>[units[i].n,units[i].init]),participants:units.map(u=>({id:u.id,name:u.n,absent:u.absent,hpBefore:u.before??u.max,hpAfter:u.h,mpAfter:u.mp,spAfter:u.sp,faithAfter:u.faith,status:u.dead?'dead':u.h?'alive':u.saves>=3?'stable':'down'})),weapon:weapons[weapon][0],offhand:off(),itemsConsumed:{疗伤药:2-inventory[0],星露:1-inventory[1]},keyEvents:events,attacks:historyLog,log:logs.slice().reverse(),settled:true,specials:arts.filter((_,i)=>used[i]).map(a=>a[1]),scope:'offline',skills:learned.map(s=>clean(s.name)),instruction:'仅续写后果，不重复结算或更改战果。'};
+if(cfg){report.scope="story";report.spiritUsed=false;report.weapon=report.offhand=report.difficulty=null;report.location=cfg.scene.name;report.itemsConsumed={};report.companion=cfg.mate?.[0]||null}summary()}
+function summary(){labelView();view.className='';view.innerHTML='<section class=story><article><label>遭遇结算　 /　 '+round+' 轮</label><h1>'+outcome[report.result]+'</h1>'+units.filter(a=>!a.absent).map(a=>'<div class="row spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+a.n+'</b><span>'+(a.before??a.max)+' → '+a.h+' HP　'+(a.h?'存活':a.dead?'阵亡':'倒地')+'</span></div>').join('')+'<p>'+(cfg?meters(hero):report.weapon+' · '+off()+'<br><small>剩余 MP '+hero.mp+'　SP '+hero.sp+'　信仰 '+hero.faith+'　疗伤药 × '+inventory[0]+'　星露 × '+inventory[1]+'</small>')+'</p><div class="row wrap"><button class=gold onclick="back()">返回正文　›</button><button onclick="jsonReport()">结构化战报</button><button onclick="showLog()">回放记录</button></div></article></section>';cut()}
+function jsonReport(){modal('结构化战报','<p class=dim>离线战报 · 可下载保存</p><textarea readonly id=json></textarea><div class=row><button onclick="copyLog(this)">复制 JSON</button><button onclick="download()">下载战报</button></div>');$('json').value=JSON.stringify(report,null,2)}
 async function copyLog(b){$('json').select();try{await navigator.clipboard.writeText($('json').value);b.textContent='已复制'}catch{b.textContent=document.execCommand('copy')?'已复制':'请按 Ctrl+C'}}
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('json').value],{type:'application/json'}));a.download=report.battleId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function back(){if(cfg)return cfg.commit(report);phase='after';cut();let r=report.result,body={victory:'残冠从石阶上滚落，磕在裂钟旁。祭坛后，密道的齿轮一格格转动，一股冷风从地下涌了上来。',escaped:'侧门在最后一刻打开了。亡灵的脚步声停在门槛内，钟声却一路追到林间。',surrender:'武器落在地砖上。守钟者用剑尖指向地窖，命令俘虏走下石阶。',defeat:'最后一道光熄灭了。守钟者拖着断剑走回祭坛，教堂重归寂静。'}[r];
@@ -407,7 +627,7 @@ document.addEventListener('keydown',e=>{if(dlg.open||phase!=='fight'||busy||e.ta
 const cfg=window.frameElement?.config
 if(cfg)for(const skill of cfg.skills)if(Array.isArray(skill.atoms))skill.atoms=skill.atoms.map(e=>({...e,type:e?.type??e?.effectType}))
 const clean=x=>String(x??'').replace(/[<>&"']/g,'').slice(0,90)
-const rules={stat_amp:'伤害提升',shield_regen:'每轮补盾至',dmg_cap_pct:'单次伤害上限 · 最大生命',revive:'复活次数',damage:'对目标造成伤害',heal:'自身恢复生命',lifesteal:'吸血',reflect:'反伤',self_regen:'每轮回血',dmg_reduce:'减伤'}
+const rules={execute:'斩杀线',true_dmg_aura:'每轮全敌真伤',burn:'灼烧',poison:'中毒',bleed:'流血',regen:'回春',stat_amp:'伤害提升',shield_regen:'每轮补盾至',dmg_cap_pct:'单次伤害上限 · 最大生命',revive:'复活次数',damage:'对目标造成伤害',heal:'自身恢复生命',lifesteal:'吸血',reflect:'反伤',self_regen:'每轮回血',dmg_reduce:'减伤'}
 // 3.9 演武台受击顺序。每场战斗独立计数。
 function protection(stats){
  let shield=0, lives=stats.revive||0
@@ -438,22 +658,25 @@ function linkedStart(){
  const {hero:h,mate,foes}=cfg
  for(const [i,actor,name] of [[0,mate?.[1],mate?.[0]],[1,h,h.姓名||h.基础状态.姓名||'旅人']]){
  const a=units[i],b=actor?.基础状态
- if(!b){a.absent=a.dead=true;a.h=0;continue}
+ if(!b){a.absent=a.dead=true;a.n='';a.h=a.mp=0;continue}
  a.n=clean(name);a.max=b.HP.最大;a.h=b.HP.当前
  for(const [k,f] of [['MP','mp'],['SP','sp'],['信仰','faith']]){
- if(i===0&&k!=='MP')continue
- a[f]=b[k]?.当前??0;a[f+'Max']=b[k]?.最大??0
+ if(i===0&&k!=="MP")continue
+ const n=b[k]?.当前,m=b[k]?.最大
+ const valid=Number.isSafeInteger(n)&&n>=0&&(m==null||Number.isSafeInteger(m)&&m>=n)
+ a[f]=valid?n:undefined;a[f+'Max']=valid?(m??n):0
  }
  }
  for(let i=2;i<=3;i++){
  const a=units[i],f=foes[i-2]
- if(!f){a.absent=a.dead=true;a.h=0;continue}
+ if(!f){a.absent=a.dead=true;a.n='';a.h=0;continue}
  a.n=clean(f.name);a.h=+f.hp[1];a.max=+f.hp[2];a.def=f.def
  const img=parent.ISERIA_VISUALS?.resolveEnemyImage(a.n);if(img?.startsWith("assets/battle/enemies/"))art[i]=art["face"+i]=img
  }
  units.forEach(a=>a.before=a.h)
  inventory=[0,0];spirit=false
- for(const s of cfg.skills){
+ }
+function initWard(){for(const k of Object.keys(passiveStats))delete passiveStats[k];for(const s of learned){
  const ok=validAtoms(s)
  if(s.passive&&ok)for(const e of s.atoms){
   if(['stat_amp','lifesteal'].includes(e.type))continue
@@ -483,29 +706,52 @@ function strike(h,remaining,raw,list,leech=0){
  return {damage,heal:Math.min(h.max-h.h,Math.floor(damage*Math.min(100,leech)/100))}
 }
 function validAtoms(s){
- if(!thresholdOK(s))return false
+ if(!thresholdOK(s)||s.invalid)return false
+ if(!Array.isArray(s.atoms)||s.atoms.some(e=>!e||typeof e.type!=='string'||
+  (['burn','poison','bleed','regen'].includes(e.type)&&(!Number.isInteger(e.turns)||e.turns<1||e.turns>9))||
+  (e.target!=null&&!(['regen','heal','lifesteal'].includes(e.type)?['self','自身']:['enemy','单体敌人']).includes(e.target))))return false
  return Array.isArray(s.atoms)&&s.atoms.length>0&&s.atoms.length<=8&&s.atoms.every(e=>e&&
- (s.passive?['stat_amp','lifesteal','shield_regen','dmg_cap_pct','revive','self_regen','reflect','dmg_reduce']:['damage','heal','lifesteal']).includes(e.type)&&(e.type!=='revive'||(e.value<=5&&Number.isInteger(e.value2)&&e.value2>=1&&e.value2<=100))&&Number.isInteger(e.value)&&e.value>0&&e.value<=(['stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?100:9999))&&(s.passive||s.atoms.some(e=>e.type!=='lifesteal'))
+ (s.passive?['true_dmg_aura','stat_amp','lifesteal','shield_regen','dmg_cap_pct','revive','self_regen','reflect','dmg_reduce']:['execute','damage','heal','lifesteal','burn','bleed','poison','regen']).includes(e.type)&&(e.type!=='revive'||(e.value<=5&&Number.isInteger(e.value2)&&e.value2>=1&&e.value2<=100))&&Number.isInteger(e.value)&&e.value>0&&e.value<=(['execute','stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?100:9999))&&(s.passive||s.atoms.some(e=>!['execute','lifesteal'].includes(e.type))&&(!s.atoms.some(e=>['execute','lifesteal'].includes(e.type))||s.atoms.some(e=>e.type==='damage')))
 }
 function customList(){
- return cfg.skills.map((s,i)=>{
- const fee=/^(SP|MP|信仰) (\d+)$/.exec(s.cost),key=fee&&(fee[1]==='信仰'?'faith':fee[1].toLowerCase())
+ return learned.map((s,i)=>{
+ const fees=s.fees
  const ok=validAtoms(s)
- const note=ok?(s.condition?'生命低于 '+s.condition.hp_percent_below+'% 时 · ':'')+s.atoms.map(e=>rules[e.type]+' '+e.value+(e.type==='revive'?' · 回复 '+e.value2+'% HP':'')+(['stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
- return {title:clean(s.name),type:s.type==='技能'?'战技':clean(s.type),icon:s.icon,cost:clean(s.cost),note,id:100+i,tint:'#9edcff',key,n:Number(fee?.[2]),reason:!ok?'效果未适配':s.passive?(enabled(s,hero)?'生效中':'未触发'):!fee?'消耗未适配':hero[key]<+fee[2]?'资源不足':''}
+ const note=ok?(s.condition?'生命低于 '+s.condition.hp_percent_below+'% 时 · ':'')+s.atoms.map(e=>rules[e.type]+' '+e.value+(e.type in ongoing?' × '+e.turns+' 轮':'')+(e.type==='revive'?' · 回复 '+e.value2+'% HP':'')+(['execute','stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
+ return {title:clean(s.name),type:s.type==='技能'?'战技':clean(s.type),icon:s.icon,cost:clean(s.cost),note,id:100+i,tint:'#9edcff',fees,reason:arcIndex(s)>=0?'请在极境中施放':!ok?'效果未适配':s.passive?(enabled(s,hero)?'生效中':'未触发'):feeIssue(s)}
  })
 }
 async function cast(id){
  const o=customList()[id-100]
- if(!o||o.reason||busy||phase!=='fight'||!living(target))return
- busy=true;dlg.close();hero[o.key]-=o.n
- const foe=units[target],atoms=cfg.skills[id-100].atoms
+ if(!dlg.open||!o||o.reason||busy||phase!=='fight'||!living(target))return
+ busy=true;dlg.close();pay(o.fees)
+ const foe=units[target],atoms=learned[id-100].atoms
  const sum=t=>atoms.filter(e=>e.type===t).reduce((v,e)=>v+e.value,0)
- const out=strike(hero,foe.h,sum('damage'),cfg.skills,sum('lifesteal')),dmg=out.damage,heal=Math.min(hero.max-hero.h,sum('heal')+out.heal)
+ const execute=foe.h*100<=foe.max*Math.max(0,...atoms.filter(e=>e.type==='execute').map(e=>e.value));if(execute)chronicle('斩杀 · '+foe.n);const out=strike(hero,foe.h,execute?foe.h:sum('damage'),learned,sum('lifesteal')),dmg=out.damage,heal=Math.min(hero.max-hero.h,sum('heal')+out.heal)
+ for(const e of atoms)if(e.type in ongoing){
+ const u=e.type==='regen'?hero:foe
+ ;(u.dots??={})[e.type]={value:e.value,turns:e.turns}
+ chronicle(u.n+' · '+ongoing[e.type]+' '+e.turns+' 轮')
+ }
  foe.h-=dmg;if(!foe.h)foe.dead=true;hero.h+=heal
  notice=o.title+' · '+o.cost+'　'+(dmg?foe.n+' −'+dmg:'')+(heal?' 回复 '+heal:'')
- log(notice);events.push(notice);paint();fx(1,dmg?target:1,dmg?'−'+dmg:'+'+heal,!!dmg,{before:foe.h+dmg,crit:false})
+ log(notice);events.push(notice);paint();fx(1,dmg?target:1,dmg?'−'+dmg:heal?'+'+heal:o.title,!!dmg,dmg?{before:foe.h+dmg,crit:false,move:o.title}:null)
  await advance(session)
 }
-if(cfg){document.querySelector('[onclick="reset()"]')?.remove();weapon=gear=0;rate=2;start()}else intro()
+const ongoing={burn:'灼烧',poison:'中毒',bleed:'流血',regen:'回春'}
+const learned=cfg?.skills??[]
+function ticks(){
+ for(const u of units)for(const [k,e] of Object.entries(u.dots||{})){
+  if(!u.h){delete u.dots[k];continue}
+  const amount=k==='regen'?Math.min(e.value,u.max-u.h):-Math.min(u.h,e.value)
+  u.h+=amount
+  if(!u.h)u.dead=true
+  const msg=u.n+' · '+ongoing[k]+' '+(amount>0?'+':'')+amount+' HP'
+  log(msg);events.push(msg)
+  if(--e.turns===0)delete u.dots[k]
+ }
+}
+function tags(u){return Object.entries(u.dots||{}).map(([k,e])=>ongoing[k]+e.turns).join(' ')}
+
+if(cfg){document.querySelector('header small').textContent='ISERIA　 /　遭遇战';$('fast').textContent='2×';document.querySelector('[onclick="reset()"]')?.remove();weapon=gear=0;weapons[0][0]="基础攻击";rate=2;start()}else intro()
 </script></html>

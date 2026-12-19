@@ -21,21 +21,20 @@ function skills(actor){
  if(!name)continue;
  const desc=[obj.描述,obj.效果,obj.特殊效果,obj.说明,typeof v==='string'&&name!==v?v:null].filter(x=>x!=null).map(text);
  const type=String(obj.类型||kind), passive=!!obj.被动||/被动/.test(type)||/^\s*[【\[]被动/.test(name)||/^\s*[【\[]被动/.test(desc.join(''));
- const costs=[];
- if(kind==='神术'||type==='神术'){
- const explicit=obj.消耗信仰??obj.消耗??obj.消耗MP;
- const n=explicit==null?root.ST.spellCost(obj,obj.等级||1):explicit;
- costs.push('信仰 '+text(n));
- }else{
- for(const stat of ['SP','MP']){
- const n=obj['消耗'+stat]??obj[stat+'消耗'];
- if(n!=null)costs.push(stat+' '+text(n));
+ const fees=[],costs=[];
+ const primary=kind==='神术'||type==='神术'?'信仰':kind==='魔法'||type==='魔法'?'MP':'SP';
+ for(const [stat,key] of [['SP','sp'],['MP','mp'],['信仰','faith']]){
+ const n=obj['消耗'+stat]??obj[stat+'消耗']??(primary===stat?obj.消耗:undefined);
+ if(n==null)continue;
+ const amount=typeof n==='string'&&/^\d+$/.test(n)?Number(n):n;
+ fees.push([key,amount]);costs.push(stat+' '+text(n));
  }
- if(!costs.length&&obj.消耗!=null)costs.push((kind==='魔法'&&typeof obj.消耗==='number'?'MP ':'')+text(obj.消耗));
- }
+ const invalid=(['战技','魔法','神术'].includes(type)&&!passive&&fees.length>0&&!costs.some(x=>x.startsWith(primary+' ')))||
+ (obj.目标!=null&&!['自身','敌方单体','单体敌人','单体','self','enemy'].includes(obj.目标))||
+ obj.条件!=null||obj.冷却>0;
  for(const f of ['目标','范围','持续','冷却','伤害','条件'])if(obj[f]!=null)desc.push(f+' '+text(obj[f]));
  const icon=icons.find(([re])=>re.test(name+' '+type))?.[1]??15;
- rows.push({trigger:obj.trigger,condition:obj.condition,atoms:obj.effects,name,type,icon,passive,source:obj.来源||'未标注来源',cost:costs.join(' + ')||(passive?'常驻':'消耗未注明'),effect:[...new Set(desc)].join(' · ')||'效果未记录'});
+ rows.push({fees,invalid,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,atoms:obj.effects,name,type,icon,passive,source:obj.来源||'未标注来源',cost:costs.join(' + ')||(passive?'常驻':'消耗未注明'),effect:[...new Set(desc)].join(' · ')||'效果未记录'});
  }
  }
  return rows;
@@ -63,7 +62,7 @@ function mount(host,chat,body){
 }
 function result(chat,report){
  const id='battle:'+JSON.stringify([chat.id,chat.messages.at(-1)?.id??chat.messages.length]);
- const summary={eventId:id,结果:report.结果,轮次:report.轮次,摘要:String(report.摘要||'').slice(0,1100)};
+ const summary={eventId:id,结果:report.结果,轮次:report.轮次,关键事件:report.关键事件,参战方:report.参战方,摘要:String(report.摘要||'').slice(0,1100)};
  return {id,role:'system',content:'以下为已结算战报数据。仅续写后果，勿重复扣血、扣资源或改判。仅按原规则处理未结算奖励。\n'+JSON.stringify(summary)};
 }
 root.EncounterView={skills,scene,sheet,mount,result};
@@ -81,20 +80,22 @@ window.ISERIA_BATTLE={
  btn.textContent='同伴与 NPC';btn.onclick=()=>STATUS_SIDEBAR.showAllies();
  frame.className='evstage';frame.style='display:block;border:0;width:100%;height:clamp(710px,86vh,950px)';
  frame.title='伊瑟利亚 · 战斗 2.4.1';
- const mate=Object.entries(v.同伴||{}).find(([k,a])=>!k.startsWith('_')&&a?.基础状态?.HP?.当前>0);
- if(!foes.length||foes.length>2||foes.some(f=>!f.hp||+f.hp[1]<=0)){
+ const validHP=a=>{const h=a?.基础状态?.HP;return Number.isSafeInteger(h?.当前)&&Number.isSafeInteger(h?.最大)&&h.当前>0&&h.当前<=h.最大};
+ if(!validHP(v.主角)){host.textContent="主角 HP 数据无效或已倒地。";return {updateContext(){},unmount(){}}}
+ const mate=Object.entries(v.同伴||{}).find(([k,a])=>!k.startsWith('_')&&a?.在队!==false&&!a?.离队&&a?.状态!=='离队'&&validHP(a));
+ if(!foes.length||foes.length>2||foes.some(f=>!f.hp||+f.hp[1]<=0||+f.hp[1]>+f.hp[2]||!Number.isSafeInteger(+f.hp[2])||!Number.isSafeInteger(f.def))){
  host.textContent='当前战场支持 1–2 名敌人，请检查敌人名称和 HP 数据。';return {updateContext(){},unmount(){}}
  }
  frame.config={scene,foes,mate,hero:v.主角,skills:EncounterView.skills(v.主角),commit(r){
- if(!frame.isConnected||st.activeChat()!==ch||ch.messages.at(-1)!==floor||floor.battleReport)return;
+ if(ch.variables!==v||!frame.isConnected||st.activeChat()!==ch||ch.messages.at(-1)!==floor||floor.battleReport)return;
  for(const [id,actor] of [[1,v.主角],[0,mate?.[1]]]){
  const a=actor?.基础状态,p=r.participants[id];if(!a)continue;
  for(const [key,n] of Object.entries({HP:p.hpAfter,SP:p.spAfter,MP:p.mpAfter,信仰:p.faithAfter}))
  if(Number.isFinite(n)&&typeof a[key]?.当前==='number')a[key].当前=n;
  }
- (v.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,摘要:r.log.slice(-8).join('\n'),参战方:r.participants.filter(p=>!p.absent)};
+ (v.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,关键事件:r.keyEvents.slice(-12).map(x=>String(x).slice(0,160)),摘要:r.log.slice(-8).join('\n'),参战方:r.participants.filter(p=>!p.absent)};
  st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
  }};
- frame.src='impact.html?v=28';host.append(btn,frame);
+ frame.src='impact.html?v=29';host.append(btn,frame);
  return {updateContext(){},unmount(){frame.remove()}};
  }};
