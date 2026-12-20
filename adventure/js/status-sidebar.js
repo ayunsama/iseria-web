@@ -18,6 +18,7 @@
   var TABS = [
     { k: "status",    l: "状态", ico: "assets/codex/svg/nav/02-helm.svg" },
     { k: "ability",   l: "能力", ico: "assets/codex/svg/nav/03-bag.svg" },
+    { k: "divine", l: "神术", ico: "assets/codex/svg/nav/07-sun.svg" },
     { k: "quest",     l: "任务", ico: "assets/codex/svg/nav/09-scroll.svg" },
     { k: "news",      l: "见闻", ico: "assets/codex/svg/nav/36-orb.svg" },
     { k: "ally",      l: "同伴", ico: "assets/codex/svg/nav/05-person.svg" },
@@ -259,6 +260,50 @@
     );
   }
 
+  function illustratedTrait(plate,label,title,description){
+    return '<article class="sb-trait"><img alt="" src="assets/codex/plates/lore'+plate+'.webp"><div><small>'+label+'</small><b>'+esc(title)+'</b><p>'+esc(description)+'</p></div></article>';
+  }
+
+  // 只读世界书中的术式库字面量，不执行模板，也不把图鉴条目写进已习得列表。
+  function schoolOf(faith){
+    const state=getStore().state, ids=new Set(state.settings.activeLorebookIds||[]);
+    for(const book of state.lorebooks||[]){
+      if(!ids.has(book.id))continue;
+      const entry=book.entries.find(e=>!e.disable && e.enabled!==false && (e.comment||e.name||"").includes("信仰神术控制器"));
+      const literal=entry?.content?.match(/_faLib\s*=\s*("(?:[^"\\]|\\.)*")/);
+      if(!literal)continue;
+      let text;
+      try{text=JSON.parse(literal[1])}catch{continue}
+      for(const part of text.split(/\n(?=【)/)){
+        const god=part.match(/^【([^】]+)】/)?.[1];
+        if(!god || !(god===faith || god.split("·").at(-1)===faith))continue;
+        return [...part.matchAll(/^    ([^:\n：]+)[:：]\s*(.+)$/gm)].map(m=>[m[1].trim(),m[2].split("；上限")[0]]);
+      }
+    }
+    return [];
+  }
+
+  function renderDivine(pc){
+    const pool=window.ST.faithPool(pc),faith=String(pc.基础信息.信仰||"无信仰").trim();
+    const known=pc.资产与能力.神术栏,names=cleanKeys(known);
+    const school=schoolOf(faith),more=school.filter(([name])=>!names.includes(name));
+    const cast=(title,action,disabled=false)=>'<button type="button" class="btn btn-sm" data-prayer="'+esc(action)+'" '+(disabled?'disabled':'')+'>'+title+'</button>';
+    const spell=(name,desc,control)=>'<article><div><b>'+esc(name)+'</b><p>'+esc(desc)+'</p></div>'+control+'</article>';
+    const hint=!pool.最大?'信仰池尚未开启。神术系职业可通过授职获得信仰池。':'祈祷恢复 1d4 + 感知修正，短休恢复三成，长休回满。';
+    return '<section class="sb-faith"><header><small>神术与信仰之池</small><h3>'+esc(faith)+'</h3>'+
+      '<div>信仰之池 <b>'+pool.当前+' / '+pool.最大+'</b></div><progress value="'+pool.当前+'" max="'+(pool.最大||1)+'"></progress></header>'+
+      '<article><div><b>静心祈祷</b><p>'+hint+'</p></div>'+
+      (pool.最大?cast(pool.当前>=pool.最大?'已满':'祈祷','我停下来静心祈祷，请求恢复信仰之池。',pool.当前>=pool.最大):cast('问询','我向附近的神职人员打听神术授职与信仰之池的开启条件。'))+'</article>'+
+      '<h4>已掌握的神术 · '+names.length+'</h4>'+
+      (names.map(name=>{
+        const s=known[name]||{},cost=window.ST.spellCost(s,s.等级||1),passive=s.被动===true||s.类型==="被动";
+        return spell(name+(passive?' · 被动':' · 信仰 '+cost),s.描述||s.效果||(typeof s==='string'?s:'')||school.find(x=>x[0]===name)?.[1]||'暂无术式描述',
+          passive?'':cast(pool.当前<cost?'信仰不足':'施术','我尝试施展神术「'+name+'」，目标是',pool.当前<cost));
+      }).join("")||'<p>尚未掌握神术。可向神殿导师求教。</p>')+
+      (more.length?'<h4>本神系可研习 · '+more.length+'</h4>'+more.map(([n,d])=>spell(n,d,cast("求教","我想向"+faith+"的神官请教神术「"+n+"」的研习条件。"))).join(""):'')+
+      '<p>点击操作会填入行动栏。补充目标并发送后，由剧情回合结算。</p></section>';
+  }
+
   function renderTabBody(vars) {
     var pc = vars.主角, bi = pc.基础信息, bs = pc.基础状态, ac = pc.资产与能力, wd = vars.世界;
 
@@ -321,18 +366,13 @@
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="card" style="margin:0;">' +
-            '<div class="card-head"><span class="card-title">魔力回路</span><span class="tag">' + esc(circuit.品阶 || "无回路") + '</span></div>' +
-            '<div style="font-size:12px;color:var(--ink-2);line-height:1.6;">' + esc(circuit.描述 || "尚未测定魔力回路。") + '</div>' +
-          '</div>' +
-          '<div class="card" style="margin:0;">' +
-            '<div class="card-head"><span class="card-title">天赋资质</span><span class="tag">' + esc(qual.等级 || "平庸") + '</span></div>' +
-            '<div style="font-size:12px;color:var(--ink-2);line-height:1.6;">' + esc(qual.描述 || ("经验获取效率 " + (qual.经验获取效率 || 100) + "%")) + '</div>' +
-          '</div>' +
+          illustratedTrait(0,"魔力回路",typeof circuit==="string"?circuit:circuit.品阶||"无回路",circuit.描述||"尚未测定魔力回路。") +
+          illustratedTrait(2,"天赋资质",typeof qual==="string"?qual:qual.等级||"平庸",qual.描述||("经验获取效率 "+(qual.经验获取效率??100)+"%")) +
         '</div>'
       );
     }
 
+    if (sbState.tab === "divine") return renderDivine(pc);
     if (sbState.tab === "ability") {
       var slots = (window.ISERIA && window.ISERIA.EQUIP_SLOTS) || ["主手", "副手", "头部", "颈部", "躯干", "手部", "足部", "腰部", "戒指"];
       var eqs = ac.装备栏 || {};
@@ -667,6 +707,7 @@
     var chat = store.activeChat();
     var vars = ensureTree(window.ST.clone((chat && chat.variables) || window.ST.initialStatData()));
     var pc = vars.主角, bi = pc.基础信息, bs = pc.基础状态, ac = pc.资产与能力;
+    var faithView = window.ST.faithPool(pc);
     var jobs = cleanKeys(bs.职业信息);
     var exp = bs.经验值 || { 当前: 0, 升级所需: 200 };
     var vis = window.ISERIA_VISUALS;
@@ -704,6 +745,7 @@
           '<div style="display:flex;flex-direction:column;gap:7px;">' +
             barRow("生命 HP", bs.HP.当前, bs.HP.最大, "linear-gradient(90deg, #b5362b, #d45b4f)", "hp") +
             barRow("魔力 MP", bs.MP.当前, bs.MP.最大, "linear-gradient(90deg, #3c6f9c, #5c92c4)", "mp") +
+            (faithView.最大?barRow("信仰之池",faithView.当前,faithView.最大,"linear-gradient(90deg,#af7626,#edcc76)","fp"):"") +
             barRow("体力 SP", bs.SP.当前, bs.SP.最大, "linear-gradient(90deg, #4b8252, #6fa876)", "sp") +
             barRow("历练 EXP", exp.当前, exp.升级所需 || 200, "linear-gradient(90deg, #997336, #c79a48)", null) +
           '</div>' +
@@ -729,6 +771,15 @@
         sbState.tab = b.getAttribute("data-sbtab");
         render(container);
       });
+    });
+    container.querySelectorAll("[data-prayer]").forEach(btn=>btn.onclick=()=>{
+      const input=document.getElementById("story-input");
+      if(!input||input.disabled||store.state.isSending)return window.VELLUM.toast("请稍候","当前回合尚未结束","warn");
+      input.value=(input.value.trim()?input.value.trim()+"　":"")+btn.dataset.prayer;
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+      window.VELLUM.closeDrawer();
+      input.focus();
+      input.setSelectionRange(input.value.length,input.value.length);
     });
     var editBtn = container.querySelector("#sb-toggle-edit");
     if (editBtn) editBtn.addEventListener("click", function () {

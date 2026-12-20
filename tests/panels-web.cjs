@@ -33,12 +33,48 @@ for(const width of [1280,390]){
  const card=p.locator('.gp-check')
  await card.waitFor()
  assert.equal((await card.innerText()).match(/失败/g)?.length,1)
- assert(await card.evaluate(c=>getComputedStyle(c).borderLeftWidth==='3px'&&c.scrollWidth<=c.clientWidth))
+ assert(await card.evaluate(c=>c.querySelector('.roll-gem').textContent==='7'&&c.querySelector('.roll-score strong').textContent==='6'&&c.scrollWidth<=c.clientWidth))
  await card.screenshot({path:'/tmp/check'+width+'.png'})
 }
 await p.evaluate(()=>VELLUM.openPane('status',true))
 await p.waitForSelector('.faith-shrine-card .fs-bg')
 assert((await p.locator('.faith-shrine-card').first().innerText()).includes('血脉未明'))
+assert(await p.locator('.sb-trait img').evaluateAll(imgs=>imgs.length===2&&imgs.every(i=>i.naturalWidth)))
+await p.click('[data-sbtab=divine]')
+await p.waitForSelector('.sb-faith')
+assert((await p.locator('.sb-faith').innerText()).includes('尚未开启'))
+await p.evaluate(()=>{
+ const pc=ST.store.activeChat().variables.主角
+ pc.基础信息.信仰='圣光神·索利昂'
+ pc.基础状态.信仰之池={当前:6,最大:16}
+ pc.资产与能力.神术栏={'治愈之光':{等级:1,消耗信仰:4},'圣光壁障':{等级:2}}
+})
+for(const width of [390,1280]){
+ await p.setViewportSize({width,height:850})
+ await p.click('[data-sbtab=status]')
+ await p.waitForTimeout(350)
+ await p.locator('.sb-trait').first().locator('..').screenshot({path:'/tmp/traits'+width+'.png'})
+ await p.click('[data-sbtab=divine]')
+ const pane=p.locator('.sb-faith')
+ if(width===390){
+   await pane.locator('button[data-prayer*="净化"]').click()
+   assert((await p.inputValue('#story-input')).includes('净化'))
+   await p.fill('#story-input','')
+   await p.evaluate(()=>VELLUM.openPane('status',true))
+   await p.click('[data-sbtab=divine]')
+   await p.locator('button[data-prayer*="静心祈祷"]').click()
+   assert((await p.inputValue('#story-input')).includes('祈祷'))
+   await p.fill('#story-input','')
+   await p.evaluate(()=>VELLUM.openPane('status',true))
+   await p.click('[data-sbtab=divine]')
+ }else await pane.screenshot({path:'/tmp/faith'+width+'.png'})
+ assert((await pane.innerText()).includes('净化'))
+ assert.equal(await pane.locator('button:disabled').count(),1)
+ assert(await pane.evaluate(n=>n.scrollWidth<=n.clientWidth))
+}
+await p.click('button[data-prayer*="治愈之光"]')
+assert((await p.inputValue('#story-input')).includes('治愈之光'))
+assert.equal(await p.evaluate(()=>ST.store.activeChat().variables.主角.基础状态.信仰之池.当前),6)
 await p.evaluate(()=>{VELLUM.closeDrawer();VELLUM.openPane('hero',true)})
 await p.waitForSelector('.hero-card',{timeout:5500})
 console.log('cards',await p.locator('.hero-card').count())
