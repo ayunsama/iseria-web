@@ -362,6 +362,13 @@
     getWorldbook: async function (name) {
       var st = getStore();
       var books = (st && st.state && st.state.lorebooks) || [];
+      // 原卡英灵殿先查 3.4 再查无版本名，网页以启用中的实际世界书为准。
+      if (name === "伊瑟利亚3.4" || name === "伊瑟利亚") {
+        var ids = new Set(st?.state?.settings?.activeLorebookIds || []);
+        books = books.filter(b => ids.has(b.id));
+        var current = books.find(b => (b.entries || []).some(e => /^英灵\//.test(e.comment || e.name || "")));
+        if (current) { books = [current]; name = null; }
+      }
       var entries = [];
       books.forEach(function (b) {
         (b.entries || []).forEach(function (e, idx) {

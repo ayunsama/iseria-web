@@ -285,6 +285,9 @@
     var nat = /大成功/.test(result) ? " is-crit" : (/大失败/.test(result) ? " is-fumble" : "");
     var tone = /失败/.test(result) ? " is-fail" : (ok ? " is-ok" : "");
     /* 掷骰文本里把「= 总值」拆出来加粗 */
+    // 结算器已在公式末尾写入 DC 和结果，避免与徽章重复。
+    if (result) roll = roll.replace(/\s*(?:vs\s*DC\s*\d+\s*)?→\s*【([^】]+)】\s*$/i,
+      (suffix, verdict) => verdict.trim() === result.trim() ? "" : suffix);
     var rollHtml = esc(roll).replace(/=\s*([-\d]+)\s*$/, '=<b>$1</b>');
     var Vchk = window.ISERIA_VISUALS;
     var resIco = Vchk ? Vchk.resolveRollIcon(result) : "assets/codex/svg/checks/d20.svg";

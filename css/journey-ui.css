@@ -53,3 +53,28 @@
   #st-preset-form select{min-width:0;max-width:100%}
   #st-preset-form .card-head{flex-wrap:wrap}
 }
+
+/* 世界书面板在卷轴、场景和专注阅读中共用结构。 */
+.story-prose .gp{
+  --panel-accent:#916323;--panel-bg:#faf3e3;
+  margin:16px 0;padding:14px 16px;border:1px solid #b194605e;border-left:3px solid var(--panel-accent);
+  border-radius:9px;background:var(--panel-bg);color:var(--ink-0);font:14px/1.65 system-ui;
+  text-shadow:none;text-align:left;letter-spacing:normal;overflow-wrap:anywhere
+}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp{--panel-accent:#e7c584;--panel-bg:rgba(17,30,28,.96)}
+.story-prose .gp-check.is-fail{--verdict:#a43a28}
+.story-prose .gp-check.is-ok{--verdict:#206952}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-check.is-fail{--verdict:#ffaf92}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-check.is-ok{--verdict:#91dfb4}
+.gp-check-l,.gp-check-r,.gp-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px}
+.gp-check-tag,.gp-check-who{color:var(--panel-accent);font-size:13px}
+.gp-check-item{font:700 17px var(--serif)}
+.gp-check-who,.gp-check-res{margin-left:auto}
+.gp-check-r{margin-top:9px}
+.gp-check-roll{font-variant-numeric:tabular-nums;color:var(--ink-2);flex:1 1 208px}
+.gp-check-roll b{font-size:18px;margin-left:6px;color:var(--ink-0)}
+.gp-check-res{border:1px solid currentColor;color:var(--verdict,var(--panel-accent));border-radius:6px;padding:2px 9px;font-weight:600}
+.story-prose .gp p.gp-check-note{border-top:1px solid #b194605e;padding-top:9px;margin:10px 0 0;font:14px/1.7 var(--serif);color:var(--ink-1);text-indent:0;text-align:left}
+.gp summary{cursor:pointer;color:var(--panel-accent)}
+.gp .gp-title{margin:0}
+.gp .gp-ico{width:20px;height:20px}
