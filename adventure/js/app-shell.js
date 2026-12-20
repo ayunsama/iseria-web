@@ -111,7 +111,11 @@
     var pending=getStore().activeChat()?.contract;
     document.getElementById("btn-enter-iseria").textContent=pending?"继续开局":"签订契约";
     if(pending){
-      body.innerHTML='<div class="card" style="margin:8vh auto;max-width:460px;padding:24px"><h2>'+esc(getStore().activeChat().name)+'</h2>契约已保存。继续生成第一幕，或从存档开启其他旅途。</div>';
+      body.innerHTML='<div class="card" style="margin:8vh auto;max-width:460px;padding:24px;text-align:center;"><h2>'+esc(getStore().activeChat().name)+'</h2><p style="margin:10px 0 16px;color:var(--ink-2);">契约已保存。继续生成第一幕，或从存档开启其他旅途。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="btn btn-sm btn-wax" type="button" id="pending-quick-test">跳过选角 · 测试开局</button><button class="btn btn-sm" type="button" id="pending-browse">仅浏览手卷</button></div></div>';
+      var pq = body.querySelector("#pending-quick-test");
+      if (pq) pq.onclick = quickTestStart;
+      var pb = body.querySelector("#pending-browse");
+      if (pb) pb.onclick = closeCreationGate;
     }else body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=52" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
     if(!pending) window.bindContract(body.querySelector("iframe"));
     gate.hidden = false;
@@ -1425,6 +1429,106 @@
     openCreationGate();
   }
 
+  /* ---------------- 跳过选角 · 测试开局模板 ---------------- */
+  async function quickTestStart() {
+    var st = getStore();
+    if (!st) { closeCreationGate(); return; }
+    var ch = st.activeChat();
+    if (!ch && typeof st.createChat === "function") {
+      await st.createChat("测试旅人 · 林登镇演武");
+      ch = st.activeChat();
+    }
+    if (!ch) { closeCreationGate(); return; }
+    var demoOpening = [
+      "清晨的薄雾笼罩着阿尔比恩王国南部的林登镇。木石酒馆的门帘被推开，湿冷的风裹着麦芽酒与草药的香气扑面而来。",
+      "<npc_data>\n[姓名|黛芙妮]\n[种族|人类]\n[性别|女]\n[年龄|18岁]\n[等级|3]\n[等阶|普通]\n[职业|乡间药剂师 / 见习炼金师]\n[所属势力|无固定（暂驻林登镇）]\n[HP|34/34]\n[MP|24/24]\n[防御值|11]\n[先攻修正|+2]\n[移速|30尺]\n[好感度|50]\n[态度|友善但拘谨]\n[属性|力量8|敏捷13|体质12|智力18|感知17|魅力12]\n[攻击|炼金投掷瓶|远程/魔法|+5|1d6火焰/麻痹]\n[能力|调药·治疗药水: MP2，恢复2d4+3 HP]\n[能力|调药·解毒剂: MP2，解除普通毒素]\n[能力|草药直觉(被动): 野外辨识药用植物感知检定优势]\n[外貌|亚麻色长发以旧发带束起，洗得发白的碎花围裙，指尖留有淡绿色草药渍。]\n[性格|谨慎细腻、说话轻声，对药理极度专注，心软却坚持以药方解决问题。]\n[背景|出身王国乡间药剂师世家，携母亲的旧药箱与故乡配方羊皮纸外出历练。]\n[装备|旧木药箱、草药种子袋、故乡药方羊皮纸]\n</npc_data>",
+      "<game_data>\n任务:\n  名称: 查明北境哨塔失联真相\n  等级: B\n  类别: 探索\n  发布方: 阿尔比恩冒险者公会\n  当前状态: 进行中\n  编号: G-1497-0342\n  期限: 圣光历1497年3月前\n  报酬:\n    金钱: 25金盾\n    经验值: 320\n    额外: 骑士团通行令\n  目标:\n    - [完成] 在林登镇酒馆与黛芙妮会合\n    - 赶赴北境哨塔排查异常\n    - [未解锁] 追踪黑雾撤离路线\n</game_data>",
+      "<检定结算>\n|角色: 测试旅人|检定项目: 感知(察觉)|难度DC: 12|\n|掷骰: d20(16) + 感知修正(+2) = 18 vs DC12 → 【成功】|判定结果: 成功|效果: 你注意到酒馆角落的斥候披风下沾着不属于本地的暗灰矿尘。|\n</检定结算>",
+      "> ⚖️ **命运双骰**｜希望骰 `2d12 = 18` · 绝望骰 `2d12 = 11` → **【希望胜出】**"
+    ].join("\n\n");
+
+    ch.name = "测试旅人 · 林登镇演武";
+    ch.contract = false;
+    var apply = function (wrapper) {
+      var v = (wrapper && wrapper.stat_data) ? wrapper.stat_data : wrapper;
+      v.世界 = Object.assign({}, v.世界 || {}, {
+        当前区域: "阿尔比恩王国",
+        当前位置: "林登镇",
+        当前地点: "林登镇",
+        日期: "圣光历1497年1月12日",
+        时间: "清晨",
+        天气: "微雾",
+        紧张度: 42
+      });
+      v.$flags = Object.assign({}, v.$flags || {}, { 紧张度: 42 });
+      v.主角 = Object.assign({}, v.主角 || {}, {
+        防御值: 14,
+        基础信息: { 姓名: "测试旅人", 种族: "人类", 性别: "男", 年龄: 20, 职业: "游侠", 等阶: "黑铁", 信仰: "圣光神·索利昂" },
+        基础属性: { 力量: 14, 敏捷: 16, 体质: 14, 智力: 12, 感知: 14, 魅力: 12, 未分配点数: 2 },
+        基础状态: {
+          等级: 3, 总等级: 3, 防御值: 14,
+          职业信息: { "游侠": { 等级: 3, 描述: "擅长追踪、弓箭与近战游斗的边境斥候。" } },
+          HP: { 当前: 58, 最大: 58 },
+          MP: { 当前: 24, 最大: 24 },
+          SP: { 当前: 32, 最大: 32 },
+          信仰之池: { 当前: 12, 最大: 16 },
+          经验值: { 当前: 180, 升级所需: 400 }
+        },
+        资产与能力: {
+          货币: "15金盾",
+          角色技能: {
+            "迅捷斩击": { 等级: 2, 类型: "战技", 消耗SP: 4, 描述: "快速突刺造成额外 1d6 伤害" },
+            "草药急救": { 等级: 1, 类型: "主动", 消耗SP: 2, 描述: "恢复自身或同伴 2d4+2 HP" }
+          },
+          装备栏: {
+            主手: { 物品名: "精钢长剑", 品阶: "精良" },
+            躯干: { 物品名: "旅人皮甲", 品阶: "普通" }
+          },
+          物品栏: {
+            "治疗药水": { 数量: 2, 品阶: "普通" },
+            "精钢长剑": { 数量: 1, 品阶: "精良", 装备位: "主手" }
+          }
+        }
+      });
+      v.英灵 = {
+        名称: "雷恩",
+        状态: "苏醒",
+        羁绊值: 62,
+        契约度: 62,
+        残响之力: 55,
+        英灵技: { 名称: "传说一击", 冷却: 0 },
+        英灵殿: { "雷恩": { 羁绊: 62, 残响之力: 55, 状态: "苏醒" } }
+      };
+      return wrapper;
+    };
+
+    if (typeof st.mutateVariablesSilent === "function") st.mutateVariablesSilent(apply);
+    else apply(ch.variables);
+
+    ch.messages = [{
+      id: "quick_test_open",
+      role: "assistant",
+      content: demoOpening,
+      parsed: {
+        maintext: demoOpening,
+        options: [
+          "向黛芙妮打听北境哨塔的药材订单",
+          "走近角落斥候，询问暗灰矿尘的来历",
+          "打开世界地图查看林登镇建筑分布"
+        ]
+      }
+    }];
+    if (window.ST && window.ST.saveChat) {
+      try { await window.ST.saveChat(ch); } catch (e) {}
+    }
+    closeCreationGate();
+    if (window.HERO_HALL_UI && window.HERO_HALL_UI.refresh) window.HERO_HALL_UI.refresh();
+    if (window.STATUS_SIDEBAR && window.STATUS_SIDEBAR.refresh) window.STATUS_SIDEBAR.refresh();
+    if (typeof st.openModal === "function") { try { st.openModal("quick_test_open"); } catch (e) {} }
+    if (window.STORY_UI && window.STORY_UI.render) window.STORY_UI.render();
+    toast("已载入测试模板", "测试旅人（Lv.3 游侠）· 雷恩同行（羁绊62 / 残响55）· 含示例 NPC、任务与检定卡！", "success", 4200);
+  }
+
   /* ---------------- 初始化外壳与事件绑定 ---------------- */
   var inited = false;
   function initShell() {
@@ -1439,6 +1543,8 @@
       closeCreationGate();
       toast("已进入浏览模式", "无需接口即可查看世界地图、图鉴、英灵殿与音乐盒；随时点左侧「创角中心」签约启程。", "info", 3600);
     };
+    var quickTestBtn = document.getElementById("gate-quick-test");
+    if (quickTestBtn) quickTestBtn.onclick = quickTestStart;
     var enterBtn = document.getElementById("btn-enter-iseria");
     if (enterBtn) enterBtn.addEventListener("click", function () { finishCreationAndEnter(false); });
     var skipBtn = document.getElementById("btn-skip-creation");

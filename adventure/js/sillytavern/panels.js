@@ -247,15 +247,43 @@
         '<div class="gp-bar' + (pct <= 30 ? " is-low" : "") + '"><i style="width:' + pct + '%"></i><b>' + esc(cur) + " / " + esc(max) + "</b></div></div>";
     });
 
-    var stats = "", attacks = "", traits = "", loot = "";
+    /* 好感度独立进度条 */
+    var affRow = pick(p, ["好感度", "好感", "关系值"]);
+    var affHtml = "";
+    if (affRow) {
+      var affRaw = affRow.vals.join(" ").trim();
+      var affNum = affRaw.match(/(\d+)/);
+      var attRow = pick(p, ["态度", "关系"]);
+      if (affNum) {
+        used[affRow.key] = 1;
+        var av = Math.max(0, Math.min(100, Number(affNum[1])));
+        affHtml = '<div class="gp-affinity">' +
+          '<span>好感</span><div class="gp-aff-bar"><i style="width:' + av + '%"></i></div><b>' + av + "/100</b>" +
+          (attRow ? '<em>' + esc(attRow.vals.join(" · ")) + "</em>" : "") +
+        "</div>";
+        if (attRow) used[attRow.key] = 1;
+      }
+    }
+
+    var stats = "", attrsHtml = "", attacks = "", traits = "", loreItems = "", loot = "";
     p.rows.forEach(function (r) {
       if (used[r.key]) return;
       if (/^(叙事指导|备注)$/.test(r.key)) return;
       var txt = r.vals.filter(Boolean).join(" · ");
-      if (/^(攻击|集群攻击)$/.test(r.key)) {
+      if (r.key === "属性") {
+        var pairs = r.vals.length > 1 ? r.vals : txt.split(/[|｜/]/);
+        var chips = pairs.map(function (seg) {
+          var sm = String(seg).trim().match(/^([^\d+\-\s]+)\s*([+\-]?\d+)$/);
+          if (sm) return '<div class="gp-attr-cell"><small>' + esc(sm[1]) + "</small><b>" + esc(sm[2]) + "</b></div>";
+          return '<div class="gp-attr-cell"><b>' + esc(seg.trim()) + "</b></div>";
+        }).join("");
+        attrsHtml += '<div class="gp-attr6">' + chips + "</div>";
+      } else if (/^(攻击|集群攻击)$/.test(r.key)) {
         attacks += '<div class="gp-strike"><em>' + esc(r.key) + "</em><span>" + esc(txt || "—") + "</span></div>";
       } else if (/战利品/.test(r.key)) {
         loot += '<div class="gp-loot"><em>' + esc(r.key) + "</em><span>" + esc(txt || "—") + "</span></div>";
+      } else if (/^(外貌|性格|背景|功能|势力|所属势力|当前位置|位置|所在|状态|装备|随身物品|武器|防具|目标|台词|口头禅|弱点|禁忌|人生阶段|出生年份)$/.test(r.key)) {
+        loreItems += '<div class="gp-lore-item"><em>' + esc(r.key) + "</em><p>" + esc(txt || "—") + "</p></div>";
       } else if (LIST_KEYS.indexOf(r.key) >= 0 || r.vals.length >= 3 || txt.length > 16) {
         traits += '<div class="gp-trait"><em>' + esc(r.key) + "</em><span>" + esc(txt || "—") + "</span></div>";
       } else {
@@ -263,6 +291,12 @@
       }
     });
     if (pick(p, meta.titleKeys)) used[pick(p, meta.titleKeys).key] = 1;
+
+    var subMeta = [];
+    ["所属势力", "当前位置"].forEach(function (k) {
+      var r = pick(p, [k]);
+      if (r && r.vals.length) subMeta.push(r.vals.join(" · "));
+    });
 
     var V = window.ISERIA_VISUALS;
     var headArt = "";
@@ -289,9 +323,12 @@
       "</header>" +
       '<div class="gp-unit-body">' +
         (bars ? '<div class="gp-vitals">' + bars + "</div>" : "") +
+        affHtml +
         (stats ? '<div class="gp-stat-grid">' + stats + "</div>" : "") +
+        attrsHtml +
         (attacks ? '<div class="gp-section-stack">' + attacks + "</div>" : "") +
         (traits ? '<div class="gp-section-stack">' + traits + "</div>" : "") +
+        (loreItems ? '<div class="gp-lore-grid">' + loreItems + "</div>" : "") +
         (loot ? '<div class="gp-section-stack">' + loot + "</div>" : "") +
       "</div>" +
     "</section>";

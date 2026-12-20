@@ -252,6 +252,28 @@
 .gp-unit .gp-vit.is-mp .gp-bar>i{background:linear-gradient(90deg,#27518e,#5f98eb)}
 .gp-unit .gp-vit.is-sp .gp-bar>i{background:linear-gradient(90deg,#9c6c19,#e0b14d)}
 .gp-unit .gp-bar>b{position:absolute;inset:0;display:grid;place-items:center;font:700 11.5px Georgia,monospace;color:#fff9ec;text-shadow:0 1px 3px #000}
+.gp-affinity{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;background:#b84c4212;border:1px solid #b84c4238;font-size:12px}
+.gp-affinity>span{font-weight:800;color:#9c2c24;flex:none}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-affinity>span{color:#ff9e94}
+.gp-aff-bar{flex:1;height:6px;border-radius:999px;background:#0000001e;overflow:hidden}
+.gp-aff-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#c94c42,#e88a68)}
+.gp-affinity>b{font:700 11.5px Georgia,monospace;color:var(--ink-0);flex:none}
+.gp-affinity>em{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#4b7a6220;color:#235e46;border:1px solid #4b7a6255;flex:none}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-affinity>em{color:#8be0b3;border-color:#8be0b355}
+.gp-attr6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.gp-attr-cell{padding:5px 4px;border-radius:6px;text-align:center;background:#b1946016;border:1px solid #b1946044}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-attr-cell{background:#ffffff0d}
+.gp-attr-cell small{display:block;font-size:10px;color:var(--ink-2)}
+.gp-attr-cell b{display:block;font:800 14px Georgia,serif;color:var(--ink-0)}
+.gp-lore-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-top:6px;border-top:1px dashed #b194604d}
+.gp-lore-item{padding:7px 9px;border-radius:7px;background:#00000008;border:1px solid #b194602e;font-size:12.5px}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-lore-item{background:#ffffff0b}
+.gp-lore-item em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--panel-accent);letter-spacing:.05em;margin-bottom:2px}
+.gp-lore-item p{margin:0;color:var(--ink-1);line-height:1.55;font-size:12px}
+@media(max-width:560px){
+ .gp-attr6{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gp-lore-grid{grid-template-columns:1fr}
+}
 
 /* 任务面板（.gp-quest — 公会悬赏与纪事卷轴） */
 .story-prose .gp-quest{

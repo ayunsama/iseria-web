@@ -105,6 +105,7 @@
     "阿莉娅": "assets/companions/alia_noktia.png", "艾莉娅": "assets/companions/alia_noktia.png",
     "阿奎娅": "assets/companions/aquia.png",
     "达芙妮": "assets/companions/daffny.png",
+    "黛芙妮": "assets/companions/daffny.png",
     "杜拉": "assets/companions/dulla.png",
     "莉莉丝": "assets/companions/lilith.png",
     "洛伦兹": "assets/companions/lorenz.png", "浩伦兹": "assets/companions/lorenz.png",
