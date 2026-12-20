@@ -786,7 +786,7 @@
       var activeLorebooks = state.lorebooks.filter(function (l) { return activeIds.has(l.id); }).map(function (book) { return ST.cardBookForTurn(book, withUser.variables); });
       const chapterList = activeLorebooks.find(b => b.chapters)?.chapters;
       // 旧档可能刚完成一章，模型写下一章的状态前先补齐任务，仅改动回合草稿。
-      if (chapterList) ST.chapters.ensure(withUser.variables, chapterList);
+      if (chapterList && ST.chapters?.ensure) ST.chapters.ensure(withUser.variables, chapterList);
       var agent = null, agentInjection = null, agentTailInjection = null, injectedEntries = [];
 
       try {
