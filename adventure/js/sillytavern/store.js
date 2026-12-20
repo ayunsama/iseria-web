@@ -390,6 +390,9 @@
       var parsed = ST.aggregateEvents(eventBuf);
       // 保留结构边界，历史去重与最近三楼变量裁剪才能识别独立块。
       var content = round ? round.text : streamRaw;
+      if(!parsed.maintext && /<content>/i.test(content)){
+        parsed.maintext=content.match(/<content>([\s\S]*?)<\/content>/i)?.[1]?.replace(/<(UpdateVariable|vars|sum|thinking|think|思维链)>[\s\S]*?<\/\1>/gi,"")||"";
+      }
       /* maintext 兜底：真模型常省略 <maintext> 标签（实跑 50 楼约 1/4 回合正文为空），
          此时从 raw 文本中剥离思维链与功能标签段，提取裸正文，界面不至于整楼空白。 */
       if (!String(parsed.maintext || "").trim()) {
@@ -410,6 +413,12 @@
           if (_rawSplit.body) parsed.maintext = _rawSplit.body;
           if (_rawSplit.cot && !String(parsed.thinking || "").trim()) parsed.thinking = _rawSplit.cot;
         }
+      }
+      if(ST.storyFormat && parsed.maintext){
+        const view=ST.storyFormat(parsed.maintext,parsed.options,content);
+        parsed.options=view.options;
+        parsed.maintext=view.text;
+        if(view.scene)parsed.scene=view.scene;
       }
       /* 行内骰子宏：落库时掷一次并固定（同一楼重绘不再变值）；流式期间不影响显示 */
       if (ST.rollInlineMacros && parsed.maintext) {
@@ -459,10 +468,10 @@
        （50 楼实跑：日期 50 楼只推进 0 次、经验 0 申报，还发明了不存在的 /世界/时间 字段）。
        这类「软约定」散在世界书条目里，检索注入后仍会被忽略，所以在尾部易变区做硬提醒。 */
     function buildTurnClosing() {
-      return "【回合收尾·三件必做】\n" +
+      return "【回合格式与按需结算】\n" +
         "1. 正文必须包在 <maintext>…</maintext> 内。\n" +
         "2. JSONPatch 必含 /世界/日期 的 replace（按剧情推进；禁写不存在的 /世界/时间）。\n" +
-        "3. 有战斗/收获/劳作必申报 基础获取；纯赶路对话免报，但须在 Analysis 说明。\\n" +
+        "3. 有战斗/收获/劳作必申报 基础获取；纯赶路对话免报。\n" +
         "4. 任何需要掷骰的判定（攻击/豁免/技能/察觉）一律写 {{roll 1d20}} 或 {{roll 2d6+3}}，" +
         "系统会在显示时掷出真值；严禁自己编造骰面数字，也不要写「骰池」。\n" +
         "5. 主线是阶段性目标（非预设章节）：剧情推进到新阶段时，用 JSONPatch 更新 " +
@@ -804,7 +813,7 @@
           userInput: first ? [userText,first.profile,first.scene ? "玩家主动选择的开场背景："+first.scene : "自由开局。以档案里的年龄、职业、身份与时代开场，禁止擅自套用婴儿转生。",
             "以当前角色档案为准，直接写一段有具体困境的可交互剧情，提供可立即执行的不同选择。不要复述档案或替玩家决定行动。"].join("\n") : userText,
           history: visibleHistory,
-          preset: preset,
+          preset: ST.webPreset ? ST.webPreset(preset,state.settings) : preset,
           lorebooks: activeLorebooks,
           userName: state.settings.userName,
           characterName: state.settings.characterName,
@@ -843,7 +852,7 @@
         });
           checkTurn();
           var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
-          if (dice) asm.messages.splice(-1, 0, {role:"system",content:ST.diceInstructions(dice) + "\n正文统一包在 <maintext> 中。脚本宏已处理的数值禁止再写入变量补丁。"});
+          if (dice) asm.messages.splice(-1, 0, {role:"system",content:ST.diceInstructions(dice) + "\n脚本宏已处理的数值禁止再写入变量补丁。"});
           if (window.EncounterView && !withUser.oncePrompts?.some(x=>String(x.id).startsWith('battle:'))) {
             asm.messages.splice(-1,0,{role:'system',content:'仅在正文明确习得新技能时，沿用现有变量更新协议（新增使用insert），写入主角/资产与能力下角色技能、魔法栏或神术栏之一。保留来源、类型、描述、明确的消耗SP或消耗MP或消耗信仰、持续与目标。不要将尝试、旁观或未学会的招式加入。技能值必须为JSON对象，例如{"类型":"战技","消耗SP":3,"描述":"霜刃","effects":[{"type":"damage","value":12},{"type":"lifesteal","value":20}]}。仅在已习得时记录极境，类型与名称配对为奥义/千星坠落、权能/月冕回溯、规则/静默圣域或死斗，使用内置效果，不填effects。演出可选填vfx对象，如{"element":"ice","form":"slash","color":"#84FAFF","intensity":4}，不得写脚本。普通主动需明确消耗，免费写0。可用burn、poison、bleed对单敌或regen对自身，turns为1到9轮；execute斩杀百分比须搭配damage。被动true_dmg_aura每轮全敌真伤。主动可用damage对单敌、heal对自身、lifesteal按本次伤害百分比吸血。被动可用self_regen每轮回血、dmg_reduce减伤百分比、reflect反伤百分比、shield_regen每轮补盾、dmg_cap_pct单击伤害上限百分比、revive复活次数(1到5且另填value2为复活血量百分比)。value用正整数。被动stat_amp伤害增幅与lifesteal吸血(各1到100%)可常驻或在技能对象增加"trigger":"on_hp_change","condition":{"hp_percent_below":30}表示生命严格低于30%才生效。未知数值留空。'});
           }

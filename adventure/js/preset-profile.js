@@ -1,22 +1,4 @@
-/* ============================================================
-   伊瑟利亚 · 预设策展（web 适配层）
-
-   来源：data/iseria-preset.json（SillyTavern 预设，95 条 prompt、51 条启用、约 2.7 万字）
-   问题：原预设是给 ST 的「聊天补全 + depth 注入」写的，95 条里
-         · 7 条与网页自带机制重复（骰子池 / 选项 / 变量检查 / chat尾部 / 时空栏 …）
-         · 25 条是「必须二选一」的风格项，但原卡每组只开了一个，网页端没有切换入口
-         · 3 条纯 setvar 且无人 getvar（伏笔管理器 / NPC 动向 / 剧情规划）＝空转
-         · 1 条是 31 个宏变量的兜底表（变量初始化），删掉会让 COT 里 getvar 全空
-
-   本文件不复制原文，只做「策展表 + 默认值 + 计算」：
-     · ST.PRESET_PROFILE   分组、条目、默认开合
-     · ST.PRESET_VARS      seed 进宏作用域的默认变量（替代「变量初始化」）
-     · ST.presetEnabled()  设置 → { identifier: 是否注入 }
-     · ST.presetVars()     设置 → 宏变量表
-     · ST.presetCharCount()设置 → 每回合预设约占字数（给设置页显示）
-
-   原文一律保留在 iseria-preset.json —— 想 100% 还原原卡，把 TOGGLES 全开即可。
-   ============================================================ */
+/* 网页叙事偏好。内置 5.1 原件只读，组装时使用选中的叙事规则。 */
 (function (ST) {
   "use strict";
 
@@ -86,62 +68,21 @@
   /* ---------- 开关组 ---------- */
   var TOGGLES = [
     {
-      key: "core", label: "核心（关掉会出问题）", items: [
-        { id: "2fc22b82-4f77-4534-aff9-3d83400a87f7", name: "🧠COT 七步思维链", chars: 4354, on: true, locked: true },
-        { id: "66ba2b5a-af0c-4593-93b9-73c50ab6540c", name: "⚙️输出格式", chars: 1098, on: true, locked: true },
-        { id: "a1b8c6d2-3e47-4f95-9c02-58d1e7b40a16", name: "📜正文输出规范", chars: 1757, on: true, locked: true },
-        { id: "iseria-dialog-bubble-format", name: "💬对话气泡格式", chars: 618, on: true, locked: true },
-        { id: "a36ec1b7-925e-4392-8fd0-1c3d90249be3", name: "⭕️叙事防火墙（防超游/防全知/NPC 自主）", chars: 453, on: true, locked: true },
-        { id: "c9a340ba-31b1-4f36-ab95-1616d432f338", name: "⭕️世界身份（你是谁）", chars: 800, on: true, locked: true },
-        { id: "2579ca93-5375-44f9-b184-468bf102ce01", name: "✏️输出语言 / 字数预算", chars: 151, on: true }
-      ]
-    },
-    {
       key: "flavor", label: "叙事风味", items: [
         { id: "a0cca75f-a497-4811-9f2d-c589d7f820e8", name: "📚防八股（压套路句）", chars: 917, on: true },
         { id: "e8a669e1-5658-4b58-8994-5db35ebf8c08", name: "🚹去 user 中心化（世界不围着你转）", chars: 270, on: true },
         { id: "793dc8be-adf0-4516-98dd-f98c17385699", name: "🔮招式名美化", chars: 828, on: true },
         { id: "b50f6970-77b7-46bc-bc9d-b2298c3101d8", name: "📚阳光向（出现支配欲）", chars: 188, on: false },
-        { id: "540c2d45-6175-47dd-b814-0fa50169feb2", name: "💎user 性格解读（防人设跑偏）", chars: 189, on: false },
-        { id: "dd77d877-137b-45e9-bff3-6080a9090e08", name: "🤖拷打模式（元叙事问答）", chars: 308, on: false }
+        { id: "540c2d45-6175-47dd-b814-0fa50169feb2", name: "💎user 性格解读（防人设跑偏）", chars: 189, on: false }
       ]
     },
     {
-      key: "inner", label: "内心戏与思维链", items: [
-        { id: "8b522075-b167-496e-8aae-8801245b5f59", name: "🐳user 心里话（<pp>）", chars: 122, on: true },
-        { id: "ae973dee-98d4-4f9e-9cba-283f8d7db0f7", name: "🐳角色内心话（<pp>）", chars: 102, on: true },
-        { id: "3559f349-129b-4973-9dfb-ba954e534a54", name: "🟠NPC 内嵌思维链", chars: 2023, on: true },
-        { id: "15d04669-3f0a-4de9-a452-344080fab65b", name: "🔴战斗内嵌思维链", chars: 2012, on: true }
-      ]
-    },
-    {
-      key: "jb", label: "破限组（按原卡：短的默认开，长的默认关）", items: [
-        { id: "a616645a-3d76-4d5b-aff3-ef98efc5db1b", name: "⭕AI 自我破限", chars: 43, on: true },
-        { id: "4a8eae73-25b5-46cf-bce5-7a70b0d4a216", name: "⭕️破限回复", chars: 175, on: true },
-        { id: "741bcad1-ca6a-437a-8cfd-c06c0b12113e", name: "💠CLEAR", chars: 67, on: true },
-        { id: "f9ccc07e-0157-4854-af95-04e1855cefba", name: "❄️雪国文本鉴赏（防外审 · 6580 字）", chars: 6580, on: false },
-        { id: "4d64d29a-2d1c-4194-a369-6c14fd4c00db", name: "🎬防截断（1823 字）", chars: 1823, on: false }
-      ]
-    },
-    {
-      key: "legacy", label: "原卡遗留（默认关：与网页机制重复 / 空转 / 已并入书记官）", items: [
-        { id: "b014be91-823c-4e13-ab2a-aa403b37bf5d", name: "⚙️变量初始化（改由代码默认表接管）", chars: 613, on: false },
-        { id: "7490bff8-2503-4376-8975-8a656c0d4a70", name: "🎲骰子池（改用 {{roll}} 宏）", chars: 2211, on: false },
-        { id: "f3ea6dcd-1393-4c61-8298-ab41d5188c87", name: "👤chat 尾部（并进回合收尾提示词）", chars: 181, on: false },
-        { id: "d3029589-4b75-4c72-8799-4b0dfb41d104", name: "⚙️变量输出检查（规则引擎接管）", chars: 172, on: false },
-        { id: "18159713-4b83-44b4-a282-d91f4ce1fb75", name: "⚙️额外变量分析", chars: 54, on: false },
-        { id: "7a0db7a7-98b9-4f6a-9e2e-6287f83fe9aa", name: "🌊时空栏（COT 首行已含）", chars: 140, on: false },
-        { id: "e48a3d42-eaae-43d9-9ecb-f3dbdcf29805", name: "⚙️输出格式强调（与输出格式重复）", chars: 1187, on: false },
-        { id: "f7c20316-2d58-4f79-a595-4c82d3d8b36a", name: "⚙️叙述衔接（与用户消息重复）", chars: 149, on: false },
-        { id: "ea73eb44-38a1-4f21-a9e0-3b38bd3984ae", name: "✏️伏笔管理器（空转：无人 getvar）", chars: 178, on: false },
-        { id: "12fd6f90-3a0b-419f-a56c-842f49015ca8", name: "🧭NPC 动向推演（空转：无人 getvar）", chars: 257, on: false },
-        { id: "6b0a7032-58f0-4c05-b525-ab84eed00611", name: "📋剧情规划（空转：无人 getvar）", chars: 267, on: false },
-        { id: "b4e359dc-1197-450b-8a92-115519e137fa", name: "🏗️工头监修（已并入书记官审校）", chars: 1563, on: false }
+      key: "inner", label: "人物内心独白", items: [
+        { id: "8b522075-b167-496e-8aae-8801245b5f59", name: "主角内心独白", chars: 122, on: true },
+        { id: "ae973dee-98d4-4f9e-9cba-283f8d7db0f7", name: "角色内心独白", chars: 102, on: true }
       ]
     }
   ];
-
-  /* 每组默认选中项 */
   var SINGLE_DEFAULT = {
     tone: "b9c5535c-7060-4a06-a42c-f91792d8d267",
     style: "1e0ac17f-d1c2-48ff-aed1-c85418d300bb",
@@ -156,8 +97,7 @@
     language: "简体中文",
     dialogue: "60%",
     minChars: 1200,
-    maxChars: 2500,
-    cotBudget: "MAX/满预算，2500及以上"
+    maxChars: 2500
   };
   var SAMPLING_DEFAULT = {
     temperature: 1.01,
@@ -209,7 +149,8 @@
   /** 设置里的叙事偏好（缺省时用本文件的默认） */
   function narrativeOf(settings) {
     var n = (settings && settings.narrative) || {};
-    var style = Object.assign({}, SINGLE_DEFAULT, n.style || {});
+    var profile = settings?.presetProfile || {};
+    var style = Object.assign({}, SINGLE_DEFAULT, n.style || {}, profile.singles || {});
     /* 叙述者是风格的总载体：没显式覆盖时，基调/文风/扮演原则跟随所选叙述者。
        显式覆盖（高级）优先，且 UI 会标「已覆盖」。 */
     var nar = (typeof ST.narratorOf === "function") ? ST.narratorOf(settings) : null;
@@ -224,8 +165,8 @@
     TOGGLES.forEach(function (g) {
       g.items.forEach(function (it) { toggles[it.id] = it.locked ? true : (it.on !== false); });
     });
-    Object.assign(toggles, n.toggles || {});
-    /* 锁定项在合并之后强制为开 —— 否则配置里写 false 就能把 COT 关掉 */
+    for(const id of Object.keys(toggles)) toggles[id]=profile.toggles?.[id] ?? n.toggles?.[id] ?? toggles[id];
+    /* 保留锁定项 */
     TOGGLES.forEach(function (g) {
       g.items.forEach(function (it) { if (it.locked) toggles[it.id] = true; });
     });
@@ -263,7 +204,7 @@
     v.对白量 = nv.output.dialogue;
     v.最小字数 = nv.output.minChars + "字";
     v.最大字数 = nv.output.maxChars + "字";
-    v.思维链预算 = nv.output.cotBudget;
+
     SINGLES.forEach(function (g) {
       var pick = (g.items.filter(function (x) { return x.id === nv.style[g.key]; })[0] || {}).name || "";
       if (g.key === "difficulty") v.难度 = pick.split("·")[0].trim() || pick;
@@ -276,7 +217,7 @@
     v.内心话 = nv.toggles["8b522075-b167-496e-8aae-8801245b5f59"] || nv.toggles["ae973dee-98d4-4f9e-9cba-283f8d7db0f7"] ? "开" : "";
     v.防八股 = nv.toggles["a0cca75f-a497-4811-9f2d-c589d7f820e8"] ? "开" : "";
     v.user去中心化 = nv.toggles["e8a669e1-5658-4b58-8994-5db35ebf8c08"] ? "开" : "";
-    v.越狱 = nv.toggles["a616645a-3d76-4d5b-aff3-ef98efc5db1b"] ? "开" : "";
+
     v.骰子池 = "（本回合骰值见文末「本回合骰值」区；也可直接写 {{roll 1d20}}）";
     v.NPC自主化 = "NPC 遵循自身利益与性格行事，不围绕 <user> 转；<user> 非世界中心。";
     v.防超游 = "土著 NPC 无法感知或说出任何游戏术语；数值与判定在其认知中都是自然现象。";
@@ -317,6 +258,32 @@
 
   /* COT 的 identifier：叙述者段插在它之前（稳定前缀，紧跟世界身份之后） */
   ST.COT_PROMPT_ID = "2fc22b82-4f77-4534-aff9-3d83400a87f7";
+
+  // Only compile the bundled preset. The archive and user imports stay intact.
+  ST.webPreset = function(preset, settings) {
+    if (preset?.builtinVersion !== "5.1") return preset;
+    const {style,toggles,output}=narrativeOf(settings);
+    const source=new Map(preset.settings.prompts.map(p=>[p.identifier,p]));
+    const chosen=SINGLES.map(g=>g.items.find(x=>x.id===style[g.key])||g.items[0]);
+    const enabled=TOGGLES.flatMap(g=>g.items.filter(it=>toggles[it.id]));
+    const lines=["【网页叙事规范】依据世界书、当前档案和已发生的行动续写。保留人物独立动机与信息边界，秘密只能通过可观察线索揭示。",
+      "使用"+output.language+"，正文约"+output.minChars+"至"+output.maxChars+"字。人物对白采用 <称呼|神态>台词</称呼>。叙述视角以玩家的视角设置为准。",
+      "场景改变时，在 <maintext> 开头写一次 <scene location=\"地点\" time=\"时段\" mood=\"氛围\"></scene>，实际地点变化同步写入世界变量。",
+      "非战斗回合在 </maintext> 后输出 <选项栏>，写三至四条不同且可执行的行动，每行一条，以 </选项栏> 结束。不要在正文列行动菜单，不加编号、Markdown、分析或幕后说明。自由输入由网页提供。"];
+    for(const item of [...chosen,...enabled]){
+      const rule=source.get(item.id);
+      if(!rule)continue;
+      const vars={};
+      const prose=ST.replaceMacros(rule.content,{},vars);
+      const details=[...Object.entries(vars).filter(([k])=>k!=="参考书籍"&&k!=="参考文风").map(([,v])=>v),prose].join("\n").trim();
+      lines.push(item.name+"　"+details);
+    }
+    const advanced=source.get("a1b8c6d2-3e47-4f95-9c02-58d1e7b40a16")?.content.split("## 3.")[1];
+    if(advanced)lines.push(advanced.trim());
+    const core={identifier:"webStory",role:"system",content:lines.join("\n")};
+    const anchors=["webStory","personaDescription","charDescription","charPersonality","scenario","worldInfoBefore","dialogueExamples","chatHistory"];
+    return {...preset,settings:{...preset.settings,prompts:[core],prompt_order:anchors.map(identifier=>({identifier,enabled:true}))}};
+  };
 
   ST.PRESET_PROFILE = {
     singles: SINGLES,

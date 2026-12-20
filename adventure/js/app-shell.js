@@ -169,7 +169,7 @@
     if (!store) return;
     var chat = store.activeChat();
     var vars = (chat && chat.variables) || {};
-    var wd = vars.世界 || {};
+    var wd = window.ST.displayWorld(chat,store.state.streamState?.maintext);
     var pc = vars.主角 || {};
     var bi = pc.基础信息 || {};
     var bs = pc.基础状态 || {};
@@ -1181,21 +1181,22 @@
     } else if (shellState.settingsTab === "preset") {
       var prof = (ST && ST.PRESET_PROFILE) || { singles: [], toggles: [] };
       var curProfile = Object.assign({}, settings.presetProfile || {});
-      var curSingles = Object.assign({}, curProfile.singles || {});
-      var curToggles = Object.assign({}, curProfile.toggles || {});
-      var charCount = ST && ST.presetCharCount ? ST.presetCharCount(settings) : 0;
+      var curSingles = prof.narrativeOf(settings).style;
+      var curToggles = prof.narrativeOf(settings).toggles;
+      var currentPreset=store.activePreset?.()||s.presets.find(p=>p.id===settings.activePresetId);
+      var charCount = currentPreset?.builtinVersion==="5.1" ? ST.webPreset(currentPreset,settings).settings.prompts[0].content.length : null;
 
       host.innerHTML = tabsHtml +
         '<form id="st-preset-form">' +
           '<div class="card">' +
-            '<div class="card-head"><span class="card-title">叙事偏好与预设策展</span><span class="tag">约 ' + charCount + ' 字/轮</span></div>' +
+            '<div class="card-head"><span class="card-title">叙事偏好与预设策展</span><span class="tag">' + (charCount ? '已保存的叙事规则 · '+charCount+' 字' : '自定义预设') + '</span></div>' +
             '<div class="grid-2">' +
               (prof.singles || []).map(function (grp) {
                 var picked = curSingles[grp.key] || (grp.items[0] && grp.items[0].id);
                 return '<div class="field"><label>' + esc(grp.label) + ' <span style="font-weight:400;color:var(--ink-3);">· ' + esc(grp.desc || "") + '</span></label>' +
                   '<select name="single_' + esc(grp.key) + '">' +
                     (grp.items || []).map(function (it) {
-                      return '<option value="' + esc(it.id) + '"' + (it.id === picked ? " selected" : "") + '>' + esc(it.name) + ' · ' + it.chars + '字</option>';
+                      return '<option value="' + esc(it.id) + '"' + (it.id === picked ? " selected" : "") + '>' + esc(it.name) + '</option>';
                     }).join("") +
                   '</select></div>';
               }).join("") +
@@ -1208,7 +1209,7 @@
                   var checked = curToggles[it.id] !== undefined ? !!curToggles[it.id] : !!it.on;
                   return '<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-1);cursor:' + (it.locked ? "not-allowed" : "pointer") + ';">' +
                     '<input type="checkbox" name="tog_' + esc(it.id) + '"' + (checked ? " checked" : "") + (it.locked ? " disabled" : "") + ' />' +
-                    '<span>' + esc(it.name) + ' <small style="color:var(--ink-3);">(' + it.chars + '字)</small></span>' +
+                    '<span>' + esc(it.name) + '</span>' +
                   '</label>';
                 }).join("") +
               '</div></div>';

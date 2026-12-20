@@ -54,19 +54,20 @@
    const base=V.resolveScene(loc)
    if(base.includes('/codex/plates/'))return base;
    if(base.includes('/scenes/')&&loc.includes(base.split('/').pop().replace('.webp',''))){log('场景 · '+loc,base.split('/').pop());return base}
+   if(/荒道|乡道|驿道|官道|石板路|郊外/.test(loc)){log("场景 · "+loc,"19.webp");return "assets/places/19.webp"}
    let i=[21,27,29,56,53,...scenes.keys()].find(k=>new RegExp(scenes[k]).test(loc))
    let src=i!=null?'assets/places/'+i+'.webp':V.resolveScene([w.当前位置,w.当前地点].filter(Boolean).join(' · '))
    if(src.endsWith('冒险者公会.webp')&&!/公会|协会/.test(loc))src='assets/maps/world.webp'
    log('场景 · '+(loc||'未定区域'),src.split('/').pop())
    return src
  }
- function sync(active){
+ function sync(active,displayWorld){
    if(chat?.id!==active?.id){
      hits.clear();remember=new Map()
      try{for(const [n,id] of JSON.parse(localStorage.getItem('iseria.faces.'+active.id)||'[]'))if(/^[a-z0-9_]+$/.test(id))remember.set(n,id)}catch{}
    }
    chat=active
-   world=chat?.variables?.世界||{}
+   world=displayWorld||chat?.variables?.世界||{}
    const src=scene(world)
    if(pane.dataset.scene!==src){
      pane.dataset.scene=src
@@ -75,7 +76,7 @@
    const indoor=/(酒馆|酒吧|旅店|旅馆|客栈|卧房|客房|卧室|店|铺|室|厅|书房|教堂|地牢|洞|图书馆|王宫|公会|宅邸|矿井|墓穴)/.test(world.当前地点||world.当前位置)
    pane.dataset.weather=indoor?'':/雪/.test(world.天气)?'snow':/雨|雷/.test(world.天气)?'rain':''
    pane.dataset.hour=/夜|凌晨/.test(world.时间)?'night':/黄昏|傍晚|日落/.test(world.时间)?'dusk':''
-   $('placeLine').textContent=[world.当前地点||world.当前位置||'未定区域',world.时间,world.天气].filter(Boolean).join('　·　')
+   $('placeLine').textContent=[world.当前地点||world.当前位置||'未定区域',world.时间,world.天气,world.sceneMood].filter(Boolean).join('　·　')
    return src
  }
  function apply(){

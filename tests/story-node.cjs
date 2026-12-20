@@ -16,6 +16,7 @@ global.window = {
   ST:{store:{state:{}, activeChat:()=>chat, subscribe(fn){repaint=fn}, loadAll:async()=>{}}},
   ST_HOST_BRIDGE:{eventEmit(type){if(type==='VARIABLE_UPDATE_ENDED') updates++}}
 };
+require('../adventure/js/story-format.js');
 require('../adventure/js/ui-story.js');
 repaint();
 assert.equal((last.match(/class="story-thought"/g)||[]).length,3);
