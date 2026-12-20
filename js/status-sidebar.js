@@ -918,7 +918,7 @@
         if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") return String(val);
         if (Array.isArray(val)) return val.map(formatVal).filter(Boolean).join("、");
         if (typeof val === "object") {
-          if (val.当前 != null && val.最大 != null) return val.当前 + "/" + val.最大;
+          if (val.当前 != null && (val.最大 != null || val.升级所需 != null)) return val.当前 + "/" + (val.最大 != null ? val.最大 : val.升级所需);
           return cleanKeys(val).map(function (k) {
             var sub = val[k];
             if (sub && typeof sub === "object") return k + "（" + formatVal(sub) + "）";
@@ -928,117 +928,287 @@
         return "";
       };
 
+      var inferTier = function (explicitTier, lv) {
+        if (explicitTier && String(explicitTier).trim()) return String(explicitTier).trim();
+        var n = Number(lv) || 1;
+        if (n >= 20) return "传说";
+        if (n >= 15) return "史诗";
+        if (n >= 10) return "精英";
+        if (n >= 5) return "超凡";
+        return "普通";
+      };
+
+      var parsePool = function (raw, fallbackMax) {
+        if (raw == null) return null;
+        if (typeof raw === "object") {
+          var cur = number(raw.当前, 0);
+          var max = raw.最大 != null ? number(raw.最大, cur) : (raw.升级所需 != null ? number(raw.升级所需, fallbackMax || 100) : (fallbackMax || cur));
+          return { cur: cur, max: max };
+        }
+        if (typeof raw === "string" && raw.indexOf("/") > 0) {
+          var sp = raw.split("/");
+          return { cur: number(sp[0], 0), max: number(sp[1], fallbackMax || 100) };
+        }
+        if (typeof raw === "number") return { cur: raw, max: fallbackMax || raw };
+        return null;
+      };
+
       var renderPersonDossier = function (nm, p, isCompanion) {
         var grp = isCompanion ? "同伴" : "主要NPC";
         var pInfo = (p.基础信息 && typeof p.基础信息 === "object") ? p.基础信息 : p;
         var pState = (p.基础状态 && typeof p.基础状态 === "object") ? p.基础状态 : p;
         var pAssets = (p.资产与能力 && typeof p.资产与能力 === "object") ? p.资产与能力 : p;
-        var pAttrs = (p.基础属性 && typeof p.基础属性 === "object") ? p.基础属性 : ((p.属性 && typeof p.属性 === "object") ? p.属性 : null);
+        var pAttrs = (p.基础属性 && typeof p.基础属性 === "object") ? p.基础属性 : ((p.属性 && typeof p.属性 === "object") ? p.属性 : {});
 
-        // 1. 身份与位置标签
-        var jobText = "";
-        if (pState.职业信息 && typeof pState.职业信息 === "object" && cleanKeys(pState.职业信息).length) {
-          jobText = cleanKeys(pState.职业信息).map(function (jk) {
-            var jv = pState.职业信息[jk];
-            return jk + (jv && jv.等级 ? (" Lv." + jv.等级) : "");
-          }).join(" / ");
-        } else if (typeof (pInfo.职业 || p.职业) === "string") {
-          jobText = pInfo.职业 || p.职业;
-        }
+        var totalLv = number(pState.总等级 != null ? pState.总等级 : (pState.等级 != null ? pState.等级 : p.等级), 1);
+        var tierTxt = inferTier(pInfo.等阶 || p.等阶, totalLv);
+        var jobInfoObj = (pState.职业信息 && typeof pState.职业信息 === "object") ? pState.职业信息 : ((p.职业信息 && typeof p.职业信息 === "object") ? p.职业信息 : {});
+        var jobKeys = cleanKeys(jobInfoObj);
+        var jobText = jobKeys.length
+          ? jobKeys.map(function (jk) {
+              var jv = jobInfoObj[jk];
+              return jk + (jv && jv.等级 ? (" Lv." + jv.等级) : "");
+            }).join(" / ")
+          : (typeof (pInfo.职业 || p.职业) === "string" ? (pInfo.职业 || p.职业) : "");
+
+        // 1. 身份与位置标签（对齐原卡同伴头）
         var chips = [
           pInfo.种族 || p.种族 ? ["种族", pInfo.种族 || p.种族] : null,
           pInfo.性别 || p.性别 ? ["性别", pInfo.性别 || p.性别] : null,
           pInfo.年龄 || p.年龄 ? ["年龄", String(pInfo.年龄 || p.年龄).replace(/岁$/, "") + "岁"] : null,
-          pState.等级 || p.等级 || pState.总等级 ? ["等级", "Lv." + (pState.总等级 || pState.等级 || p.等级)] : null,
-          pInfo.等阶 || p.等阶 ? ["等阶", pInfo.等阶 || p.等阶] : null,
+          ["等阶", tierTxt],
+          ["等级", "Lv." + totalLv],
           jobText ? ["职业", jobText] : null,
+          pInfo.身份 || p.身份 ? ["身份", pInfo.身份 || p.身份] : null,
           pInfo.所属势力 || p.所属势力 || p.势力 ? ["势力", pInfo.所属势力 || p.所属势力 || p.势力] : null,
           p.关系 || p.关系分类 ? ["关系", p.关系 || p.关系分类] : null,
           p.态度 ? ["态度", p.态度] : null,
-          p.当前位置 || p.位置 ? ["所在", p.当前位置 || p.位置] : null
+          p.状态 ? ["状态", p.状态] : null,
+          p.当前位置 || p.当前地点 || p.位置 ? ["所在", p.当前位置 || p.当前地点 || p.位置] : null,
+          p.出生年月日 || pInfo.出生年月日 ? ["生辰", p.出生年月日 || pInfo.出生年月日] : null
         ].filter(Boolean);
 
-        // 2. 资源与防御参数
-        var parseBar = function (raw) {
-          if (raw == null) return null;
-          if (typeof raw === "object" && raw.当前 != null) return { cur: number(raw.当前), max: number(raw.最大, number(raw.当前)) };
-          if (typeof raw === "string" && raw.indexOf("/") > 0) {
-            var sp = raw.split("/"); return { cur: number(sp[0]), max: number(sp[1]) };
-          }
-          if (typeof raw === "number") return { cur: raw, max: raw };
-          return null;
-        };
-        var bars = [
-          ["HP", "hp", parseBar(pState.HP != null ? pState.HP : p.HP)],
-          ["MP", "mp", parseBar(pState.MP != null ? pState.MP : p.MP)],
-          ["SP", "sp", parseBar(pState.SP != null ? pState.SP : p.SP)]
-        ].filter(function (x) { return !!x[2] && (x[2].max > 0 || x[2].cur > 0); });
+        // 2. 生命 · 魔力 · 体力 · 经验值（1:1 复刻原卡 4 大状态条，始终展示 EXP）
+        var hpPool = parsePool(pState.HP != null ? pState.HP : p.HP, 0) || { cur: 0, max: 0 };
+        var mpPool = parsePool(pState.MP != null ? pState.MP : p.MP, 0) || { cur: 0, max: 0 };
+        var spPool = parsePool(pState.SP != null ? pState.SP : p.SP, 0) || { cur: 0, max: 0 };
+        var expRaw = pState.经验值 != null ? pState.经验值 : (pState.经验 != null ? pState.经验 : (p.经验值 != null ? p.经验值 : p.EXP));
+        var expPool = parsePool(expRaw, 100) || { cur: 0, max: 100 };
+        var fpPool = parsePool(pState.信仰之池 != null ? pState.信仰之池 : p.信仰之池, 0);
+
+        var bars = isCompanion
+          ? [
+              ["HP", "hp", hpPool],
+              ["MP", "mp", mpPool],
+              ["SP", "sp", spPool],
+              ["EXP", "exp", expPool]
+            ].concat(fpPool && (fpPool.max > 0 || fpPool.cur > 0) ? [["信仰", "fp", fpPool]] : [])
+          : [
+              ["HP", "hp", hpPool],
+              ["MP", "mp", mpPool],
+              ["SP", "sp", spPool],
+              expRaw != null ? ["EXP", "exp", expPool] : null
+            ].filter(function (x) { return x && (x[2].max > 0 || x[2].cur > 0 || x[0] === "EXP"); });
+
+        var defVal = pState.防御值 ?? p.防御值 ?? p.防御 ?? (isCompanion ? 10 : null);
         var combatMeta = [
-          (pState.防御值 ?? p.防御值 ?? p.防御) != null ? ("防御 " + (pState.防御值 ?? p.防御值 ?? p.防御)) : "",
+          defVal != null ? ("防御 " + defVal) : "",
           (pState.先攻修正 ?? p.先攻修正 ?? p.先攻) != null ? ("先攻 " + (pState.先攻修正 ?? p.先攻修正 ?? p.先攻)) : "",
-          (pState.移速 ?? p.移速) ? ("移速 " + (pState.移速 ?? p.移速)) : ""
+          (pState.移速 ?? p.移速 ?? p.移动速度) ? ("移速 " + (pState.移速 ?? p.移速 ?? p.移动速度)) : ""
         ].filter(Boolean);
 
-        // 3. 六维属性
+        // 3. 六维基础属性 + 未分配点数 + 锁定属性（1:1 复刻原卡）
+        var attrLocked = p._属性锁定 === true || p._全锁定 === true;
+        var freePts = number(pAttrs.未分配点数, 0);
+        var freeJobLv = number(pState.待分配职业等级, 0);
+        var hasAnyAttr = isCompanion || axes.some(function (ax) { return pAttrs[ax] != null; });
         var attrHtml = "";
-        if (pAttrs) {
-          var attrCells = axes.filter(function (ax) { return pAttrs[ax] != null; }).map(function (ax) {
+        if (hasAnyAttr) {
+          var attrCells = axes.map(function (ax) {
             var val = number(pAttrs[ax], 10);
             var mod = window.ST && window.ST.RULES ? window.ST.RULES.abilityMod(val) : Math.floor((val - 10) / 2);
-            return '<div class="sf-pd-attr"><span>' + ax + '</span><b>' + val + '</b><small>' + fmt(mod) + '</small></div>';
+            var canPlus = isCompanion && (sbState.editMode || freePts > 0) && val < 27;
+            return '<div class="sf-pd-attr"><span>' + ax + '</span><b>' + val + '</b><small>' + fmt(mod) + '</small>' +
+              (canPlus ? '<button type="button" class="sf-pd-plus" data-comp-attr-inc="' + esc(ax) + '" data-comp-n="' + esc(nm) + '" title="' + ax + ' +1">+</button>' : '') +
+            '</div>';
           });
-          if (attrCells.length) attrHtml = '<div class="sf-pd-sec"><div class="sf-pd-h">六维属性</div><div class="sf-pd-attrs">' + attrCells.join("") + '</div></div>';
+          attrHtml =
+            '<div class="sf-pd-sec">' +
+              '<div class="sf-pd-h"><span>基础属性</span>' +
+                (isCompanion
+                  ? '<button type="button" class="sf-pd-lock-btn' + (attrLocked ? ' is-locked' : '') + '" data-comp-attr-lock="' + esc(nm) + '" title="锁定后禁止 AI 随意修改属性">' + (attrLocked ? '已锁属性' : '锁定属性') + '</button>'
+                  : '') +
+              '</div>' +
+              '<div class="sf-pd-attrs">' + attrCells.join("") + '</div>' +
+              (isCompanion
+                ? '<div class="sf-pd-level-row"><span>未分配属性点：<b>' + freePts + '</b></span><span>待分配职业等级：<b>' + freeJobLv + '</b></span></div>'
+                : '') +
+            '</div>';
         }
 
-        // 4. 技能 / 攻击 / 魔法 / 神术
-        var evSheet = window.EncounterView && typeof window.EncounterView.sheet === "function" ? window.EncounterView.sheet(p) : "";
-        var skillExtra = [];
-        [["攻击", p.攻击], ["能力", p.能力], ["技能", p.技能], ["角色技能", pAssets.角色技能], ["魔法栏", pAssets.魔法栏], ["神术栏", pAssets.神术栏], ["加护", pAssets.加护]].forEach(function (pair) {
-          var v = pair[1];
-          if (!v) return;
-          if (typeof v === "object" && !Array.isArray(v) && !cleanKeys(v).length) return;
-          if (Array.isArray(v) && !v.length) return;
-          if (evSheet && (pair[0] === "角色技能" || pair[0] === "魔法栏" || pair[0] === "神术栏")) return;
-          skillExtra.push('<div class="sf-pd-kv"><em>' + pair[0] + '</em><span>' + esc(formatVal(v)) + '</span></div>');
-        });
-        var skillHtml = (evSheet || skillExtra.length)
-          ? '<div class="sf-pd-sec"><div class="sf-pd-h">战斗与人物技艺</div>' + (evSheet || "") + skillExtra.join("") + '</div>'
+        // 3.5 自身状态（异常/增益状态）
+        var rawSelfStatuses = (pState.自身状态 && typeof pState.自身状态 === "object") ? pState.自身状态 : {};
+        var selfStatusKeys = cleanKeys(rawSelfStatuses);
+        var statusHtml = selfStatusKeys.length
+          ? '<div class="sf-pd-sec"><div class="sf-pd-h">自身状态</div>' +
+              selfStatusKeys.map(function (sk) {
+                var sv = rawSelfStatuses[sk];
+                var desc = (sv && typeof sv === "object") ? (sv.描述 || sv.效果 || formatVal(sv)) : String(sv || "");
+                return '<div class="sf-pd-kv is-warn"><em>' + esc(sk) + '</em><span>' + esc(desc) + '</span></div>';
+              }).join("") +
+            '</div>'
           : "";
 
-        // 5. 装备与物品
-        var gearParts = [];
-        [["装备栏", pAssets.装备栏], ["装备", p.装备], ["物品栏", pAssets.物品栏]].forEach(function (pair) {
-          var v = pair[1];
-          if (!v) return;
-          if (typeof v === "object" && !Array.isArray(v) && !cleanKeys(v).length) return;
-          if (Array.isArray(v) && !v.length) return;
-          gearParts.push('<div class="sf-pd-kv"><em>' + pair[0] + '</em><span>' + esc(formatVal(v)) + '</span></div>');
-        });
-        var gearHtml = gearParts.length ? '<div class="sf-pd-sec"><div class="sf-pd-h">持装与随身物品</div>' + gearParts.join("") + '</div>' : "";
+        // 4. 职业信息（原卡独立区块：职业 + Lv + 技能点）
+        var jobHtml = jobKeys.length
+          ? '<div class="sf-pd-sec"><div class="sf-pd-h">职业信息</div><div class="sf-pd-jobs">' +
+              jobKeys.map(function (jk) {
+                var jv = jobInfoObj[jk] || {};
+                return '<div class="sf-pd-job"><strong>' + esc(jk) + '</strong><span>Lv.' + esc(jv.等级 || 1) + '</span><small>技能点 ' + esc(jv.技能点 || 0) + '</small></div>';
+              }).join("") +
+            '</div></div>'
+          : "";
 
-        // 6. 叙事档案（外貌、性格、背景、心里话、羁绊、其余扩展键值）
-        var narrativeFields = ["外貌", "性格", "背景", "简介", "描述", "身份", "说明", "状态", "羁绊", "目标", "秘密", "记忆", "备注", "心里话"];
-        var seenKeys = new Set(["头像", "基础信息", "基础状态", "基础属性", "属性", "资产与能力", "种族", "性别", "年龄", "等级", "总等级", "等阶", "职业", "职业信息", "所属势力", "势力", "关系", "关系分类", "态度", "当前位置", "位置", "好感度", "HP", "MP", "SP", "防御值", "防御", "先攻修正", "先攻", "移速", "攻击", "能力", "技能", "角色技能", "魔法栏", "神术栏", "加护", "装备栏", "装备", "物品栏"]);
+        // 5. 技能 / 魔法 / 神术 / 权能 / 奥义 / 攻击手段
+        var evSheet = window.EncounterView && typeof window.EncounterView.sheet === "function" ? window.EncounterView.sheet(p) : "";
+        var abilityBlocks = [];
+        var renderSkillMap = function (label, obj, accentCls) {
+          if (!obj) return;
+          if (typeof obj === "string") {
+            if (obj.trim()) abilityBlocks.push('<div class="sf-pd-kv ' + (accentCls || '') + '"><em>' + label + '</em><span>' + esc(obj) + '</span></div>');
+            return;
+          }
+          if (Array.isArray(obj)) {
+            obj.forEach(function (item) {
+              var txt = formatVal(item);
+              if (txt) abilityBlocks.push('<div class="sf-pd-kv ' + (accentCls || '') + '"><em>' + label + '</em><span>' + esc(txt) + '</span></div>');
+            });
+            return;
+          }
+          cleanKeys(obj).forEach(function (sk) {
+            var sv = obj[sk];
+            var desc = (sv && typeof sv === "object")
+              ? [sv.消耗SP ? ("SP " + sv.消耗SP) : "", sv.消耗MP ? ("MP " + sv.消耗MP) : "", sv.消耗信仰 ? ("信仰 " + sv.消耗信仰) : "", sv.描述 || sv.效果 || ""].filter(Boolean).join(" · ")
+              : String(sv || "");
+            abilityBlocks.push('<div class="sf-pd-skill ' + (accentCls || '') + '"><div><strong>' + esc(sk) + '</strong><small>' + esc(label) + '</small></div>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div>');
+          });
+        };
+        if (!evSheet) {
+          renderSkillMap("技能", p.技能, "");
+          renderSkillMap("技能", pAssets.角色技能, "");
+          renderSkillMap("魔法", pAssets.魔法栏 || p.魔法栏, "is-mp");
+          renderSkillMap("神术", pAssets.神术栏 || p.神术栏, "is-fp");
+        }
+        renderSkillMap("权能", p.权能 || pAssets.权能, "is-gold");
+        renderSkillMap("奥义", p.奥义 || pAssets.奥义, "is-wax");
+        renderSkillMap("加护", p.加护 || pAssets.加护, "is-gold");
+        if (p.攻击) renderSkillMap("攻击", p.攻击, "");
+        if (p.能力) renderSkillMap("能力", p.能力, "");
+        var skillHtml = (evSheet || abilityBlocks.length)
+          ? '<div class="sf-pd-sec"><div class="sf-pd-h">技艺 · 技能 · 权能奥义</div>' + (evSheet || "") + abilityBlocks.join("") + '</div>'
+          : "";
+
+        // 6. 装备栏（1:1 复刻原卡 5 槽位，支持卸下）
+        var compEquip = (p.装备栏 && typeof p.装备栏 === "object") ? p.装备栏 : ((pAssets.装备栏 && typeof pAssets.装备栏 === "object") ? pAssets.装备栏 : {});
+        var slotNames = ["头部", "颈部", "躯干", "腿部", "双手"];
+        ["主手", "副手"].forEach(function (extraSl) {
+          if (compEquip[extraSl] && compEquip[extraSl].物品名) slotNames.push(extraSl);
+        });
+        var hasEquipObj = isCompanion || cleanKeys(compEquip).length > 0;
+        var equipHtml = "";
+        if (hasEquipObj) {
+          equipHtml =
+            '<div class="sf-pd-sec"><div class="sf-pd-h">装备栏</div><div class="sf-pd-equips">' +
+              slotNames.map(function (sl) {
+                var it = compEquip[sl];
+                var hasIt = it && typeof it === "object" && !!it.物品名;
+                var fx = hasIt && it.面板效果 && typeof it.面板效果 === "object" ? formatVal(it.面板效果) : "";
+                return '<div class="sf-pd-slot' + (hasIt ? ' is-filled' : '') + '">' +
+                  '<span class="sf-pd-sl-name">' + esc(sl) + '</span>' +
+                  (hasIt
+                    ? '<span class="sf-pd-sl-item"><b class="sf-pd-rk">[' + esc(it.品阶 || "普通") + ']</b> ' + esc(it.物品名) + (fx ? ' <small>(' + esc(fx) + ')</small>' : '') + '</span>' +
+                      (isCompanion ? '<button type="button" class="sf-pd-mini-btn is-wax" data-comp-unequip="' + esc(sl) + '" data-comp-n="' + esc(nm) + '">卸下</button>' : '')
+                    : '<span class="sf-pd-sl-empty">— 空 —</span>') +
+                '</div>';
+              }).join("") +
+            '</div>' +
+            (p.装备 ? '<div class="sf-pd-kv" style="margin-top:4px;"><em>随身持装</em><span>' + esc(formatVal(p.装备)) + '</span></div>' : '') +
+            '</div>';
+        } else if (p.装备) {
+          equipHtml = '<div class="sf-pd-sec"><div class="sf-pd-h">持装</div><div class="sf-pd-kv"><em>装备</em><span>' + esc(formatVal(p.装备)) + '</span></div></div>';
+        }
+
+        // 7. 同伴物品栏（1:1 复刻原卡背包，支持穿戴与锁定防删）
+        var compBag = (p.物品栏 && typeof p.物品栏 === "object") ? p.物品栏 : ((pAssets.物品栏 && typeof pAssets.物品栏 === "object") ? pAssets.物品栏 : {});
+        var bagKeys = cleanKeys(compBag);
+        var lockedItems = (p._锁定物品 && typeof p._锁定物品 === "object") ? p._锁定物品 : {};
+        var bagHtml = (isCompanion || bagKeys.length)
+          ? '<div class="sf-pd-sec"><div class="sf-pd-h"><span>物品栏</span><small>' + bagKeys.length + ' 项</small></div>' +
+              (!bagKeys.length
+                ? '<div class="sf-empty" style="font-size:12.5px;">暂无随身物品。</div>'
+                : '<div class="sf-pd-bag">' + bagKeys.map(function (inm) {
+                    var iv = compBag[inm] || {};
+                    var qty = iv.数量 != null ? iv.数量 : 1;
+                    var rk = iv.品阶 || "普通";
+                    var slot = iv.装备位 && iv.装备位 !== "无" ? iv.装备位 : "";
+                    var desc = iv.其它说明 || iv.描述 || (iv.面板效果 ? formatVal(iv.面板效果) : "");
+                    var isLocked = !!lockedItems[inm] || p._全锁定 === true;
+                    return '<div class="sf-pd-bag-row">' +
+                      '<div class="sf-pd-bag-main"><b>[' + esc(rk) + '] ' + esc(inm) + '</b> <small>×' + esc(qty) + '</small>' +
+                        (isLocked ? ' <span class="sf-pd-lock-tag">已锁</span>' : '') +
+                        (desc ? '<p>' + esc(desc) + '</p>' : '') +
+                      '</div>' +
+                      (isCompanion
+                        ? '<div class="sf-pd-bag-acts">' +
+                            (slot ? '<button type="button" class="sf-pd-mini-btn" data-comp-equip="' + esc(inm) + '" data-comp-n="' + esc(nm) + '">装备</button>' : '') +
+                            '<button type="button" class="sf-pd-mini-btn' + (isLocked ? ' is-locked' : '') + '" data-comp-item-lock="' + esc(inm) + '" data-comp-n="' + esc(nm) + '">' + (isLocked ? '解锁' : '锁定') + '</button>' +
+                          '</div>'
+                        : '') +
+                    '</div>';
+                  }).join("") + '</div>') +
+            '</div>'
+          : "";
+
+        // 8. 角色简介（外貌 / 性格 / 背景故事 / 羁绊 / 记忆，彻底过滤内部元数据如 人物ID）
+        var narrativeFields = ["外貌", "性格", "背景故事", "背景", "简介", "描述", "说明", "羁绊", "目标", "秘密", "记忆", "备注"];
+        var seenKeys = new Set([
+          "头像", "姓名", "名字", "人物ID", "id", "ID", "uid", "在队", "离队",
+          "_全锁定", "_属性锁定", "_锁定物品",
+          "基础信息", "基础状态", "基础属性", "属性", "资产与能力",
+          "种族", "性别", "年龄", "出生年月日", "等级", "总等级", "等阶",
+          "职业", "职业信息", "身份", "所属势力", "势力", "关系", "关系分类", "态度", "状态",
+          "当前位置", "当前地点", "位置", "好感度",
+          "HP", "MP", "SP", "EXP", "经验值", "经验", "信仰之池",
+          "防御值", "防御", "先攻修正", "先攻", "移速", "移动速度",
+          "攻击", "能力", "技能", "角色技能", "魔法栏", "神术栏", "权能", "奥义", "加护",
+          "装备栏", "装备", "物品栏", "心里话"
+        ]);
         var bioRows = [];
         narrativeFields.forEach(function (fk) {
           seenKeys.add(fk);
           var val = p[fk] != null ? p[fk] : (pInfo !== p ? pInfo[fk] : null);
           if (val != null && String(formatVal(val)).trim()) {
-            bioRows.push('<div class="sf-pd-bio' + (fk === "心里话" ? " is-quote" : "") + '"><em>' + esc(fk) + '</em><p>' + (fk === "心里话" ? ("「" + esc(formatVal(val)) + "」") : esc(formatVal(val))) + '</p></div>');
+            bioRows.push('<div class="sf-pd-bio"><em>' + esc(fk) + '</em><p>' + esc(formatVal(val)) + '</p></div>');
           }
         });
         cleanKeys(p).forEach(function (rk) {
-          if (seenKeys.has(rk)) return;
+          if (seenKeys.has(rk) || /^_/.test(rk)) return;
           var txt = formatVal(p[rk]);
           if (txt && txt.trim()) bioRows.push('<div class="sf-pd-kv"><em>' + esc(rk) + '</em><span>' + esc(txt) + '</span></div>');
         });
-        var bioHtml = bioRows.length ? '<div class="sf-pd-sec"><div class="sf-pd-h">人物档案与性情</div>' + bioRows.join("") + '</div>' : "";
+        var bioHtml = bioRows.length ? '<div class="sf-pd-sec"><div class="sf-pd-h">角色简介</div>' + bioRows.join("") + '</div>' : "";
+
+        // 9. 心里话（原卡底部引言样式）
+        var thoughtVal = p.心里话 != null ? p.心里话 : (pInfo !== p ? pInfo.心里话 : null);
+        var thoughtHtml = (thoughtVal != null && String(formatVal(thoughtVal)).trim())
+          ? '<div class="sf-pd-bio is-quote"><em>心里话</em><p>「' + esc(formatVal(thoughtVal)) + '」</p></div>'
+          : "";
 
         return (
           '<div class="sf-person-dossier">' +
             (chips.length ? '<div class="sf-pd-chips">' + chips.map(function (c) { return '<span><small>' + esc(c[0]) + '</small>' + esc(c[1]) + '</span>'; }).join("") + '</div>' : '') +
             (bars.length || combatMeta.length
-              ? '<div class="sf-pd-sec"><div class="sf-pd-h">体魄与战备' + (combatMeta.length ? '<small>' + esc(combatMeta.join(" · ")) + '</small>' : '') + '</div>' +
+              ? '<div class="sf-pd-sec"><div class="sf-pd-h"><span>生命 · 魔力 · 体力 · 经验值</span>' + (combatMeta.length ? '<small>' + esc(combatMeta.join(" · ")) + '</small>' : '') + '</div>' +
                   (bars.length ? '<div class="sf-pd-bars">' + bars.map(function (b) {
                     var pct = progress(b[2].cur, b[2].max);
                     return '<div class="sf-pd-bar ' + b[1] + '"><div><b>' + b[0] + '</b><span>' + b[2].cur + ' / ' + b[2].max + '</span></div><i><i style="width:' + pct + '%"></i></i></div>';
@@ -1046,13 +1216,18 @@
                 '</div>'
               : '') +
             attrHtml +
+            statusHtml +
+            jobHtml +
             skillHtml +
-            gearHtml +
+            equipHtml +
+            bagHtml +
             bioHtml +
-            (!chips.length && !bars.length && !attrHtml && !skillHtml && !gearHtml && !bioHtml
-              ? '<div class="sf-empty">此人物尚无更多详细卷宗，随旅途深入交互后将自动补录。</div>' : '') +
+            thoughtHtml +
             '<div class="sf-pd-foot">' +
               '<button type="button" class="micro-btn" data-person-av="' + esc(nm) + '" data-person-g="' + grp + '">更换头像</button>' +
+              (isCompanion
+                ? '<button type="button" class="micro-btn' + (p._全锁定 ? ' is-locked' : '') + '" data-comp-full-lock="' + esc(nm) + '" title="一键锁定：属性与物品栏只读，防止 AI 误删修改">' + (p._全锁定 ? '解除全锁' : '一键全锁') + '</button>'
+                : '') +
               (sbState.editMode
                 ? '<button type="button" class="micro-btn" data-fav-op="inc" data-fav-g="' + grp + '" data-fav-n="' + esc(nm) + '">好感 +5</button>' +
                   '<button type="button" class="micro-btn" data-fav-op="dec" data-fav-g="' + grp + '" data-fav-n="' + esc(nm) + '">好感 -5</button>' +
@@ -1075,7 +1250,13 @@
                   var p = map[nm] || {};
                   var key = grp + ":" + nm;
                   var open = !!sbState.expandedPeople[key];
-                  var hp = p.基础状态?.HP ?? p.HP;
+                  var pState = (p.基础状态 && typeof p.基础状态 === "object") ? p.基础状态 : p;
+                  var hp = parsePool(pState.HP != null ? pState.HP : p.HP, 0);
+                  var mp = parsePool(pState.MP != null ? pState.MP : p.MP, 0);
+                  var sp = parsePool(pState.SP != null ? pState.SP : p.SP, 0);
+                  var exp = parsePool(pState.经验值 != null ? pState.经验值 : p.经验值, 100);
+                  var totalLv = number(pState.总等级 != null ? pState.总等级 : (pState.等级 != null ? pState.等级 : p.等级), 1);
+                  var tierTxt = isCompanion ? inferTier(p.等阶, totalLv) : (p.等阶 || "");
                   var fav = p.好感度 != null ? p.好感度 : "—";
                   var favNum = typeof p.好感度 === "number" ? Math.max(0, Math.min(100, p.好感度)) : 0;
                   var av = resolveActorPortrait(nm, p, vars);
@@ -1089,7 +1270,8 @@
                         '<div class="sf-person-head">' +
                           '<div class="sf-person-name"><strong>' + esc(nm) + '</strong> ' +
                             (roleTxt ? '<span class="sf-role">' + esc(roleTxt) + '</span>' : '') +
-                            (p.等阶 ? '<span class="tag">' + esc(p.等阶) + '</span>' : '') +
+                            (isCompanion ? '<span class="tag">Lv.' + totalLv + ' · ' + esc(tierTxt) + '</span>' : (tierTxt ? '<span class="tag">' + esc(tierTxt) + '</span>' : '')) +
+                            (p._全锁定 ? '<span class="sf-pd-lock-tag">全锁</span>' : (p._属性锁定 ? '<span class="sf-pd-lock-tag">属性锁</span>' : '')) +
                             (p.关系分类 ? ' <span class="tag">' + esc(p.关系分类) + '</span>' : '') +
                           '</div>' +
                           '<div class="sf-liking">' +
@@ -1099,8 +1281,11 @@
                         '</div>' +
                         (typeof p.好感度 === "number" ? '<div style="height:6px;border-radius:99px;background:rgba(145,108,52,0.14);overflow:hidden;margin-bottom:5px;"><i style="display:block;height:100%;width:' + favNum + '%;background:linear-gradient(90deg,#c58a3c,#962920);"></i></div>' : '') +
                         '<div class="sf-person-notes">' +
-                          (p.当前位置 || p.位置 ? ('<b>位置：</b>' + esc(p.当前位置 || p.位置) + '　') : '') +
-                          (hp != null ? ('<b>HP </b>' + esc(hp.当前 != null ? (hp.当前 + "/" + hp.最大) : hp)) : '') +
+                          (hp ? ('<span class="sf-mini-stat is-hp">HP ' + hp.cur + '/' + hp.max + '</span>') : '') +
+                          (mp && (mp.max > 0 || mp.cur > 0) ? ('<span class="sf-mini-stat is-mp">MP ' + mp.cur + '/' + mp.max + '</span>') : '') +
+                          (sp && (sp.max > 0 || sp.cur > 0) ? ('<span class="sf-mini-stat is-sp">SP ' + sp.cur + '/' + sp.max + '</span>') : '') +
+                          (isCompanion ? ('<span class="sf-mini-stat is-exp">EXP ' + (exp ? (exp.cur + '/' + exp.max) : '0/100') + '</span>') : '') +
+                          (p.当前位置 || p.当前地点 || p.位置 ? ('<div class="sf-mini-loc">所在：' + esc(p.当前位置 || p.当前地点 || p.位置) + '</div>') : '') +
                           (!open && p.心里话 ? ('<div style="margin-top:3px;font-style:italic;color:var(--ink-1);">「' + esc(p.心里话) + '」</div>') : '') +
                         '</div>' +
                       '</div>' +
@@ -1502,6 +1687,100 @@
           var p = v[g] && v[g][nm];
           if (!p) return;
           p.好感度 = (Number(p.好感度) || 0) + (op === "inc" ? 5 : -5);
+        });
+      });
+    });
+
+    // 同伴档案交互：一键全锁 / 锁定属性 / 属性加点 / 装备与卸下 / 物品锁定（1:1 复刻原卡）
+    container.querySelectorAll("[data-comp-full-lock]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var nm = b.getAttribute("data-comp-full-lock");
+        mutateVars(function (v) {
+          var p = v.同伴 && v.同伴[nm];
+          if (!p) return;
+          p._全锁定 = !p._全锁定;
+          if (p._全锁定) p._属性锁定 = true;
+        }, "已切换「" + nm + "」全锁定状态");
+      });
+    });
+    container.querySelectorAll("[data-comp-attr-lock]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var nm = b.getAttribute("data-comp-attr-lock");
+        mutateVars(function (v) {
+          var p = v.同伴 && v.同伴[nm];
+          if (!p) return;
+          p._属性锁定 = !p._属性锁定;
+          if (!p._属性锁定) p._全锁定 = false;
+        }, "已切换「" + nm + "」属性锁定");
+      });
+    });
+    container.querySelectorAll("[data-comp-attr-inc]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var ax = b.getAttribute("data-comp-attr-inc"), nm = b.getAttribute("data-comp-n");
+        mutateVars(function (v) {
+          var p = v.同伴 && v.同伴[nm];
+          if (!p) return;
+          p.基础属性 = p.基础属性 || {};
+          var cur = Number(p.基础属性[ax]) || 10;
+          var free = Number(p.基础属性.未分配点数) || 0;
+          if (cur >= 27 || (!sbState.editMode && free <= 0)) return;
+          p.基础属性[ax] = cur + 1;
+          if (!sbState.editMode && free > 0) p.基础属性.未分配点数 = free - 1;
+        }, nm + " " + ax + " +1");
+      });
+    });
+    container.querySelectorAll("[data-comp-unequip]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var sl = b.getAttribute("data-comp-unequip"), nm = b.getAttribute("data-comp-n");
+        mutateVars(function (v) {
+          var p = v.同伴 && v.同伴[nm];
+          if (!p) return;
+          var eq = p.装备栏 || (p.资产与能力 && p.资产与能力.装备栏);
+          if (!eq || !eq[sl] || !eq[sl].物品名) return;
+          var item = eq[sl];
+          p.物品栏 = p.物品栏 || {};
+          var existed = p.物品栏[item.物品名];
+          p.物品栏[item.物品名] = existed
+            ? Object.assign({}, existed, { 数量: (Number(existed.数量) || 1) + 1 })
+            : { 品阶: item.品阶 || "普通", 装备位: sl, 数量: 1, 面板效果: item.面板效果 || {} };
+          delete eq[sl];
+        }, nm + " 已卸下[" + sl + "]");
+      });
+    });
+    container.querySelectorAll("[data-comp-equip]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var inm = b.getAttribute("data-comp-equip"), nm = b.getAttribute("data-comp-n");
+        mutateVars(function (v) {
+          var p = v.同伴 && v.同伴[nm];
+          if (!p || !p.物品栏 || !p.物品栏[inm]) return;
+          var it = p.物品栏[inm];
+          var sl = it.装备位 && it.装备位 !== "无" ? it.装备位 : "双手";
+          p.装备栏 = p.装备栏 || {};
+          if (p.装备栏[sl] && p.装备栏[sl].物品名) {
+            var old = p.装备栏[sl];
+            p.物品栏[old.物品名] = { 品阶: old.品阶 || "普通", 装备位: sl, 数量: 1, 面板效果: old.面板效果 || {} };
+          }
+          p.装备栏[sl] = { 物品名: inm, 品阶: it.品阶 || "普通", 面板效果: it.面板效果 || {} };
+          var q = (Number(it.数量) || 1) - 1;
+          if (q <= 0) delete p.物品栏[inm]; else it.数量 = q;
+        }, nm + " 已装备「" + inm + "」");
+      });
+    });
+    container.querySelectorAll("[data-comp-item-lock]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var inm = b.getAttribute("data-comp-item-lock"), nm = b.getAttribute("data-comp-n");
+        mutateVars(function (v) {
+          var p = v.同伴 && v.同伴[nm];
+          if (!p) return;
+          p._锁定物品 = p._锁定物品 || {};
+          if (p._锁定物品[inm]) delete p._锁定物品[inm];
+          else p._锁定物品[inm] = true;
         });
       });
     });
