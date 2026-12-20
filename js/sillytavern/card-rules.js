@@ -661,6 +661,8 @@
     if (!vars.世界) return;
     const alt = !!(vars.世界.终焉纪元IF线 || vars.终焉纪元IF线);
     const pre = !!(vars.世界.前传开启 || vars.前传DLC);
+    if (alt && !vars.终焉纪元IF线) vars.终焉纪元IF线 = true;
+    if (pre && !vars.世界.前传开启) vars.世界.前传开启 = true;
     settleTension(vars, floor, alt || pre);
     if (!alt && !pre) settleWorld(vars, floor);
   };
