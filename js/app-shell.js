@@ -169,7 +169,7 @@
     if (!store) return;
     var chat = store.activeChat();
     var vars = (chat && chat.variables) || {};
-    var wd = vars.世界 || {};
+    var wd = window.ST.displayWorld(chat,store.state.streamState?.maintext);
     var pc = vars.主角 || {};
     var bi = pc.基础信息 || {};
     var bs = pc.基础状态 || {};
@@ -1181,21 +1181,23 @@
     } else if (shellState.settingsTab === "preset") {
       var prof = (ST && ST.PRESET_PROFILE) || { singles: [], toggles: [] };
       var curProfile = Object.assign({}, settings.presetProfile || {});
-      var curSingles = Object.assign({}, curProfile.singles || {});
-      var curToggles = Object.assign({}, curProfile.toggles || {});
-      var charCount = ST && ST.presetCharCount ? ST.presetCharCount(settings) : 0;
+      var curSingles = prof.narrativeOf(settings).style;
+      var curToggles = prof.narrativeOf(settings).toggles;
+      var currentPreset=store.activePreset?.()||s.presets.find(p=>p.id===settings.activePresetId);
+      var presetLabel = currentPreset?.name || "自定义预设";
 
       host.innerHTML = tabsHtml +
         '<form id="st-preset-form">' +
+          '<div id="preset-info" aria-live="polite"><strong></strong><span></span><p></p></div>' +
           '<div class="card">' +
-            '<div class="card-head"><span class="card-title">叙事偏好与预设策展</span><span class="tag">约 ' + charCount + ' 字/轮</span></div>' +
+            '<div class="card-head"><span class="card-title">叙事偏好与预设策展</span><span class="tag">' + esc(presetLabel) + '</span></div>' +
             '<div class="grid-2">' +
               (prof.singles || []).map(function (grp) {
                 var picked = curSingles[grp.key] || (grp.items[0] && grp.items[0].id);
                 return '<div class="field"><label>' + esc(grp.label) + ' <span style="font-weight:400;color:var(--ink-3);">· ' + esc(grp.desc || "") + '</span></label>' +
                   '<select name="single_' + esc(grp.key) + '">' +
                     (grp.items || []).map(function (it) {
-                      return '<option value="' + esc(it.id) + '"' + (it.id === picked ? " selected" : "") + '>' + esc(it.name) + ' · ' + it.chars + '字</option>';
+                      return '<option value="' + esc(it.id) + '"' + (it.id === picked ? " selected" : "") + '>' + esc(it.name) + '</option>';
                     }).join("") +
                   '</select></div>';
               }).join("") +
@@ -1208,17 +1210,17 @@
                   var checked = curToggles[it.id] !== undefined ? !!curToggles[it.id] : !!it.on;
                   return '<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-1);cursor:' + (it.locked ? "not-allowed" : "pointer") + ';">' +
                     '<input type="checkbox" name="tog_' + esc(it.id) + '"' + (checked ? " checked" : "") + (it.locked ? " disabled" : "") + ' />' +
-                    '<span>' + esc(it.name) + ' <small style="color:var(--ink-3);">(' + it.chars + '字)</small></span>' +
+                    '<span>' + esc(it.name) + '</span>' +
                   '</label>';
                 }).join("") +
               '</div></div>';
           }).join("") +
-          '<div style="display:flex;justify-content:flex-end;"><button class="btn btn-wax" type="submit">保存预设策展</button></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;"><button class="btn btn-sm" type="button" id="restore-preset">恢复默认预设</button><button class="btn btn-wax" type="submit">保存预设策展</button></div>' +
         '</form>';
 
-      host.querySelector("#st-preset-form").addEventListener("submit", async function (e) {
-        e.preventDefault();
-        var fd = new FormData(e.target);
+      const presetForm=host.querySelector("#st-preset-form");
+      function readProfile(){
+        var fd = new FormData(presetForm);
         var nextSingles = {};
         (prof.singles || []).forEach(function (grp) {
           nextSingles[grp.key] = String(fd.get("single_" + grp.key) || (grp.items[0] && grp.items[0].id));
@@ -1229,9 +1231,12 @@
             nextToggles[it.id] = it.locked ? true : !!fd.get("tog_" + it.id);
           });
         });
-        await store.updateSettings({
-          presetProfile: Object.assign({}, curProfile, { singles: nextSingles, toggles: nextToggles })
-        });
+        return {...curProfile,singles:nextSingles,toggles:nextToggles};
+      }
+      ST.bindPresetReview(presetForm,store,readProfile,()=>renderSettingsContent(host));
+      presetForm.addEventListener("submit",async function(e){
+        e.preventDefault();
+        await store.updateSettings({presetProfile:readProfile()});
         toast("预设策展已更新", "下一回合叙事将按新策展组装提示词。", "success");
         renderSettingsContent(host);
       });
@@ -1283,24 +1288,12 @@
       host.innerHTML = tabsHtml +
         '<div class="card">' +
           '<div class="card-head" style="flex-wrap:wrap"><span class="card-title">' + (ST.getBackendKind()==="memory"?"临时模式 · 刷新将丢失进度，请导出":"本机存档 · 签约及每回合自动保存") + '</span>' +
-            '<div style="display:flex;gap:6px;">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               '<button class="btn btn-sm btn-wax" id="st-new-chat" type="button">＋ 新开档 · 创角中心</button>' +
               '<button class="btn btn-sm" id="save-slot">另存进度</button><button class="btn btn-sm" id="st-export-chat" type="button">导出当前 JSON</button>' +
             '</div>' +
           '</div>' +
-          chats.map(function (c) {
-            var isCur = c.id === s.activeChatId;
-            return '<div class="bag-edit-row">' +
-              '<div><strong>' + esc(c.name || "未命名旅途") + '</strong> ' + (isCur ? '<span class="tag is-wax">当前</span>' : '') +
-                '<div style="font-size:11.5px;color:var(--ink-3);">' + (c.messages || []).length + ' 楼 · 更新于 ' + new Date(c.updatedAt || Date.now()).toLocaleString() + '</div>' +
-              '</div>' +
-              '<div style="display:flex;gap:6px;">' +
-                (!isCur ? '<button class="btn btn-sm" data-sw-chat="' + esc(c.id) + '" type="button">切换</button>' : '') +
-                (!isCur && chats.length > 1 ? '<button class="btn btn-sm" data-del-chat="' + esc(c.id) + '" type="button" style="color:var(--wax);">删除</button>' : '') +
-              '</div>' +
-            '</div>';
-          }).join("") +
-        '</div>';
+          '<div class="journey-slots">'+chats.map(c=>ST.journeyUI.saveCard(c,c.id===s.activeChatId,chats.length>1)).join("")+'</div></div>';
 
       host.querySelector("#save-slot").onclick=async function(){
         this.disabled=true;

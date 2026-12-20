@@ -42,3 +42,26 @@
 [data-reader=scene] #mist{background:linear-gradient(#060f0ca6,#0a110ee6 29%,#08110ff2)}
 .story-pane .scroll-header{padding:0 6px;gap:4px}.sh-actions{gap:3px}.sh-actions .ico-btn{padding:5px;font-size:12px}
 .story-pane:not([data-reader=scroll]) .dlg-av{width:44px;height:44px}}
+
+/* A readable column and a separate action area on narrow screens. */
+.story-pane[data-reader] .story-prose{overflow-wrap:anywhere;line-break:strict}
+.story-pane[data-reader] .story-prose strong{color:var(--ink-0);font-weight:700}
+.story-pane[data-reader] #story-options[hidden]{display:none}
+.story-pane[data-reader] .opt-btn{min-width:0;line-height:1.5;padding:9px 13px}
+.story-pane[data-reader] .opt-btn span:last-child{min-width:0;overflow-wrap:anywhere}
+.story-pane[data-reader] .opt-btn small{display:block;font-size:12px;line-height:1.55;margin-top:2px;color:var(--ink-2)}
+.story-pane[data-reader] .opt-btn:focus-visible{outline:2px solid #c9a158;outline-offset:-3px}
+.story-pane[data-reader] .opt-btn .opt-num{flex:none}
+.story-pane[data-reader=scene] #placeLine{white-space:normal;line-height:1.5;letter-spacing:1px;font-size:16px}
+.story-pane[data-reader=scene] .floor-card:not(.has-battle){width:min(78%,42em)}
+@media(max-width:1050px){
+ .story-pane[data-reader=scene] .floor-card:not(.has-battle){width:100%}
+ .story-pane[data-reader=scene] #placeLine{font-size:14px;padding:10px 5% 6px;letter-spacing:0}
+ .story-pane[data-reader] #story-options{max-height:min(26dvh,210px);gap:6px}
+ .story-pane[data-reader] .opt-btn{padding:7px 10px}
+}
+@media(max-width:700px){
+ .story-pane[data-reader] #story-options{max-height:min(32dvh,248px)}
+ .story-pane[data-reader] .opt-btn{font-size:14px;min-height:40px}
+ .story-pane[data-reader] .opt-btn small{margin:1px 0 0}
+}

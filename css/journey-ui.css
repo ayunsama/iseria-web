@@ -1,0 +1,55 @@
+.story-scroll{overflow-anchor:none}
+#story-pane:not(.editing) .floor-meta-actions{display:none}
+#story-pane.editing #story-more>summary{box-shadow:inset 0 0 0 1px #c6a061}
+#story-more{position:relative;z-index:15}
+#story-more summary{list-style:none;cursor:pointer}
+#story-more summary::-webkit-details-marker{display:none}
+.more-list{position:absolute;right:0;top:calc(100% + 9px);background:#fcf5e4;color:#392b20;display:grid;min-width:190px;padding:6px;border:1px solid #b59865;border-radius:9px;box-shadow:0 10px 40px #0004}
+.more-list button,.more-list #btn-api-pill{padding:10px 12px;text-align:left;font-size:14px;border:0;border-radius:5px;background:none;color:inherit;cursor:pointer;max-width:210px}
+.more-list #btn-api-pill{border-top:1px solid #b5986566;border-radius:0;font-size:12px}
+.more-list button:hover,.more-list button:focus-visible,.more-list button[aria-pressed=true]{background:#c6a14a31}
+.more-list button:disabled{opacity:.48;cursor:default}
+#story-pane:not([data-reader=scroll]) .more-list{background:#172420;color:#f5e6c4;border-color:#716246}
+#story-dock{position:relative}
+#story-latest{position:absolute;right:18px;bottom:calc(100% + 12px);border:1px solid #af8c54;color:#332817;background:#f8e8be;cursor:pointer;border-radius:20px;font-size:13px;padding:8px 16px;box-shadow:0 4px 12px #0004;z-index:4}
+.turn-receipt{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px solid #c3a16457;margin:14px 0 0;padding:12px 0 0;text-shadow:none}
+.turn-receipt h4{margin:0 8px 0 0;letter-spacing:1px;color:#845720;font:600 13px var(--serif)}
+.turn-receipt button{display:inline-flex;align-items:baseline;gap:7px;border:1px solid #b4915459;background:#b4915412;border-radius:6px;cursor:pointer;padding:6px 10px;color:var(--ink-0);font-size:13px;max-width:100%;line-height:1.5;text-align:left;overflow-wrap:anywhere}
+.turn-receipt button:hover{border-color:#b49154}
+.turn-receipt b{font-weight:600;color:#386654}
+#story-pane:not([data-reader=scroll]) .turn-receipt h4{color:#e7c080}
+#story-pane:not([data-reader=scroll]) .turn-receipt button{background:#12221edb}
+#story-pane:not([data-reader=scroll]) .turn-receipt b{color:#c0e2cb}
+.turn-receipt details{font-size:13px;cursor:pointer}
+.turn-receipt details[open]{width:100%}
+.turn-receipt details button{margin:5px 5px 0 0}
+.journey-slots{display:grid;gap:12px;margin-top:16px}
+.journey-slot{border-radius:10px;display:grid;align-items:center;gap:16px;grid-template-columns:68px minmax(0,1fr) auto;border:1px solid #cebc97;padding:16px 18px;background:#fffaf0;overflow-wrap:anywhere}
+.journey-slot.is-current{border-color:#637e68;background:linear-gradient(100deg,#e1e9da,#f9f6e9 70%);box-shadow:inset 4px 0 #416251}
+.journey-slot img{width:66px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #fffbef;box-shadow:0 0 0 1px #b6955d}
+.journey-slot h4{margin:0 0 3px;font:700 17px var(--serif)}
+.journey-slot .tag{font-size:11px;vertical-align:middle}
+.journey-slot strong{font-size:13px;color:#805426}
+.journey-slot p{font-size:14px;margin:7px 0;line-height:1.65;color:#473e30;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.journey-slot small{color:#766752;font-size:12px}
+.slot-buttons{display:flex;gap:8px}
+.slot-buttons [data-sw-chat]{background:#275046;color:#fff4d6}
+#preset-info{border:1px solid #9da98e;background:#edf1e6;color:#2b503e;padding:13px 16px;margin-bottom:14px;border-radius:9px;line-height:1.7}
+#preset-info strong{font-size:15px;margin-right:15px}
+#preset-info span,#preset-info p{font-size:13px;margin:0}
+#preset-info.has-warning{background:#fff1d5;color:#774416;border-color:#c8a168}
+@media(max-width:700px){
+  #story-more{position:static}
+  #story-pane .scroll-header{position:relative;z-index:10}
+  #story-more .more-list{right:10px;top:100%}
+  #story-pane .sh-actions{gap:6px}
+  #story-pane .sh-actions .ico-btn{padding:7px 9px}
+  #btn-toggle-companion{margin-left:auto}
+  .journey-slot{padding:13px;gap:10px;grid-template-columns:44px minmax(0,1fr);align-items:start}
+  .journey-slot img{width:43px}
+  .journey-slot h4{font-size:15px}
+  .slot-buttons{grid-column:2;justify-content:flex-end}
+  #preset-info span{display:block}
+  #st-preset-form select{min-width:0;max-width:100%}
+  #st-preset-form .card-head{flex-wrap:wrap}
+}

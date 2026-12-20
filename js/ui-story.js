@@ -36,6 +36,9 @@
   }
 
   /** 将正文文本渲染为优雅羊皮纸段落 + 角色对话气泡（兼容开场白与普通楼层） */
+  function inlineProse(value){
+    return esc(value).replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+  }
   function renderProseHTML(rawText, userName) {
     var ST = window.ST;
     var text = String(rawText || "");
@@ -80,7 +83,7 @@
 
     // 预设 4.7 / 5.1 的内心话与开局数据均不是说话人。
     text = text.replace(/<(pp|game_data)\s*>([\s\S]*?)<\/\1\s*>/gi, function (_, tag, body) {
-      var value = esc(body.trim());
+      var value = inlineProse(body.trim());
       if (!value) return "";
       if (tag.toLowerCase() === "pp") {
         return block('<p class="story-thought" aria-label="内心话">' + value.replace(/\n/g, "<br>") + '</p>');
@@ -101,7 +104,7 @@
         '<div class="dlg-row">' + avHtml +
           '<div style="flex:1;min-width:0;"><div class="dlg-who">' + esc(who.trim()) +
           (mood ? '<small>' + esc(mood.trim()) + '</small>' : '') +
-          '</div><div class="dlg-body">' + esc(String(speech || "").trim()).replace(/\n/g, "<br>") + '</div></div></div>'
+          '</div><div class="dlg-body">' + inlineProse(String(speech || "").trim()) + '</div></div></div>'
       );
     });
 
@@ -110,7 +113,7 @@
       if (index % 2) return blocks[Number(part)];
       return part.split(/\n{2,}/).map(function (para) {
         var trimmed = para.trim();
-        return trimmed ? "<p>" + esc(trimmed).replace(/\n/g, "<br>") + "</p>" : "";
+        return trimmed ? "<p>" + inlineProse(trimmed) + "</p>" : "";
       }).join("");
     }).join("");
   }
@@ -292,10 +295,30 @@
       world.世界, world.$flags && world.$flags.紧张度,
       visibleMsgs.map(function (m) {
         var p = m.parsed || {};
-        return [m.id, m.role, m.content, m.battleReport, p.maintextRolled, p.maintext, p.thinking, p.sum, p.options];
+        return [m.id, m.role, m.content, m.battleReport, p.maintextRolled, p.maintext, p.scene, p.thinking, p.sum, p.options];
       })
     ]);
+    // 若正在流式输出，在底部追加实时流式卡片
+    function updateStream(stCard) {
+      stCard.className = "floor-card";
+      var stThink = s.streamState.thinking || "";
+      var stBody = ST.storyFormat(s.streamState.maintext,[],"",true).text;
+      stCard.innerHTML =
+        '<div class="floor-meta"><span>正在落笔……</span></div>' +
+        (stThink && thinkMode !== "hide" ? '<details class="think-fold"><summary>思考中…</summary><pre>' + esc(stThink) + '</pre></details>' : '') +
+        '<div class="story-prose"><p>' + inlineProse(stBody.replace(/<\/?pp\s*>/gi, "")) + '<span class="stream-caret"></span></p></div>';
+
+    }
+
     if (fp === lastRenderedFingerprint && !streaming) return;
+    const mark=ST.journeyUI?.anchor(chat?.id);
+    const live=document.getElementById("live-floor");
+    if(streaming && live && lastRenderedFingerprint==="streaming" && live.dataset.storyFloor===String(msgs.length)){
+      updateStream(live);
+      window.IseriaReader?.sync(chat,ST.displayWorld(chat,s.streamState.maintext));
+      ST.journeyUI?.restore(mark);
+      return;
+    }
     lastRenderedFingerprint = fp;
 
     if (!hasBattleNow) unmountBattle();
@@ -303,10 +326,12 @@
 
     // 卷首动态风物场景横幅（附地区旗标与天气时辰小徽标）
     var vNow = (chat && chat.variables) || {};
-    var wd = vNow.世界 || {};
+    var wd = ST.displayWorld(chat,streaming?s.streamState.maintext:"");
+    let fallbackOptions=[];
+
     var locFull = (wd.当前位置 ? (wd.当前位置 + " · ") : "") + (wd.当前地点 || "未知境域");
     var V = window.ISERIA_VISUALS;
-    var sceneImg = window.IseriaReader?.sync(chat) || (V ? V.resolveScene(locFull) : "assets/maps/world.webp");
+    var sceneImg = window.IseriaReader?.sync(chat,wd) || (V ? V.resolveScene(locFull) : "assets/maps/world.webp");
     var regFlag = V ? V.resolveRegionFlag(locFull) : "";
     var wIcon = V ? V.resolveWeatherIcon(wd.时间, wd.天气) : "assets/codex/svg/weather/02-sun.svg";
     var tenNow = (vNow.$flags && vNow.$flags.紧张度) || { 当前值: 35, 等级: "暗流期" };
@@ -341,6 +366,8 @@
       var isLatest = !streaming && (floorIdx === msgs.length - 1);
       var card = document.createElement("div");
 
+      card.setAttribute?.("data-story-floor",floorIdx);
+      const receipt=m.role==="assistant"&&ST.journeyUI?ST.journeyUI.settlement(msgs[floorIdx-1]?.variablesAfter,m.variablesAfter):"";
       if (m.role === "user") {
         card.className = "floor-card is-user";
         card.innerHTML =
@@ -356,7 +383,7 @@
         const report=m.battleReport;
         card.className="floor-card";
         const pre=mRaw.split(/⚔️?战斗轮|【战斗开始】/)[0];
-        card.innerHTML=renderProseHTML(pre,userName)+'<details class="think-fold"><summary>战报 · '+esc(report.结果)+' · '+esc(report.轮次)+' 轮</summary><pre>'+esc(report.摘要)+'</pre></details>';
+        card.innerHTML=renderProseHTML(pre,userName)+'<details class="think-fold"><summary>战报 · '+esc(report.结果)+' · '+esc(report.轮次)+' 轮</summary><pre>'+esc(report.摘要)+'</pre></details>'+receipt;
         scrollEl.appendChild(card);return;
       }
       var mIsBattle = isLatest && hasBattleNow;
@@ -387,7 +414,9 @@
 
       var thinkTxt = (m.parsed && m.parsed.thinking) || "";
       var bodyTxt = (m.parsed && (m.parsed.maintextRolled || m.parsed.maintext)) || mRaw;
-      var bodyHtml = renderProseHTML(bodyTxt, userName);
+      const view=ST.storyFormat(bodyTxt,m.parsed?.options);
+      if(isLatest)fallbackOptions=view.options;
+      var bodyHtml = renderProseHTML(view.text, userName);
       var thinkHtml = (thinkTxt && thinkMode !== "hide")
         ? '<details class="think-fold"' + (thinkMode === "inline" ? " open" : "") + '><summary>思考过程</summary><pre>' + esc(thinkTxt) + '</pre></details>'
         : "";
@@ -399,23 +428,17 @@
           '<div class="floor-meta-actions"><button class="micro-btn" data-dir-edit="' + floorIdx + '" type="button">✦ 导演室改写</button></div></div>' +
         thinkHtml +
         '<div class="story-prose">' + bodyHtml + '</div>' +
-        sumHtml;
+        sumHtml + receipt;
       scrollEl.appendChild(card);
     });
 
-    // 若正在流式输出，在底部追加实时流式卡片
-    if (streaming) {
-      var stCard = document.createElement("div");
-      stCard.className = "floor-card";
-      var stThink = s.streamState.thinking || "";
-      var stBody = s.streamState.maintext || "";
-      stCard.innerHTML =
-        '<div class="floor-meta"><span>正在落笔……</span></div>' +
-        (stThink && thinkMode !== "hide" ? '<details class="think-fold"><summary>思考中…</summary><pre>' + esc(stThink) + '</pre></details>' : '') +
-        '<div class="story-prose"><p>' + esc(stBody.replace(/<\/?pp\s*>/gi, "")).replace(/\n/g, "<br>") + '<span class="stream-caret"></span></p></div>';
-      scrollEl.appendChild(stCard);
+    if(streaming){
+      const live=document.createElement("div");
+      live.id="live-floor";
+      live.setAttribute("data-story-floor",msgs.length);
+      updateStream(live);
+      scrollEl.appendChild(live);
     }
-
     var toggleBannerBtn = scrollEl.querySelector("#btn-toggle-scene-banner");
     if (toggleBannerBtn) {
       toggleBannerBtn.addEventListener("click", function () {
@@ -444,9 +467,8 @@
     });
 
     // 底部选项（有选项展示，无选项直接隐藏零占位！）
-    var opts = streaming
-      ? (s.streamState.options || [])
-      : (lastIsAssistant && !hasBattleNow && lastMsg.parsed && Array.isArray(lastMsg.parsed.options) ? lastMsg.parsed.options : []);
+    var opts = !streaming && lastIsAssistant && !hasBattleNow ? fallbackOptions : [];
+    function customAction(s){return /^(?:自行描述|自定义|自由输入|自行输入|其他行动|其它行动)/.test(s)}
     if (optEl) {
       if (!opts.length) {
         optEl.innerHTML = "";
@@ -455,19 +477,22 @@
         optEl.hidden = false;
         optEl.innerHTML = opts.map(function (txt, idx) {
           var clean = String(txt || "").replace(/^\s*[（(]?\s*[0-9一二三四五六七八九十]{1,2}\s*[）).、,:：]\s*/, "").trim();
-          return '<button class="opt-btn" data-opti="' + idx + '" type="button"><span class="opt-num">' + (idx + 1) + '</span><span>' + esc(clean) + '</span></button>';
+          const split=clean.match(/^(.{2,18}?)[：:](.+)$/);
+          const label=split?'<b>'+esc(split[1])+'</b><small>'+esc(split[2])+'</small>':esc(clean);
+          return '<button class="opt-btn" data-opti="' + idx + '" type="button"><span class="opt-num">' + (idx + 1) + '</span><span>' + label + '</span></button>';
         }).join("");
         optEl.querySelectorAll("[data-opti]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             if (store.state.isSending) return;
             var picked = opts[Number(btn.getAttribute("data-opti"))];
-            if (picked) store.sendGameMessage(picked);
+            if(customAction(picked)){document.getElementById("story-input").focus();return}
+            if (picked) {ST.journeyUI?.latest();store.sendGameMessage(picked);}
           });
         });
       }
     }
 
-    if (hasBattleNow) scrollEl.querySelector(".evstage")?.scrollIntoView({block:"start"}); else scrollEl.scrollTop = scrollEl.scrollHeight;
+    if (hasBattleNow) scrollEl.querySelector(".evstage")?.scrollIntoView({block:"start"}); else if(ST.journeyUI) ST.journeyUI.restore(mark); else scrollEl.scrollTop = scrollEl.scrollHeight;
   }
 
   /* ---------------- 启动引导 ---------------- */
@@ -496,9 +521,10 @@
           return;
         }
         if (store.isDemo()) {
-          window.VELLUM.toast("尚未配置模型接口", "请先点右上角「未连接口」或左侧「设置」填写 API Key，或先使用左侧「导演室」。", "info");
+          window.VELLUM.toast("尚未配置模型接口", "请在「更多」的模型接口或「设置」中填写 API Key。", "info");
           return;
         }
+        ST.journeyUI?.latest();
         inp.value = "";
         store.sendGameMessage(text).then(function (ok) { if (!ok && !inp.value) inp.value = text; });
       });
