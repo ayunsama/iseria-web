@@ -289,20 +289,16 @@
     if (result) roll = roll.replace(/\s*(?:vs\s*DC\s*\d+\s*)?→\s*【([^】]+)】\s*$/i,
       (suffix, verdict) => verdict.trim() === result.trim() ? "" : suffix);
     var rollHtml = esc(roll).replace(/=\s*([-\d]+)\s*$/, '=<b>$1</b>');
-    var Vchk = window.ISERIA_VISUALS;
-    var resIco = Vchk ? Vchk.resolveRollIcon(result) : "assets/codex/svg/checks/d20.svg";
-    return '<section class="gp gp-check' + tone + nat + '">' +
-      '<div class="gp-check-l">' +
-      '<img src="assets/codex/svg/checks/d20.svg" style="width:20px;height:20px;object-fit:contain;flex-shrink:0;" alt="" />' +
-      '<span class="gp-check-tag">检定</span>' +
-      (item ? '<b class="gp-check-item">' + esc(item) + "</b>" : "") +
-      "<span class=\"gp-check-who\">" + esc([who, dc ? "DC " + dc : ""].filter(Boolean).join(" · ")) + "</span></div>" +
-      '<div class="gp-check-r">' +
-      (roll ? '<span class="gp-check-roll">' + rollHtml + "</span>" : "") +
-      (result ? '<span class="gp-check-res" style="display:inline-flex;align-items:center;gap:4px;"><img src="' + esc(resIco) + '" style="width:15px;height:15px;" alt="" />' + esc(result) + "</span>" : "") +
-      "</div>" +
-      (effect ? '<p class="gp-check-note">' + esc(effect) + "</p>" : "") +
-      "</section>";
+    const die=roll.match(/d20\s*[(（](\d+)[)）]/i)?.[1];
+    const score=roll.match(/=\s*(-?\d+)\s*$/)?.[1];
+    return '<section class="gp gp-check'+tone+nat+'">'+
+      '<header><span class="roll-gem">'+(die||'✦')+'</span>'+
+      '<div><small>'+esc(who?who+' · 检定':'检定')+'</small><b>'+esc(item||"命运检定")+'</b></div>'+
+      '<div class="roll-score">'+(score?'<strong>'+score+'</strong>':'')+(dc?'<span>DC '+esc(dc)+'</span>':'')+'</div>'+
+      (result?'<b class="roll-seal">'+esc(result)+'</b>':'')+'</header>'+
+      (effect?'<p class="gp-check-note">'+esc(effect)+'</p>':'')+
+      (roll?(score?'<details><summary>掷骰明细</summary>'+rollHtml+'</details>':'<div>'+rollHtml+'</div>'):'')+
+      '</section>';
   }
 
   /* ============================================================

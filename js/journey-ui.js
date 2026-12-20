@@ -30,7 +30,7 @@
     }
     for(const k of ["HP","MP","SP","信仰之池","经验值","总等级"]){
       const val=p=>p.基础状态?.[k]?.当前??p.基础状态?.[k];
-      diff(k==="经验值"||k==="总等级"?"growth":"status",k,val(a),val(b));
+      diff(k==="经验值"||k==="总等级"?"growth":k==="信仰之池"?"divine":"status",k,val(a),val(b));
     }
     diff("status","货币",from.货币,to.货币);
     for(const k of union(a.任务,b.任务)){
