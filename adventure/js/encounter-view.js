@@ -50,8 +50,26 @@ function mount(host,chat,body){
  const shell=document.createElement('section');
  shell.className='evstage';
  const caption=[w.当前地点,w.时间,bg.weather].filter(Boolean).join(' · ');
- shell.innerHTML='<div class="evbg"><img alt="" src="'+esc(bg.path)+'" style="filter:brightness('+(bg.dark?'.65':'1')+')"><div><small>'+esc(caption)+'</small><br><b>'+esc(bg.name)+'</b></div><button type="button">同伴与 NPC</button></div><details><summary>战斗技艺 · '+skills(v.主角).length+'</summary><div class="evgrid">'+(sheet(v.主角,true)||'尚无已记录的技能')+'</div><small role="status"></small></details>';
+ shell.innerHTML='<div class="evbg"><img alt="" src="'+esc(bg.path)+'" style="filter:brightness('+(bg.dark?'.65':'1')+')"><div><small>'+esc(caption)+'</small><br><b>'+esc(bg.name)+'</b></div><button type="button">同伴与 NPC</button></div><div class="ev-hero-slot"></div><details><summary>战斗技艺 · '+skills(v.主角).length+'</summary><div class="evgrid">'+(sheet(v.主角,true)||'尚无已记录的技能')+'</div><small role="status"></small></details>';
  host.before(shell);
+ const heroSlot=shell.querySelector('.ev-hero-slot');
+ const renderEcho=()=>{
+  const ui=root.HERO_HALL_UI,h=ui?.getActiveHero?.();
+  if(!heroSlot||!ui||!h){if(heroSlot)heroSlot.innerHTML='';return}
+  heroSlot.innerHTML='<div class="ev-hero-echo"><div class="ev-hero-echo-av"><img alt="" src="'+esc(h.img)+'"></div>'+
+   '<div class="ev-hero-echo-meta"><b>'+esc(h.name)+' · '+esc(h.tier.label)+'档</b><small>羁绊 '+h.bond+'/100 · 残响 '+h.resonance+'/100</small></div>'+
+   '<div class="ev-hero-echo-btns">'+
+   '<button type="button" class="hfp-btn" data-echo="resonate"'+(h.resonance<20?' disabled':'')+'>共鸣(-20)</button>'+
+   '<button type="button" class="hfp-btn" data-echo="guard"'+((h.bond<25||h.resonance<30)?' disabled':'')+'>援护(-30)</button>'+
+   '<button type="button" class="hfp-btn" data-echo="ultimate"'+((h.bond<60||h.resonance<60)?' disabled':'')+'>奥义(-60)</button>'+
+   '<button type="button" class="hfp-btn" data-echo-tip="1">指导</button></div></div>';
+ };
+ renderEcho();
+ shell.addEventListener('click',e=>{
+  const eb=e.target.closest('[data-echo]');
+  if(eb){root.HERO_HALL_UI?.triggerCombatEcho(eb.dataset.echo);renderEcho();return}
+  if(e.target.closest('[data-echo-tip]')){root.HERO_HALL_UI?.openPopup();return}
+ });
  shell.querySelector('button').onclick=()=>root.STATUS_SIDEBAR.showAllies();
  shell.addEventListener('click',e=>{
  const btn=e.target.closest('[data-tech]');if(!btn)return;

@@ -16,7 +16,7 @@
   var PANE_META = {
     director: { title: "世界意识 · 叙事导演室", sub: "阶段推演规划 · 幕后高权限裁决", defaultWide: false, custom: "director" },
     status:   { title: "冒险者状态栏", sub: "11 大系统全功能适配右侧卷", defaultWide: false, custom: "status" },
-    hero:     { title: "英灵殿", sub: "立绘卡墙 / 叙事共鸣 / 私聊 / 圆桌", defaultWide: false, vue: "hero" },
+    hero:     { title: "英灵殿", sub: "17柱英灵 / 伴随小窗 / 羁绊残响", defaultWide: false, custom: "hero" },
     atlas:    { title: "世界地图与大陆图鉴", sub: "伊瑟利亚全境交互地图 · 3.9 完整图鉴详录", defaultWide: true, custom: "atlas" },
     summary:  { title: "自动结构化摘要", sub: "编年史压缩 · 卷/章/纪元 + L3 记忆", defaultWide: false, custom: "summary" },
     music:    { title: "古典音乐盒", sub: "场景自动切歌 / 歌单", defaultWide: false, vue: "music" }
@@ -296,6 +296,18 @@
         window.STATUS_SIDEBAR.render(body);
       } else {
         body.innerHTML = '<div class="empty-box">状态栏模块未就绪。</div>';
+      }
+      return;
+    }
+
+    if (meta.custom === "hero") {
+      var heroHost = document.createElement("div");
+      heroHost.className = "orig-vue-host";
+      body.appendChild(heroHost);
+      if (window.HERO_HALL_UI && window.HERO_HALL_UI.render) {
+        window.HERO_HALL_UI.render(heroHost);
+      } else {
+        heroHost.innerHTML = '<div class="empty-box">英灵殿模块尚未就绪，请强刷页面重试。</div>';
       }
       return;
     }
