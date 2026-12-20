@@ -83,11 +83,11 @@
     const raw=String(message.content || '');
     const clean=(root.ST.stripThoughts ? root.ST.stripThoughts(raw) : raw)
       .replace(/```[\s\S]*?(?:```|$)/g,'').replace(/<(pp|think|thinking|sum|UpdateVariable)>[\s\S]*?<\/\1>/gi,'');
-    const head=clean.match(/(?:^|\n|<maintext>)[ \t]*(?:⚔️?战斗轮|【战斗开始】)/);
+    const head=clean.match(/(?:^|\n|<maintext>)[ \t]*(?:#{1,4}[ \t]*)?(?:⚔️?[ \t]*战斗轮|【战斗开始】|⚔️?[ \t]*战斗开始)/);
     if(!head || /战斗结束\s*结果/.test(clean.slice(head.index)))return null;
     const body=clean.slice(head.index);
     const panels=[...body.matchAll(/<enemy_data>([\s\S]*?)<\/enemy_data>/gi)];
-    if(!panels.length && !/^\s*敌人[:：].+HP\s*\[?\d+/im.test(body) && message.apiUsed!=='battle-trigger')return null;
+    if(!panels.length && !/敌人[:：]\s*\[?[^\]\n]+?\]?\s*HP\s*\[?\d+\s*[\/|]\s*\d+/i.test(body) && message.apiUsed!=='battle-trigger')return null;
     return {body:body.trimStart(),enemies:panels.map(m=>m[1].match(/\[名称\s*\|\s*([^\]]+)/)?.[1] || '未标名')};
   }
   root.Expedition={inspect,encounter,era,faction};

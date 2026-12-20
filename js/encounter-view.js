@@ -95,8 +95,8 @@ window.ISERIA_BATTLE={
  const st=ST.store,ch=st.activeChat(),floor=ch.messages.at(-1),v=ch.variables;
  const body=Expedition.encounter(floor).body,scene=EncounterView.scene(body,v.世界);
  const foes=Array.from(body.matchAll(/\[名称\|([^\]]+)\]([\s\S]*?)(?=\[名称\||<\/enemy_data>|$)/g),m=>({
- boss:/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王)\s*\]/i.test(m[2]),name:m[1],hp:m[2].match(/\[HP\|(\d+)\/(\d+)/),def:+m[2].match(/防御值\|(\d+)/)?.[1]||10}));
- if(!foes.length)for(const m of body.matchAll(/敌人[:：]\s*\[([^\]]+)\]\s*HP\s*\[(\d+)\/(\d+)\]\s*防御\[(\d+)/g))foes.push({name:m[1],hp:[0,m[2],m[3]],def:+m[4]});
+ boss:/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王)\s*\]/i.test(m[2]),name:m[1].trim(),hp:m[2].match(/\[HP\|(\d+)[\/|](\d+)/),def:+m[2].match(/防御值?\|(\d+)/)?.[1]||10}));
+ if(!foes.length)for(const m of body.matchAll(/敌人[:：]\s*\[?([^\]|\n]+?)\]?\s*HP\s*\[?(\d+)[\/|](\d+)\]?\s*防御值?\s*\[?(\d+)/g))foes.push({name:m[1].trim(),hp:[0,m[2],m[3]],def:+m[4]});
  const frame=document.createElement('iframe'),bar=document.createElement('div'),tag=document.createElement('span'),btn=document.createElement('button');
  bar.className='battle-bar';
  tag.className='battle-bar-tag';tag.textContent='⚔ 遭遇战 · '+(scene.name||'即时战场');
