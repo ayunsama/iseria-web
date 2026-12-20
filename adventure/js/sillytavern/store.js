@@ -888,6 +888,7 @@
           var router = ST.createApiRouter(state.settings.api);
           var enableStoryTools = !!(agentCfg.storyTools || agentCfg.refereeTools);
           var tools = enableStoryTools ? ST.storyTools(withUser.variables, visibleHistory) : null;
+          ST.noteRequestSize?.(chat.id,asm.messages);
           await ST.sendStream(router, {
             task: "story", tools,
             messages: asm.messages,

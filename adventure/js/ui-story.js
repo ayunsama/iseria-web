@@ -298,7 +298,27 @@
         return [m.id, m.role, m.content, m.battleReport, p.maintextRolled, p.maintext, p.scene, p.thinking, p.sum, p.options];
       })
     ]);
+    // 若正在流式输出，在底部追加实时流式卡片
+    function updateStream(stCard) {
+      stCard.className = "floor-card";
+      var stThink = s.streamState.thinking || "";
+      var stBody = ST.storyFormat(s.streamState.maintext,[],"",true).text;
+      stCard.innerHTML =
+        '<div class="floor-meta"><span>正在落笔……</span></div>' +
+        (stThink && thinkMode !== "hide" ? '<details class="think-fold"><summary>思考中…</summary><pre>' + esc(stThink) + '</pre></details>' : '') +
+        '<div class="story-prose"><p>' + inlineProse(stBody.replace(/<\/?pp\s*>/gi, "")) + '<span class="stream-caret"></span></p></div>';
+
+    }
+
     if (fp === lastRenderedFingerprint && !streaming) return;
+    const mark=ST.journeyUI?.anchor(chat?.id);
+    const live=document.getElementById("live-floor");
+    if(streaming && live && lastRenderedFingerprint==="streaming" && live.dataset.storyFloor===String(msgs.length)){
+      updateStream(live);
+      window.IseriaReader?.sync(chat,ST.displayWorld(chat,s.streamState.maintext));
+      ST.journeyUI?.restore(mark);
+      return;
+    }
     lastRenderedFingerprint = fp;
 
     if (!hasBattleNow) unmountBattle();
@@ -346,6 +366,8 @@
       var isLatest = !streaming && (floorIdx === msgs.length - 1);
       var card = document.createElement("div");
 
+      card.setAttribute?.("data-story-floor",floorIdx);
+      const receipt=m.role==="assistant"&&ST.journeyUI?ST.journeyUI.settlement(msgs[floorIdx-1]?.variablesAfter,m.variablesAfter):"";
       if (m.role === "user") {
         card.className = "floor-card is-user";
         card.innerHTML =
@@ -361,7 +383,7 @@
         const report=m.battleReport;
         card.className="floor-card";
         const pre=mRaw.split(/⚔️?战斗轮|【战斗开始】/)[0];
-        card.innerHTML=renderProseHTML(pre,userName)+'<details class="think-fold"><summary>战报 · '+esc(report.结果)+' · '+esc(report.轮次)+' 轮</summary><pre>'+esc(report.摘要)+'</pre></details>';
+        card.innerHTML=renderProseHTML(pre,userName)+'<details class="think-fold"><summary>战报 · '+esc(report.结果)+' · '+esc(report.轮次)+' 轮</summary><pre>'+esc(report.摘要)+'</pre></details>'+receipt;
         scrollEl.appendChild(card);return;
       }
       var mIsBattle = isLatest && hasBattleNow;
@@ -406,23 +428,17 @@
           '<div class="floor-meta-actions"><button class="micro-btn" data-dir-edit="' + floorIdx + '" type="button">✦ 导演室改写</button></div></div>' +
         thinkHtml +
         '<div class="story-prose">' + bodyHtml + '</div>' +
-        sumHtml;
+        sumHtml + receipt;
       scrollEl.appendChild(card);
     });
 
-    // 若正在流式输出，在底部追加实时流式卡片
-    if (streaming) {
-      var stCard = document.createElement("div");
-      stCard.className = "floor-card";
-      var stThink = s.streamState.thinking || "";
-      var stBody = ST.storyFormat(s.streamState.maintext,[],"",true).text;
-      stCard.innerHTML =
-        '<div class="floor-meta"><span>正在落笔……</span></div>' +
-        (stThink && thinkMode !== "hide" ? '<details class="think-fold"><summary>思考中…</summary><pre>' + esc(stThink) + '</pre></details>' : '') +
-        '<div class="story-prose"><p>' + inlineProse(stBody.replace(/<\/?pp\s*>/gi, "")) + '<span class="stream-caret"></span></p></div>';
-      scrollEl.appendChild(stCard);
+    if(streaming){
+      const live=document.createElement("div");
+      live.id="live-floor";
+      live.setAttribute("data-story-floor",msgs.length);
+      updateStream(live);
+      scrollEl.appendChild(live);
     }
-
     var toggleBannerBtn = scrollEl.querySelector("#btn-toggle-scene-banner");
     if (toggleBannerBtn) {
       toggleBannerBtn.addEventListener("click", function () {
@@ -470,13 +486,13 @@
             if (store.state.isSending) return;
             var picked = opts[Number(btn.getAttribute("data-opti"))];
             if(customAction(picked)){document.getElementById("story-input").focus();return}
-            if (picked) store.sendGameMessage(picked);
+            if (picked) {ST.journeyUI?.latest();store.sendGameMessage(picked);}
           });
         });
       }
     }
 
-    if (hasBattleNow) scrollEl.querySelector(".evstage")?.scrollIntoView({block:"start"}); else scrollEl.scrollTop = scrollEl.scrollHeight;
+    if (hasBattleNow) scrollEl.querySelector(".evstage")?.scrollIntoView({block:"start"}); else if(ST.journeyUI) ST.journeyUI.restore(mark); else scrollEl.scrollTop = scrollEl.scrollHeight;
   }
 
   /* ---------------- 启动引导 ---------------- */
@@ -505,9 +521,10 @@
           return;
         }
         if (store.isDemo()) {
-          window.VELLUM.toast("尚未配置模型接口", "请先点右上角「未连接口」或左侧「设置」填写 API Key，或先使用左侧「导演室」。", "info");
+          window.VELLUM.toast("尚未配置模型接口", "请在「更多」的模型接口或「设置」中填写 API Key。", "info");
           return;
         }
+        ST.journeyUI?.latest();
         inp.value = "";
         store.sendGameMessage(text).then(function (ok) { if (!ok && !inp.value) inp.value = text; });
       });

@@ -96,7 +96,7 @@
 
   <main class="main-split">
     <!-- 左 65%：精装羊皮纸正文手卷（单行极简书眉 + 沉浸正文 + 原位 1:1 战斗轮） -->
-    <section class="story-pane">
+    <section class="story-pane" id="story-pane">
       <header class="scroll-header">
         <div class="sh-meta">
           <span class="sh-pill" id="tb-loc">地境 · <b>未定区域</b></span>
@@ -106,10 +106,16 @@
         </div>
         <div class="sh-actions">
           <button class="ico-btn" id="story-new">新开档</button><button class="ico-btn" id="story-saves">存档</button><button class="ico-btn" id="reading" title="阅读设置">沉浸 ▾</button>
-          <button class="ico-btn" id="btn-story-history" type="button" title="历史楼层与回档">历史</button>
-          <button class="ico-btn" id="btn-story-regen" type="button" title="重新生成上一楼">↺ 重roll</button>
+          <details id="story-more">
+            <summary class="ico-btn">更多 ▾</summary>
+            <div class="more-list">
+              <button id="btn-story-history" type="button">历史与回档</button>
+              <button id="btn-story-regen" type="button">重新生成上一回合</button>
+              <button id="toggle-edit" type="button" aria-pressed="false">改写正文</button>
+              <button id="btn-api-pill" type="button" title="模型接口设置">● 未连接口</button>
+            </div>
+          </details>
           <button class="btn btn-sm btn-wax" id="btn-story-stop" type="button" hidden>停止</button>
-          <button class="ico-btn is-offline" id="btn-api-pill" type="button" title="点击配置 AI 模型接口">● 未连接口</button>
           <button class="ico-btn" id="btn-toggle-companion" type="button" title="展开或收起右侧功能卷">◫</button>
         </div>
       </header>
@@ -123,6 +129,7 @@
       <div class="story-scroll" id="story-scroll"></div>
 
       <div class="story-dock" id="story-dock">
+        <button id="story-latest" type="button" hidden>↓ 回到最新</button>
         <div class="opt-list" id="story-options" hidden></div>
         <form class="input-row" id="story-form">
           <input id="story-input" type="text" placeholder="执笔写下你的行动、对话或抉择，按 Enter 落笔推进……" autocomplete="off" />
@@ -199,14 +206,14 @@
 <script src="js/sillytavern/memory.js"></script>
 <script src="js/sillytavern/index.js"></script>
 <script src="js/story-format.js?v=1"></script>
-<script src="js/preset-profile.js?v=57"></script>
+<script src="js/preset-profile.js?v=58"></script>
 <script src="js/sillytavern/release.js"></script>
 <script src="js/sillytavern/actions.js"></script>
 <script src="js/sillytavern/region.js"></script>
 <script src="js/sillytavern/workshop.js"></script>
 <script src="js/sillytavern/journey.js"></script>
 <script src="js/sillytavern/turn.js"></script>
-<script src="js/sillytavern/store.js?v=57"></script>
+<script src="js/sillytavern/store.js?v=58"></script>
 <script src="js/sillytavern/people.js"></script>
 <!-- 统一宿主桥接层 + 1:1 原版五大 Vue 模块 -->
 <script src="js/battle-bridge.js?v=15"></script>
@@ -220,9 +227,11 @@
 <script src="js/expedition.js?v=31"></script>
 <script src="js/journal.js?v=31"></script>
 <script src="js/contract.js?v=1"></script>
-<script src="js/app-shell.js?v=57"></script>
-<link rel="stylesheet" href="css/reader.css?v=57">
-<script src="js/reader.js?v=57"></script>
-<script src="js/ui-story.js?v=57"></script>
+<script src="js/app-shell.js?v=58"></script>
+<link rel="stylesheet" href="css/reader.css?v=58">
+<script src="js/reader.js?v=58"></script>
+<link rel="stylesheet" href="css/journey-ui.css?v=1">
+<script src="js/journey-ui.js?v=1"></script>
+<script src="js/ui-story.js?v=58"></script>
 </body>
 </html>
