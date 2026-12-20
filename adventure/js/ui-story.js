@@ -181,7 +181,7 @@
         if (!op || !store) return;
         unmountBattle();
         lastRenderedFingerprint = "";
-        await store.startWithOpening(op);
+        await store.startWithOpening(op.id);
         if (closeAfterPick && window.VELLUM) window.VELLUM.closeModal();
       });
     });

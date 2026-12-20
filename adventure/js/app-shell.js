@@ -102,6 +102,56 @@
     }
   }
 
+  async function jumpToOpening(swipeId) {
+    var store = getStore();
+    if (!store) return false;
+    if (shellState.entering || (store.state && store.state.isSending)) {
+      toast("正在生成", "请等待当前生成完成后再切换开场白。", "warn");
+      return false;
+    }
+    var n = Number(swipeId) || 0;
+    var ops = (window.ISERIA && window.ISERIA.OPENINGS) || [];
+    var op = n > 0 ? ops[n - 1] : null;
+    if (!op || !store.startWithOpening) {
+      toast("开场白未就绪", "未找到第 " + n + " 幕原版开场白数据，请稍后重试。", "warn");
+      return false;
+    }
+    shellState.entering = true;
+    try {
+      var chat = store.activeChat();
+      // 若当前旅途已有历史消息或已签约，自动新建独立旅途，避免覆盖旧进度
+      if (!chat || (chat.messages && chat.messages.length > 0) || chat.contract) {
+        if (typeof store.createChat !== "function" || !await store.createChat("伊瑟利亚 · " + op.name)) {
+          toast("新开旅途失败", "未能创建新旅途存档，请检查本地存储。", "warn");
+          return false;
+        }
+      }
+      // 不传 creation / contract：完整由 openings39.json 对应开场白的 text 与 initial 变量树覆盖
+      var ok = await store.startWithOpening(op.id);
+      if (!ok) {
+        toast("开局失败", "未能写入开场白「" + op.name + "」与初始变量。", "warn");
+        return false;
+      }
+      shellState.pendingOpeningSwipe = n;
+      closeCreationGate();
+      syncHeader();
+      if (window.STATUS_SIDEBAR && typeof window.STATUS_SIDEBAR.refreshIfVisible === "function") {
+        try { window.STATUS_SIDEBAR.refreshIfVisible(); } catch (_) {}
+      }
+      if (window.ST_HOST_BRIDGE && typeof window.ST_HOST_BRIDGE.eventEmit === "function") {
+        try { window.ST_HOST_BRIDGE.eventEmit("VARIABLE_UPDATE_ENDED"); } catch (_) {}
+      }
+      toast("已开启新旅途", "已跳转至原版开场白「" + op.name + "」，并由原版初始变量覆盖。", "success", 3600);
+      return true;
+    } catch (e) {
+      console.error("[jumpToOpening]", e);
+      toast("开局异常", String((e && e.message) || e), "error");
+      return false;
+    } finally {
+      shellState.entering = false;
+    }
+  }
+
   function openCreationGate() {
     var gate = document.getElementById("creation-gate");
     var body = document.getElementById("cg-body");
@@ -119,7 +169,7 @@
       if (pq) pq.onclick = quickTestStart;
       var pb = body.querySelector("#pending-browse");
       if (pb) pb.onclick = closeCreationGate;
-    }else body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=52" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
+    }else body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=53" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
     if(!pending) window.bindContract(body.querySelector("iframe"));
     gate.hidden = false;
   }
@@ -1777,6 +1827,7 @@
     closeCreationGate: closeCreationGate,
     isCreationGateOpen: isCreationGateOpen,
     setPendingOpening: setPendingOpening,
+    jumpToOpening: jumpToOpening,
     openSettings: openSettingsModal,
     syncHeader: syncHeader,
     initShell: initShell,
