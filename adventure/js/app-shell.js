@@ -37,7 +37,10 @@
     codexQuery: "",
     codexSelected: null,
     settingsTab: "api",
-    loreQuery: ""
+    loreQuery: "",
+    loreCat: "全部",
+    loreFilter: "all",
+    loreOpenUid: null
   };
 
   function getStore() { return window.ST && window.ST.store; }
@@ -1320,44 +1323,170 @@
     } else if (shellState.settingsTab === "lore") {
       var book = s.lorebooks && s.lorebooks[0];
       var entries = (book && book.entries) || [];
-      var kw = shellState.loreQuery.trim().toLowerCase();
-      var shown = entries.filter(function (e) {
-        if (!kw) return true;
-        return String(e.comment || e.name || "").toLowerCase().indexOf(kw) >= 0 ||
-               String((e.keys || []).join(" ")).toLowerCase().indexOf(kw) >= 0;
-      }).slice(0, 60);
+      function loreCatOf(e) {
+        var c = String(e.comment || e.name || "").trim();
+        if (c.indexOf("/") >= 0) return c.split("/")[0].trim() || "其他";
+        if (c.indexOf("·") >= 0) return c.split("·")[0].trim() || "其他";
+        return "其他";
+      }
+      function loreKeysOf(e) {
+        var raw = e.keys != null ? e.keys : e.key;
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === "string" && raw.trim()) return raw.split(/[,，]/).map(function (x) { return x.trim(); }).filter(Boolean);
+        return [];
+      }
+      var catCounts = {};
+      var totalEnabled = 0;
+      var totalConst = 0;
+      entries.forEach(function (e) {
+        var cat = loreCatOf(e);
+        catCounts[cat] = (catCounts[cat] || 0) + 1;
+        if (e.enabled !== false) totalEnabled++;
+        if (e.constant) totalConst++;
+      });
+      var catNames = Object.keys(catCounts).sort(function (a, b) {
+        if (a === "其他") return 1;
+        if (b === "其他") return -1;
+        return catCounts[b] - catCounts[a];
+      });
+      if (shellState.loreCat !== "全部" && !catCounts[shellState.loreCat]) {
+        shellState.loreCat = "全部";
+      }
+
+      var statusPills = [
+        { k: "all", l: "全部 (" + entries.length + ")" },
+        { k: "on", l: "已启用 (" + totalEnabled + ")" },
+        { k: "off", l: "已关闭 (" + (entries.length - totalEnabled) + ")" },
+        { k: "const", l: "常驻 (" + totalConst + ")" }
+      ];
 
       host.innerHTML = tabsHtml +
-        '<div class="card">' +
-          '<div class="card-head"><span class="card-title">' + esc((book && book.name) || "伊瑟利亚世界书") + '（共 ' + entries.length + ' 条）</span>' +
-            '<input id="st-lore-q" value="' + esc(shellState.loreQuery) + '" placeholder="搜条目名或关键词…" style="padding:4px 9px;border:1px solid var(--line-strong);border-radius:6px;background:#fffdf8;font-size:12px;" />' +
+        '<div class="card lore-card">' +
+          '<div class="card-head" style="flex-wrap:wrap;gap:8px;">' +
+            '<span class="card-title">' + esc((book && book.name) || "伊瑟利亚世界书") + ' <small id="st-lore-count" class="lore-count"></small></span>' +
+            '<div class="lore-controls">' +
+              '<select id="st-lore-cat" class="lore-select" aria-label="按分类筛选">' +
+                '<option value="全部"' + (shellState.loreCat === "全部" ? " selected" : "") + '>全部分类 (' + entries.length + ')</option>' +
+                catNames.map(function (cn) {
+                  return '<option value="' + esc(cn) + '"' + (shellState.loreCat === cn ? " selected" : "") + '>' + esc(cn) + ' (' + catCounts[cn] + ')</option>';
+                }).join("") +
+              '</select>' +
+              '<input id="st-lore-q" class="lore-search" value="' + esc(shellState.loreQuery) + '" placeholder="搜条目名、关键词或正文…" />' +
+            '</div>' +
           '</div>' +
-          '<div style="max-height:380px;overflow-y:auto;">' +
-            shown.map(function (e) {
-              var on = e.enabled !== false;
-              return '<div class="bag-edit-row">' +
-                '<div style="flex:1;min-width:0;"><strong style="font-size:13px;">' + esc(e.comment || e.name || ("条目 #" + e.uid)) + '</strong>' +
-                  '<div style="font-size:11px;color:var(--ink-3);">' + (e.constant ? "常驻 · " : "") + esc((e.keys || []).slice(0, 5).join(" / ")) + '</div>' +
-                '</div>' +
-                '<button class="btn btn-sm ' + (on ? "btn-wax" : "") + '" data-lore-uid="' + esc(e.uid) + '" type="button">' + (on ? "启用" : "已关") + '</button>' +
-              '</div>';
+          '<div class="lore-pills" role="tablist" aria-label="状态筛选">' +
+            statusPills.map(function (p) {
+              return '<button type="button" class="lore-pill' + (shellState.loreFilter === p.k ? " is-on" : "") + '" data-lore-filter="' + p.k + '">' + esc(p.l) + '</button>';
             }).join("") +
           '</div>' +
+          '<div id="st-lore-list" class="lore-list"></div>' +
         '</div>';
 
-      var qEl = host.querySelector("#st-lore-q");
-      if (qEl) qEl.addEventListener("input", function () { shellState.loreQuery = qEl.value; renderSettingsContent(host); });
-      host.querySelectorAll("[data-lore-uid]").forEach(function (btn) {
-        btn.addEventListener("click", async function () {
-          if (!book) return;
-          var uid = btn.getAttribute("data-lore-uid");
-          var nextBook = ST.clone(book);
-          nextBook.entries.forEach(function (e) {
-            if (String(e.uid) === String(uid)) e.enabled = e.enabled === false;
+      var listEl = host.querySelector("#st-lore-list");
+      var countEl = host.querySelector("#st-lore-count");
+
+      function paintLoreList() {
+        var kw = shellState.loreQuery.trim().toLowerCase();
+        var cat = shellState.loreCat;
+        var flt = shellState.loreFilter;
+        var shown = entries.filter(function (e) {
+          var on = e.enabled !== false;
+          if (flt === "on" && !on) return false;
+          if (flt === "off" && on) return false;
+          if (flt === "const" && !e.constant) return false;
+          if (cat !== "全部" && loreCatOf(e) !== cat) return false;
+          if (!kw) return true;
+          var ks = loreKeysOf(e).join(" ").toLowerCase();
+          var nm = String(e.comment || e.name || "").toLowerCase();
+          var body = String(e.content || "").toLowerCase();
+          return nm.indexOf(kw) >= 0 || ks.indexOf(kw) >= 0 || body.indexOf(kw) >= 0;
+        });
+        if (countEl) countEl.textContent = "显示 " + shown.length + " / " + entries.length + " 条";
+        if (!listEl) return;
+        if (!shown.length) {
+          listEl.innerHTML = '<div class="lore-empty">没有匹配的世界书条目，试试清空关键词或切换分类。</div>';
+          return;
+        }
+        listEl.innerHTML = shown.map(function (e) {
+          var on = e.enabled !== false;
+          var uid = String(e.uid != null ? e.uid : (e.id != null ? e.id : e.comment));
+          var open = shellState.loreOpenUid === uid;
+          var ks = loreKeysOf(e);
+          var catLabel = loreCatOf(e);
+          var bodyTxt = String(e.content || "").trim();
+          return '<div class="lore-item' + (open ? " is-open" : "") + (on ? "" : " is-off") + '">' +
+            '<div class="lore-row" data-lore-toggle="' + esc(uid) + '">' +
+              '<div class="lore-main">' +
+                '<div class="lore-title-line">' +
+                  '<span class="lore-caret" aria-hidden="true">' + (open ? "▾" : "▸") + '</span>' +
+                  '<strong class="lore-title">' + esc(e.comment || e.name || ("条目 #" + uid)) + '</strong>' +
+                  '<span class="lore-tag">' + esc(catLabel) + '</span>' +
+                  (e.constant ? '<span class="lore-tag is-const">常驻</span>' : "") +
+                '</div>' +
+                '<div class="lore-keys">' + esc(ks.length ? ks.slice(0, 6).join(" / ") + (ks.length > 6 ? " …" : "") : "无触发关键词") + '</div>' +
+              '</div>' +
+              '<button class="btn btn-sm ' + (on ? "btn-wax" : "") + '" data-lore-uid="' + esc(uid) + '" type="button">' + (on ? "启用" : "已关") + '</button>' +
+            '</div>' +
+            (open ? (
+              '<div class="lore-body">' +
+                (ks.length ? '<div class="lore-body-meta"><b>关键词：</b>' + esc(ks.join(" / ")) + (bodyTxt ? ' · <b>字数：</b>' + bodyTxt.length : "") + '</div>' : "") +
+                '<pre class="lore-pre">' + esc(bodyTxt || "（该条目暂无正文内容）") + '</pre>' +
+              '</div>'
+            ) : "") +
+          '</div>';
+        }).join("");
+
+        listEl.querySelectorAll("[data-lore-toggle]").forEach(function (row) {
+          row.addEventListener("click", function (ev) {
+            if (ev.target && ev.target.closest("[data-lore-uid]")) return;
+            var uid = row.getAttribute("data-lore-toggle");
+            shellState.loreOpenUid = shellState.loreOpenUid === uid ? null : uid;
+            var st = listEl.scrollTop;
+            paintLoreList();
+            listEl.scrollTop = st;
           });
-          await ST.saveLorebook(nextBook);
-          store.state.lorebooks = store.state.lorebooks.map(function (b) { return b.id === nextBook.id ? nextBook : b; });
-          renderSettingsContent(host);
+        });
+        listEl.querySelectorAll("[data-lore-uid]").forEach(function (btn) {
+          btn.addEventListener("click", async function (ev) {
+            ev.stopPropagation();
+            if (!book) return;
+            var uid = btn.getAttribute("data-lore-uid");
+            var nextBook = ST.clone(book);
+            nextBook.entries.forEach(function (e) {
+              var eUid = String(e.uid != null ? e.uid : (e.id != null ? e.id : e.comment));
+              if (eUid === String(uid)) e.enabled = e.enabled === false;
+            });
+            await ST.saveLorebook(nextBook);
+            store.state.lorebooks = store.state.lorebooks.map(function (b) { return b.id === nextBook.id ? nextBook : b; });
+            book = nextBook;
+            entries = nextBook.entries || [];
+            var st = listEl.scrollTop;
+            renderSettingsContent(host);
+            var nextList = host.querySelector("#st-lore-list");
+            if (nextList) nextList.scrollTop = st;
+          });
+        });
+      }
+
+      paintLoreList();
+
+      var qEl = host.querySelector("#st-lore-q");
+      if (qEl) qEl.addEventListener("input", function () {
+        shellState.loreQuery = qEl.value;
+        paintLoreList();
+      });
+      var catEl = host.querySelector("#st-lore-cat");
+      if (catEl) catEl.addEventListener("change", function () {
+        shellState.loreCat = catEl.value;
+        paintLoreList();
+      });
+      host.querySelectorAll("[data-lore-filter]").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          shellState.loreFilter = pill.getAttribute("data-lore-filter");
+          host.querySelectorAll("[data-lore-filter]").forEach(function (x) {
+            x.classList.toggle("is-on", x === pill);
+          });
+          paintLoreList();
         });
       });
     } else if (shellState.settingsTab === "saves") {
