@@ -87,7 +87,7 @@
       const builtin = state.lorebooks.find(b => b.description === 'ayunsama/iseria-card@de9e3f3');
       if (builtin) {
         const curTrig = (builtin.entries || []).find(e => String(e.comment || '').startsWith('[二级地点触发器]'));
-        const needTrig = !curTrig || !String(curTrig.content || '').includes('/* city-sites-v2 */');
+        const needTrig = !curTrig || !String(curTrig.content || '').includes('/* city-sites-v3 */');
         const needWrap = (builtin.entries || []).some(e =>
           /^地点\/(乌尔加特汗国|卡兰蒂亚合众城邦|多尔海姆|奥尔德南帝国|尼弗海姆|希尔凡蒂尔|涅瑞廷|艾瑟尔邦联)$/.test(e.comment || '') &&
           !String(e.content || '').includes('/* _triWrapped */')
