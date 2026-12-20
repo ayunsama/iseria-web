@@ -116,6 +116,14 @@
     ]
   };
 
+  CURATED["林登"] = CURATED["林登镇"];
+
+  /* Optional raster base-map registry (register generated hand-drawn map images here to avoid 404 probes)
+     Example:
+       "albion:坎特伯里": { src: "assets/maps/local/albion_01.webp", pins: [[380,148], ...] }
+  */
+  var LOCAL_BG_MANIFEST = {};
+
   /* Type-based fallback building templates */
   var TYPE_BUILDINGS = {
     cap: [
@@ -266,6 +274,7 @@
     var pal = PALETTES[regionId] || PALETTES.albion;
     var rng = makeRng(hashSeed(regionId + ":" + pt.n));
     var W = 760, H = 430;
+    var bgEntry = LOCAL_BG_MANIFEST[regionId + ":" + pt.n] || LOCAL_BG_MANIFEST[pt.n] || null;
     var isTowny = /^(cap|city|town|fort|port|temple)$/.test(pt.t);
 
     /* Decorative contour lines */
@@ -323,7 +332,11 @@
     }
 
     /* Place buildings & connecting roads */
+    var customPins = (bgEntry && Array.isArray(bgEntry.pins)) ? bgEntry.pins : null;
     var placed = buildings.map(function (b, i) {
+      if (customPins && customPins[i]) {
+        return { b: b, x: customPins[i][0], y: customPins[i][1], i: i };
+      }
       var slot = SLOTS[i % SLOTS.length];
       var jx = Math.round((rng() - 0.5) * 18);
       var jy = Math.round((rng() - 0.5) * 12);
@@ -351,11 +364,13 @@
       var lx = Math.max(lw / 2 + 8, Math.min(W - lw / 2 - 8, p.x));
       var ly = p.y + 29;
       return '<g class="lm-bldg-group' + (sel ? " is-sel" : "") + '" data-lm-bi="' + p.i + '" tabindex="0" role="button" aria-label="' + esc(p.b.n) + '">' +
-        /* Roof footprint */
-        '<rect x="' + (p.x - bw / 2) + '" y="' + (p.y - bh / 2) + '" width="' + bw + '" height="' + bh +
-          '" rx="3" fill="' + pal.roof + '" fill-opacity="0.72" stroke="#2c1f14" stroke-width="1.3"/>' +
-        '<line x1="' + (p.x - bw / 2 + 2) + '" y1="' + p.y + '" x2="' + (p.x + bw / 2 - 2) + '" y2="' + p.y +
-          '" stroke="#f8e6bd" stroke-opacity="0.45" stroke-width="1"/>' +
+        /* Roof footprint (only on vector fallback; raster base maps already depict buildings) */
+        (bgEntry ? "" : (
+          '<rect x="' + (p.x - bw / 2) + '" y="' + (p.y - bh / 2) + '" width="' + bw + '" height="' + bh +
+            '" rx="3" fill="' + pal.roof + '" fill-opacity="0.72" stroke="#2c1f14" stroke-width="1.3"/>' +
+          '<line x1="' + (p.x - bw / 2 + 2) + '" y1="' + p.y + '" x2="' + (p.x + bw / 2 - 2) + '" y2="' + p.y +
+            '" stroke="#f8e6bd" stroke-opacity="0.45" stroke-width="1"/>'
+        )) +
         /* Highlight halo + numbered dot */
         '<circle class="lm-pin-ring" cx="' + p.x + '" cy="' + p.y + '" r="15" fill="' + pal.accent + '" fill-opacity="0.22" opacity="' + (sel ? "1" : "0") + '"/>' +
         '<circle class="lm-pin-dot" cx="' + p.x + '" cy="' + p.y + '" r="10.5" fill="' + (sel ? "#962920" : "#2e2319") + '" stroke="#f5d58b" stroke-width="1.8"/>' +
@@ -377,14 +392,19 @@
     '</g>';
 
     return '<svg class="lm-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(pt.n) + ' 建筑平面图">' +
-      '<defs>' +
-        '<radialGradient id="lmBg" cx="50%" cy="45%" r="68%">' +
-          '<stop offset="0%" stop-color="' + pal.paper + '"/>' +
-          '<stop offset="100%" stop-color="' + pal.paper2 + '"/>' +
-        '</radialGradient>' +
-      '</defs>' +
-      '<rect width="' + W + '" height="' + H + '" fill="url(#lmBg)"/>' +
-      contours + biome + walls + flora + roads + pins + compass +
+      (bgEntry ? (
+        '<image href="' + esc(bgEntry.src) + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>' +
+        pins
+      ) : (
+        '<defs>' +
+          '<radialGradient id="lmBg" cx="50%" cy="45%" r="68%">' +
+            '<stop offset="0%" stop-color="' + pal.paper + '"/>' +
+            '<stop offset="100%" stop-color="' + pal.paper2 + '"/>' +
+          '</radialGradient>' +
+        '</defs>' +
+        '<rect width="' + W + '" height="' + H + '" fill="url(#lmBg)"/>' +
+        contours + biome + walls + flora + roads + pins + compass
+      )) +
     '</svg>';
   }
 
@@ -482,6 +502,7 @@
 
   window.ISERIA_LOCAL_MAP = {
     buildBuildings: buildBuildings,
-    render: render
+    render: render,
+    LOCAL_BG_MANIFEST: LOCAL_BG_MANIFEST
   };
 })();
