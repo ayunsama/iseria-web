@@ -623,7 +623,10 @@
       } else if (curReg && Array.isArray(curReg.pts)) {
         pinsHtml = curReg.pts.map(function (p, i) {
           var active = shellState.atlasSelectedPt && shellState.atlasSelectedPt.n === p.n;
-          return '<button class="map-pin' + (active ? " is-active" : "") + '" data-pti="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%;" type="button">' + esc([p.n,window.ST.siteStatus(getStore()?.activeChat()?.variables,p.n)].filter(Boolean).join(' · ')) + '</button>';
+          var badges = (window.ISERIA_ROSTER && window.ISERIA_ROSTER.pinBadgesHtml)
+            ? window.ISERIA_ROSTER.pinBadgesHtml(shellState.atlasRegion, p.n)
+            : "";
+          return '<button class="map-pin' + (active ? " is-active" : "") + '" data-pti="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%;" type="button">' + esc([p.n,window.ST.siteStatus(getStore()?.activeChat()?.variables,p.n)].filter(Boolean).join(' · ')) + badges + '</button>';
         }).join("");
       }
 
@@ -655,15 +658,36 @@
             (pt ? (
               '<div class="atlas-enter-local">' +
                 '<button class="btn btn-sm btn-wax" id="atlas-enter-local" type="button">✦ 进入「' + esc(pt.n) + '」建筑平面图</button>' +
-                '<span class="tag">含 6–8 处建筑标注 · 双击地标也可进入</span>' +
-              '</div>'
+                '<span class="tag">含建筑标注 · 同伴与 NPC 分布 · 双击地标也可进入</span>' +
+              '</div>' +
+              '<div id="atlas-roster-slot" style="margin-top:10px;"></div>'
             ) : '') +
           '</div>';
       }
 
+      var trackerHtml = (window.ISERIA_ROSTER && window.ISERIA_ROSTER.renderPartyTrackerHtml)
+        ? window.ISERIA_ROSTER.renderPartyTrackerHtml()
+        : "";
+
       host.innerHTML = headHtml +
+        trackerHtml +
         '<div class="map-stage"><img src="' + esc(imgSrc) + '" alt="伊瑟利亚世界地图" />' + pinsHtml + '</div>' +
         detailHtml;
+
+      if (window.ISERIA_ROSTER && window.ISERIA_ROSTER.bindPartyTracker) {
+        window.ISERIA_ROSTER.bindPartyTracker(host, function (regId, cityName) {
+          var reg = regions[regId];
+          var targetPt = reg && Array.isArray(reg.pts) ? reg.pts.find(function (x) { return x.n === cityName; }) : null;
+          if (!targetPt) return;
+          shellState.atlasRegion = regId;
+          shellState.atlasSelectedPt = targetPt;
+          shellState.atlasLocalPt = targetPt;
+          renderAtlas(host);
+        });
+      }
+      if (!isWorld && pt && window.ISERIA_ROSTER && window.ISERIA_ROSTER.mountRoster) {
+        window.ISERIA_ROSTER.mountRoster(host.querySelector("#atlas-roster-slot"), shellState.atlasRegion, pt.n);
+      }
 
       host.querySelectorAll("[data-reg]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -1627,6 +1651,13 @@
         残响之力: 55,
         英灵技: { 名称: "传说一击", 冷却: 0 },
         英灵殿: { "雷恩": { 羁绊: 62, 残响之力: 55, 状态: "苏醒" } }
+      };
+      v.同伴 = {
+        "皮平": { 姓名: "皮平", 职业: "斥候", 身份: "随行向导", 好感度: 58, 状态: "随队同行" },
+        "米拉": { 姓名: "米拉", 职业: "牧师", 身份: "留守联络", 好感度: 64, 状态: "分队驻留", 当前地点: "坎特伯里" }
+      };
+      v.主要NPC = {
+        "黛芙妮": { 姓名: "黛芙妮", 身份: "乡间药剂师 / 见习炼金师", 好感度: 50, 态度: "友善", 当前地点: "林登镇", 背景: "出身王国乡间药剂师世家，暂驻林登镇配药。" }
       };
       return wrapper;
     };
