@@ -1341,7 +1341,7 @@
       entries.forEach(function (e) {
         var cat = loreCatOf(e);
         catCounts[cat] = (catCounts[cat] || 0) + 1;
-        if (e.enabled !== false) totalEnabled++;
+        if (!e.disable) totalEnabled++;
         if (e.constant) totalConst++;
       });
       var catNames = Object.keys(catCounts).sort(function (a, b) {
@@ -1390,7 +1390,7 @@
         var cat = shellState.loreCat;
         var flt = shellState.loreFilter;
         var shown = entries.filter(function (e) {
-          var on = e.enabled !== false;
+          var on = !e.disable;
           if (flt === "on" && !on) return false;
           if (flt === "off" && on) return false;
           if (flt === "const" && !e.constant) return false;
@@ -1408,7 +1408,7 @@
           return;
         }
         listEl.innerHTML = shown.map(function (e) {
-          var on = e.enabled !== false;
+          var on = !e.disable;
           var uid = String(e.uid != null ? e.uid : (e.id != null ? e.id : e.comment));
           var open = shellState.loreOpenUid === uid;
           var ks = loreKeysOf(e);
@@ -1454,7 +1454,7 @@
             var nextBook = ST.clone(book);
             nextBook.entries.forEach(function (e) {
               var eUid = String(e.uid != null ? e.uid : (e.id != null ? e.id : e.comment));
-              if (eUid === String(uid)) e.enabled = e.enabled === false;
+              if (eUid === String(uid)) e.disable = !e.disable;
             });
             await ST.saveLorebook(nextBook);
             store.state.lorebooks = store.state.lorebooks.map(function (b) { return b.id === nextBook.id ? nextBook : b; });

@@ -7,7 +7,7 @@
 
   function LorebookEngine(lorebook) { this.lorebook = lorebook; }
 
-  LorebookEngine.prototype.scan = function (text, additionalContext) {
+  LorebookEngine.prototype.scan = function (text, additionalContext, isRecursivePass) {
     var self = this;
     var cs = this.lorebook.caseSensitive;
     var normText = cs ? text : String(text || "").toLowerCase();
@@ -16,6 +16,7 @@
 
     (this.lorebook.entries || []).forEach(function (entry) {
       if (entry.disable) return; // 世界书条目被禁用（ST 语义）
+      if (isRecursivePass && entry.excludeRecursion) return; // 递归扫描中跳过 excludeRecursion 条目
       if (entry.constant) {
         matched.push({ entry: entry, score: -9999, matchedKeywords: ["constant"] });
         return;
@@ -34,17 +35,25 @@
 
   LorebookEngine.prototype.recursiveScan = function (initialText, maxDepth, additionalContext) {
     if (maxDepth == null) maxDepth = 3;
-    if (!this.lorebook.recursiveScanning || maxDepth <= 0) return this.scan(initialText, additionalContext);
+    if (!this.lorebook.recursiveScanning || maxDepth <= 0) return this.scan(initialText, additionalContext, false);
     var seen = {};
     var all = [];
     var currentText = initialText;
     var depth = 0;
     while (depth < maxDepth) {
-      var newMatches = this.scan(currentText, additionalContext);
+      var newMatches = this.scan(currentText, additionalContext, depth > 0);
       var hasNew = false;
       for (var i = 0; i < newMatches.length; i++) {
         var m = newMatches[i];
-        if (!seen[m.entry.id]) { seen[m.entry.id] = 1; all.push(m); currentText += " " + m.entry.content; hasNew = true; }
+        var key = m.entry.id != null ? m.entry.id : (m.entry.uid != null ? m.entry.uid : m.entry.comment);
+        if (!seen[key]) {
+          seen[key] = 1;
+          all.push(m);
+          if (!m.entry.preventRecursion && m.entry.content) {
+            currentText += " " + m.entry.content;
+          }
+          hasNew = true;
+        }
       }
       if (!hasNew) break;
       depth++;

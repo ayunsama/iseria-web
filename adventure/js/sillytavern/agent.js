@@ -145,12 +145,23 @@ window.ST = window.ST || {};
      scope:'local' 这类酒馆助手独有作用域本站没有 → 返回 defaults（模板自己会走兜底分支）。 */
   function makeGetVar(variables) {
     var root = variables || {};
+    var world = root["世界"] || {};
+    var altFlag = !!(root["终焉纪元IF线"] || world["终焉纪元IF线"]);
+    var preFlag = !!(root["前传DLC"] || world["前传开启"]);
+    var normalizedRoot = null;
+    if ((altFlag && !root["终焉纪元IF线"]) || (preFlag && !root["前传DLC"])) {
+      normalizedRoot = Object.assign({}, root);
+      if (altFlag) normalizedRoot["终焉纪元IF线"] = true;
+      if (preFlag) normalizedRoot["前传DLC"] = true;
+    }
     return function getvar(path, opts) {
       opts = opts || {};
       var p = String(path == null ? "" : path);
       if (p.indexOf("stat_data.") === 0) p = p.slice("stat_data.".length);
-      if (p === "stat_data") p = "";
-      var cur = root;
+      if (p === "stat_data") return normalizedRoot || root;
+      if (p === "终焉纪元IF线") return altFlag ? true : opts.defaults;
+      if (p === "前传DLC") return preFlag ? true : opts.defaults;
+      var cur = normalizedRoot || root;
       if (p) {
         var segs = p.split(".");
         for (var i = 0; i < segs.length; i++) {
