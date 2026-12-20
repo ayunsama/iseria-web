@@ -73,8 +73,8 @@ img { display: block; max-width: 100%; }
   background: var(--vellum-0);
 }
 .cg-header {
-  height: 52px;
-  padding: 0 20px;
+  min-height: 52px;
+  padding: 6px 20px;
   background: linear-gradient(180deg, var(--vellum-1), var(--vellum-2));
   border-bottom: 1.5px solid var(--line-strong);
   display: flex;
@@ -748,35 +748,52 @@ img { display: block; max-width: 100%; }
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 13px;
+  min-height: 30px;
+  padding: 5px 13px;
   border-radius: 7px;
   border: 1px solid var(--line-strong);
   background: var(--vellum-1);
   color: var(--ink-0);
   font-size: 12.5px;
   font-weight: 500;
-  transition: all 0.14s;
+  line-height: 1.25;
+  transition: border-color 0.14s, color 0.14s, background 0.14s, filter 0.14s, box-shadow 0.14s;
   white-space: nowrap;
 }
-.btn:hover { border-color: var(--wax); color: var(--wax); background: #fffdf8; }
+.btn:hover:not(:disabled) { border-color: var(--wax); color: var(--wax); background: #fffdf8; }
+.btn:focus-visible, .bm-btn:focus-visible, .ico-btn:focus-visible { outline: 2px solid var(--bronze); outline-offset: 2px; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-sm { min-height: 30px; padding: 4px 10px; font-size: 12px; }
 .btn-wax {
   background: linear-gradient(180deg, var(--wax-hi), var(--wax));
   border-color: var(--wax);
   color: #fff9ee;
   font-family: var(--serif);
   font-weight: 700;
+  box-shadow: 0 1px 3px rgba(104, 24, 18, 0.22);
 }
-.btn-wax:hover { filter: brightness(1.06); color: #fff; }
+.btn-wax:hover:not(:disabled),
+.btn-wax:focus-visible {
+  background: linear-gradient(180deg, #b83d32, #872019);
+  border-color: #6e1a14;
+  color: #fffaf0;
+  filter: brightness(1.04);
+}
 .btn-gold {
   background: linear-gradient(180deg, #c69848, #9b7028);
   border-color: #845e1e;
   color: #fffcf5;
   font-family: var(--serif);
   font-weight: 700;
+  box-shadow: 0 1px 3px rgba(96, 66, 18, 0.22);
 }
-.btn-gold:hover { filter: brightness(1.06); color: #fff; }
+.btn-gold:hover:not(:disabled),
+.btn-gold:focus-visible {
+  background: linear-gradient(180deg, #d2a452, #a87a2d);
+  border-color: #704f18;
+  color: #fffdf7;
+  filter: brightness(1.04);
+}
 .micro-btn {
   border: 1px solid var(--line);
   background: var(--vellum-1);

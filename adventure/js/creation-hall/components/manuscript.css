@@ -79,3 +79,8 @@ dialog.folio .story-plate{box-sizing:border-box}
  #content1 div:has(>#iz-start-year){grid-template-columns:max-content 1fr}
  #content1 div:has(>#iz-start-year)>span:last-child{grid-column:1/-1}
 }
+*{scrollbar-width:thin;scrollbar-color:rgba(153,115,54,.44) transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(153,115,54,.38);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(153,115,54,.6)}
