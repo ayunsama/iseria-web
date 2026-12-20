@@ -268,7 +268,8 @@
       var qual = bi.资质 || {};
       var vis = window.ISERIA_VISUALS;
       var faith = vis ? vis.resolveFaith(bi.信仰 || "") : null;
-      var raceVis = vis ? vis.resolveRaceVisual(bi.种族 || "人类") : null;
+      var raceName = bi.种族 && bi.种族 !== "未知种族" ? bi.种族 : "";
+      var raceVis = raceName && vis ? vis.resolveRaceVisual(raceName) : null;
       var raceBadge = (raceVis && raceVis.crest) || (vis ? vis.resolveBadge(bi.种族 || bi.所属势力 || "") : "");
       return (
         '<div class="card">' +
@@ -297,14 +298,14 @@
         '</div>' +
         '<div class="grid-2">' +
           '<div class="faith-shrine-card" style="min-height:132px;">' +
-            (raceVis ? '<img class="fs-bg" src="' + esc(raceVis.portrait) + '" alt="' + esc(bi.种族 || "人类") + '" />' : '') +
+            '<img class="fs-bg" src="' + esc(raceVis?.portrait || "assets/scenes/云中秘境.webp") + '" alt="" />'  +
             '<div class="fs-grad"></div>' +
             '<div class="fs-body">' +
               (raceBadge ? '<img class="fs-crest" src="' + esc(raceBadge) + '" alt="" />' : '') +
               '<div style="min-width:0;flex:1;">' +
                 '<div style="font-size:10px;color:rgba(251,246,234,0.82);letter-spacing:0.06em;">种族与血脉</div>' +
-                '<div style="font-family:var(--serif);font-size:15px;font-weight:700;color:#fbf6ea;">' + esc(bi.种族 || "人类") + '</div>' +
-                '<div style="font-size:11px;color:rgba(251,246,234,0.85);line-height:1.45;">' + esc(bi.种族修正 || "标准人类适应力。") + '</div>' +
+                '<div style="font-family:var(--serif);font-size:15px;font-weight:700;color:#fbf6ea;">' + esc(raceName || "血脉未明") + '</div>' +
+                '<div style="font-size:11px;color:rgba(251,246,234,0.85);line-height:1.45;">' + esc(raceName ? bi.种族修正 || "暂无种族修正记录" : "此存档未记录种族") + '</div>' +
               '</div>' +
             '</div>' +
           '</div>' +

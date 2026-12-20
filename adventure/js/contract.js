@@ -6,6 +6,11 @@ window.bindContract=function(frame){
       e.preventDefault();e.stopImmediatePropagation();
       document.getElementById('btn-enter-iseria').click();
     },true);
+    const race=$('cc-race');
+    if(race && !race.value){
+      race.value='人类';
+      race.dispatchEvent(new w.Event('change',{bubbles:true}));
+    }
     const body=$('cjc-body'),style=$('cjc-style');
     if(!body||!style)return;
     const css=d.createElement('style');
