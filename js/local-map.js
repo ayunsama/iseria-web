@@ -253,7 +253,53 @@
     "empire:格伦茨堡": { src: "assets/maps/local/empire_07.webp" },
     "empire:枯井村": { src: "assets/maps/local/empire_08.webp" },
     "empire:克洛恩港": { src: "assets/maps/local/empire_09.webp" },
-    "empire:帝国铁血": { src: "assets/maps/local/empire_10.webp" }
+    "empire:帝国铁血": { src: "assets/maps/local/empire_10.webp" },
+    /* Batch 2: Dornheim (9/9), Kallantia (12/12), Urgat (6/7), Silvantir (2/15), Niflheim (1/9) */
+    "dornheim:铁心城": {
+      src: "assets/maps/local/dornheim_01.webp",
+      pins: [[392, 118], [142, 92], [392, 318], [134, 212], [612, 240], [622, 98], [138, 392]]
+    },
+    "dornheim:大锻炉": { src: "assets/maps/local/dornheim_02.webp" },
+    "dornheim:铁门镇": { src: "assets/maps/local/dornheim_03.webp" },
+    "dornheim:铁门关": { src: "assets/maps/local/dornheim_04.webp" },
+    "dornheim:碎石镇": { src: "assets/maps/local/dornheim_05.webp" },
+    "dornheim:石心关": { src: "assets/maps/local/dornheim_06.webp" },
+    "dornheim:霜脊关": { src: "assets/maps/local/dornheim_07.webp" },
+    "dornheim:酿造谷": { src: "assets/maps/local/dornheim_08.webp" },
+    "dornheim:秘银深脉": { src: "assets/maps/local/dornheim_09.webp" },
+    "kallantia:梅萨利亚": {
+      src: "assets/maps/local/kallantia_01.webp",
+      pins: [[408, 128], [166, 98], [612, 86], [166, 224], [642, 228], [380, 328], [134, 398], [616, 386]]
+    },
+    "kallantia:该死的命运": { src: "assets/maps/local/kallantia_02.webp" },
+    "kallantia:诺瓦港": { src: "assets/maps/local/kallantia_03.webp" },
+    "kallantia:费里亚": { src: "assets/maps/local/kallantia_04.webp" },
+    "kallantia:翡翠港": { src: "assets/maps/local/kallantia_05.webp" },
+    "kallantia:阿尔卡纳": { src: "assets/maps/local/kallantia_06.webp" },
+    "kallantia:奥里安": { src: "assets/maps/local/kallantia_07.webp" },
+    "kallantia:月牙镇": { src: "assets/maps/local/kallantia_08.webp" },
+    "kallantia:拉庞": { src: "assets/maps/local/kallantia_09.webp" },
+    "kallantia:沉钟回廊": { src: "assets/maps/local/kallantia_10.webp" },
+    "kallantia:科莫": { src: "assets/maps/local/kallantia_11.webp" },
+    "kallantia:南海岬灯塔": { src: "assets/maps/local/kallantia_12.webp" },
+    "niflheim:霜牙城": {
+      src: "assets/maps/local/niflheim_01.webp",
+      pins: [[388, 116], [156, 248], [154, 102], [636, 276], [624, 122], [386, 336], [110, 366]]
+    },
+    "silvantir:艾尔希安": {
+      src: "assets/maps/local/silvantir_01.webp",
+      pins: [[392, 108], [618, 126], [388, 328], [622, 268], [148, 106], [144, 248], [388, 222]]
+    },
+    "silvantir:星辉书库": { src: "assets/maps/local/silvantir_04.webp" },
+    "urgat:乌尔加特牙帐": {
+      src: "assets/maps/local/urgat_01.webp",
+      pins: [[388, 116], [628, 118], [392, 328], [132, 106], [614, 244], [110, 398], [156, 244]]
+    },
+    "urgat:血碑林": { src: "assets/maps/local/urgat_02.webp" },
+    "urgat:独眼丘": { src: "assets/maps/local/urgat_03.webp" },
+    "urgat:鹰巢镇": { src: "assets/maps/local/urgat_04.webp" },
+    "urgat:铁角城": { src: "assets/maps/local/urgat_06.webp" },
+    "urgat:狼牙关": { src: "assets/maps/local/urgat_07.webp" }
   };
 
   /* Type-based fallback building templates */
