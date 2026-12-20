@@ -612,6 +612,10 @@
     function paint() {
       var sel = buildings[selIdx];
       var siblings = Array.isArray(curReg.pts) ? curReg.pts : [];
+      var statusText = (window.ST && window.ST.siteStatus) ? window.ST.siteStatus(window.ST.store?.activeChat?.()?.variables, pt.n) : "";
+      var introHtml = (window.ISERIA_ROSTER && window.ISERIA_ROSTER.renderCityIntroHtml)
+        ? window.ISERIA_ROSTER.renderCityIntroHtml(pt, statusText)
+        : "";
       host.innerHTML =
         '<div class="lm-wrap">' +
           '<nav class="lm-crumb" aria-label="舆图路径">' +
@@ -621,6 +625,7 @@
             '<span class="lm-crumb-sep">›</span>' +
             '<span class="lm-cur">' + esc(pt.n) + '（建筑图）</span>' +
           '</nav>' +
+          introHtml +
           '<div class="lm-canvas">' +
             renderLocalSvg(regionId, pt, buildings, selIdx) +
             '<div class="lm-badge-overlay">' + esc((types[pt.t] && types[pt.t].name) || "地点") + ' · ' + buildings.length + ' 处建筑标注' + (LOCAL_BG_MANIFEST[regionId + ":" + pt.n] || LOCAL_BG_MANIFEST[pt.n] ? ' · 手绘舆图' : '') + '</div>' +
@@ -636,6 +641,7 @@
               '<button class="btn btn-sm" type="button" data-lm-back="region">← 返回' + esc(curWorld.name) + '地图</button>' +
             '</div>' +
           '</section>' +
+          '<div id="lm-roster-slot"></div>' +
           '<div class="lm-dir">' +
             buildings.map(function (b, i) {
               return '<button class="lm-dir-btn' + (i === selIdx ? " is-sel" : "") + '" type="button" data-lm-bi="' + i + '">' +
@@ -653,6 +659,10 @@
           ) : "") +
         '</div>';
 
+      var rosterSlot = host.querySelector("#lm-roster-slot");
+      if (rosterSlot && window.ISERIA_ROSTER && window.ISERIA_ROSTER.mountRoster) {
+        window.ISERIA_ROSTER.mountRoster(rosterSlot, regionId, pt.n);
+      }
       host.querySelectorAll("[data-lm-bi]").forEach(function (el) {
         el.onclick = function () {
           selIdx = Number(el.getAttribute("data-lm-bi"));

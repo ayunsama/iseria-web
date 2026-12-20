@@ -1,0 +1,312 @@
+/* ==========================================================================
+   Iseria Location Roster & Split-Party Coupling Styles
+   Styles city intro banners, party trackers, NPC avatar pills, and inline
+   worldbook NPC dossier pop-cards across 1st-level & 2nd-level maps.
+   ========================================================================== */
+
+.lr-city-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.96), rgba(244, 231, 203, 0.92));
+  border: 1px solid rgba(157, 122, 67, 0.48);
+  color: #3a2a19;
+  font-size: 13px;
+  line-height: 1.65;
+  box-shadow: 0 2px 8px rgba(46, 31, 14, 0.08);
+}
+
+.lr-city-intro-tag {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #6c4d28;
+  color: #fff5df;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+}
+
+.lr-city-intro-body {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--serif, Georgia, serif);
+}
+
+.lr-tracker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(252, 244, 224, 0.95), rgba(238, 222, 189, 0.9));
+  border: 1px solid rgba(157, 122, 67, 0.55);
+  font-size: 12px;
+}
+
+.lr-tracker-label {
+  font-weight: 700;
+  color: #5b3f1d;
+  margin-right: 4px;
+}
+
+.lr-jump-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(140, 102, 48, 0.55);
+  background: #fffaf0;
+  color: #362413;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.lr-jump-chip:hover {
+  border-color: #962920;
+  background: #fff3da;
+  transform: translateY(-1px);
+}
+
+.lr-jump-chip.is-split {
+  border-color: #b86f14;
+  background: #fff4dd;
+}
+
+.lr-jump-chip.is-player {
+  border-color: #2f607d;
+  background: #edf5fa;
+}
+
+.lr-chip-av {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #5b4328;
+  color: #fff6df;
+  font-size: 10.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.lr-chip-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lr-box {
+  border-radius: 10px;
+  border: 1px solid rgba(157, 122, 67, 0.45);
+  background: rgba(255, 250, 238, 0.94);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lr-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lr-box-title {
+  font-family: var(--serif, Georgia, serif);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #2f2012;
+}
+
+.lr-box-sub {
+  font-size: 11px;
+  color: #7c6241;
+}
+
+.lr-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lr-group-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b4e2b;
+  margin-right: 2px;
+}
+
+.lr-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(145, 110, 58, 0.5);
+  background: #fffdf8;
+  color: #2e1f12;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, box-shadow 0.14s;
+}
+
+.lr-person:hover,
+.lr-person.is-sel {
+  border-color: #962920;
+  background: #fff3dd;
+  box-shadow: 0 2px 6px rgba(105, 45, 25, 0.14);
+}
+
+.lr-person.is-player {
+  border-color: #2f607d;
+  background: #edf5fa;
+}
+
+.lr-person.is-split {
+  border-color: #c27816;
+  background: #fff4dd;
+}
+
+.lr-person.is-known {
+  border-color: #2f6e52;
+  background: #eef8f2;
+}
+
+.lr-av {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #4e3924;
+  color: #fff5dd;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(212, 175, 102, 0.7);
+}
+
+.lr-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lr-badge {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(108, 77, 40, 0.14);
+  color: #5c4020;
+  font-weight: 700;
+}
+
+.lr-badge.is-split { background: #c27816; color: #fff8e6; }
+.lr-badge.is-player { background: #2f607d; color: #f2f9fd; }
+.lr-badge.is-follow { background: #2f6e52; color: #f0fbf5; }
+.lr-badge.is-known { background: #3b6b57; color: #f1fbf5; }
+
+.lr-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(150, 41, 32, 0.28);
+  background: linear-gradient(180deg, #fffdf8, #f7ecda);
+}
+
+.lr-card-av {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #3d2c1b;
+  color: #fff5dd;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #c9a15a;
+}
+
+.lr-card-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lr-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lr-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lr-card-name {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #2b1c10;
+}
+
+.lr-card-desc {
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: #483523;
+  margin: 0;
+}
+
+.lr-pin-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.lr-pin-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #fff7e2;
+}
+
+.lr-pin-dot.is-player { background: #3b8cc4; }
+.lr-pin-dot.is-split { background: #e09120; }
+.lr-pin-dot.is-npc { background: #3d8c66; }
+
+@media (max-width: 600px) {
+  .lr-card { flex-direction: column; }
+  .lr-card-av { width: 44px; height: 44px; }
+}
