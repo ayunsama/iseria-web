@@ -554,16 +554,27 @@
       // 首次变量更新时自动迁入 $flags.紧张度（AI 不可见），并删除旧字段。
       // 之后 AI 上下文不再有紧张度，无从修改。
       const legacy = world.紧张度;
-      if (legacy && typeof legacy === 'object' && !flags.紧张度) {
-        flags.紧张度 = {
-          当前值: (typeof legacy.当前值 === 'number' && !Number.isNaN(legacy.当前值)) ? legacy.当前值 : 35,
-          等级: (typeof legacy.等级 === 'string' && legacy.等级) ? legacy.等级 : '暗流期',
-          上次触发事件: (typeof legacy.上次触发事件 === 'string') ? legacy.上次触发事件 : ''
-        };
+      if (legacy != null && !flags.紧张度) {
+        if (typeof legacy === 'object') {
+          flags.紧张度 = {
+            当前值: (typeof legacy.当前值 === 'number' && !Number.isNaN(legacy.当前值)) ? legacy.当前值 : 35,
+            等级: (typeof legacy.等级 === 'string' && legacy.等级) ? legacy.等级 : '暗流期',
+            上次触发事件: (typeof legacy.上次触发事件 === 'string') ? legacy.上次触发事件 : ''
+          };
+        } else if (typeof legacy === 'number' && !Number.isNaN(legacy)) {
+          flags.紧张度 = { 当前值: legacy, 等级: tensionLevelOf(legacy), 上次触发事件: '' };
+        }
+        delete world.紧张度;
+      } else if (typeof legacy === 'number') {
         delete world.紧张度;
       }
 
-      const tension = flags.紧张度 || (flags.紧张度 = {});
+      if (typeof flags.紧张度 === 'number' && !Number.isNaN(flags.紧张度)) {
+        flags.紧张度 = { 当前值: flags.紧张度, 等级: tensionLevelOf(flags.紧张度), 上次触发事件: '' };
+      } else if (!flags.紧张度 || typeof flags.紧张度 !== 'object' || Array.isArray(flags.紧张度)) {
+        flags.紧张度 = {};
+      }
+      const tension = flags.紧张度;
       if (typeof tension.当前值 !== 'number' || Number.isNaN(tension.当前值)) tension.当前值 = 35;
 
       // 追踪字段
