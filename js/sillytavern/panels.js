@@ -20,8 +20,24 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  var ICON_PATHS = {
+    "i-flame": '<path d="M12 2.5c.8 3 3.4 4.4 4.6 6.6a6.2 6.2 0 1 1-11 3.4c0-1.6.7-3 1.6-4.1.3 1 .9 1.8 1.7 2.2.3-2.6-.2-5.3 3.1-8.1z"/>',
+    "i-crown": '<path d="M3 18h18l-1.6-8-4.2 3.2L12 6.5 8.8 13.2 4.6 10z"/><path d="M6 21h12"/>',
+    "i-skull": '<path d="M12 2.5c-4.1 0-7 2.9-7 7 0 2.5 1.1 4 2.2 5 .6.6.8 1 .8 1.8V18h8v-1.7c0-.8.2-1.2.8-1.8 1.1-1 2.2-2.5 2.2-5 0-4.1-2.9-7-7-7z"/><path d="M9.3 10.3h.01M14.7 10.3h.01M10.5 21.5v-3M13.5 21.5v-3"/>',
+    "i-shield": '<path d="M12 22s8-4 8-10V5.2L12 2 4 5.2V12c0 6 8 10 8 10z"/>',
+    "i-crest": '<path d="M12 2l8 3.2v6c0 5.4-3.5 9-8 10.8C7.5 20.2 4 16.6 4 11.2v-6z"/><path d="M12 7l1.2 2.9 3.1.3-2.3 2 .7 3-2.7-1.6-2.7 1.6.7-3-2.3-2 3.1-.3z"/>',
+    "i-wand": '<path d="M14.5 4.5l5 5"/><path d="M3.5 20.5l9-9 3 3-9 9z"/><path d="M6.5 3v2.6M5.2 4.3h2.6"/>',
+    "i-heart": '<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1l1.7 1.7L12 21.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z"/>',
+    "i-grid": '<rect x="3" y="3" width="7.2" height="7.2" rx="1.4"/><rect x="13.8" y="3" width="7.2" height="7.2" rx="1.4"/><rect x="3" y="13.8" width="7.2" height="7.2" rx="1.4"/><rect x="13.8" y="13.8" width="7.2" height="7.2" rx="1.4"/>',
+    "i-branch": '<circle cx="6" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M6 7.4v9.2M8.2 6.2c4 .6 7.2 2.2 8 5.3"/>',
+    "i-quill": '<path d="M4 20c6-1 9-4 11-9"/><path d="M15 11C17 6 20 4 21 3c-3 .5-7 1.5-9.5 5.5M15 11l-3.5-3.5"/>',
+    "i-map": '<path d="M2 6l6.5-3L15 6l6.5-3v15L15 21l-6.5-3L2 21zM8.5 3v15M15 6v15"/>',
+    "i-scroll": '<path d="M7 3h11a2 2 0 0 1 2 2v13a2 2 0 0 0 2-2V5M6 3a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11M8.5 8h6M8.5 11.5h6M8.5 15h4"/>',
+    "i-scale": '<path d="M12 3v18M5 7h14M7 7l-3 6h6zM17 7l-3 6h6zM8 21h8"/>'
+  };
   function icon(id, cls) {
-    return '<svg class="ico ' + (cls || "") + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
+    var path = ICON_PATHS[id] || ICON_PATHS["i-crest"];
+    return '<svg class="ico ' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
   }
   function clampPct(a, b) {
     var n = Number(a), d = Number(b);
@@ -224,50 +240,98 @@
       var pair = resourcePair(r.vals);
       var cur = pair.current, max = pair.max;
       if (cur === null) { cur = r.vals.join("/") || "未知"; max = null; }
+      var barKind = /HP|生命/.test(k) ? (meta.cls === "gp-foe" ? " is-foe-hp" : " is-hp") : (/MP/.test(k) ? " is-mp" : (/SP/.test(k) ? " is-sp" : ""));
       if (max == null) { bars += '<div class="gp-vit"><span>' + esc(k) + "</span><b>" + esc(cur) + "</b></div>"; return; }
       var pct = clampPct(cur, max);
-      bars += '<div class="gp-vit"><span>' + esc(k) + "</span>" +
-        '<div class="gp-bar' + (pct <= 30 ? " is-low" : "") + '"><i style="width:' + pct + '%"></i></div>' +
-        "<b>" + esc(cur) + "/" + esc(max) + "</b></div>";
+      bars += '<div class="gp-vit' + barKind + '"><span>' + esc(k) + "</span>" +
+        '<div class="gp-bar' + (pct <= 30 ? " is-low" : "") + '"><i style="width:' + pct + '%"></i><b>' + esc(cur) + " / " + esc(max) + "</b></div></div>";
     });
 
-    var grid = "", list = "", hidden = 0;
+    /* 好感度独立进度条 */
+    var affRow = pick(p, ["好感度", "好感", "关系值"]);
+    var affHtml = "";
+    if (affRow) {
+      var affRaw = affRow.vals.join(" ").trim();
+      var affNum = affRaw.match(/(\d+)/);
+      var attRow = pick(p, ["态度", "关系"]);
+      if (affNum) {
+        used[affRow.key] = 1;
+        var av = Math.max(0, Math.min(100, Number(affNum[1])));
+        affHtml = '<div class="gp-affinity">' +
+          '<span>好感</span><div class="gp-aff-bar"><i style="width:' + av + '%"></i></div><b>' + av + "/100</b>" +
+          (attRow ? '<em>' + esc(attRow.vals.join(" · ")) + "</em>" : "") +
+        "</div>";
+        if (attRow) used[attRow.key] = 1;
+      }
+    }
+
+    var stats = "", attrsHtml = "", attacks = "", traits = "", loreItems = "", loot = "";
     p.rows.forEach(function (r) {
       if (used[r.key]) return;
-      if (/^(叙事指导|备注)$/.test(r.key)) { hidden++; return; }
+      if (/^(叙事指导|备注)$/.test(r.key)) return;
       var txt = r.vals.filter(Boolean).join(" · ");
-      /* 多值 / 长文本独占一行：塞进两列网格会把隔壁那列挤没 */
-      if (LIST_KEYS.indexOf(r.key) >= 0 || r.vals.length >= 3 || txt.length > 15) {
-        list += '<div class="gp-li"><em>' + esc(r.key) + "</em><span>" + esc(txt || "—") + "</span></div>";
+      if (r.key === "属性") {
+        var pairs = r.vals.length > 1 ? r.vals : txt.split(/[|｜/]/);
+        var chips = pairs.map(function (seg) {
+          var sm = String(seg).trim().match(/^([^\d+\-\s]+)\s*([+\-]?\d+)$/);
+          if (sm) return '<div class="gp-attr-cell"><small>' + esc(sm[1]) + "</small><b>" + esc(sm[2]) + "</b></div>";
+          return '<div class="gp-attr-cell"><b>' + esc(seg.trim()) + "</b></div>";
+        }).join("");
+        attrsHtml += '<div class="gp-attr6">' + chips + "</div>";
+      } else if (/^(攻击|集群攻击)$/.test(r.key)) {
+        attacks += '<div class="gp-strike"><em>' + esc(r.key) + "</em><span>" + esc(txt || "—") + "</span></div>";
+      } else if (/战利品/.test(r.key)) {
+        loot += '<div class="gp-loot"><em>' + esc(r.key) + "</em><span>" + esc(txt || "—") + "</span></div>";
+      } else if (/^(外貌|性格|背景|功能|势力|所属势力|当前位置|位置|所在|状态|装备|随身物品|武器|防具|目标|台词|口头禅|弱点|禁忌|人生阶段|出生年份)$/.test(r.key)) {
+        loreItems += '<div class="gp-lore-item"><em>' + esc(r.key) + "</em><p>" + esc(txt || "—") + "</p></div>";
+      } else if (LIST_KEYS.indexOf(r.key) >= 0 || r.vals.length >= 3 || txt.length > 16) {
+        traits += '<div class="gp-trait"><em>' + esc(r.key) + "</em><span>" + esc(txt || "—") + "</span></div>";
       } else {
-        grid += '<div class="gp-row"><span>' + esc(r.key) + "</span><b>" + esc(txt || "—") + "</b></div>";
+        stats += '<div class="gp-stat-tile"><small>' + esc(r.key) + "</small><b>" + esc(txt || "—") + "</b></div>";
       }
     });
-    /* 名字本身已在标题里，若标题字段被当成普通行漏出来则补一次 */
     if (pick(p, meta.titleKeys)) used[pick(p, meta.titleKeys).key] = 1;
+
+    var subMeta = [];
+    ["所属势力", "当前位置"].forEach(function (k) {
+      var r = pick(p, [k]);
+      if (r && r.vals.length) subMeta.push(r.vals.join(" · "));
+    });
 
     var V = window.ISERIA_VISUALS;
     var headArt = "";
-    if (tag === "enemy_data") {
+    if (tag === "enemy_data" || tag === "cluster_data") {
       var eImg = V ? V.resolveEnemyImage(title) : "";
-      if (eImg) headArt = '<img src="' + esc(eImg) + '" alt="" style="width:32px;height:32px;border-radius:6px;object-fit:cover;border:1px solid var(--line-strong);flex-shrink:0;" />';
+      headArt = eImg
+        ? '<div class="gp-unit-art is-foe"><img src="' + esc(eImg) + '" alt="' + esc(title) + '" /></div>'
+        : '<div class="gp-unit-art is-foe is-mono">' + icon(meta.icon, "gp-ico-lg") + "</div>";
     } else if (/^(ally_data|npc_data)$/.test(tag)) {
       var pImg = V ? V.resolvePersonAvatar(title, tag) : "";
-      if (pImg) headArt = '<img src="' + esc(pImg) + '" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--bronze);flex-shrink:0;" />';
+      headArt = pImg
+        ? '<div class="gp-unit-art is-person"><img src="' + esc(pImg) + '" alt="' + esc(title) + '" /></div>'
+        : '<div class="gp-unit-art is-person is-mono">' + esc(title.slice(0, 1) || "✦") + "</div>";
+    } else {
+      headArt = '<div class="gp-unit-art is-mono">' + icon(meta.icon, "gp-ico-lg") + "</div>";
     }
 
-    return '<section class="gp ' + meta.cls + '">' +
-      '<header class="gp-head">' + (headArt || icon(meta.icon, "gp-ico")) +
-      '<h4 class="gp-title">' + esc(title) + "</h4>" +
-      '<span class="gp-kind">' + meta.label + "</span>" +
-      (badges.length ? '<div class="gp-badges">' + badges.map(function (b) {
-        return '<span class="gp-b">' + esc(b) + "</span>";
-      }).join("") + "</div>" : "") +
+    return '<section class="gp gp-unit ' + meta.cls + '">' +
+      '<header class="gp-unit-head">' + headArt +
+        '<div class="gp-unit-id">' +
+          '<div class="gp-unit-top"><h4 class="gp-title">' + esc(title) + '</h4><span class="gp-kind">' + meta.label + "</span></div>" +
+          (badges.length ? '<div class="gp-badges">' + badges.map(function (b) { return '<span class="gp-b">' + esc(b) + "</span>"; }).join("") + "</div>" : "") +
+        "</div>" +
       "</header>" +
-      (bars ? '<div class="gp-vitals">' + bars + "</div>" : "") +
-      (grid ? '<div class="gp-grid">' + grid + "</div>" : "") +
-      (list ? '<div class="gp-lists">' + list + "</div>" : "") +
-      "</section>";
+      '<div class="gp-unit-body">' +
+        (bars ? '<div class="gp-vitals">' + bars + "</div>" : "") +
+        affHtml +
+        (stats ? '<div class="gp-stat-grid">' + stats + "</div>" : "") +
+        attrsHtml +
+        (attacks ? '<div class="gp-section-stack">' + attacks + "</div>" : "") +
+        (traits ? '<div class="gp-section-stack">' + traits + "</div>" : "") +
+        (loreItems ? '<div class="gp-lore-grid">' + loreItems + "</div>" : "") +
+        (loot ? '<div class="gp-section-stack">' + loot + "</div>" : "") +
+      "</div>" +
+    "</section>";
   }
 
   /* ============================================================
@@ -302,64 +366,214 @@
   }
 
   /* ============================================================
-     生产 / 通用事务卡（竖线式）
+     生产 / 锻造 / 炼金 / 工艺卡（铁匠工坊蓝图布局）
      ============================================================ */
+  function craftRarityClass(v) {
+    if (/唯一|神话/.test(v)) return "is-myth";
+    if (/传说/.test(v)) return "is-legend";
+    if (/史诗/.test(v)) return "is-epic";
+    if (/稀有/.test(v)) return "is-rare";
+    if (/精良/.test(v)) return "is-fine";
+    return "is-common";
+  }
   function renderCraft(raw) {
     var p = parsePipe(raw);
     var title = valOf(p, ["目标", "目标成品", "成品"]) || "生产";
-    var head = [];
-    ["制作者", "类型", "生产类型", "品类", "工坊", "工具/工坊"].forEach(function (k) {
-      var v = valOf(p, [k]);
-      if (v) head.push(k.replace("生产类型", "类型") + "：" + v);
-    });
-    var rows = "";
+    var verdict = valOf(p, ["判定结果", "结果"]);
+    var quality = valOf(p, ["品质"]);
+    var cType = valOf(p, ["类型", "生产类型", "品类"]) || "制造";
+    var maker = valOf(p, ["制作者"]);
+    var shop = valOf(p, ["工坊", "工具/工坊"]);
+    var costTime = valOf(p, ["耗时", "预计耗时"]);
+    var qty = valOf(p, ["产量"]);
+    var stepsRaw = valOf(p, ["工序"]);
+    var checkRaw = valOf(p, ["检定"]);
+    var productRaw = valOf(p, ["成品"]);
+    var attrRaw = valOf(p, ["属性"]);
+    var matRaw = valOf(p, ["材料", "材料清单"]);
+    var vCls = /大成功/.test(verdict) ? " is-crit" : (/大失败/.test(verdict) ? " is-fumble" : (/失败/.test(verdict) ? " is-fail" : (/成功/.test(verdict) ? " is-ok" : "")));
+
+    var specs = [];
+    if (maker) specs.push(["制作者", maker]);
+    if (shop) specs.push(["工坊", shop]);
+    if (costTime) specs.push(["耗时", costTime]);
+    if (qty) specs.push(["产量", "×" + qty]);
+
+    var stepsHtml = "";
+    if (stepsRaw) {
+      var parts = stepsRaw.split(/\s*(?:→|->|>|·)\s*/).filter(Boolean);
+      stepsHtml = '<div class="gp-craft-steps">' + parts.map(function (st, idx) {
+        return '<span class="gp-step">' + esc(st) + "</span>" + (idx < parts.length - 1 ? '<i class="gp-step-arr">›</i>' : "");
+      }).join("") + "</div>";
+    }
+
+    var usedKeys = /^(目标|目标成品|成品|制作者|判定结果|结果|品质|类型|生产类型|品类|工坊|工具\/工坊|耗时|预计耗时|产量|工序|检定|属性|材料|材料清单)$/;
+    var extra = "";
     p.rows.forEach(function (r) {
-      if (/^(目标|目标成品|成品|制作者)$/.test(r.key)) return;
-      var txt = r.vals.filter(Boolean).join(" · ");
-      if (LIST_KEYS.indexOf(r.key) >= 0 || r.vals.length >= 2 || txt.length > 15) {
-        rows += '<div class="gp-li"><em>' + esc(r.key) + "</em><span>" + esc(txt || "—") + "</span></div>";
-      } else {
-        rows += '<div class="gp-row"><span>' + esc(r.key) + "</span><b>" + esc(txt || "—") + "</b></div>";
-      }
+      if (usedKeys.test(r.key)) return;
+      extra += '<div class="gp-trait"><em>' + esc(r.key) + "</em><span>" + esc(r.vals.filter(Boolean).join(" · ") || "—") + "</span></div>";
     });
-    return '<section class="gp gp-craft"><header class="gp-head">' + icon("i-flame", "gp-ico") +
-      '<h4 class="gp-title">' + esc(title) + '</h4><span class="gp-kind">生产</span>' +
-      (head.length ? '<div class="gp-badges">' + head.map(function (b) { return '<span class="gp-b">' + esc(b) + "</span>"; }).join("") + "</div>" : "") +
-      "</header>" + (rows ? '<div class="gp-grid is-1">' + rows + "</div>" : "") + "</section>";
+
+    return '<section class="gp gp-craft' + vCls + '">' +
+      '<header class="gp-craft-banner">' +
+        '<div class="gp-craft-ico">' + icon("i-flame", "gp-ico-lg") + "</div>" +
+        '<div class="gp-craft-main">' +
+          '<small>' + esc(cType) + "成果</small>" +
+          '<div class="gp-craft-title-row"><h4 class="gp-title">' + esc(title) + "</h4>" +
+          (quality ? '<span class="gp-rarity ' + craftRarityClass(quality) + '">' + esc(quality) + "</span>" : "") + "</div>" +
+        "</div>" +
+        (verdict ? '<b class="gp-verdict' + vCls + '">' + esc(verdict) + "</b>" : "") +
+      "</header>" +
+      '<div class="gp-craft-body">' +
+        (specs.length ? '<div class="gp-stat-grid">' + specs.map(function (s) {
+          return '<div class="gp-stat-tile"><small>' + esc(s[0]) + "</small><b>" + esc(s[1]) + "</b></div>";
+        }).join("") + "</div>" : "") +
+        stepsHtml +
+        (checkRaw ? '<div class="gp-craft-check"><em>检定</em><span>' + esc(checkRaw) + "</span></div>" : "") +
+        (matRaw ? '<div class="gp-trait"><em>材料</em><span>' + esc(matRaw) + "</span></div>" : "") +
+        ((productRaw || attrRaw) ? '<div class="gp-craft-output"><b>✦ ' + esc(productRaw || title) + "</b>" + (attrRaw ? "<span>" + esc(attrRaw) + "</span>" : "") + "</div>" : "") +
+        extra +
+      "</div>" +
+    "</section>";
   }
 
   /* ============================================================
-     战争结算：兵力变化 / 士气 / 战局
+     战争结算：双阵营对峙 VS 布局（非扁平表格）
      ============================================================ */
+  function formatDeltaText(rawText) {
+    return esc(rawText).replace(/(\d[\d,]*)\s*(?:-&gt;|->|→)\s*(\d[\d,]*)/g, function (_m, a, b) {
+      var na = Number(String(a).replace(/,/g, "")), nb = Number(String(b).replace(/,/g, ""));
+      var cls = nb > na ? "is-up" : (nb < na ? "is-down" : "is-flat");
+      return '<span class="gp-delta ' + cls + '">' + a + " → " + b + "</span>";
+    });
+  }
+  function parseDeltaPair(rawText) {
+    var m = String(rawText || "").match(/(\d[\d,]*)\s*(?:->|→)\s*(\d[\d,]*)/);
+    if (!m) {
+      var single = String(rawText || "").match(/(\d[\d,]*)/);
+      return single ? { before: Number(single[1].replace(/,/g, "")), after: Number(single[1].replace(/,/g, "")), hasDelta: false } : null;
+    }
+    return { before: Number(m[1].replace(/,/g, "")), after: Number(m[2].replace(/,/g, "")), hasDelta: true };
+  }
+  function grainBadgeClass(v) {
+    if (/告急/.test(v)) return "is-danger";
+    if (/紧缺/.test(v)) return "is-warn";
+    if (/充裕|充足/.test(v)) return "is-ok";
+    return "";
+  }
+  function warSideHtml(sideCls, roleLabel, name, troopsRaw, moraleRaw) {
+    var tp = parseDeltaPair(troopsRaw);
+    var mp = parseDeltaPair(moraleRaw);
+    var tMax = tp ? Math.max(tp.before, tp.after, 1) : 100;
+    var tPct = tp ? clampPct(tp.after, tMax) : 0;
+    var tDiff = tp && tp.hasDelta ? (tp.after - tp.before) : 0;
+    var mPct = mp ? clampPct(mp.after, 100) : 0;
+    var mDiff = mp && mp.hasDelta ? (mp.after - mp.before) : 0;
+    return '<div class="gp-war-side ' + sideCls + '">' +
+      '<div class="gp-war-role">' + roleLabel + "</div>" +
+      '<div class="gp-war-name">' + esc(name || "未知势力") + "</div>" +
+      (tp ? (
+        '<div class="gp-war-hero-num">' +
+          '<strong>' + tp.after + "</strong>" +
+          (tp.hasDelta ? '<span class="gp-war-diff ' + (tDiff >= 0 ? "is-up" : "is-down") + '">' + (tDiff > 0 ? "+" : "") + tDiff + "</span>" : "") +
+          '<small>兵力 · 原 ' + tp.before + "</small>" +
+        "</div>" +
+        '<div class="gp-war-bar"><i style="width:' + tPct + '%"></i></div>'
+      ) : "") +
+      (mp ? (
+        '<div class="gp-war-morale">' +
+          '<span>士气 ' + mp.after + "</span>" +
+          (mp.hasDelta ? '<b class="' + (mDiff >= 0 ? "is-up" : "is-down") + '">' + (mDiff > 0 ? "+" : "") + mDiff + "</b>" : "") +
+          '<div class="gp-war-bar is-morale"><i style="width:' + mPct + '%"></i></div>' +
+        "</div>"
+      ) : "") +
+    "</div>";
+  }
   function renderWar(raw) {
     var p = parsePipe(raw);
     var war = valOf(p, ["战争"]) || "战报";
     var att = valOf(p, ["攻方"]), def = valOf(p, ["守方"]);
     var sit = valOf(p, ["态势"]);
-    var rows = "";
+    var attTroop = valOf(p, ["攻方兵力"]), defTroop = valOf(p, ["守方兵力"]);
+    var attMorale = valOf(p, ["攻方士气"]), defMorale = valOf(p, ["守方士气"]);
+    var grain = valOf(p, ["粮草"]);
+    var front = valOf(p, ["战线推进", "战线"]);
+    var keyEv = valOf(p, ["关键事件", "战况"]);
+    var sitTag = /攻方占优/.test(sit) ? "攻方占优" : (/守方占优/.test(sit) ? "守方占优" : (/胶着/.test(sit) ? "战局胶着" : "战报"));
+
+    var used = /^(战争|态势|攻方|守方|攻方兵力|守方兵力|攻方士气|守方士气|粮草|战线推进|战线|关键事件|战况)$/;
+    var extras = "";
     p.rows.forEach(function (r) {
-      if (/^(战争|态势)$/.test(r.key)) return;
-      var txt = r.vals.filter(Boolean).join(" · ");
-      /* 「X -> Y」染成升降 */
-      txt = txt.replace(/(\d+)\s*(?:->|→)\s*(\d+)/g, function (m, a, b) {
-        var up = Number(b) > Number(a);
-        return '<span class="gp-delta ' + (up ? "is-up" : "is-down") + '">' + a + " → " + b + "</span>";
-      });
-      if (/^攻方兵力|^守方兵力|^攻方士气|^守方士气/.test(r.key)) {
-        rows += '<div class="gp-row"><span>' + esc(r.key) + "</span><b>" + txt + "</b></div>";
-      } else if (LIST_KEYS.indexOf(r.key) >= 0 || r.vals.length >= 2) {
-        rows += '<div class="gp-li"><em>' + esc(r.key) + "</em><span>" + esc(txt || "—") + "</span></div>";
-      } else {
-        rows += '<div class="gp-row"><span>' + esc(r.key) + "</span><b>" + esc(txt) + "</b></div>";
-      }
+      if (used.test(r.key)) return;
+      extras += '<div class="gp-stat-tile"><small>' + esc(r.key) + "</small><b>" + formatDeltaText(r.vals.filter(Boolean).join(" · ") || "—") + "</b></div>";
     });
-    return '<section class="gp gp-war"><header class="gp-head">' + icon("i-crown", "gp-ico") +
-      '<h4 class="gp-title">' + esc(war) + '</h4><span class="gp-kind">战报</span>' +
-      ((att || def) ? '<div class="gp-badges"><span class="gp-b">攻 ' + esc(att || "?") + "</span>" +
-        '<span class="gp-b">守 ' + esc(def || "?") + "</span></div>" : "") +
-      "</header>" + (sit ? '<p class="gp-lead">' + esc(sit) + "</p>" : "") +
-      (rows ? '<div class="gp-grid is-1">' + rows + "</div>" : "") + "</section>";
+
+    return '<section class="gp gp-war">' +
+      '<header class="gp-war-banner">' +
+        '<div class="gp-war-title-wrap">' + icon("i-crown", "gp-ico") + '<h4 class="gp-title">' + esc(war) + "</h4></div>" +
+        '<div class="gp-war-pills">' +
+          '<span class="gp-war-sit">' + sitTag + "</span>" +
+          (grain ? '<span class="gp-war-tag ' + grainBadgeClass(grain) + '">粮草 · ' + esc(grain) + "</span>" : "") +
+        "</div>" +
+      "</header>" +
+      '<div class="gp-war-clash">' +
+        warSideHtml("is-att", "攻方", att, attTroop, attMorale) +
+        '<div class="gp-war-mid">' +
+          '<span class="gp-war-vs">VS</span>' +
+          (front ? '<div class="gp-war-front"><small>战线</small>' + formatDeltaText(front) + "</div>" : "") +
+        "</div>" +
+        warSideHtml("is-def", "守方", def, defTroop, defMorale) +
+      "</div>" +
+      (sit || keyEv ? (
+        '<footer class="gp-war-dispatch">' +
+          (sit ? '<p class="gp-war-sit-txt">' + esc(sit) + "</p>" : "") +
+          (keyEv ? '<div class="gp-war-ev"><em>关键战报</em>' + esc(keyEv) + "</div>" : "") +
+        "</footer>"
+      ) : "") +
+      (extras ? '<div class="gp-stat-grid" style="margin:0 12px 12px">' + extras + "</div>" : "") +
+    "</section>";
   }
+
+  /* ============================================================
+     命运双骰：希望骰 / 绝望骰（参照原卡 fate_dice.html 暗金角斗场）
+     ============================================================ */
+  ST.renderFateDice = function (hopeVal, fearVal, verdictText) {
+    var h = Number(hopeVal), f = Number(fearVal);
+    var hOk = h >= 14, fOk = f >= 14;
+    var hCrit = h >= 20, fCrit = f >= 20;
+    var v = String(verdictText || "").trim();
+    if (!v) {
+      if ((hOk && fOk && Math.abs(h - f) <= 2) || (hCrit && fCrit)) v = "双轨交锋·惨胜";
+      else if (hOk && h > f) v = hCrit ? "希望胜出·奇迹" : "希望胜出";
+      else if (fOk && f > h) v = fCrit ? "绝望胜出·灾变" : "绝望胜出";
+      else v = "双骰失衡·意外偏折";
+    }
+    var tone = /惨胜|交锋/.test(v) ? "is-clash" : (/希望/.test(v) ? "is-hope" : (/绝望/.test(v) ? "is-fear" : "is-skew"));
+    var hWin = tone === "is-hope" || tone === "is-clash";
+    var fWin = tone === "is-fear" || tone === "is-clash";
+    var hPct = Math.max(4, Math.min(100, Math.round((h / 24) * 100)));
+    var fPct = Math.max(4, Math.min(100, Math.round((f / 24) * 100)));
+    return '<section class="gp gp-fate ' + tone + '" aria-label="命运双骰">' +
+      '<div class="fate-sigil" aria-hidden="true"></div>' +
+      '<div class="fate-split" aria-hidden="true"></div>' +
+      '<header class="gp-fate-head">' +
+        '<span class="fate-kicker">' + icon("i-scale", "gp-ico") + '命运双骰 · 2d12</span>' +
+        '<b class="gp-fate-seal">' + esc(v) + "</b>" +
+      "</header>" +
+      '<div class="gp-fate-grid">' +
+        '<div class="gp-fate-side is-hope' + (hWin ? " is-win" : " is-lose") + (hCrit ? " is-crit" : "") + '">' +
+          '<span class="fate-die">' + (Number.isFinite(h) ? h : "?") + "</span>" +
+          '<div class="fate-meta"><small>希望骰 2d12</small><div class="fate-bar"><i style="width:' + hPct + '%"></i><em style="left:58.3%"></em></div></div>' +
+        "</div>" +
+        '<span class="gp-fate-vs">⚔</span>' +
+        '<div class="gp-fate-side is-fear' + (fWin ? " is-win" : " is-lose") + (fCrit ? " is-crit" : "") + '">' +
+          '<div class="fate-meta"><small>绝望骰 2d12</small><div class="fate-bar"><i style="width:' + fPct + '%"></i><em style="left:58.3%"></em></div></div>' +
+          '<span class="fate-die">' + (Number.isFinite(f) ? f : "?") + "</span>" +
+        "</div>" +
+      "</div>" +
+      '<div class="gp-fate-foot">基准线 ≥ 14 · 临界线 ≥ 20</div>' +
+    "</section>";
+  };
 
   /* ============================================================
      死亡 / 回溯 / 档案清算：结果卡
@@ -386,15 +600,69 @@
      游戏数据面板 / game_data：物品·技能·任务卡
      用户明确要求「在冒险正文里给玩家看」，所以保留展示。
      ============================================================ */
+  function renderQuestCard(node) {
+    var kids = (node.children || []).slice();
+    function getVal(re) {
+      var hit = kids.find(function (c) { return re.test(c.key); });
+      return hit ? (hit.value || "") : "";
+    }
+    function getKids(re) {
+      var hit = kids.find(function (c) { return re.test(c.key); });
+      return (hit && hit.children) ? hit.children : [];
+    }
+    var title = getVal(/^(名称|任务名)$/) || "委托任务";
+    var rank = getVal(/^等级$/) || "D";
+    var cat = getVal(/^类别$/);
+    var issuer = getVal(/^发布方$/);
+    var status = getVal(/^当前状态$|^状态$/) || "进行中";
+    var code = getVal(/^编号$/);
+    var deadline = getVal(/^期限$/);
+    var note = getVal(/^备注$/);
+    var rewards = getKids(/^报酬$/);
+    var goals = getKids(/^目标$/);
+    var sCls = /已完成|完成/.test(status) ? "is-done" : (/失败/.test(status) ? "is-fail" : "is-active");
+    var rCls = /^[SA]$/.test(rank) ? "is-high" : (/^[BC]$/.test(rank) ? "is-mid" : "is-low");
+
+    return '<section class="gp gp-quest ' + sCls + '">' +
+      '<header class="gp-quest-head">' +
+        '<div class="gp-quest-seal ' + rCls + '">' + esc(rank) + "</div>" +
+        '<div class="gp-quest-id">' +
+          '<div class="gp-quest-kicker">' + esc([cat || "委托", issuer, code].filter(Boolean).join(" · ")) + "</div>" +
+          '<h4 class="gp-title">' + esc(title) + "</h4>" +
+          (deadline ? '<small class="gp-quest-due">期限：' + esc(deadline) + "</small>" : "") +
+        "</div>" +
+        '<span class="gp-quest-status ' + sCls + '">' + esc(status) + "</span>" +
+      "</header>" +
+      '<div class="gp-quest-body">' +
+        (goals.length ? (
+          '<ul class="gp-quest-goals">' + goals.map(function (g) {
+            var txt = String(g.key || g.value || "").trim();
+            var done = /^\[完成\]/.test(txt);
+            var locked = /^\[未解锁\]/.test(txt);
+            var clean = txt.replace(/^\[(完成|未解锁)\]\s*/, "");
+            return '<li class="' + (done ? "is-done" : (locked ? "is-locked" : "is-open")) + '">' +
+              '<i>' + (done ? "✓" : (locked ? "◈" : "◆")) + "</i><span>" + esc(clean) + "</span></li>";
+          }).join("") + "</ul>"
+        ) : "") +
+        (rewards.length ? (
+          '<div class="gp-quest-rewards"><em>报酬</em>' + rewards.map(function (rw) {
+            return '<span class="gp-rew-chip"><small>' + esc(rw.key) + "</small><b>" + esc(rw.value || "—") + "</b></span>";
+          }).join("") + "</div>"
+        ) : "") +
+        (note ? '<p class="gp-quest-note">' + esc(note) + "</p>" : "") +
+      "</div>" +
+    "</section>";
+  }
+
   function renderGameData(raw) {
     /* 208 的模板是 <游戏数据面板> 包着若干个 <game_data>；这里统一剥掉外层标签，
-       让一次输出里的武器 / 防具 / 技能各自成卡。 */
+       让一次输出里的武器 / 防具 / 技能 / 任务各自成卡。 */
     var tree = parseYaml(String(raw || "").replace(/<\/?game_data[^>]*>/g, "\n"));
     if (!tree.length) return "";
-    var top = tree[0];
     /* 顶层通常只有一个节点（武器/防具/技能/任务…），也可能并列多个 */
     var cards = tree.map(function (node) {
       var kind = node.key;
+      if (/^任务/.test(kind)) return renderQuestCard(node);
       var kids = (node.children || []).slice();
       var titleNode = kids.filter(function (c) { return /^(名称|任务名)$/.test(c.key); })[0];
       var title = (titleNode && titleNode.value) || kind;
@@ -403,7 +671,6 @@
       kids.forEach(function (c) {
         if (badgeKeys.indexOf(c.key) >= 0 && c.value) { badges.push(c.value); usedKey[c.key] = 1; }
       });
-      /* 标题与徽章已经说过的，正文里不再重复一遍 */
       var body = kids.filter(function (c) { return !usedKey[c.key]; });
       return '<section class="gp gp-data"><header class="gp-head">' + icon("i-grid", "gp-ico") +
         '<h4 class="gp-title">' + esc(title) + '</h4><span class="gp-kind">' + esc(kind) + "</span>" +
@@ -448,6 +715,12 @@
       if (tag === "检定结算") return renderCheck(raw);
       if (tag === "生产结算") return renderCraft(raw);
       if (tag === "战争结算") return renderWar(raw);
+      if (tag === "命运双骰") {
+        var hm = raw.match(/希望[骰\s]*2?d12\s*[=＝:：]\s*(\d+)/i);
+        var fm = raw.match(/绝望[骰\s]*2?d12\s*[=＝:：]\s*(\d+)/i);
+        var vm = raw.match(/【([^】]+)】/);
+        return ST.renderFateDice(hm ? hm[1] : NaN, fm ? fm[1] : NaN, vm ? vm[1] : "");
+      }
       if (tag === "死亡结算" || tag === "回溯结算" || tag === "档案清算") return renderFatal(tag, raw);
       if (tag === "游戏数据面板" || tag === "game_data") return renderGameData(raw);
       if (tag === "小剧场" || tag === "dream_parallel_event") return renderFold(tag, raw);

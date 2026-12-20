@@ -74,13 +74,18 @@
     }
     var pcHp=amount('HP',0), pcHpMax=amount('HP',1);
     var text = String(userInput || "").trim();
-    var isHeal = /药水|药剂|治疗|防御|格挡|闪避|观察/.test(text);
-    var isSkill = /使用【|奥义|战技|斩|火球|圣光/.test(text);
+    var isHeroGuard = /【羁绊援护】/.test(text);
+    var isHeroRes = /【英灵残响】/.test(text);
+    var isHeroUlt = /【英灵奥义】/.test(text);
+    var spVars = vars.英灵 || {};
+    var bondLv = Math.min(4, Math.floor((Number(spVars.羁绊值 != null ? spVars.羁绊值 : spVars.契约度) || 0) / 25));
+    var isHeal = isHeroGuard || /药水|药剂|治疗|防御|格挡|闪避|观察/.test(text);
+    var isSkill = isHeroUlt || isHeroRes || /使用【|奥义|战技|斩|火球|圣光/.test(text);
     var lines = [];
     lines.push("<output>");
     lines.push("【第 " + (Number(snap.round) || 1) + " 轮 · " + pcName + " 的回合（本地演武推演）】");
     const named=text.match(/使用【([^】]+)】/);
-    if(named) {
+    if(named && !isHeroGuard && !isHeroRes && !isHeroUlt) {
       const matches=window.EncounterView.skills(vars.主角).filter(x=>x.name===named[1]);
       const ability=matches[0];
       const fee=ability?.cost.match(/^(SP|MP)\s*(\d+)$/);
@@ -93,15 +98,26 @@
       isHeal=/治疗|治愈|回复/.test(ability.name);
     }
     if (isHeal) {
-      var nextHp = Math.min(pcHpMax, pcHp + 18);
-      lines.push("你稳住呼吸执行动作「" + text + "」，周身防势收紧，伤势有所缓和。");
+      var healAmt = isHeroGuard ? (16 + bondLv * 8) : 18;
+      var nextHp = Math.min(pcHpMax, pcHp + healAmt);
+      lines.push(isHeroGuard
+        ? ("英灵「" + (spVars.名称 || "同行英灵") + "」回应羁绊展开护佑（档位加成 +" + (bondLv * 8) + "），为你挡下余波并抚平伤势。")
+        : ("你稳住呼吸执行动作「" + text + "」，周身防势收紧，伤势有所缓和。"));
       lines.push("状态变更：" + pcName + " HP " + pcHp + " -> " + nextHp);
     } else {
-      var dmg = isSkill ? (16 + Math.floor(Math.random() * 14)) : (10 + Math.floor(Math.random() * 10));
+      var dmg = isHeroUlt
+        ? (34 + bondLv * 10 + Math.floor(Math.random() * 14))
+        : (isHeroRes
+          ? (20 + bondLv * 5 + Math.floor(Math.random() * 12))
+          : (isSkill ? (16 + Math.floor(Math.random() * 14)) : (10 + Math.floor(Math.random() * 10))));
 
       var curEnemyHp = Number(enemyData.hp && enemyData.hp[0]) || 40;
       var nextEnemyHp = Math.max(0, curEnemyHp - dmg);
-      lines.push("你果断施展「" + (text || "挥剑斩击") + "」，直取 " + target + " 要害！");
+      lines.push(isHeroUlt
+        ? ("英灵「" + (spVars.名称 || "同行英灵") + "」解放全盛残响奥义，金色星辉贯穿 " + target + "！")
+        : (isHeroRes
+          ? ("你与英灵「" + (spVars.名称 || "同行英灵") + "」残响共鸣，招式附带羁绊增幅直取 " + target + "！")
+          : ("你果断施展「" + (text || "挥剑斩击") + "」，直取 " + target + " 要害！")));
       lines.push("本地演武：模拟命中 · 防御 " + (Number(enemyData.def) || 12) + "  ->  命中！");
       lines.push("模拟伤害：造成 " + dmg + " 点伤害");
       lines.push("状态变更：" + target + " HP " + curEnemyHp + " -> " + nextEnemyHp);

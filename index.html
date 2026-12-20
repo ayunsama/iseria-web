@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <!-- 1:1 移植原卡五大 Vue 样式 + 全明亮羊皮纸对开手卷样式 -->
   <link rel="stylesheet" href="css/orig-modules.css?v=14" />
-  <link rel="stylesheet" href="css/vellum.css?v=52" />
+  <link rel="stylesheet" href="css/vellum.css?v=54" />
 </head>
 <body>
 
@@ -26,14 +26,29 @@
       <span class="cg-opening-badge" id="cg-opening-badge">请完成角色创建并选择命运起点</span>
     </div>
     <div class="cg-actions">
-      <button class="btn btn-sm" id="gate-new">重新创角</button><button class="btn btn-sm" id="gate-saves">存档</button>
-      <button class="btn btn-sm" id="gate-api">模型设置</button>
-      <button class="btn btn-wax" id="btn-enter-iseria">签订契约</button>
+      <button class="btn btn-sm" id="gate-new" type="button">重新创角</button>
+      <button class="btn btn-sm" id="gate-saves" type="button">存档</button>
+      <button class="btn btn-sm" id="gate-api" type="button">模型设置</button>
+      <button class="btn btn-sm" id="gate-browse" type="button" title="无需接口先浏览世界地图、图鉴、英灵殿与音乐盒">浏览手卷</button>
+      <button class="btn btn-sm" id="gate-quick-test" type="button" title="跳过创角流程，载入完整测试角色与开场样例进入主界面">跳过选角测试</button>
+      <button class="btn btn-wax" id="btn-enter-iseria" type="button">签订契约</button>
     </div>
   </header>
   <style>
 #st-api-form .field{min-width:0}
 #st-api-form .field :is(input,select){min-width:0;max-width:100%;box-sizing:border-box}
+#st-api-form .field:has(> input[name=model]),
+#st-api-form .field:has(> input[name=secModel]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center}
+#st-api-form .field:has(> input[name=model])>label,
+#st-api-form .field:has(> input[name=secModel])>label{grid-column:1/-1;margin-bottom:0}
+#st-api-form .field:has(> input[name=model])>div,
+#st-api-form .field:has(> input[name=secModel])>div{display:contents!important}
+#st-api-form .field:has(> input[name=model])>div>button,
+#st-api-form .field:has(> input[name=secModel])>div>button{grid-column:2;white-space:nowrap}
+#st-api-form .field:has(> input[name=model])>div>small,
+#st-api-form .field:has(> input[name=secModel])>div>small,
+#st-api-form .field:has(> input[name=model])>div>div,
+#st-api-form .field:has(> input[name=secModel])>div>div{grid-column:1/-1}
 #st-api-form .save-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #api-status{flex:1 1 180px;font-size:13px;line-height:1.6;color:#275443}
 #api-status[data-error=true]{color:#972918}
@@ -46,7 +61,7 @@
 #creation-gate .cg-actions button{font-size:12px;padding:6px}
 #st-api-form .field{grid-column:1/-1!important}
 }
-#creation-gate .cg-actions{display:flex;gap:6px;flex-shrink:0}#creation-gate .cg-actions button{white-space:nowrap}#creation-gate .cg-header{flex-wrap:wrap;height:auto;gap:6px}#cg-status{padding:8px 16px;text-align:center;background:#29473e;color:#fff5d4;font-size:14px}@media(max-width:600px){#creation-gate .cg-brand{display:none}#creation-gate .cg-actions{margin:auto}}</style>
+#creation-gate .cg-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}#creation-gate .cg-actions button{white-space:nowrap;min-height:30px;padding:5px 11px;line-height:1.25}#creation-gate .cg-header{flex-wrap:wrap;height:auto;min-height:52px;gap:6px}#cg-status{padding:8px 16px;text-align:center;background:#29473e;color:#fff5d4;font-size:14px}@media(max-width:600px){#creation-gate .cg-brand{display:none}#creation-gate .cg-actions{margin:auto}}</style>
   <div id="cg-status" role="status" hidden></div>
   <div class="cg-body" id="cg-body"></div>
 </section>
@@ -174,16 +189,18 @@
 <script src="js/vendor/jquery.min.js"></script>
 <script src="js/vendor/lodash.min.js"></script>
 <!-- 底层纯数据与 SillyTavern Web 引擎 -->
-<script src="js/visual-assets.js?v=52"></script>
+<script src="js/visual-assets.js?v=53"></script>
 <script src="js/equip-db.js"></script>
 <script src="js/world-map.js"></script>
+<link rel="stylesheet" href="css/local-map.css?v=1">
+<script src="js/local-map.js?v=1"></script>
 <script src="js/codex-lore.js?v=14"></script>
 <script src="js/data.js"></script>
 <script src="js/sillytavern/types.js"></script>
 <script src="js/sillytavern/vars-merger.js"></script>
 <script src="js/sillytavern/stream-parser.js"></script>
 <script src="js/sillytavern/variables.js"></script>
-<script src="js/sillytavern/panels.js?v=60"></script>
+<script src="js/sillytavern/panels.js?v=63"></script>
 <script src="js/sillytavern/card-round.js"></script>
 <script src="js/sillytavern/chapters.js"></script>
 <script src="js/sillytavern/card-rules.js?v=52"></script>
@@ -216,22 +233,24 @@
 <script src="js/sillytavern/store.js?v=58"></script>
 <script src="js/sillytavern/people.js"></script>
 <!-- 统一宿主桥接层 + 1:1 原版五大 Vue 模块 -->
-<script src="js/battle-bridge.js?v=15"></script>
+<script src="js/battle-bridge.js?v=16"></script>
 <script src="js/st-host-bridge.js?v=59"></script>
 <script src="js/orig-modules.bundle.js?v=14"></script>
 <!-- 全明亮羊皮纸导演室 + 首页创角门禁/双栏调度 + 正文流 -->
 <script src="js/director-room.js?v=53"></script>
 <script src="js/status-sidebar.js?v=60"></script>
 <script src="js/world-preview.js?v=31"></script>
-<script src="js/encounter-view.js?v=31"></script>
+<script src="js/encounter-view.js?v=32"></script>
 <script src="js/expedition.js?v=31"></script>
 <script src="js/journal.js?v=31"></script>
 <script src="js/contract.js?v=59"></script>
-<script src="js/app-shell.js?v=58"></script>
-<link rel="stylesheet" href="css/reader.css?v=58">
+<script src="js/app-shell.js?v=62"></script>
+<link rel="stylesheet" href="css/hero-hall.css?v=2">
+<script src="js/hero-hall-ui.js?v=2"></script>
+<link rel="stylesheet" href="css/reader.css?v=59">
 <script src="js/reader.js?v=58"></script>
-<link rel="stylesheet" href="css/journey-ui.css?v=60">
+<link rel="stylesheet" href="css/journey-ui.css?v=63">
 <script src="js/journey-ui.js?v=60"></script>
-<script src="js/ui-story.js?v=58"></script>
+<script src="js/ui-story.js?v=59"></script>
 </body>
 </html>

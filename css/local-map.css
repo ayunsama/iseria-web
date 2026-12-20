@@ -1,0 +1,291 @@
+/* ==========================================================================
+   Iseria 2nd-Level Local Settlement & Building Maps
+   Interactive parchment cartography for all 125 locations
+   ========================================================================== */
+
+.lm-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  color: var(--ink-0, #2c2017);
+}
+
+.lm-crumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.lm-crumb button {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #c3a470;
+  background: #fff8e9;
+  color: #4f3a25;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lm-crumb button:hover {
+  border-color: #962920;
+  color: #962920;
+}
+
+.lm-crumb .lm-cur {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #962920;
+  color: #fff7e8;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.lm-crumb-sep {
+  color: #9c7e52;
+  font-weight: 700;
+}
+
+.lm-canvas {
+  position: relative;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1.5px solid #9d7a43;
+  background: #ead9b8;
+  box-shadow: 0 8px 22px rgba(42, 28, 14, 0.18), inset 0 0 0 2px rgba(255, 248, 224, 0.55);
+}
+
+.lm-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.lm-bldg-group {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.lm-bldg-group:hover .lm-pin-ring {
+  opacity: 0.9;
+  r: 16;
+}
+
+.lm-bldg-group:hover .lm-pin-dot {
+  stroke: #fff7de;
+  stroke-width: 2.6;
+}
+
+.lm-bldg-group.is-sel .lm-pin-ring {
+  opacity: 1;
+  fill: rgba(150, 41, 32, 0.25);
+}
+
+.lm-bldg-group.is-sel .lm-pin-dot {
+  fill: #962920;
+  stroke: #ffe5a3;
+  stroke-width: 2.6;
+}
+
+.lm-label-bg {
+  fill: rgba(255, 249, 232, 0.92);
+  stroke: rgba(138, 102, 48, 0.72);
+  stroke-width: 1;
+}
+
+.lm-bldg-group.is-sel .lm-label-bg {
+  fill: #8f261e;
+  stroke: #f5d287;
+}
+
+.lm-label-txt {
+  font-family: "Noto Sans SC", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  fill: #2e2014;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.lm-bldg-group.is-sel .lm-label-txt {
+  fill: #fff7e8;
+}
+
+.lm-badge-overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(28, 22, 18, 0.82);
+  border: 1px solid rgba(226, 189, 114, 0.65);
+  color: #f8e4b0;
+  font-size: 11.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.lm-detail {
+  border-radius: 10px;
+  border: 1px solid #c9aa76;
+  background: #fff9ec;
+  padding: 12px 14px;
+  box-shadow: 0 3px 10px rgba(48, 32, 14, 0.08);
+}
+
+.lm-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.lm-detail-title {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #2f2014;
+}
+
+.lm-detail-desc {
+  margin: 0 0 10px;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 13px;
+  line-height: 1.65;
+  color: #4f3a26;
+}
+
+.lm-kind-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #efe1c1;
+  color: #6b4818;
+  border: 1px solid #c7a565;
+}
+
+.lm-dir {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 7px;
+}
+
+.lm-dir-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid #cbb184;
+  background: #fbf3e1;
+  color: #3a2a1b;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, transform 0.12s;
+}
+
+.lm-dir-btn:hover {
+  border-color: #962920;
+  background: #fffdf7;
+  transform: translateY(-1px);
+}
+
+.lm-dir-btn.is-sel {
+  border-color: #962920;
+  background: #f5dfd5;
+  color: #651c16;
+  box-shadow: 0 0 0 1px #962920;
+}
+
+.lm-dir-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: #2f251d;
+  color: #f7dc96;
+}
+
+.lm-dir-btn.is-sel .lm-dir-num {
+  background: #962920;
+  color: #fff7e8;
+}
+
+.lm-dir-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.lm-dir-meta b {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lm-dir-meta small {
+  display: block;
+  font-size: 10.5px;
+  color: #775d41;
+}
+
+.lm-sib-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 4px;
+}
+
+.lm-sib {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #cbb184;
+  background: #f6ebd4;
+  color: #4a3520;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.lm-sib:hover {
+  border-color: #962920;
+  color: #962920;
+}
+
+.lm-sib.is-cur {
+  background: #2c241d;
+  border-color: #b58d46;
+  color: #f7dc96;
+  font-weight: 700;
+}
+
+.atlas-enter-local {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .lm-dir {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lm-label-txt {
+    font-size: 12px;
+  }
+}
