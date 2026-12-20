@@ -616,9 +616,6 @@
       var introHtml = (window.ISERIA_ROSTER && window.ISERIA_ROSTER.renderCityIntroHtml)
         ? window.ISERIA_ROSTER.renderCityIntroHtml(pt, statusText)
         : "";
-      var occHtml = (window.ISERIA_ROSTER && window.ISERIA_ROSTER.renderBuildingOccupantsHtml)
-        ? window.ISERIA_ROSTER.renderBuildingOccupantsHtml(regionId, pt.n, sel.n)
-        : "";
       host.innerHTML =
         '<div class="lm-wrap">' +
           '<nav class="lm-crumb" aria-label="舆图路径">' +
@@ -639,13 +636,12 @@
               '<span class="lm-kind-pill">' + esc(sel.k) + '</span>' +
             '</div>' +
             '<p class="lm-detail-desc">' + esc(sel.d) + '</p>' +
-            occHtml +
+            '<div id="lm-bldg-occ-slot"></div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
               '<button class="btn btn-sm btn-wax" type="button" id="lm-go-bldg">前往此建筑（写入行动）</button>' +
               '<button class="btn btn-sm" type="button" data-lm-back="region">← 返回' + esc(curWorld.name) + '地图</button>' +
             '</div>' +
           '</section>' +
-          '<div id="lm-roster-slot"></div>' +
           '<div class="lm-dir">' +
             buildings.map(function (b, i) {
               return '<button class="lm-dir-btn' + (i === selIdx ? " is-sel" : "") + '" type="button" data-lm-bi="' + i + '">' +
@@ -663,9 +659,9 @@
           ) : "") +
         '</div>';
 
-      var rosterSlot = host.querySelector("#lm-roster-slot");
-      if (rosterSlot && window.ISERIA_ROSTER && window.ISERIA_ROSTER.mountRoster) {
-        window.ISERIA_ROSTER.mountRoster(rosterSlot, regionId, pt.n);
+      var occSlot = host.querySelector("#lm-bldg-occ-slot");
+      if (occSlot && window.ISERIA_ROSTER && window.ISERIA_ROSTER.mountBuildingOccupants) {
+        window.ISERIA_ROSTER.mountBuildingOccupants(occSlot, regionId, pt.n, sel.n);
       }
       host.querySelectorAll("[data-lm-bi]").forEach(function (el) {
         el.onclick = function () {

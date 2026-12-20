@@ -115,6 +115,7 @@
     "维娅拉": "assets/companions/viara.png"
   };
 
+  var CDN_AV = "https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/avatars/";
   var NPC_MAP = {
     "alia": "assets/npc/alia.png", "阿莉娅": "assets/npc/alia.png", "伊拉": "assets/npc/alia.png",
     "alice": "assets/npc/alice.png", "爱丽丝": "assets/npc/alice.png",
@@ -122,11 +123,59 @@
     "巴尔德": "assets/npc/balde.png",
     "千早": "assets/npc/chihaya.png",
     "遥": "assets/npc/haruka.png",
+    "加雷斯": CDN_AV + "gareth.png",
     "莱恩": "assets/npc/lance.png", "莱恩哈特": "assets/npc/lance.png", "兰斯": "assets/npc/lance.png",
     "莉娜": "assets/npc/lina.png",
     "玛莎": "assets/npc/martha.png",
     "铃": "assets/npc/suzu.png",
     "结衣": "assets/npc/yui.png"
+  };
+
+  /* 远端官方头像仓 ayunsama/iseria-avatars (jsDelivr CDN, 补齐本地未收录的主线/前传 NPC 立绘) */
+  var AVATAR_CDN_MAP = {
+    "亨利": CDN_AV + "henry.png",
+    "伊丽莎白": CDN_AV + "elizabeth.png",
+    "爱德华": CDN_AV + "edward.png",
+    "理查德": CDN_AV + "richard.png",
+    "加雷斯": CDN_AV + "gareth.png",
+    "本尼迪克图斯": CDN_AV + "benedictus.png",
+    "奥古斯都": CDN_AV + "augustus.png",
+    "奥古斯特": CDN_AV + "augustus.png",
+    "艾琳": CDN_AV + "erin.png",
+    "伊莲娜": CDN_AV + "elena.png",
+    "弗里德里希": CDN_AV + "friedrich.png",
+    "克劳斯": CDN_AV + "klaus.png",
+    "马可": CDN_AV + "marco.png",
+    "赫克托": CDN_AV + "hector.png",
+    "巴尔丁": CDN_AV + "baldin.png",
+    "阿图尔": CDN_AV + "artur.png",
+    "塞西莉亚": CDN_AV + "cecilia.png",
+    "塞兰迪尔": CDN_AV + "selandil.png",
+    "泽菲洛斯": CDN_AV + "zephyros.png",
+    "涅瑞雅": CDN_AV + "nereya.png",
+    "瓦尔特": CDN_AV + "walter.png",
+    "瓦伦": CDN_AV + "valen.png",
+    "海雷丁": CDN_AV + "hayreddin.png",
+    "艾伦": CDN_AV + "allen.png",
+    "恩雅": CDN_AV + "enya.png",
+    "卡拉克": CDN_AV + "kalak.png",
+    "杜根": CDN_AV + "dugen.png",
+    "莉莉安": CDN_AV + "lilian.png",
+    "莱恩·希尔斯卡": CDN_AV + "laien.png",
+    "露易丝": CDN_AV + "louise.png",
+    "塞拉娜": CDN_AV + "selena.png",
+    "柊悠真": CDN_AV + "yuzuma.png",
+    "悠真": CDN_AV + "yuzuma.png",
+    "芬恩": CDN_AV + "finn.png",
+    "伊拉": CDN_AV + "ira.png",
+    "西尔维娅": CDN_AV + "sylvia.png",
+    "艾莉亚": CDN_AV + "aira.png",
+    "卡拉": CDN_AV + "kara.png",
+    "阿德里安": CDN_AV + "pq_adrian.png",
+    "克拉拉": CDN_AV + "pq_clara.png",
+    "伊芙": CDN_AV + "pq_eve.png",
+    "莱昂哈特": CDN_AV + "pq_leonhard.png",
+    "瓦尔德拉": CDN_AV + "pq_valdra.png"
   };
 
   /* 仓库 16 张神明高清立绘 + Codex 16 枚鎏金圣徽 */
@@ -323,12 +372,20 @@
     var raw = String(name || "").trim();
     if (raw) {
       var low = norm(raw);
-      var maps = [HERO_MAP, COMPANION_MAP, NPC_MAP];
+      var maps = [HERO_MAP, COMPANION_MAP, NPC_MAP, AVATAR_CDN_MAP];
+      // 第一轮：全名精确匹配优先（避免如「兰斯」子串误命中「加雷斯·兰斯洛特」）
+      for (var me = 0; me < maps.length; me++) {
+        var ke = Object.keys(maps[me]);
+        for (var ie = 0; ie < ke.length; ie++) {
+          if (low === norm(ke[ie])) return maps[me][ke[ie]];
+        }
+      }
+      // 第二轮：子串回退匹配
       for (var m = 0; m < maps.length; m++) {
         var ks = Object.keys(maps[m]);
         for (var i = 0; i < ks.length; i++) {
           var nk = norm(ks[i]);
-          if (low === nk || low.indexOf(nk) >= 0 || (low.length >= 2 && nk.indexOf(low) >= 0)) return maps[m][ks[i]];
+          if (low.indexOf(nk) >= 0 || (low.length >= 2 && nk.indexOf(low) >= 0)) return maps[m][ks[i]];
         }
       }
       if (/奥姆尼斯|魔王/.test(raw)) return "assets/demon/phase1.png";
