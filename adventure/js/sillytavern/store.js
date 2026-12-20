@@ -56,6 +56,11 @@
     var toastSeq = 0;
     function showToast(message, type) {
       state.toast = { id: ++toastSeq, message: message, type: type || "info" };
+      if (typeof window !== "undefined" && window.VELLUM && typeof window.VELLUM.toast === "function") {
+        var vType = type === "danger" ? "danger" : (type === "success" ? "success" : "info");
+        var vTitle = type === "danger" ? "请求异常" : (type === "warn" ? "提示" : (type === "success" ? "完成" : "通知"));
+        window.VELLUM.toast(vTitle, message, vType, type === "danger" ? 6500 : 3200);
+      }
       notify();
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { state.toast = null; notify(); }, 2600);

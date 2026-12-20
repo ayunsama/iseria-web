@@ -179,7 +179,8 @@
   function avatarHtml(name, cls) {
     var src = avatarFor(name);
     var ch = String(name || "?").trim().charAt(0) || "?";
-    return '<span class="' + cls + '">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : esc(ch)) + '</span>';
+    if (!src) return '<span class="' + cls + '">' + esc(ch) + '</span>';
+    return '<span class="' + cls + '"><img src="' + esc(src) + '" alt="" onerror="this.parentNode.textContent=' + JSON.stringify(ch).replace(/"/g, "&quot;") + '"></span>';
   }
 
   function getActiveVars() {

@@ -210,7 +210,9 @@
       var hasApi = !!(settings && settings.api && String(settings.api.apiKey || "").trim());
       apiBtn.classList.toggle("is-online", hasApi);
       apiBtn.classList.toggle("is-offline", !hasApi);
-      apiBtn.textContent = hasApi ? ("● " + (settings.api.model || "已连接口")) : "● 未连接口";
+      apiBtn.innerHTML = hasApi
+        ? ('<span class="api-dot is-online" aria-hidden="true"></span>' + esc(settings.api.model || "已连接口"))
+        : '<span class="api-dot is-offline" aria-hidden="true"></span>未连接口';
     }
   }
 
