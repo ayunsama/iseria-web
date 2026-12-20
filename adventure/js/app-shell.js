@@ -1361,6 +1361,11 @@
     // 首页创角大厅按钮
     ["gate-saves","story-saves"].forEach(id=>document.getElementById(id).onclick=()=>openSettingsModal("saves"));
     document.getElementById("gate-api").onclick=()=>openSettingsModal("api");
+    var browseBtn = document.getElementById("gate-browse");
+    if (browseBtn) browseBtn.onclick = function () {
+      closeCreationGate();
+      toast("已进入浏览模式", "无需接口即可查看世界地图、图鉴、英灵殿与音乐盒；随时点左侧「创角中心」签约启程。", "info", 3600);
+    };
     var enterBtn = document.getElementById("btn-enter-iseria");
     if (enterBtn) enterBtn.addEventListener("click", function () { finishCreationAndEnter(false); });
     var skipBtn = document.getElementById("btn-skip-creation");
