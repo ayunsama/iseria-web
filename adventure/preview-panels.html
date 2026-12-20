@@ -8,15 +8,47 @@
 <link rel="stylesheet" href="css/reader.css?v=59" />
 <link rel="stylesheet" href="css/journey-ui.css?v=61" />
 <style>
-  body {
+  html, body {
     margin: 0;
     padding: 0;
     background: #e9dcc2;
     color: #2b2016;
     font-family: "Noto Sans SC", system-ui, sans-serif;
-    overflow: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
     height: auto !important;
+    max-height: none !important;
     min-height: 100vh;
+    position: static !important;
+    scroll-behavior: smooth;
+  }
+  .pv-nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 8px 20px;
+    background: #f3e6ca;
+    border-bottom: 1px solid #c6aa78;
+  }
+  .pv-nav a {
+    text-decoration: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4f3822;
+    background: #fff9ec;
+    border: 1px solid #c6aa78;
+  }
+  .pv-nav a:hover {
+    border-color: #962920;
+    color: #962920;
+  }
+  .pv-section {
+    scroll-margin-top: 108px;
+  }
+  body.pv-dark {
+    background: #0c1412 !important;
   }
   .pv-bar {
     position: sticky;
@@ -110,6 +142,13 @@
       <button class="pv-btn" id="w-mobile" type="button">手机宽度 (390px)</button>
     </div>
   </header>
+  <nav class="pv-nav" aria-label="快速跳转">
+    <a href="#sec-fate">命运双骰 (2d12)</a>
+    <a href="#sec-check">常规检定 (d20)</a>
+    <a href="#sec-craft">生产结算</a>
+    <a href="#sec-war">战争结算</a>
+    <a href="#sec-other">敌情与终结</a>
+  </nav>
 
   <main class="pv-wrap" id="pv-wrap">
     <section class="story-pane pv-stage" id="pv-stage" data-reader="scroll">
@@ -127,6 +166,7 @@
     (function () {
       var sections = [
         {
+          id: "sec-fate",
           title: "一、命运双骰（希望骰 / 绝望骰 · 2d12 双轨协议）",
           html: [
             ST.renderFateDice(21, 13, "希望胜出·奇迹"),
@@ -136,6 +176,7 @@
           ].join("")
         },
         {
+          id: "sec-check",
           title: "二、常规检定（d20 · 含大成功 / 大失败特效）",
           html: [
             ST.renderPanelBlock("检定结算", "|角色: 旅人|检定项目: 力量(破门)|难度DC: 15|\n|掷骰: d20(20) + 力量修正(+3) + 位阶(+2) = 25 vs DC15 → 【大成功】|判定结果: 大成功|效果: 完美破甲，沉重铁闩当场崩断，守军陷入惊骇！|"),
@@ -145,6 +186,7 @@
           ].join("")
         },
         {
+          id: "sec-craft",
           title: "三、生产结算（锻造 / 炼金 / 工艺）",
           html: [
             ST.renderPanelBlock("生产结算", "{锻造结算}\n| 制作者: 旅人 | 类型: 锻造 | 目标: 曜光大剑 | 品类: 大剑 | 工具/工坊: 王都秘银铁砧 |\n| 材料: 秘银锭×2、光晶石×1 | 工序: 熔炼 → 锻打 → 淬火 → 铭刻 | 耗时: 6 小时 |\n| 检定: 铁匠工具 d20(18) + 力量修正(+4) = 22 vs DC 18 |\n| 判定结果: 成功 | 品质: 传说 | 成品: 曜光大剑（1d10+3 光耀 · 对魔族额外 1d6） |"),
@@ -153,6 +195,7 @@
           ].join("")
         },
         {
+          id: "sec-war",
           title: "四、战争结算（大会战 / 城战 · 兵力与士气升降 + 粮草彩标）",
           html: [
             ST.renderPanelBlock("战争结算", "{国战总览 - 第 3 日}\n| 战争: 北境关隘攻防 | 攻方: 阿尔比恩王国 | 守方: 魔潮先锋 |\n| 态势: 攻方占优 · 骑兵突破东翼缺口，守军被迫收缩防线 |\n| 攻方兵力: 120 -> 95 | 守方兵力: 90 -> 42 | 攻方士气: 80 -> 92 | 守方士气: 75 -> 48 | 粮草: 告急 | 战线推进: 3 -> 5 | 关键事件: 重骑兵冲破石墙缺口，俘虏敌方副将 |"),
@@ -160,6 +203,7 @@
           ].join("")
         },
         {
+          id: "sec-other",
           title: "五、敌情 / 人物 / 物品 / 命轨终结",
           html: [
             ST.renderPanelBlock("enemy_data", "[名称|霜血九头蛇]\n[等阶|史诗]\n[等级|16]\n[HP|142/220]\n[防御值|18]\n[攻击|极寒吐息|6d8冰霜|扇形30尺]\n[能力|断首再生: 每轮未受火系伤害则回复20HP]"),
@@ -169,7 +213,7 @@
       ];
 
       document.getElementById("pv-content").innerHTML = sections.map(function (s) {
-        return '<h2 class="pv-section">' + s.title + "</h2>" + s.html;
+        return '<h2 class="pv-section" id="' + s.id + '">' + s.title + "</h2>" + s.html;
       }).join("");
 
       var stage = document.getElementById("pv-stage");
@@ -181,11 +225,13 @@
 
       mScroll.onclick = function () {
         stage.setAttribute("data-reader", "scroll");
+        document.body.classList.remove("pv-dark");
         mScroll.classList.add("is-active");
         mScene.classList.remove("is-active");
       };
       mScene.onclick = function () {
         stage.setAttribute("data-reader", "scene");
+        document.body.classList.add("pv-dark");
         mScene.classList.add("is-active");
         mScroll.classList.remove("is-active");
       };
