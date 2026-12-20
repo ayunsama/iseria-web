@@ -210,11 +210,51 @@
 
   CURATED["林登镇"] = CURATED["林登"];
 
-  /* Optional raster base-map registry (register generated hand-drawn map images here to avoid 404 probes)
-     Example:
-       "albion:坎特伯里": { src: "assets/maps/local/albion_01.webp", pins: [[380,148], ...] }
-  */
-  var LOCAL_BG_MANIFEST = {};
+  /* Registered hand-drawn 3:2 (1536x1024 -> 760x507) raster base maps (zero 404 probes) */
+  var LOCAL_BG_MANIFEST = {
+    "albion:坎特伯里": {
+      src: "assets/maps/local/albion_01.webp",
+      pins: [[416, 114], [146, 98], [638, 122], [168, 214], [600, 232], [396, 332], [148, 372], [636, 368]]
+    },
+    "albion:圣辉陵窟": { src: "assets/maps/local/albion_02.webp" },
+    "albion:艾文顿": { src: "assets/maps/local/albion_03.webp" },
+    "albion:韦克斯福德": { src: "assets/maps/local/albion_04.webp" },
+    "albion:白崖修道院群": { src: "assets/maps/local/albion_05.webp" },
+    "albion:圣女的终祷": { src: "assets/maps/local/albion_06.webp" },
+    "albion:铁关堡": { src: "assets/maps/local/albion_07.webp" },
+    "albion:格洛斯特": { src: "assets/maps/local/albion_08.webp" },
+    "albion:灰石镇": { src: "assets/maps/local/albion_09.webp" },
+    "albion:切尔滕纳姆": { src: "assets/maps/local/albion_10.webp" },
+    "albion:林登": {
+      src: "assets/maps/local/albion_11.webp",
+      pins: [[364, 286], [138, 204], [554, 42], [338, 148], [632, 128], [128, 372], [684, 378]]
+    },
+    "albion:索尔兹伯里": { src: "assets/maps/local/albion_12.webp" },
+    "albion:布莱顿": { src: "assets/maps/local/albion_13.webp" },
+    "albion:哈沃德": { src: "assets/maps/local/albion_14.webp" },
+    "albion:灰沼镇": { src: "assets/maps/local/albion_15.webp" },
+    "albion:黑石堡": { src: "assets/maps/local/albion_16.webp" },
+    "albion:蔷薇镇": { src: "assets/maps/local/albion_17.webp" },
+    "albion:石桥镇": { src: "assets/maps/local/albion_18.webp" },
+    "albion:灰鸥港": { src: "assets/maps/local/albion_19.webp" },
+    "albion:雾谷村": { src: "assets/maps/local/albion_20.webp" },
+    "empire:艾森格拉德": {
+      src: "assets/maps/local/empire_01.webp",
+      pins: [[416, 98], [138, 108], [636, 126], [154, 224], [630, 250], [392, 316], [136, 374], [630, 392]]
+    },
+    "empire:瓦尔海姆": {
+      src: "assets/maps/local/empire_02.webp",
+      pins: [[420, 114], [624, 260], [162, 226], [626, 146], [156, 100], [418, 294], [182, 356]]
+    },
+    "empire:钢核地脉": { src: "assets/maps/local/empire_03.webp" },
+    "empire:黑松镇": { src: "assets/maps/local/empire_04.webp" },
+    "empire:铃兰镇": { src: "assets/maps/local/empire_05.webp" },
+    "empire:布伦纳": { src: "assets/maps/local/empire_06.webp" },
+    "empire:格伦茨堡": { src: "assets/maps/local/empire_07.webp" },
+    "empire:枯井村": { src: "assets/maps/local/empire_08.webp" },
+    "empire:克洛恩港": { src: "assets/maps/local/empire_09.webp" },
+    "empire:帝国铁血": { src: "assets/maps/local/empire_10.webp" }
+  };
 
   /* Type-based fallback building templates */
   var TYPE_BUILDINGS = {
@@ -362,11 +402,22 @@
     [508, 326]
   ];
 
+  var SLOTS_3_2 = [
+    [388, 118], // center-north
+    [164, 118], // northwest
+    [612, 128], // northeast
+    [156, 250], // west
+    [608, 252], // east
+    [384, 332], // center-south
+    [162, 392], // southwest
+    [608, 388]  // southeast
+  ];
+
   function renderLocalSvg(regionId, pt, buildings, selIdx) {
     var pal = PALETTES[regionId] || PALETTES.albion;
     var rng = makeRng(hashSeed(regionId + ":" + pt.n));
-    var W = 760, H = 430;
     var bgEntry = LOCAL_BG_MANIFEST[regionId + ":" + pt.n] || LOCAL_BG_MANIFEST[pt.n] || null;
+    var W = 760, H = bgEntry ? 507 : 430;
     var isTowny = /^(cap|city|town|fort|port|temple)$/.test(pt.t);
 
     /* Decorative contour lines */
@@ -425,13 +476,14 @@
 
     /* Place buildings & connecting roads */
     var customPins = (bgEntry && Array.isArray(bgEntry.pins)) ? bgEntry.pins : null;
+    var baseSlots = bgEntry ? SLOTS_3_2 : SLOTS;
     var placed = buildings.map(function (b, i) {
       if (customPins && customPins[i]) {
         return { b: b, x: customPins[i][0], y: customPins[i][1], i: i };
       }
-      var slot = SLOTS[i % SLOTS.length];
-      var jx = Math.round((rng() - 0.5) * 18);
-      var jy = Math.round((rng() - 0.5) * 12);
+      var slot = baseSlots[i % baseSlots.length];
+      var jx = bgEntry ? 0 : Math.round((rng() - 0.5) * 18);
+      var jy = bgEntry ? 0 : Math.round((rng() - 0.5) * 12);
       return { b: b, x: slot[0] + jx, y: slot[1] + jy, i: i };
     });
 
@@ -454,7 +506,7 @@
       var bh = p.i === 0 ? 22 : 17;
       var lw = Math.max(54, p.b.n.length * 12.2 + 16);
       var lx = Math.max(lw / 2 + 8, Math.min(W - lw / 2 - 8, p.x));
-      var ly = p.y + 29;
+      var ly = Math.min(H - 18, p.y + (bgEntry ? 26 : 29));
       return '<g class="lm-bldg-group' + (sel ? " is-sel" : "") + '" data-lm-bi="' + p.i + '" tabindex="0" role="button" aria-label="' + esc(p.b.n) + '">' +
         /* Roof footprint (only on vector fallback; raster base maps already depict buildings) */
         (bgEntry ? "" : (
@@ -485,7 +537,7 @@
 
     return '<svg class="lm-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(pt.n) + ' 建筑平面图">' +
       (bgEntry ? (
-        '<image href="' + esc(bgEntry.src) + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>' +
+        '<image href="' + esc(bgEntry.src) + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid meet"/>' +
         pins
       ) : (
         '<defs>' +
@@ -525,7 +577,7 @@
           '</nav>' +
           '<div class="lm-canvas">' +
             renderLocalSvg(regionId, pt, buildings, selIdx) +
-            '<div class="lm-badge-overlay">' + esc((types[pt.t] && types[pt.t].name) || "地点") + ' · ' + buildings.length + ' 处建筑标注</div>' +
+            '<div class="lm-badge-overlay">' + esc((types[pt.t] && types[pt.t].name) || "地点") + ' · ' + buildings.length + ' 处建筑标注' + (LOCAL_BG_MANIFEST[regionId + ":" + pt.n] || LOCAL_BG_MANIFEST[pt.n] ? ' · 手绘舆图' : '') + '</div>' +
           '</div>' +
           '<section class="lm-detail">' +
             '<div class="lm-detail-head">' +
