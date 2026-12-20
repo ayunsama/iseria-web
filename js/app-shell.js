@@ -658,9 +658,8 @@
             (pt ? (
               '<div class="atlas-enter-local">' +
                 '<button class="btn btn-sm btn-wax" id="atlas-enter-local" type="button">✦ 进入「' + esc(pt.n) + '」建筑平面图</button>' +
-                '<span class="tag">含建筑标注 · 同伴与 NPC 分布 · 双击地标也可进入</span>' +
-              '</div>' +
-              '<div id="atlas-roster-slot" style="margin-top:10px;"></div>'
+                '<span class="tag">含建筑标注与建筑内人物 · 双击地标也可进入</span>' +
+              '</div>'
             ) : '') +
           '</div>';
       }
@@ -684,9 +683,6 @@
           shellState.atlasLocalPt = targetPt;
           renderAtlas(host);
         });
-      }
-      if (!isWorld && pt && window.ISERIA_ROSTER && window.ISERIA_ROSTER.mountRoster) {
-        window.ISERIA_ROSTER.mountRoster(host.querySelector("#atlas-roster-slot"), shellState.atlasRegion, pt.n);
       }
 
       host.querySelectorAll("[data-reg]").forEach(function (b) {

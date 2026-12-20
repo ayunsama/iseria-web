@@ -432,9 +432,9 @@
     '</div>';
   }
 
-  /* Render occupants specifically located inside a selected 2nd-level building */
-  function renderBuildingOccupantsHtml(regionId, cityName, buildingName) {
-    if (!buildingName) return "";
+  /* Render & bind interactive clickable occupants inside a selected 2nd-level building */
+  function mountBuildingOccupants(container, regionId, cityName, buildingName) {
+    if (!container || !buildingName) return;
     var data = getCityRoster(regionId, cityName);
     var shortB = buildingName.replace(/（.*）/, "").trim();
     function hitB(b) {
@@ -443,28 +443,70 @@
     }
     var list = [];
     if (data.isPlayerHere && hitB(data.playerBuilding)) {
-      list.push({ name: data.playerName, badge: "主角", cls: "is-player" });
+      list.push({ name: data.playerName, shortName: data.playerName, badge: "主角", cls: "is-player", kind: "player", role: "当前所在", desc: "" });
     }
     data.companions.forEach(function (c) {
-      if (hitB(c.building)) list.push({ name: c.name, badge: c.split ? "分队" : "随队", cls: c.split ? "is-split" : "is-follow" });
+      if (hitB(c.building)) list.push(Object.assign({ kind: "comp", badge: c.split ? "分队" : "随队", cls: c.split ? "is-split" : "is-follow" }, c));
     });
     data.knownNpcs.forEach(function (n) {
-      if (hitB(n.building)) list.push({ name: n.name, badge: "已邂逅", cls: "is-known" });
+      if (hitB(n.building)) list.push(Object.assign({ kind: "known", badge: n.affinity !== "" ? ("好感 " + n.affinity) : "已邂逅", cls: "is-known" }, n));
     });
     data.loreNpcs.forEach(function (w) {
-      if (hitB(w.building)) list.push({ name: w.shortName, badge: "常驻", cls: "" });
+      if (hitB(w.building)) list.push(Object.assign({ kind: "lore", badge: "常驻", cls: "" }, w));
     });
-    if (!list.length) return "";
-    return '<div class="lr-bldg-occ">' +
-      '<span class="lr-group-tag">此建筑内人物：</span>' +
-      list.map(function (it) {
-        return '<span class="lr-occ-chip ' + it.cls + '">' +
-          avatarHtml(it.name, "lr-chip-av") +
-          '<span>' + esc(it.name) + '</span>' +
-          '<span class="lr-badge ' + it.cls + '">' + esc(it.badge) + '</span>' +
-        '</span>';
-      }).join("") +
-    '</div>';
+    if (!list.length) { container.innerHTML = ""; return; }
+
+    var selected = null;
+    function draw() {
+      var cardHtml = "";
+      if (selected !== null && list[selected] && list[selected].kind !== "player") {
+        var sp = list[selected];
+        var tags = [];
+        if (sp.kind === "comp") tags.push(sp.split ? "分队驻留" : "随队同行");
+        if (sp.race) tags.push(sp.race);
+        if (sp.lv) tags.push("Lv." + sp.lv);
+        if (sp.affinity !== "" && sp.affinity != null) tags.push("好感 " + sp.affinity);
+        cardHtml =
+          '<div class="lr-card" style="margin-top:8px;">' +
+            avatarHtml(sp.shortName || sp.name, "lr-card-av") +
+            '<div class="lr-card-body">' +
+              '<div class="lr-card-head">' +
+                '<span class="lr-card-name">' + esc(sp.name) + '</span>' +
+                tags.map(function (t) { return '<span class="lr-badge">' + esc(t) + '</span>'; }).join("") +
+              '</div>' +
+              (sp.role ? '<div class="lr-card-role">' + esc(sp.role) + '</div>' : "") +
+              '<p class="lr-card-desc">' + esc(sp.desc || "暂无详细设定记载。") + '</p>' +
+            '</div>' +
+          '</div>';
+      }
+      container.innerHTML =
+        '<div class="lr-bldg-occ">' +
+          '<span class="lr-group-tag">此建筑内人物：</span>' +
+          list.map(function (it, idx) {
+            if (it.kind === "player") {
+              return '<span class="lr-occ-chip is-player">' +
+                avatarHtml(it.name, "lr-chip-av") +
+                '<span>' + esc(it.name) + '</span>' +
+                '<span class="lr-badge is-player">主角</span>' +
+              '</span>';
+            }
+            return '<button type="button" class="lr-occ-chip ' + it.cls + (selected === idx ? " is-sel" : "") + '" data-lr-occ-i="' + idx + '" title="点击查看简介">' +
+              avatarHtml(it.shortName || it.name, "lr-chip-av") +
+              '<span>' + esc(it.shortName || it.name) + '</span>' +
+              '<span class="lr-badge ' + it.cls + '">' + esc(it.badge) + '</span>' +
+            '</button>';
+          }).join("") +
+        '</div>' +
+        cardHtml;
+      container.querySelectorAll("[data-lr-occ-i]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var i = Number(btn.getAttribute("data-lr-occ-i"));
+          selected = selected === i ? null : i;
+          draw();
+        });
+      });
+    }
+    draw();
   }
 
   function renderPartyTrackerHtml() {
@@ -647,7 +689,7 @@
     getCityRoster: getCityRoster,
     formatForPrompt: formatForPrompt,
     renderCityIntroHtml: renderCityIntroHtml,
-    renderBuildingOccupantsHtml: renderBuildingOccupantsHtml,
+    mountBuildingOccupants: mountBuildingOccupants,
     renderPartyTrackerHtml: renderPartyTrackerHtml,
     bindPartyTracker: bindPartyTracker,
     pinBadgesHtml: pinBadgesHtml,
