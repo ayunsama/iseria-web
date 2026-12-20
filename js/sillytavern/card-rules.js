@@ -711,7 +711,7 @@
     const chapter = ST.chapters.prompt(vars,book.chapters);
     if (chapter) parts.push(chapter);
     for (const e of book.entries) {
-      if (e.disable || !(want.includes(e.comment) || e.comment.startsWith('[纪元触发器]') ||
+      if (e.disable || !(want.includes(e.comment) || e.comment.startsWith('[纪元触发器]') || e.comment.startsWith('[二级地点触发器]') ||
         (e.comment.startsWith('英灵/') && hero.名称 && e.comment.includes(hero.名称)))) continue;
       const item = render(e).trim();
       if (item && !known.includes(item)) parts.push(item);

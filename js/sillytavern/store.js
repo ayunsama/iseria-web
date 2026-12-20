@@ -71,12 +71,25 @@
           const previous = ST.importLorebook(await (await fetch('data/iseria-worldbook.json')).json());
           if (ST.sameBuiltinBook(legacy, previous)) {
             const updated = ST.importLorebook(await (await fetch('data/card39.json')).json());
-            if (updated.entries.length !== 369) throw new Error('3.9 世界书不完整');
+            if (updated.entries.length < 369) throw new Error('3.9 世界书不完整');
             const next = Object.assign({}, legacy, updated, {updatedAt: Date.now()});
             await ST.saveLorebook(next);
             state.lorebooks = state.lorebooks.map(b => b === legacy ? next : b);
           }
         } catch (error) { console.warn('保留原世界书', error); }
+      }
+      // 幂等补齐新增内置触发器（如「[二级地点触发器]」），保留现有开关与自定义条目
+      const builtin = state.lorebooks.find(b => b.description === 'ayunsama/iseria-card@de9e3f3');
+      if (builtin && !(builtin.entries || []).some(e => String(e.comment || '').startsWith('[二级地点触发器]'))) {
+        try {
+          const latest = ST.importLorebook(await (await fetch('data/card39.json')).json());
+          const extra = (latest.entries || []).filter(e => String(e.comment || '').startsWith('[二级地点触发器]'));
+          if (extra.length) {
+            const next = Object.assign({}, builtin, { entries: builtin.entries.concat(extra), updatedAt: Date.now() });
+            await ST.saveLorebook(next);
+            state.lorebooks = state.lorebooks.map(b => b === builtin ? next : b);
+          }
+        } catch (error) { console.warn('跳过内置触发器补齐', error); }
       }
       if (!state.lorebooks.length) {
         try {
