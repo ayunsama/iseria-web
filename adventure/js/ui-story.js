@@ -59,6 +59,13 @@
       });
     }
 
+    // 渲染 preset 5.1 命运双骰（希望骰 / 绝望骰 2d12）单行提示
+    if (ST && ST.renderFateDice) {
+      text = text.replace(/^[ \t]*(?:>\s*)?(?:⚖️?\s*)?(?:\*\*)?命运双骰(?:\*\*)?[｜|]\s*希望骰?\s*`?2d12\s*[=＝]\s*(\d+)`?\s*[·•,，]\s*绝望骰?\s*`?2d12\s*[=＝]\s*(\d+)`?(?:\s*(?:→|->)\s*(?:\*\*)?【?([^】\*\n]+)】?(?:\*\*)?)?[ \t]*$/gm, function (_m, h, f, v) {
+        return block(ST.renderFateDice(h, f, v));
+      });
+    }
+
     // 剥离外语标签
     text = text.replace(/<语\s*\|\s*([^>|：\n]+)>([\s\S]*?)<\/语>/g, function (_m, lang, body) {
       return "「" + String(body || "").trim() + "」(" + String(lang || "").trim() + ")";
