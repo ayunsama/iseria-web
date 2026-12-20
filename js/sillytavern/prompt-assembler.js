@@ -392,6 +392,11 @@
     if (extraVariables && Object.keys(extraVariables).length) {
       pushVolatile(ST.formatVariablesForPrompt(extraVariables));
     }
+    /* 队伍与重要人物精确分布（城市 · 建筑）：让叙事模型明确知道分队同伴与常驻NPC身处何处 */
+    var locRosterPrompt = (typeof window !== "undefined" && window.ISERIA_ROSTER && typeof window.ISERIA_ROSTER.formatForPrompt === "function")
+      ? window.ISERIA_ROSTER.formatForPrompt(extraVariables || variables || {})
+      : "";
+    if (locRosterPrompt) pushVolatile(locRosterPrompt);
     /* 权威骰池：世界书 [判定规则] 规定「骰值必须由脚本给出，模型不得自编」。
        卡内由「战斗轮脚本」发骰，网页端没有该脚本，这里在每回合提示词尾部预掷一组骰值，
        要求模型按先后顺序取用，未用完的骰值作废 —— 这样检定结果有可审计的随机源。 */

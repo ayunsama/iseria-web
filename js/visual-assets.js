@@ -106,23 +106,23 @@
     "阿奎娅": "assets/companions/aquia.png",
     "达芙妮": "assets/companions/daffny.png",
     "黛芙妮": "assets/companions/daffny.png",
-    "杜拉": "assets/companions/dulla.png",
+    "杜拉": "assets/companions/dulla.png", "嘟拉": "assets/companions/dulla.png",
     "莉莉丝": "assets/companions/lilith.png",
     "洛伦兹": "assets/companions/lorenz.png", "浩伦兹": "assets/companions/lorenz.png",
     "米拉": "assets/companions/mira.png",
     "皮平": "assets/companions/pipin.png",
-    "赛菲": "assets/companions/sephi.png",
+    "赛菲": "assets/companions/sephi.png", "瑟菲": "assets/companions/sephi.png",
     "维娅拉": "assets/companions/viara.png"
   };
 
   var NPC_MAP = {
     "alia": "assets/npc/alia.png", "阿莉娅": "assets/npc/alia.png", "伊拉": "assets/npc/alia.png",
-    "alice": "assets/npc/alice.png",
+    "alice": "assets/npc/alice.png", "爱丽丝": "assets/npc/alice.png",
     "亚瑟": "assets/npc/arthur.png",
     "巴尔德": "assets/npc/balde.png",
     "千早": "assets/npc/chihaya.png",
     "遥": "assets/npc/haruka.png",
-    "莱恩": "assets/npc/lance.png", "莱恩哈特": "assets/npc/lance.png",
+    "莱恩": "assets/npc/lance.png", "莱恩哈特": "assets/npc/lance.png", "兰斯": "assets/npc/lance.png",
     "莉娜": "assets/npc/lina.png",
     "玛莎": "assets/npc/martha.png",
     "铃": "assets/npc/suzu.png",

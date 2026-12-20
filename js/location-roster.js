@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Iseria Location Roster & Split-Party Coupling Engine
-   Connects world-map.js / local-map.js with:
-     1. Live player & companion positions (supports split parties!)
+   Iseria Location Roster & Split-Party Coupling Engine (v2)
+   Connects world-map.js / local-map.js / prompt-assembler.js with:
+     1. Live player & companion positions (precise down to City · Building!)
      2. Live saved 主要NPC positions & affinity
-     3. Worldbook 角色/* NPC distribution (cached & parsed from lorebooks)
+     3. Worldbook 角色/* initial NPC distribution with building-level anchors
+     4. Prompt injection helper so the narrative LLM knows where everyone is
    ========================================================================== */
 (function () {
   "use strict";
@@ -14,7 +15,7 @@
     });
   }
 
-  /* Cached city list sorted by descending name length for accurate substring matching */
+  /* Cached city list sorted by descending name length */
   var _cityList = null;
   function getCityList() {
     if (_cityList) return _cityList;
@@ -31,18 +32,19 @@
   }
 
   var LANDMARK_ALIAS = [
-    ["教皇领·圣都", "albion", "坎特伯里"],
-    ["圣都", "albion", "坎特伯里"],
-    ["王都", "albion", "坎特伯里"],
-    ["狮心王宫", "albion", "坎特伯里"],
-    ["林登镇", "albion", "林登"],
-    ["帝都", "empire", "艾森格拉德"],
-    ["铁冠宫", "empire", "艾森格拉德"],
-    ["时钟塔", "kallantia", "阿尔卡纳"],
-    ["潮汐岛", "nereitin", "莫尔纳斯"],
-    ["星辉王廷", "silvantir", "艾尔希安"],
-    ["星冠殿", "silvantir", "艾尔希安"],
-    ["大汗牙帐", "urgat", "乌尔加特牙帐"]
+    ["教皇领·圣都", "albion", "坎特伯里", "圣光大教堂（教皇领·圣都）"],
+    ["圣都", "albion", "坎特伯里", "圣光大教堂（教皇领·圣都）"],
+    ["大圣堂", "albion", "坎特伯里", "圣光大教堂（教皇领·圣都）"],
+    ["狮心王宫", "albion", "坎特伯里", "狮心王宫"],
+    ["王都", "albion", "坎特伯里", ""],
+    ["林登镇", "albion", "林登", ""],
+    ["铁冠宫", "empire", "艾森格拉德", "铁冠宫"],
+    ["帝都", "empire", "艾森格拉德", ""],
+    ["时钟塔", "kallantia", "阿尔卡纳", "时钟塔"],
+    ["潮汐岛", "nereitin", "莫尔纳斯", ""],
+    ["星辉王廷", "silvantir", "艾尔希安", "星冠殿"],
+    ["星冠殿", "silvantir", "艾尔希安", "星冠殿"],
+    ["大汗牙帐", "urgat", "乌尔加特牙帐", "大汗牙帐（三十六骨柱）"]
   ];
 
   var FACTION_CAPITALS = [
@@ -62,27 +64,114 @@
     ["拂晓余烬", "morgana", "铁锚营"]
   ];
 
-  function matchCityFromText(text) {
+  /* Canonical initial building-level anchors for major worldbook NPCs */
+  var NPC_BUILDING_HINTS = {
+    // 坎特伯里
+    "本尼迪克图斯十三世": ["albion", "坎特伯里", "圣光大教堂（教皇领·圣都）"],
+    "庇护十二世": ["albion", "坎特伯里", "圣光大教堂（教皇领·圣都）"],
+    "伊莲娜·索菲亚": ["albion", "坎特伯里", "圣光大教堂（教皇领·圣都）"],
+    "加雷斯·兰斯洛特": ["albion", "坎特伯里", "圣光大教堂（教皇领·圣都）"],
+    "安塞姆": ["albion", "坎特伯里", "圣光大教堂（教皇领·圣都）"],
+    "爱德华七世": ["albion", "坎特伯里", "狮心王宫"],
+    "亨利·阿尔比恩": ["albion", "坎特伯里", "狮心王宫"],
+    "兰斯·加兰德": ["albion", "坎特伯里", "狮心王宫"],
+    "奥古斯特四世": ["albion", "坎特伯里", "狮心王宫"],
+    "爱丽丝·阿尔比恩": ["albion", "坎特伯里", "白银十字医院"],
+    "伊丽莎白·阿尔比恩": ["albion", "坎特伯里", "黄金秤集市"],
+    "理查德·阿尔比恩": ["albion", "坎特伯里", "圣殿演武场"],
+    "尤瑟": ["albion", "坎特伯里", "圣殿演武场"],
+    "老塞顿": ["albion", "坎特伯里", "王都冒险者公会"],
+    "艾琳": ["albion", "坎特伯里", "旧钟旅店"],
+    "亚瑟·格洛斯特": ["albion", "格洛斯特", "城主堡"],
+    // 艾森格拉德 & 帝国
+    "弗里德里希三世": ["empire", "艾森格拉德", "铁冠宫"],
+    "维克托·冯·施泰因贝克": ["empire", "艾森格拉德", "上城季风结界区"],
+    "尤里乌斯·范·施泰因": ["empire", "艾森格拉德", "中央魔动列车总站"],
+    "克劳斯·里希特": ["empire", "艾森格拉德", "下城排烟工坊区"],
+    "伊尔莎": ["empire", "瓦尔海姆", "研究院核心区"],
+    "海因茨·冯·格伦茨": ["empire", "格伦茨堡", "前线指挥总堡"],
+    // 卡兰蒂亚 & 阿尔卡纳
+    "马可·奥里安尼": ["kallantia", "梅萨利亚", "上城商会宅邸区"],
+    "黛芙妮": ["kallantia", "梅萨利亚", "下城港区市场"],
+    "赫克托·巴尔德": ["kallantia", "梅萨利亚", "冒险者公会总部"],
+    "洛伦兹": ["kallantia", "阿尔卡纳", "时钟塔"],
+    "奥古斯都·塞拉斯": ["kallantia", "阿尔卡纳", "时钟塔"],
+    "白烬·第柒序列": ["kallantia", "阿尔卡纳", "星象观测塔"],
+    "维森特·卡兰德": ["kallantia", "阿尔卡纳", "魔导鉴定阁"],
+    "加尔·戈德布雷克": ["kallantia", "阿尔卡纳", "学派联络馆"],
+    // 多尔海姆
+    "巴尔杜尔": ["dornheim", "铁心城", "大议会厅（炉火之上）"],
+    "巴尔丁·格朗姆": ["dornheim", "大锻炉", "大锻炉"],
+    // 乌尔加特
+    "阿图尔·戈尔卡": ["urgat", "乌尔加特牙帐", "大汗牙帐（三十六骨柱）"],
+    "格罗姆血舌": ["urgat", "乌尔加特牙帐", "六大氏族首领牙帐"],
+    "巴尔坎·巴尔格": ["urgat", "铁角城", "铁额巴尔坎族长厅"],
+    // 希尔凡蒂尔
+    "塞西莉亚·法恩迪尔": ["silvantir", "艾尔希安", "星冠殿"],
+    "迦兰·瑟拉维尔": ["silvantir", "艾尔希安", "五司办公区"],
+    // 艾瑟尔
+    "泽菲洛斯·瑟拉艾洛": ["aether", "瑟拉艾洛", "天空议事厅"],
+    "莉瑟尔·瑟拉维安/第二十三任艾希拉": ["aether", "瑟拉艾洛", "风核殿（承天之座）"],
+    // 涅瑞廷
+    "涅瑞雅·穆尔纳": ["nereitin", "莫尔纳斯", "城邦使节驿站"],
+    "阿奎娅·穆尔纳": ["nereitin", "珊瑚市", "发光珊瑚街"],
+    // 尼弗海姆
+    "瓦尔特·弗拉克拉": ["niflheim", "霜牙城", "七霜座议事厅"],
+    "瓦伦·弗拉克拉": ["niflheim", "寒铁镇", "寒铁矿工炉"]
+  };
+
+  function matchBuildingInCity(regionId, cityName, text) {
+    var t = String(text || "").trim();
+    if (!t || !window.ISERIA_LOCAL_MAP || !window.ISERIA_MAP) return "";
+    var reg = window.ISERIA_MAP.REGIONS[regionId];
+    var pt = reg && Array.isArray(reg.pts) ? reg.pts.find(function (p) { return p.n === cityName; }) : null;
+    if (!pt) return "";
+    var bldgs = window.ISERIA_LOCAL_MAP.buildBuildings(regionId, pt) || [];
+    var hit = bldgs.find(function (b) { return t.indexOf(b.n) >= 0; });
+    if (hit) return hit.n;
+    // Also match shortened name before parentheses e.g. 圣光大教堂 -> 圣光大教堂（教皇领·圣都）
+    hit = bldgs.find(function (b) {
+      var short = b.n.replace(/（.*）/, "").trim();
+      return short.length >= 2 && t.indexOf(short) >= 0;
+    });
+    return hit ? hit.n : "";
+  }
+
+  function matchCityAndBuilding(text) {
     var t = String(text || "").trim();
     if (!t) return null;
     var list = getCityList();
+    var cityHit = null;
     for (var i = 0; i < list.length; i++) {
-      if (t.indexOf(list[i].name) >= 0) return { rid: list[i].rid, name: list[i].name, exact: true };
-    }
-    for (var j = 0; j < LANDMARK_ALIAS.length; j++) {
-      if (t.indexOf(LANDMARK_ALIAS[j][0]) >= 0) {
-        return { rid: LANDMARK_ALIAS[j][1], name: LANDMARK_ALIAS[j][2], exact: true };
+      if (t.indexOf(list[i].name) >= 0) {
+        cityHit = { rid: list[i].rid, name: list[i].name, building: "", exact: true };
+        break;
       }
     }
-    return null;
+    if (!cityHit) {
+      for (var j = 0; j < LANDMARK_ALIAS.length; j++) {
+        if (t.indexOf(LANDMARK_ALIAS[j][0]) >= 0) {
+          cityHit = { rid: LANDMARK_ALIAS[j][1], name: LANDMARK_ALIAS[j][2], building: LANDMARK_ALIAS[j][3] || "", exact: true };
+          break;
+        }
+      }
+    }
+    if (cityHit && !cityHit.building) {
+      cityHit.building = matchBuildingInCity(cityHit.rid, cityHit.name, t);
+    }
+    return cityHit;
   }
 
   function avatarFor(name) {
     var raw = String(name || "").trim();
-    var short = raw.replace(/（.*）/, "").split(/[·\s]/)[0].trim();
     var fn = window.ISERIA_VISUALS && window.ISERIA_VISUALS.resolvePersonAvatar;
-    if (typeof fn === "function") {
-      return fn(raw) || fn(short) || "";
+    if (typeof fn !== "function") return "";
+    var cleaned = raw.replace(/（.*）/, "").trim();
+    var parts = cleaned.split(/[·\s/]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var tries = [raw, cleaned].concat(parts);
+    for (var i = 0; i < tries.length; i++) {
+      var url = fn(tries[i]);
+      if (url) return url;
     }
     return "";
   }
@@ -108,13 +197,18 @@
     return String(obj["当前地点"] || obj["位置"] || obj["所在"] || obj["所在位置"] || obj["驻地"] || obj.location || "").trim();
   }
 
-  /* Extract player, companions (supporting split party!), and known 主要NPC locations */
+  function formatPlace(cityObj, fallback) {
+    if (!cityObj) return String(fallback || "未知地点");
+    return cityObj.building ? (cityObj.name + " · " + cityObj.building) : cityObj.name;
+  }
+
+  /* Extract player, companions (supporting split party!), and known 主要NPC with City · Building precision */
   function getPartyPresence(vars) {
     var v = vars || getActiveVars() || {};
     var w = v["世界"] || {};
     var pc = v["主角"] || {};
     var pcLocRaw = String(w["当前地点"] || w["当前位置"] || pc["当前地点"] || pc["位置"] || "").trim();
-    var pcMatch = matchCityFromText(pcLocRaw);
+    var pcMatch = matchCityAndBuilding(pcLocRaw);
 
     var out = {
       playerLocRaw: pcLocRaw,
@@ -126,9 +220,13 @@
     };
 
     function addToCity(cityKey, bucket, item) {
-      if (!out.byCity[cityKey]) out.byCity[cityKey] = { player: false, companions: [], knownNpcs: [] };
-      if (bucket === "player") out.byCity[cityKey].player = true;
-      else out.byCity[cityKey][bucket].push(item);
+      if (!out.byCity[cityKey]) out.byCity[cityKey] = { player: false, playerBuilding: "", companions: [], knownNpcs: [] };
+      if (bucket === "player") {
+        out.byCity[cityKey].player = true;
+        out.byCity[cityKey].playerBuilding = pcMatch ? pcMatch.building : "";
+      } else {
+        out.byCity[cityKey][bucket].push(item);
+      }
     }
 
     if (pcMatch) addToCity(pcMatch.rid + ":" + pcMatch.name, "player", null);
@@ -140,22 +238,25 @@
         if (!c || typeof c !== "object") return;
         var nm = String(c["姓名"] || k);
         var rawLoc = actorLocOf(c);
-        var m = rawLoc ? matchCityFromText(rawLoc) : null;
+        var m = rawLoc ? matchCityAndBuilding(rawLoc) : null;
         var split = false;
         var target = null;
         if (m) {
           target = m;
           split = !pcMatch || (m.rid + ":" + m.name) !== (pcMatch.rid + ":" + pcMatch.name);
         } else if (pcMatch) {
-          target = pcMatch;
+          target = { rid: pcMatch.rid, name: pcMatch.name, building: pcMatch.building };
         }
         var entry = {
           name: nm,
+          shortName: nm.replace(/（.*）/, "").trim(),
           role: String(c["身份"] || c["职业"] || "同伴"),
           state: String(c["状态"] || (split ? "分队驻留" : "随队同行")),
+          desc: String(c["背景"] || c["性格"] || c["外貌"] || "").slice(0, 260),
           affinity: c["好感度"] != null ? c["好感度"] : (c["好感"] != null ? c["好感"] : ""),
           split: split,
           city: target,
+          building: target ? (target.building || "") : "",
           locRaw: rawLoc || pcLocRaw
         };
         out.companions.push(entry);
@@ -170,14 +271,20 @@
         if (!n || typeof n !== "object") return;
         var nm = String(n["姓名"] || k);
         var rawLoc = actorLocOf(n);
-        var m = rawLoc ? matchCityFromText(rawLoc) : null;
+        var m = rawLoc ? matchCityAndBuilding(rawLoc) : null;
+        if (!m && NPC_BUILDING_HINTS[nm]) {
+          var h = NPC_BUILDING_HINTS[nm];
+          m = { rid: h[0], name: h[1], building: h[2] || "" };
+        }
         var entry = {
           name: nm,
+          shortName: nm.replace(/（.*）/, "").trim(),
           role: String(n["身份"] || n["职业"] || "已邂逅人物"),
           affinity: n["好感度"] != null ? n["好感度"] : (n["好感"] != null ? n["好感"] : ""),
           attitude: String(n["态度"] || n["关系"] || ""),
-          desc: String(n["背景"] || n["外貌"] || n["性格"] || "").slice(0, 120),
+          desc: [n["背景"], n["性格"], n["外貌"]].filter(Boolean).join(" ").slice(0, 320),
           city: m,
+          building: m ? (m.building || "") : "",
           locRaw: rawLoc
         };
         out.knownNpcs.push(entry);
@@ -187,7 +294,7 @@
     return out;
   }
 
-  /* Parse & cache worldbook 角色/* entries indexed by city */
+  /* Parse & cache worldbook 角色/* entries indexed by city & building with rich bios */
   var _wbCache = { sig: "", map: {} };
   function getWorldbookIndex() {
     var st = window.ST && window.ST.store;
@@ -207,20 +314,39 @@
       if (!pre && /前传/.test(cm)) return;
       var clean = String(e.content || "").replace(/<%[\s\S]*?%>/g, "").trim();
       var name = cm.replace(/^角色\//, "").replace(/^前传·/, "").trim();
-      var faction = (clean.match(/所属势力[:：]\s*([^\n\r]+)/) || [])[1] || "";
-      var role = (clean.match(/身份[:：]\s*([^\n\r]+)/) || [])[1] || (clean.match(/称号[:：]\s*([^\n\r]+)/) || [])[1] || "";
-      var race = (clean.match(/种族[:：]\s*([^\n\r]+)/) || [])[1] || "";
-      var lv = (clean.match(/等级[:：]\s*(\d+)/) || [])[1] || "";
-      var desc = (clean.match(/(?:底色|外貌|性格|备注)[:：]\s*([^\n\r]+)/) || [])[1] || "";
-      var headerSlice = [name, faction, role, (clean.match(/特殊标记[:：]\s*([^\n\r]+)/) || [])[1] || "", clean.slice(0, 500)].join(" ");
+      var faction = (clean.match(/所属势力[:：][ \t]*([^\n\r]+)/) || [])[1] || "";
+      var role = (clean.match(/身份[:：][ \t]*([^\n\r]+)/) || [])[1] || (clean.match(/称号[:：][ \t]*([^\n\r]+)/) || [])[1] || "";
+      var race = (clean.match(/种族[:：][ \t]*([^\n\r]+)/) || [])[1] || "";
+      var lv = (clean.match(/等级[:：][ \t]*(\d+)/) || [])[1] || "";
+      var mark = (clean.match(/特殊标记[:：][ \t]*([^\n\r]+)/) || [])[1] || "";
+      var base = (clean.match(/底色[:：][ \t]*([^\n\r]+)/) || [])[1] || "";
+      var tone = (clean.match(/主色调[:：][ \t]*([^\n\r]+)/) || [])[1] || "";
+      var look = (clean.match(/外貌[:：][ \t]*([^\n\r]+)/) || [])[1] || "";
+      var bg = ((clean.match(/(?:背景|生平|备注)[:：][ \t]*(?:\n[ \t]*-[ \t]*)?([^\n\r]+)/) || [])[1] || "").replace(/^-[ \t]*/, "");
 
-      var hit = matchCityFromText(headerSlice);
+      var richParts = [];
+      if (faction.trim()) richParts.push("所属：" + faction.trim());
+      if (base.trim()) richParts.push("底色：" + base.trim());
+      if (tone.trim()) richParts.push("性情：" + tone.trim());
+      if (look.trim()) richParts.push("外貌：" + look.trim());
+      if (bg.trim()) richParts.push("背景：" + bg.trim());
+      if (!richParts.length && mark.trim()) richParts.push("特征：" + mark.trim());
+      var fullDesc = richParts.join("；").slice(0, 380);
+
+      var hint = NPC_BUILDING_HINTS[name] || NPC_BUILDING_HINTS[name.replace(/（.*）/, "").trim()] || null;
+      var hit = null;
       var approx = false;
-      if (!hit) {
-        var facHit = FACTION_CAPITALS.find(function (row) { return faction.indexOf(row[0]) >= 0; });
-        if (facHit) {
-          hit = { rid: facHit[1], name: facHit[2] };
-          approx = true;
+      if (hint) {
+        hit = { rid: hint[0], name: hint[1], building: hint[2] || "" };
+      } else {
+        var headerSlice = [name, faction, role, mark, clean.slice(0, 500)].join(" ");
+        hit = matchCityAndBuilding(headerSlice);
+        if (!hit) {
+          var facHit = FACTION_CAPITALS.find(function (row) { return faction.indexOf(row[0]) >= 0; });
+          if (facHit) {
+            hit = { rid: facHit[1], name: facHit[2], building: "" };
+            approx = true;
+          }
         }
       }
       if (!hit) return;
@@ -229,19 +355,23 @@
       map[key].push({
         name: name,
         shortName: name.replace(/（.*）/, "").trim(),
-        role: role.trim().slice(0, 38) || faction.trim().slice(0, 28) || "原典人物",
+        role: role.trim().slice(0, 48) || faction.trim().slice(0, 34) || "原典人物",
         race: race.trim().slice(0, 12),
         lv: lv,
-        faction: faction.trim().slice(0, 32),
-        desc: desc.trim().slice(0, 140),
+        faction: faction.trim().slice(0, 36),
+        building: hit.building || "",
+        desc: fullDesc,
         approx: approx,
         source: "worldbook"
       });
     });
 
-    /* Sort exact-location NPCs ahead of faction-capital NPCs */
     Object.keys(map).forEach(function (k) {
-      map[k].sort(function (a, b) { return (a.approx ? 1 : 0) - (b.approx ? 1 : 0); });
+      map[k].sort(function (a, b) {
+        var ab = (a.building ? 0 : 1) - (b.building ? 0 : 1);
+        if (ab !== 0) return ab;
+        return (a.approx ? 1 : 0) - (b.approx ? 1 : 0);
+      });
     });
     _wbCache = { sig: sig, map: map };
     return map;
@@ -250,9 +380,8 @@
   function getCityRoster(regionId, cityName) {
     var key = regionId + ":" + cityName;
     var pres = getPartyPresence();
-    var here = pres.byCity[key] || { player: false, companions: [], knownNpcs: [] };
+    var here = pres.byCity[key] || { player: false, playerBuilding: "", companions: [], knownNpcs: [] };
     var wb = getWorldbookIndex()[key] || [];
-    /* Deduplicate worldbook NPCs already listed in knownNpcs or companions */
     var taken = new Set();
     here.companions.forEach(function (c) { taken.add(c.name.replace(/（.*）/, "").trim()); });
     here.knownNpcs.forEach(function (n) { taken.add(n.name.replace(/（.*）/, "").trim()); });
@@ -262,12 +391,33 @@
     return {
       presence: pres,
       isPlayerHere: here.player,
+      playerBuilding: here.playerBuilding,
       playerName: pres.playerName,
       companions: here.companions,
       knownNpcs: here.knownNpcs,
       loreNpcs: loreNpcs,
       total: (here.player ? 1 : 0) + here.companions.length + here.knownNpcs.length + loreNpcs.length
     };
+  }
+
+  /* Format compact exact location table injected into every narrative LLM prompt */
+  function formatForPrompt(vars) {
+    var pres = getPartyPresence(vars);
+    var lines = [];
+    if (pres.playerCity || pres.playerLocRaw) {
+      lines.push("- 主角（" + pres.playerName + "）：" + formatPlace(pres.playerCity, pres.playerLocRaw));
+    }
+    pres.companions.forEach(function (c) {
+      lines.push("- " + c.name + "（" + (c.split ? "分队驻留" : "随队同行") + "）：" + formatPlace(c.city, c.locRaw));
+    });
+    pres.knownNpcs.forEach(function (n) {
+      if (n.city || n.locRaw) {
+        lines.push("- " + n.name + "（主要NPC" + (n.affinity !== "" ? "·好感" + n.affinity : "") + "）：" + formatPlace(n.city, n.locRaw));
+      }
+    });
+    if (!lines.length) return "";
+    return "【队伍与重要人物当前位置】\n" + lines.join("\n") +
+      "\n（同步规则：若同伴或主要NPC发生分队、会合或移动，请同步更新其「当前地点」字段并精确到「城市 · 建筑名」；处于其他城市/地点的角色不得无故凭空出现在当前场景。）";
   }
 
   function renderCityIntroHtml(pt, statusText) {
@@ -282,14 +432,48 @@
     '</div>';
   }
 
-  function renderPartyTrackerHtml(opts) {
+  /* Render occupants specifically located inside a selected 2nd-level building */
+  function renderBuildingOccupantsHtml(regionId, cityName, buildingName) {
+    if (!buildingName) return "";
+    var data = getCityRoster(regionId, cityName);
+    var shortB = buildingName.replace(/（.*）/, "").trim();
+    function hitB(b) {
+      if (!b) return false;
+      return b === buildingName || b.replace(/（.*）/, "").trim() === shortB;
+    }
+    var list = [];
+    if (data.isPlayerHere && hitB(data.playerBuilding)) {
+      list.push({ name: data.playerName, badge: "主角", cls: "is-player" });
+    }
+    data.companions.forEach(function (c) {
+      if (hitB(c.building)) list.push({ name: c.name, badge: c.split ? "分队" : "随队", cls: c.split ? "is-split" : "is-follow" });
+    });
+    data.knownNpcs.forEach(function (n) {
+      if (hitB(n.building)) list.push({ name: n.name, badge: "已邂逅", cls: "is-known" });
+    });
+    data.loreNpcs.forEach(function (w) {
+      if (hitB(w.building)) list.push({ name: w.shortName, badge: "常驻", cls: "" });
+    });
+    if (!list.length) return "";
+    return '<div class="lr-bldg-occ">' +
+      '<span class="lr-group-tag">此建筑内人物：</span>' +
+      list.map(function (it) {
+        return '<span class="lr-occ-chip ' + it.cls + '">' +
+          avatarHtml(it.name, "lr-chip-av") +
+          '<span>' + esc(it.name) + '</span>' +
+          '<span class="lr-badge ' + it.cls + '">' + esc(it.badge) + '</span>' +
+        '</span>';
+      }).join("") +
+    '</div>';
+  }
+
+  function renderPartyTrackerHtml() {
     var pres = getPartyPresence();
     var items = [];
     if (pres.playerCity) {
       items.push({
         cls: "is-player",
-        label: pres.playerName + " · " + pres.playerCity.name,
-        tag: "我",
+        label: pres.playerName + " · " + formatPlace(pres.playerCity),
         name: pres.playerName,
         city: pres.playerCity
       });
@@ -298,8 +482,7 @@
       if (!c.city) return;
       items.push({
         cls: c.split ? "is-split" : "",
-        label: c.name + " · " + c.city.name + (c.split ? "（分队）" : "（随队）"),
-        tag: c.split ? "分" : "随",
+        label: c.name + " · " + formatPlace(c.city) + (c.split ? "（分队）" : "（随队）"),
         name: c.name,
         city: c.city
       });
@@ -339,7 +522,7 @@
     return dots.length ? '<span class="lr-pin-dots">' + dots.join("") + '</span>' : "";
   }
 
-  /* Mount interactive NPC & Companion roster strip into a container */
+  /* Mount interactive read-only NPC & Companion roster strip (no visit button) */
   function mountRoster(container, regionId, cityName) {
     if (!container) return;
     var data = getCityRoster(regionId, cityName);
@@ -354,7 +537,7 @@
       if (!data.isPlayerHere && !allPeople.length) {
         container.innerHTML =
           '<div class="lr-box">' +
-            '<div class="lr-box-head"><span class="lr-box-title">此地人物</span><span class="lr-box-sub">暂无登记在场的同伴或常驻 NPC</span></div>' +
+            '<div class="lr-box-head"><span class="lr-box-title">此地人物（同伴 &amp; NPC 分布）</span><span class="lr-box-sub">暂无登记在场的同伴或常驻 NPC</span></div>' +
           '</div>';
         return;
       }
@@ -363,7 +546,7 @@
       if (data.isPlayerHere || data.companions.length) {
         groups += '<div class="lr-group"><span class="lr-group-tag">队伍：</span>';
         if (data.isPlayerHere) {
-          groups += '<span class="lr-person is-player" title="当前所在">' +
+          groups += '<span class="lr-person is-player" title="' + esc(cityName + (data.playerBuilding ? " · " + data.playerBuilding : "")) + '">' +
             avatarHtml(data.playerName, "lr-av") +
             '<span>' + esc(data.playerName) + '</span>' +
             '<span class="lr-badge is-player">主角</span>' +
@@ -372,7 +555,7 @@
         data.companions.forEach(function (c) {
           var idx = allPeople.findIndex(function (x) { return x.kind === "comp" && x.name === c.name; });
           var isSel = selected === idx;
-          groups += '<button type="button" class="lr-person ' + (c.split ? "is-split" : "") + (isSel ? " is-sel" : "") + '" data-lr-pi="' + idx + '">' +
+          groups += '<button type="button" class="lr-person ' + (c.split ? "is-split" : "") + (isSel ? " is-sel" : "") + '" data-lr-pi="' + idx + '" title="' + esc(cityName + (c.building ? " · " + c.building : "")) + '">' +
             avatarHtml(c.name, "lr-av") +
             '<span>' + esc(c.name) + '</span>' +
             '<span class="lr-badge ' + (c.split ? "is-split" : "is-follow") + '">' + (c.split ? "分队" : "随队") + '</span>' +
@@ -386,7 +569,7 @@
         data.knownNpcs.forEach(function (n) {
           var idx = allPeople.findIndex(function (x) { return x.kind === "known" && x.name === n.name; });
           var isSel = selected === idx;
-          groups += '<button type="button" class="lr-person is-known' + (isSel ? " is-sel" : "") + '" data-lr-pi="' + idx + '">' +
+          groups += '<button type="button" class="lr-person is-known' + (isSel ? " is-sel" : "") + '" data-lr-pi="' + idx + '" title="' + esc(cityName + (n.building ? " · " + n.building : "")) + '">' +
             avatarHtml(n.name, "lr-av") +
             '<span>' + esc(n.name) + '</span>' +
             (n.affinity !== "" ? '<span class="lr-badge is-known">好感 ' + esc(n.affinity) + '</span>' : '') +
@@ -397,17 +580,18 @@
 
       if (data.loreNpcs.length) {
         groups += '<div class="lr-group"><span class="lr-group-tag">原典常驻：</span>';
-        data.loreNpcs.slice(0, 14).forEach(function (w) {
+        data.loreNpcs.slice(0, 16).forEach(function (w) {
           var idx = allPeople.findIndex(function (x) { return x.kind === "lore" && x.name === w.name; });
           var isSel = selected === idx;
-          groups += '<button type="button" class="lr-person' + (isSel ? " is-sel" : "") + '" data-lr-pi="' + idx + '">' +
+          var locTag = w.building ? w.building.replace(/（.*）/, "").trim() : (w.approx ? "势力" : "驻留");
+          groups += '<button type="button" class="lr-person' + (isSel ? " is-sel" : "") + '" data-lr-pi="' + idx + '" title="' + esc(cityName + (w.building ? " · " + w.building : "")) + '">' +
             avatarHtml(w.shortName, "lr-av") +
             '<span>' + esc(w.shortName) + '</span>' +
-            (w.approx ? '<span class="lr-badge">势力</span>' : '<span class="lr-badge">驻留</span>') +
+            '<span class="lr-badge">' + esc(locTag.slice(0, 8)) + '</span>' +
           '</button>';
         });
-        if (data.loreNpcs.length > 14) {
-          groups += '<span class="lr-box-sub">…另 ' + (data.loreNpcs.length - 14) + ' 位</span>';
+        if (data.loreNpcs.length > 16) {
+          groups += '<span class="lr-box-sub">…另 ' + (data.loreNpcs.length - 16) + ' 位</span>';
         }
         groups += '</div>';
       }
@@ -420,7 +604,7 @@
         if (sp.race) tags.push(sp.race);
         if (sp.lv) tags.push("Lv." + sp.lv);
         if (sp.affinity !== "" && sp.affinity != null) tags.push("好感 " + sp.affinity);
-        if (sp.approx) tags.push("所属势力关联");
+        var placeLine = cityName + (sp.building ? (" · " + sp.building) : "");
         cardHtml =
           '<div class="lr-card">' +
             avatarHtml(sp.shortName || sp.name, "lr-card-av") +
@@ -428,12 +612,10 @@
               '<div class="lr-card-head">' +
                 '<span class="lr-card-name">' + esc(sp.name) + '</span>' +
                 tags.map(function (t) { return '<span class="lr-badge">' + esc(t) + '</span>'; }).join("") +
+                '<span class="lr-loc-pill">驻于：' + esc(placeLine) + '</span>' +
               '</div>' +
-              '<p class="lr-card-desc">' + esc(sp.role || "") + (sp.desc ? " — " + esc(sp.desc) : "") + '</p>' +
-              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">' +
-                '<button class="btn btn-sm btn-wax" type="button" id="lr-visit-npc">拜访「' + esc(sp.shortName || sp.name) + '」（写入行动）</button>' +
-                '<button class="btn btn-sm" type="button" id="lr-close-card">收起</button>' +
-              '</div>' +
+              (sp.role ? '<div class="lr-card-role">' + esc(sp.role) + '</div>' : "") +
+              '<p class="lr-card-desc">' + esc(sp.desc || "暂无详细设定记载。") + '</p>' +
             '</div>' +
           '</div>';
       }
@@ -442,7 +624,7 @@
         '<div class="lr-box">' +
           '<div class="lr-box-head">' +
             '<span class="lr-box-title">此地人物（同伴 &amp; NPC 分布）</span>' +
-            '<span class="lr-box-sub">点击头像查看简介或写入拜访行动 · 共 ' + data.total + ' 人</span>' +
+            '<span class="lr-box-sub">点击头像查看详细设定与具体所在建筑 · 共 ' + data.total + ' 人</span>' +
           '</div>' +
           groups +
           cardHtml +
@@ -455,24 +637,6 @@
           draw();
         });
       });
-      var closeBtn = container.querySelector("#lr-close-card");
-      if (closeBtn) closeBtn.addEventListener("click", function () { selected = null; draw(); });
-      var visitBtn = container.querySelector("#lr-visit-npc");
-      if (visitBtn && selected !== null && allPeople[selected]) {
-        visitBtn.addEventListener("click", function () {
-          var targetName = allPeople[selected].shortName || allPeople[selected].name;
-          var action = "前往「" + cityName + "」拜访 " + targetName;
-          var input = document.getElementById("story-input");
-          if (input) {
-            input.value = action;
-            input.dispatchEvent(new Event("input", { bubbles: true }));
-            input.focus();
-          }
-          if (window.VELLUM && window.VELLUM.toast) {
-            window.VELLUM.toast("已写入拜访行动", action, "success");
-          }
-        });
-      }
     }
 
     draw();
@@ -481,7 +645,9 @@
   window.ISERIA_ROSTER = {
     getPartyPresence: getPartyPresence,
     getCityRoster: getCityRoster,
+    formatForPrompt: formatForPrompt,
     renderCityIntroHtml: renderCityIntroHtml,
+    renderBuildingOccupantsHtml: renderBuildingOccupantsHtml,
     renderPartyTrackerHtml: renderPartyTrackerHtml,
     bindPartyTracker: bindPartyTracker,
     pinBadgesHtml: pinBadgesHtml,
