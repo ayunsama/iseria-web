@@ -6,7 +6,7 @@
 <title>伊瑟利亚 · 检定 / 生产 / 战争 / 命运双骰 效果预览</title>
 <link rel="stylesheet" href="css/vellum.css?v=54" />
 <link rel="stylesheet" href="css/reader.css?v=59" />
-<link rel="stylesheet" href="css/journey-ui.css?v=61" />
+<link rel="stylesheet" href="css/journey-ui.css?v=62" />
 <style>
   html, body {
     margin: 0;
@@ -147,7 +147,8 @@
     <a href="#sec-check">常规检定 (d20)</a>
     <a href="#sec-craft">生产结算</a>
     <a href="#sec-war">战争结算</a>
-    <a href="#sec-other">敌情与终结</a>
+    <a href="#sec-quest">任务面板</a>
+    <a href="#sec-other">敌情 / NPC / 终结</a>
   </nav>
 
   <main class="pv-wrap" id="pv-wrap">
@@ -161,7 +162,8 @@
       stripThoughts: function (s) { return s; }
     };
   </script>
-  <script src="js/sillytavern/panels.js?v=61"></script>
+  <script src="js/visual-assets.js?v=52"></script>
+  <script src="js/sillytavern/panels.js?v=62"></script>
   <script>
     (function () {
       var sections = [
@@ -203,10 +205,19 @@
           ].join("")
         },
         {
-          id: "sec-other",
-          title: "五、敌情 / 人物 / 物品 / 命轨终结",
+          id: "sec-quest",
+          title: "五、任务面板（<game_data> 任务委托卷轴）",
           html: [
-            ST.renderPanelBlock("enemy_data", "[名称|霜血九头蛇]\n[等阶|史诗]\n[等级|16]\n[HP|142/220]\n[防御值|18]\n[攻击|极寒吐息|6d8冰霜|扇形30尺]\n[能力|断首再生: 每轮未受火系伤害则回复20HP]"),
+            ST.renderPanelBlock("game_data", "任务:\n  名称: 查明北境哨塔失联真相\n  等级: B\n  类别: 探索\n  发布方: 阿尔比恩冒险者公会\n  当前状态: 进行中\n  编号: G-1497-0342\n  期限: 圣光历1497年3月前\n  报酬:\n    金钱: 25金盾\n    经验值: 320\n    额外: 骑士团通行令\n  目标:\n    - [完成] 在林登镇酒馆向守卫打探最后通讯\n    - 赶赴北境哨塔并检查城墙缺口\n    - [未解锁] 追踪黑雾撤离路线\n  备注: 斥候回报哨塔周边夜间有异常低语，建议携带火油与净化卷轴。"),
+            ST.renderPanelBlock("game_data", "任务:\n  名称: 护送药材商队\n  等级: D\n  类别: 护卫\n  发布方: 红狮商会\n  当前状态: 已完成\n  编号: G-1497-0299\n  报酬:\n    金钱: 12银盾\n    经验值: 110\n  目标:\n    - [完成] 安全抵达林登镇谷仓广场")
+          ].join("")
+        },
+        {
+          id: "sec-other",
+          title: "六、敌情 / NPC / 命轨终结（原卡高对比档案结构）",
+          html: [
+            ST.renderPanelBlock("enemy_data", "[名称|霜血九头蛇]\n[等阶|史诗]\n[等级|16]\n[种类|龙裔魔兽]\n[HP|142/220]\n[MP|60/80]\n[防御值|18]\n[先攻修正|+4]\n[移速|40尺]\n[攻击|极寒吐息|6d8冰霜|扇形30尺]\n[攻击|九首撕咬|4d10穿刺|连击2次]\n[能力|断首再生: 每轮未受火系伤害则回复20HP]\n[战利品|霜血龙鳞×3、极寒魔核×1]"),
+            ST.renderPanelBlock("npc_data", "[姓名|黛芙妮]\n[种族|人类]\n[职业|乡间药剂师]\n[等级|4]\n[好感|信赖]\n[HP|34/34]\n[MP|22/28]\n[防御值|12]\n[态度|友善]\n[能力|草药辨识 · 基础炼金调配]"),
             ST.renderPanelBlock("死亡结算", "|个体: 灰烬哨兵|死因: 曜光大剑贯穿核心|掉落: 暗影结晶×1|状态: 灵魂已归于深渊|")
           ].join("")
         }

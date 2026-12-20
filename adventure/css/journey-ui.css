@@ -162,103 +162,243 @@
 .story-prose .gp-game{--panel-accent:#66489c}
 .story-prose .gp-broken{--panel-accent:#b06d1a;border-style:dashed}
 
-/* 生产结算卡（.gp-craft） */
+/* 生产结算卡（.gp-craft — 铁匠工坊蓝图布局） */
 .story-prose .gp-craft{
   --panel-accent:#b06a1a;
-  border:1px solid #c99242a6;
-  border-left:4px solid var(--panel-accent);
-  background:linear-gradient(120deg,#d8902a1a,transparent 52%),var(--panel-bg);
-  box-shadow:inset 0 0 0 3px #c9924212,0 4px 12px #100c051a;
+  padding:0;overflow:hidden;
+  border:1.5px solid #c99242b8;
+  border-radius:11px;
+  background:var(--panel-bg);
+  box-shadow:0 6px 18px #180f0624;
 }
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft{--panel-accent:#f0b95e}
-.gp-craft .gp-rarity{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid currentColor;background:#0000000f}
-.gp-craft .gp-rarity.is-fine{color:#257855}
-.gp-craft .gp-rarity.is-rare{color:#2b63ad}
-.gp-craft .gp-rarity.is-epic{color:#7741a8}
-.gp-craft .gp-rarity.is-legend{color:#b06e0f}
-.gp-craft .gp-rarity.is-myth{color:#a82424}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft .gp-rarity.is-fine{color:#7ae0ae}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft .gp-rarity.is-rare{color:#86baf7}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft .gp-rarity.is-epic{color:#cda4f7}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft .gp-rarity.is-legend{color:#f6cf73}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft .gp-rarity.is-myth{color:#ff8a80}
-.gp-craft .gp-verdict{margin-left:auto;padding:2px 9px;border-radius:5px;font-size:11.5px;font-weight:700;border:2px double currentColor;color:var(--panel-accent)}
-.gp-craft .gp-verdict.is-ok{color:#1f6f51}
-.gp-craft .gp-verdict.is-crit{color:#a8710c}
-.gp-craft .gp-verdict.is-fail,.gp-craft .gp-verdict.is-fumble{color:#a43228}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft .gp-verdict.is-ok{color:#8ce0b2}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft .gp-verdict.is-crit{color:#f6d475}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft .gp-verdict.is-fail,.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft .gp-verdict.is-fumble{color:#ff9e92}
+.gp-craft-banner{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:13px 16px;
+  background:linear-gradient(125deg,#332117 0%,#211612 68%,#4a2c16 100%);
+  border-bottom:2px solid #c99242;
+  color:#f9e8c5;
+}
+.gp-craft-ico{width:42px;height:42px;border-radius:9px;flex:none;display:grid;place-items:center;background:radial-gradient(circle,#d9923244,#1a100a);border:1px solid #e0ad58;color:#f7cf74}
+.gp-craft-ico .gp-ico-lg,.gp-unit-art .gp-ico-lg{width:24px;height:24px}
+.gp-craft-main{flex:1;min-width:140px}
+.gp-craft-main small{display:block;font-size:10.5px;letter-spacing:.14em;color:#e0b772;text-transform:uppercase}
+.gp-craft-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.gp-craft-banner .gp-title{color:#fff2d1;font:700 18px/1.25 var(--serif);margin:0}
+.gp-craft .gp-rarity{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid currentColor;background:#00000044}
+.gp-craft .gp-rarity.is-common{color:#ddd2be}
+.gp-craft .gp-rarity.is-fine{color:#7ee0af}
+.gp-craft .gp-rarity.is-rare{color:#86bcf7}
+.gp-craft .gp-rarity.is-epic{color:#d3a8ff}
+.gp-craft .gp-rarity.is-legend{color:#ffd670}
+.gp-craft .gp-rarity.is-myth{color:#ff8f85}
+.gp-craft .gp-verdict{margin-left:auto;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:800;border:2px double currentColor;transform:rotate(-4deg);color:#f7cf74;letter-spacing:.06em}
+.gp-craft .gp-verdict.is-ok{color:#8ae0b3}
+.gp-craft .gp-verdict.is-crit{color:#ffe082;box-shadow:0 0 12px #f2c95d44}
+.gp-craft .gp-verdict.is-fail,.gp-craft .gp-verdict.is-fumble{color:#ff9e92}
+.gp-craft-body{padding:12px 14px;display:grid;gap:9px}
+.gp-craft-steps{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.gp-step{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#c992421f;border:1px solid #c9924266;color:var(--ink-0)}
+.gp-step-arr{font-style:normal;color:#b87e2d;font-weight:800}
+.gp-craft-check{display:flex;align-items:baseline;gap:8px;padding:7px 10px;border-radius:7px;background:#0000000d;border-left:3px solid #c99242;font-size:12.5px;color:var(--ink-1)}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft-check{background:#ffffff0d}
+.gp-craft-check em{font-style:normal;font-weight:800;color:#b06a1a;flex:none}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-craft-check em{color:#f0b95e}
+.gp-craft-output{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:8px;background:linear-gradient(90deg,#d8902a1f,transparent);border:1px solid #c9924280;font-size:13px}
+.gp-craft-output b{color:var(--ink-0);font-family:var(--serif)}
+.gp-craft-output span{color:var(--ink-2);font-size:12px}
 
-/* 战争结算卡（.gp-war） */
+/* 共享紧凑属性格与技能/攻击条 */
+.gp-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
+.gp-stat-tile{padding:6px 8px;border-radius:7px;background:#0000000b;border:1px solid #b194603a;text-align:center}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-stat-tile{background:#ffffff0c}
+.gp-stat-tile small{display:block;font-size:10.5px;color:var(--ink-2);letter-spacing:.04em}
+.gp-stat-tile b{display:block;font:700 14.5px Georgia,serif;color:var(--ink-0);margin-top:1px}
+.gp-section-stack{display:grid;gap:5px}
+.gp-strike,.gp-trait,.gp-loot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 9px;border-radius:6px;font-size:12.5px;line-height:1.55}
+.gp-strike{background:#9c2c2414;border-left:3px solid #a83228;color:var(--ink-0)}
+.gp-strike em{font-style:normal;font-weight:800;color:#9c241c;white-space:nowrap}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-strike em{color:#ff9e94}
+.gp-trait{background:#0000000a;border-left:3px solid #8a6c3a;color:var(--ink-1)}
+.gp-trait em{font-style:normal;font-weight:700;color:#7a5822;white-space:nowrap}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-trait{background:#ffffff0b}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-trait em{color:#e6c47e}
+.gp-loot{background:#c9924218;border-left:3px solid #b5862c;color:var(--ink-0)}
+.gp-loot em{font-style:normal;font-weight:800;color:#8e6416;white-space:nowrap}
+
+/* 单位卡：敌情 / BOSS / NPC / 友军（高对比档案布局） */
+.story-prose .gp-unit{padding:0;overflow:hidden;border-radius:11px;border:1.5px solid #a88d60;box-shadow:0 7px 20px #120b0626}
+.story-prose .gp-unit.gp-foe{border-color:#9e332b;background:var(--panel-bg)}
+.story-prose .gp-unit.gp-npc,.story-prose .gp-unit.gp-ally{border-color:#4b7a62;background:var(--panel-bg)}
+.gp-unit-head{display:flex;align-items:center;gap:12px;padding:12px 14px;color:#f7edd6;background:linear-gradient(125deg,#25201e,#161312)}
+.gp-unit.gp-foe .gp-unit-head{background:linear-gradient(125deg,#3a1919 0%,#1d1114 70%,#2a1418 100%);border-bottom:2px solid #b83b32}
+.gp-unit.gp-npc .gp-unit-head,.gp-unit.gp-ally .gp-unit-head{background:linear-gradient(125deg,#1d352d 0%,#13221d 75%);border-bottom:2px solid #6b9e7e}
+.gp-unit-art{width:56px;height:56px;flex:none;overflow:hidden;display:grid;place-items:center;background:#1a1416;border:1.5px solid #e0b868;color:#f8dc96;font:700 22px var(--serif)}
+.gp-unit-art.is-foe{border-radius:9px;border-color:#df6d60}
+.gp-unit-art.is-person{border-radius:50%;border-color:#d8b366}
+.gp-unit-art img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.gp-unit-id{flex:1;min-width:0}
+.gp-unit-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gp-unit-head .gp-title{color:#fff3d6;font:700 18px/1.25 var(--serif);margin:0}
+.gp-unit-head .gp-kind{margin-left:auto;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.06em;border:1px solid #f0cb7e88;color:#ffe6aa;background:#00000044}
+.gp-unit.gp-foe .gp-unit-head .gp-kind{border-color:#f08478;color:#ffd8d2;background:#8a241e99}
+.gp-unit-head .gp-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;width:auto}
+.gp-unit-head .gp-b{background:#ffffff14;border:1px solid #f0d7a03d;color:#f2e2c2;font-size:11px;padding:1.5px 7px}
+.gp-unit-body{padding:12px 14px;display:grid;gap:9px}
+.gp-unit .gp-vit{display:flex;align-items:center;gap:8px}
+.gp-unit .gp-vit>span{min-width:28px;font:800 11.5px Georgia;color:var(--ink-2)}
+.gp-unit .gp-bar{position:relative;flex:1;height:18px;border-radius:999px;background:#1d161433;border:1px solid #00000022;overflow:hidden}
+.gp-unit .gp-bar>i{display:block;height:100%;background:linear-gradient(90deg,#2c7a58,#5cc492)}
+.gp-unit .gp-vit.is-foe-hp .gp-bar>i{background:linear-gradient(90deg,#7a1717,#d64137)}
+.gp-unit .gp-vit.is-mp .gp-bar>i{background:linear-gradient(90deg,#27518e,#5f98eb)}
+.gp-unit .gp-vit.is-sp .gp-bar>i{background:linear-gradient(90deg,#9c6c19,#e0b14d)}
+.gp-unit .gp-bar>b{position:absolute;inset:0;display:grid;place-items:center;font:700 11.5px Georgia,monospace;color:#fff9ec;text-shadow:0 1px 3px #000}
+
+/* 任务面板（.gp-quest — 公会悬赏与纪事卷轴） */
+.story-prose .gp-quest{
+  --panel-accent:#8f601d;
+  padding:0;overflow:hidden;border-radius:11px;
+  border:1.5px solid #c39a50;
+  background:linear-gradient(180deg,#fdf6e5,#f4e6c7);
+  box-shadow:0 6px 18px #2619091e;
+}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-quest{background:linear-gradient(180deg,#1c2421,#131a18);--panel-accent:#ebc775}
+.gp-quest-head{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1.5px dashed #c39a5080;background:#c39a5018}
+.gp-quest-seal{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 22px Georgia,serif;color:#fff7e3;border:2px solid #f7dc96;box-shadow:0 3px 10px #00000033;background:linear-gradient(145deg,#7d6044,#4d3927)}
+.gp-quest-seal.is-high{background:linear-gradient(145deg,#c94538,#7d1d17)}
+.gp-quest-seal.is-mid{background:linear-gradient(145deg,#35669c,#214169)}
+.gp-quest-id{flex:1;min-width:0}
+.gp-quest-kicker{font-size:10.5px;font-weight:700;color:var(--panel-accent);letter-spacing:.06em}
+.gp-quest-head .gp-title{margin:2px 0 0;font:700 17px/1.25 var(--serif);color:var(--ink-0)}
+.gp-quest-due{display:block;font-size:11px;color:var(--ink-2);margin-top:2px}
+.gp-quest-status{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid currentColor;white-space:nowrap;color:#216a4c;background:#216a4c18}
+.gp-quest-status.is-done{color:#6e5e46;background:#6e5e4618}
+.gp-quest-status.is-fail{color:#9e2822;background:#9e282218}
+.gp-quest-body{padding:11px 14px 13px;display:grid;gap:9px}
+.gp-quest-goals{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.gp-quest-goals li{display:flex;align-items:baseline;gap:7px;padding:5px 8px;border-radius:6px;background:#00000008;font-size:13px;color:var(--ink-0)}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-quest-goals li{background:#ffffff0b}
+.gp-quest-goals li i{font-style:normal;font-weight:800;color:#b87e21;flex:none}
+.gp-quest-goals li.is-done{color:var(--ink-2);text-decoration:line-through;opacity:.75}
+.gp-quest-goals li.is-done i{color:#267c57}
+.gp-quest-goals li.is-locked{opacity:.58;border:1px dashed #b1946055}
+.gp-quest-rewards{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px dashed #b194604d}
+.gp-quest-rewards>em{font-style:normal;font:700 11.5px var(--serif);color:var(--panel-accent);margin-right:2px}
+.gp-rew-chip{display:inline-flex;align-items:baseline;gap:5px;padding:3px 9px;border-radius:999px;background:#c9924222;border:1px solid #c9924266;font-size:12px}
+.gp-rew-chip small{color:var(--ink-2);font-size:10.5px}
+.gp-rew-chip b{color:var(--ink-0)}
+.gp-quest-note{margin:0;font:italic 12.5px/1.6 var(--serif);color:var(--ink-2)}
+
+/* 战争结算卡（.gp-war — 非对称双阵营对峙 VS 布局） */
 .story-prose .gp-war{
   --panel-accent:#9c2c24;
-  border:1px solid #a8473ca8;
-  border-left:4px solid var(--panel-accent);
-  background:linear-gradient(125deg,#a430281c,transparent 48%),var(--panel-bg);
-  box-shadow:inset 0 0 0 3px #9c2c2414,0 5px 14px #12080624;
+  padding:0;overflow:hidden;border-radius:12px;
+  border:1.5px solid #96332b;
+  background:var(--panel-bg);
+  box-shadow:0 8px 22px #1a090728;
 }
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-war{--panel-accent:#f0897b}
-.gp-war .gp-kind.is-war{background:#9c2c24;border-color:#9c2c24;color:#fff7ec}
-.gp-war .gp-b.is-att{border-color:#a83a3066;color:#8e241b;background:#a83a3014}
-.gp-war .gp-b.is-def{border-color:#34608c66;color:#234970;background:#34608c14}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-war .gp-b.is-att{color:#ffb0a3}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-war .gp-b.is-def{color:#9cc9f7}
-.gp-war .gp-row.is-stat{background:#9c2c240d;border-color:#9c2c242e}
-.gp-delta{display:inline-block;padding:1px 6px;border-radius:4px;font:700 12.5px Georgia,monospace}
+.gp-war-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:11px 14px;
+  background:linear-gradient(120deg,#3d1717 0%,#211214 68%,#1a1822 100%);
+  border-bottom:2px solid #c79a4b;
+  color:#fff2d6;
+}
+.gp-war-title-wrap{display:flex;align-items:center;gap:8px}
+.gp-war-banner .gp-ico{color:#f5c86b}
+.gp-war-banner .gp-title{color:#fff2d6;font:700 17px/1.2 var(--serif);margin:0}
+.gp-war-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.gp-war-sit{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#d9a64633;border:1px solid #f0c766;color:#ffe6a3}
+.gp-war-tag{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.gp-war-tag.is-ok{color:#eafff2;background:#237352}
+.gp-war-tag.is-warn{color:#fff7e0;background:#b06e14}
+.gp-war-tag.is-danger{color:#fff7ee;background:#b02520;box-shadow:0 0 10px #d63a3355}
+.gp-war-clash{display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);align-items:stretch;gap:8px;padding:12px}
+.gp-war-side{padding:11px 12px;border-radius:9px;display:flex;flex-direction:column;gap:5px}
+.gp-war-side.is-att{background:linear-gradient(155deg,#a832281c,#a8322808);border:1px solid #a8322855}
+.gp-war-side.is-def{background:linear-gradient(155deg,#2e5d8c1f,#2e5d8c08);border:1px solid #2e5d8c55}
+.gp-war-role{font-size:10.5px;font-weight:800;letter-spacing:.12em}
+.gp-war-side.is-att .gp-war-role{color:#a82e24}
+.gp-war-side.is-def .gp-war-role{color:#2a5885}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-war-side.is-att .gp-war-role{color:#ff9e94}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-war-side.is-def .gp-war-role{color:#9cc9f7}
+.gp-war-name{font:700 15px var(--serif);color:var(--ink-0)}
+.gp-war-hero-num{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:2px}
+.gp-war-hero-num strong{font:800 28px/1 Georgia,serif;color:var(--ink-0)}
+.gp-war-hero-num small{font-size:11px;color:var(--ink-2)}
+.gp-war-diff{font:700 11.5px Georgia,monospace;padding:1px 5px;border-radius:4px}
+.gp-war-diff.is-up,.gp-war-morale b.is-up{color:#1d6e4c;background:#1d6e4c1a}
+.gp-war-diff.is-down,.gp-war-morale b.is-down{color:#a12822;background:#a128221c}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-war-diff.is-up,.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-war-morale b.is-up{color:#8ae0b3;background:#8ae0b322}
+.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-war-diff.is-down,.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-war-morale b.is-down{color:#ff9e94;background:#ff9e9422}
+.gp-war-bar{height:7px;border-radius:999px;background:#0000001c;overflow:hidden}
+.gp-war-bar>i{display:block;height:100%;border-radius:999px}
+.gp-war-side.is-att .gp-war-bar>i{background:linear-gradient(90deg,#8c211b,#dc564a)}
+.gp-war-side.is-def .gp-war-bar>i{background:linear-gradient(90deg,#234c78,#5b94cc)}
+.gp-war-bar.is-morale{height:5px;margin-top:2px}
+.gp-war-bar.is-morale>i{background:linear-gradient(90deg,#9c701f,#ebc25e)!important}
+.gp-war-morale{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:11.5px;color:var(--ink-2);margin-top:4px}
+.gp-war-morale .gp-war-bar{width:100%}
+.gp-war-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.gp-war-vs{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 13px Georgia,serif;color:#ffe6a3;background:radial-gradient(circle,#59221f,#241214);border:1.5px solid #d4a64c;box-shadow:0 3px 10px #00000033}
+.gp-war-front{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--ink-2)}
+.gp-war-dispatch{padding:10px 14px;border-top:1px dashed #96332b4d;background:#96332b0a}
+.gp-war-sit-txt{margin:0;font:13.5px/1.6 var(--serif);color:var(--ink-0)}
+.gp-war-ev{margin-top:6px;font-size:12.5px;color:var(--ink-1);display:flex;gap:8px;align-items:baseline}
+.gp-war-ev em{font-style:normal;font-weight:800;font-size:10.5px;padding:1px 6px;border-radius:4px;background:#9c2c24;color:#fff7ee;flex:none}
+.gp-delta{display:inline-block;padding:1px 5px;border-radius:4px;font:700 11.5px Georgia,monospace}
 .gp-delta.is-up{color:#1d6e4c;background:#1d6e4c1a}
 .gp-delta.is-down{color:#a12822;background:#a128221c}
 .gp-delta.is-flat{color:var(--ink-2)}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-delta.is-up{color:#8ae0b3;background:#8ae0b321}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-delta.is-down{color:#ff9e94;background:#ff9e9421}
-.gp-war-tag{padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
-.gp-war-tag.is-ok{color:#1f6e4d;background:#1f6e4d1c}
-.gp-war-tag.is-warn{color:#9c6011;background:#d99a3226}
-.gp-war-tag.is-danger{color:#fff7ee;background:#a12822}
 
-/* 命运双骰：希望骰 / 绝望骰 2d12（.gp-fate） */
+/* 命运双骰：希望骰 / 绝望骰 2d12（参照原卡 fate_dice.html 暗金角斗场） */
 .story-prose .gp-fate{
-  --panel-accent:#9a7026;
-  padding:14px 16px;
-  border:1px solid #c39a50a8;
-  border-left:1px solid #c39a50a8;
-  background:linear-gradient(90deg,#1f6f5118 0%,var(--panel-bg) 48%,var(--panel-bg) 52%,#8f23261c 100%);
-  box-shadow:inset 0 0 0 3px #b8914914,0 6px 16px #100c0520;
+  position:relative;overflow:hidden;isolation:isolate;
+  padding:15px 18px 13px;border-radius:13px;
+  border:1.5px solid #bc985c88;
+  color:#f3e8d2;
+  background:
+    radial-gradient(circle at 22% 52%,rgba(235,186,80,.24),transparent 46%),
+    radial-gradient(circle at 78% 52%,rgba(210,44,44,.26),transparent 46%),
+    radial-gradient(circle at 50% 50%,#241c16 0%,#14100d 72%,#0d0a08 100%);
+  box-shadow:0 10px 26px rgba(0,0,0,.46),inset 0 8px 28px rgba(0,0,0,.78);
 }
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-fate{--panel-accent:#e8c577}
-.gp-fate-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;font:700 13px var(--serif);color:var(--panel-accent);letter-spacing:.06em;flex-wrap:wrap}
-.gp-fate-seal{margin-left:auto;padding:3px 10px;border-radius:6px;font-size:12px;letter-spacing:.06em;border:2px double currentColor;transform:rotate(-2deg)}
-.gp-fate.is-hope .gp-fate-seal{color:#1e6e50}
-.gp-fate.is-fear .gp-fate-seal{color:#9e2428}
-.gp-fate.is-clash .gp-fate-seal{color:#a86a12}
-.gp-fate.is-skew .gp-fate-seal{color:#5e4c7a}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-fate.is-hope .gp-fate-seal{color:#8be0b3}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-fate.is-fear .gp-fate-seal{color:#ff9994}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-fate.is-clash .gp-fate-seal{color:#f6cf73}
-.story-pane:is([data-reader=scene],[data-reader=focus]) .gp-fate.is-skew .gp-fate-seal{color:#c9b4f2}
-.gp-fate-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
-.gp-fate-side{display:flex;align-items:center;gap:10px;min-width:0}
+.gp-fate.is-hope{background:radial-gradient(circle at 28% 52%,rgba(235,186,80,.36),transparent 54%),radial-gradient(circle at 50% 50%,#261d15 0%,#120e0b 75%)}
+.gp-fate.is-fear{background:radial-gradient(circle at 72% 52%,rgba(215,48,48,.38),transparent 54%),radial-gradient(circle at 50% 50%,#261617 0%,#120b0c 75%)}
+.fate-sigil{position:absolute;left:50%;top:50%;width:184px;height:184px;margin:-92px 0 0 -92px;border-radius:50%;border:1px dashed rgba(212,178,112,.22);pointer-events:none;z-index:-1;animation:fateSpin 28s linear infinite}
+.fate-split{position:absolute;top:16px;bottom:16px;left:50%;width:1px;background:linear-gradient(180deg,transparent,rgba(212,178,112,.26),transparent);pointer-events:none;z-index:-1}
+@keyframes fateSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fate-sigil{animation:none}}
+.gp-fate-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.fate-kicker{display:inline-flex;align-items:center;gap:6px;font:700 12.5px var(--serif);color:#e2c483;letter-spacing:.08em}
+.gp-fate-seal{padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.06em;background:rgba(24,18,13,.84);border:1px solid #e8c77b88;color:#f8dfa0}
+.gp-fate.is-fear .gp-fate-seal{border-color:#ff8a80aa;color:#ffb4ac}
+.gp-fate.is-hope .gp-fate-seal{border-color:#f2cb66;color:#ffe7a0}
+.gp-fate-grid{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:center;gap:10px}
+.gp-fate-side{display:flex;align-items:center;gap:12px;min-width:0;transition:opacity .2s}
+.gp-fate-side.is-lose{opacity:.58}
 .gp-fate-side.is-fear{justify-content:flex-end;text-align:right}
-.fate-die{flex:none;width:48px;height:52px;display:grid;place-items:center;font:700 20px Georgia;color:#fff7e3;clip-path:polygon(50% 2%,95% 27%,95% 73%,50% 98%,5% 73%,5% 27%);text-shadow:0 1px 4px #000}
-.gp-fate-side.is-hope .fate-die{background:conic-gradient(from -30deg,#4ea87f 0 16.66%,#2c7a58 0 33.33%,#1c543d 0 50%,#143d2c 0 66.66%,#2e7c5a 0 83.33%,#7ad0a4 0)}
-.gp-fate-side.is-fear .fate-die{background:conic-gradient(from -30deg,#b04646 0 16.66%,#82252a 0 33.33%,#54161c 0 50%,#3b0f14 0 66.66%,#7d2228 0 83.33%,#db6b69 0)}
-.gp-fate-side.is-crit .fate-die{filter:drop-shadow(0 0 8px #f2c95d)}
-.gp-fate-side:not(.is-hit) .fate-die{opacity:.78}
+.fate-die{flex:none;width:58px;height:62px;display:grid;place-items:center;font:800 24px Georgia;color:#fff8e6;clip-path:polygon(50% 2%,95% 27%,95% 73%,50% 98%,5% 73%,5% 27%);text-shadow:0 2px 6px #000}
+.gp-fate-side.is-hope .fate-die{background:conic-gradient(from -30deg,#f5cf6e 0 16.66%,#c9962f 0 33.33%,#946317 0 50%,#70490f 0 66.66%,#b58325 0 83.33%,#ffe69c 0)}
+.gp-fate-side.is-fear .fate-die{background:conic-gradient(from -30deg,#d94c46 0 16.66%,#a1272a 0 33.33%,#631519 0 50%,#450d11 0 66.66%,#992428 0 83.33%,#ff857d 0)}
+.gp-fate-side.is-win .fate-die{transform:scale(1.08);filter:drop-shadow(0 0 10px rgba(255,214,102,.55))}
+.gp-fate-side.is-fear.is-win .fate-die{filter:drop-shadow(0 0 12px rgba(255,96,84,.65))}
 .fate-meta{flex:1;min-width:0}
-.fate-meta small{display:block;font-size:11.5px;font-weight:700;color:var(--ink-2);margin-bottom:4px}
-.fate-bar{position:relative;height:8px;border-radius:999px;background:#00000022;overflow:hidden}
+.fate-meta small{display:block;font-size:11.5px;font-weight:700;color:#e0d0b2;margin-bottom:5px}
+.fate-bar{position:relative;height:8px;border-radius:999px;background:rgba(255,245,220,.14);overflow:hidden}
 .fate-bar>i{display:block;height:100%;border-radius:999px}
-.gp-fate-side.is-hope .fate-bar>i{background:linear-gradient(90deg,#267050,#63c796)}
-.gp-fate-side.is-fear .fate-bar>i{margin-left:auto;background:linear-gradient(90deg,#dc6058,#872127)}
+.gp-fate-side.is-hope .fate-bar>i{background:linear-gradient(90deg,#c9922b,#ffe082)}
+.gp-fate-side.is-fear .fate-bar>i{margin-left:auto;background:linear-gradient(90deg,#ff8075,#a62328)}
 .fate-bar>em{position:absolute;top:0;bottom:0;width:2px;background:#fff8e0cc;box-shadow:0 0 2px #000}
-.gp-fate-vs{font:700 11px Georgia;color:var(--panel-accent);letter-spacing:.12em}
-.gp-fate-foot{margin-top:9px;text-align:center;font-size:11px;color:var(--ink-2);letter-spacing:.08em}
+.gp-fate-vs{text-align:center;font-size:16px;color:#d9b672}
+.gp-fate-foot{margin-top:11px;text-align:center;font-size:11px;color:#cbbba0;letter-spacing:.1em}
 
 @media(max-width:560px){
  .gp .gp-grid{grid-template-columns:1fr}
- .gp-fate-grid{grid-template-columns:1fr;gap:8px}
- .gp-fate-vs{display:none}
+ .gp-war-clash{grid-template-columns:1fr;gap:8px}
+ .gp-war-mid{flex-direction:row;justify-content:center}
+ .gp-fate-grid{grid-template-columns:1fr;gap:10px}
+ .gp-fate-vs,.fate-split{display:none}
  .gp-fate-side.is-fear{flex-direction:row-reverse;justify-content:flex-start;text-align:left}
  .gp-fate-side.is-fear .fate-bar>i{margin-left:0}
- .fate-die{width:40px;height:44px;font-size:17px}
+ .fate-die{width:46px;height:50px;font-size:20px}
 }
