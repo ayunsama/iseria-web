@@ -6,7 +6,10 @@
 #story-more summary::-webkit-details-marker{display:none}
 .more-list{position:absolute;right:0;top:calc(100% + 9px);background:#fcf5e4;color:#392b20;display:grid;min-width:190px;padding:6px;border:1px solid #b59865;border-radius:9px;box-shadow:0 10px 40px #0004}
 .more-list button,.more-list #btn-api-pill{padding:10px 12px;text-align:left;font-size:14px;border:0;border-radius:5px;background:none;color:inherit;cursor:pointer;max-width:210px}
-.more-list #btn-api-pill{border-top:1px solid #b5986566;border-radius:0;font-size:12px}
+.more-list #btn-api-pill{border-top:1px solid #b5986566;border-radius:0;font-size:12px;display:flex;align-items:center;gap:6px}
+.api-dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;display:inline-block;background:#8d7b63}
+.api-dot.is-online{background:#2d9d62;box-shadow:0 0 0 2px rgba(45,157,98,.22)}
+.api-dot.is-offline{background:#a54537;box-shadow:0 0 0 2px rgba(165,69,55,.18)}
 .more-list button:hover,.more-list button:focus-visible,.more-list button[aria-pressed=true]{background:#c6a14a31}
 .more-list button:disabled{opacity:.48;cursor:default}
 #story-pane:not([data-reader=scroll]) .more-list{background:#172420;color:#f5e6c4;border-color:#716246}
