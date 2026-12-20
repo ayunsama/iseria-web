@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>伊瑟利亚 · 检定 / 生产 / 战争 / 命运双骰 效果预览</title>
+<link rel="stylesheet" href="css/vellum.css?v=54" />
+<link rel="stylesheet" href="css/reader.css?v=59" />
+<link rel="stylesheet" href="css/journey-ui.css?v=61" />
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #e9dcc2;
+    color: #2b2016;
+    font-family: "Noto Sans SC", system-ui, sans-serif;
+    overflow: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+  }
+  .pv-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 20px;
+    background: linear-gradient(180deg, #241d22, #181317);
+    border-bottom: 1.5px solid #b58d46;
+    color: #f6e7c5;
+  }
+  .pv-bar h1 {
+    margin: 0;
+    font: 700 17px Georgia, "Noto Serif SC", serif;
+    color: #f7dc96;
+    letter-spacing: 0.04em;
+  }
+  .pv-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pv-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #b58d46;
+    background: rgba(255, 242, 208, 0.08);
+    color: #f7e6bf;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pv-btn.is-active {
+    background: linear-gradient(180deg, #b83d32, #872019);
+    border-color: #f4cc8a;
+    color: #fff8ee;
+  }
+  .pv-wrap {
+    max-width: 860px;
+    margin: 22px auto 60px;
+    padding: 0 14px;
+    transition: max-width 0.2s ease;
+  }
+  .pv-wrap.is-mobile {
+    max-width: 390px;
+  }
+  .pv-stage {
+    border-radius: 12px;
+    border: 1.5px solid #b5945d;
+    padding: 20px 22px;
+    background: linear-gradient(180deg, #fbf4e3, #f3e6ca);
+    box-shadow: 0 14px 36px rgba(42, 28, 14, 0.16);
+  }
+  .pv-stage[data-reader="scene"] {
+    background: radial-gradient(circle at 80% 10%, rgba(196, 152, 72, 0.14), transparent 55%), linear-gradient(180deg, #13211e, #0d1614);
+    border-color: #9e814d;
+  }
+  .pv-section {
+    margin: 22px 0 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed #b99962;
+    font: 700 14px Georgia, "Noto Serif SC", serif;
+    color: #82531c;
+    letter-spacing: 0.06em;
+  }
+  .pv-stage[data-reader="scene"] .pv-section {
+    color: #e9c881;
+    border-color: #8b7246;
+  }
+  .pv-section:first-child { margin-top: 0; }
+  .pv-wrap.is-mobile .pv-stage { padding: 12px; }
+  .pv-wrap.is-mobile .story-prose .gp-check { padding: 12px; }
+  .pv-wrap.is-mobile .gp .gp-grid { grid-template-columns: 1fr; }
+  .pv-wrap.is-mobile .gp-fate-grid { grid-template-columns: 1fr; gap: 8px; }
+  .pv-wrap.is-mobile .gp-fate-vs { display: none; }
+  .pv-wrap.is-mobile .gp-fate-side.is-fear { flex-direction: row-reverse; justify-content: flex-start; text-align: left; }
+  .pv-wrap.is-mobile .gp-fate-side.is-fear .fate-bar > i { margin-left: 0; }
+</style>
+</head>
+<body>
+  <header class="pv-bar">
+    <h1>伊瑟利亚 · 检定 / 生产 / 战争 / 命运双骰 实时预览</h1>
+    <div class="pv-controls">
+      <button class="pv-btn is-active" id="mode-scroll" type="button">羊皮卷模式</button>
+      <button class="pv-btn" id="mode-scene" type="button">沉浸暗色模式</button>
+      <button class="pv-btn is-active" id="w-desktop" type="button">桌面宽度 (860px)</button>
+      <button class="pv-btn" id="w-mobile" type="button">手机宽度 (390px)</button>
+    </div>
+  </header>
+
+  <main class="pv-wrap" id="pv-wrap">
+    <section class="story-pane pv-stage" id="pv-stage" data-reader="scroll">
+      <div class="story-prose" id="pv-content"></div>
+    </section>
+  </main>
+
+  <script>
+    window.ST = window.ST || {
+      stripThoughts: function (s) { return s; }
+    };
+  </script>
+  <script src="js/sillytavern/panels.js?v=61"></script>
+  <script>
+    (function () {
+      var sections = [
+        {
+          title: "一、命运双骰（希望骰 / 绝望骰 · 2d12 双轨协议）",
+          html: [
+            ST.renderFateDice(21, 13, "希望胜出·奇迹"),
+            ST.renderFateDice(10, 22, "绝望胜出·灾变"),
+            ST.renderFateDice(18, 17, "双轨交锋·惨胜"),
+            ST.renderFateDice(9, 11, "双骰失衡·意外偏折")
+          ].join("")
+        },
+        {
+          title: "二、常规检定（d20 · 含大成功 / 大失败特效）",
+          html: [
+            ST.renderPanelBlock("检定结算", "|角色: 旅人|检定项目: 力量(破门)|难度DC: 15|\n|掷骰: d20(20) + 力量修正(+3) + 位阶(+2) = 25 vs DC15 → 【大成功】|判定结果: 大成功|效果: 完美破甲，沉重铁闩当场崩断，守军陷入惊骇！|"),
+            ST.renderPanelBlock("检定结算", "|角色: 旅人|检定项目: 魅力(交涉)|难度DC: 12|\n|掷骰: d20(14) + 魅力修正(+2) = 16 vs DC12 → 【成功】|判定结果: 成功|效果: 商会管事态度软化，同意透露密道钥匙的下落。|"),
+            ST.renderPanelBlock("检定结算", "|角色: 旅人|检定项目: 敏捷(潜行)|难度DC: 14|\n|掷骰: d20(7) + 敏捷修正(+1) = 8 vs DC14 → 【失败】|判定结果: 失败|效果: 靴底踢翻了碎瓦，二楼廊灯骤然转向你。|"),
+            ST.renderPanelBlock("检定结算", "|角色: 旅人|检定项目: 感知(陷阱侦测)|难度DC: 15|\n|掷骰: d20(1) + 感知修正(+0) = 1 vs DC15 → 【大失败】|判定结果: 大失败|效果: 踩空触发暗槽机关，毒针自石缝齐射而出！|")
+          ].join("")
+        },
+        {
+          title: "三、生产结算（锻造 / 炼金 / 工艺）",
+          html: [
+            ST.renderPanelBlock("生产结算", "{锻造结算}\n| 制作者: 旅人 | 类型: 锻造 | 目标: 曜光大剑 | 品类: 大剑 | 工具/工坊: 王都秘银铁砧 |\n| 材料: 秘银锭×2、光晶石×1 | 工序: 熔炼 → 锻打 → 淬火 → 铭刻 | 耗时: 6 小时 |\n| 检定: 铁匠工具 d20(18) + 力量修正(+4) = 22 vs DC 18 |\n| 判定结果: 成功 | 品质: 传说 | 成品: 曜光大剑（1d10+3 光耀 · 对魔族额外 1d6） |"),
+            ST.renderPanelBlock("生产结算", "{炼金结算}\n| 制作者: 黛芙妮 | 类型: 炼金 | 目标: 晨露复苏药剂 | 工坊: 乡间药剂台 |\n| 材料: 晨露草×3、银月露×1 | 工序: 研磨 → 蒸馏 → 封蜡 | 检定: d20(20)+3=23 vs DC15 |\n| 判定结果: 大成功 | 品质: 史诗 | 产量: 2 | 属性: 立即恢复 30 HP 并净化一层毒素 |"),
+            ST.renderPanelBlock("生产结算", "{工艺结算}\n| 制作者: 旅人 | 类型: 附魔 | 目标: 破损护符 | 工坊: 野外临时营火 |\n| 材料: 粗劣魔核×1 | 检定: d20(4)+1=5 vs DC14 | 判定结果: 失败 | 品质: 普通 | 成品: 魔核碎裂，护符仅保留微弱抗寒 |")
+          ].join("")
+        },
+        {
+          title: "四、战争结算（大会战 / 城战 · 兵力与士气升降 + 粮草彩标）",
+          html: [
+            ST.renderPanelBlock("战争结算", "{国战总览 - 第 3 日}\n| 战争: 北境关隘攻防 | 攻方: 阿尔比恩王国 | 守方: 魔潮先锋 |\n| 态势: 攻方占优 · 骑兵突破东翼缺口，守军被迫收缩防线 |\n| 攻方兵力: 120 -> 95 | 守方兵力: 90 -> 42 | 攻方士气: 80 -> 92 | 守方士气: 75 -> 48 | 粮草: 告急 | 战线推进: 3 -> 5 | 关键事件: 重骑兵冲破石墙缺口，俘虏敌方副将 |"),
+            ST.renderPanelBlock("战争结算", "{城战结算}\n| 战争: 林登镇夜袭守备 | 攻方: 灰烬掠夺团 | 守方: 镇民自卫队 |\n| 态势: 胶着 · 黎明援军抵近，掠夺团开始撤退 |\n| 攻方兵力: 45 -> 28 | 守方兵力: 36 -> 30 | 守方士气: 62 -> 78 | 粮草: 充足 |")
+          ].join("")
+        },
+        {
+          title: "五、敌情 / 人物 / 物品 / 命轨终结",
+          html: [
+            ST.renderPanelBlock("enemy_data", "[名称|霜血九头蛇]\n[等阶|史诗]\n[等级|16]\n[HP|142/220]\n[防御值|18]\n[攻击|极寒吐息|6d8冰霜|扇形30尺]\n[能力|断首再生: 每轮未受火系伤害则回复20HP]"),
+            ST.renderPanelBlock("死亡结算", "|个体: 灰烬哨兵|死因: 曜光大剑贯穿核心|掉落: 暗影结晶×1|状态: 灵魂已归于深渊|")
+          ].join("")
+        }
+      ];
+
+      document.getElementById("pv-content").innerHTML = sections.map(function (s) {
+        return '<h2 class="pv-section">' + s.title + "</h2>" + s.html;
+      }).join("");
+
+      var stage = document.getElementById("pv-stage");
+      var wrap = document.getElementById("pv-wrap");
+      var mScroll = document.getElementById("mode-scroll");
+      var mScene = document.getElementById("mode-scene");
+      var wDesk = document.getElementById("w-desktop");
+      var wMob = document.getElementById("w-mobile");
+
+      mScroll.onclick = function () {
+        stage.setAttribute("data-reader", "scroll");
+        mScroll.classList.add("is-active");
+        mScene.classList.remove("is-active");
+      };
+      mScene.onclick = function () {
+        stage.setAttribute("data-reader", "scene");
+        mScene.classList.add("is-active");
+        mScroll.classList.remove("is-active");
+      };
+      wDesk.onclick = function () {
+        wrap.classList.remove("is-mobile");
+        wDesk.classList.add("is-active");
+        wMob.classList.remove("is-active");
+      };
+      wMob.onclick = function () {
+        wrap.classList.add("is-mobile");
+        wMob.classList.add("is-active");
+        wDesk.classList.remove("is-active");
+      };
+    })();
+  </script>
+</body>
+</html>

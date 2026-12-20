@@ -32,6 +32,7 @@
     atlasTab: "map",
     atlasRegion: "world",
     atlasSelectedPt: null,
+    atlasLocalPt: null,
     codexCat: "种族",
     codexQuery: "",
     codexSelected: null,
@@ -564,6 +565,42 @@
       var isWorld = shellState.atlasRegion === "world";
       var curReg = !isWorld ? regions[shellState.atlasRegion] : null;
       var curWorldMeta = !isWorld ? worldList.filter(function (w) { return w.id === shellState.atlasRegion; })[0] : null;
+
+      /* 2nd-level interactive location/building map */
+      if (!isWorld && shellState.atlasLocalPt && window.ISERIA_LOCAL_MAP) {
+        host.innerHTML = headHtml + '<div id="atlas-local-slot"></div>';
+        var backTop = host.querySelector("#atlas-back-world");
+        if (backTop) backTop.addEventListener("click", function () {
+          shellState.atlasRegion = "world";
+          shellState.atlasSelectedPt = null;
+          shellState.atlasLocalPt = null;
+          renderAtlas(host);
+        });
+        window.ISERIA_LOCAL_MAP.render(host.querySelector("#atlas-local-slot"), shellState.atlasRegion, shellState.atlasLocalPt, {
+          onBack: function (level) {
+            if (level === "world") {
+              shellState.atlasRegion = "world";
+              shellState.atlasSelectedPt = null;
+            }
+            shellState.atlasLocalPt = null;
+            renderAtlas(host);
+          },
+          onSelectPoint: function (nextPt) {
+            shellState.atlasSelectedPt = nextPt;
+            shellState.atlasLocalPt = nextPt;
+            renderAtlas(host);
+          }
+        });
+        host.querySelectorAll("[data-atab]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            shellState.atlasTab = b.getAttribute("data-atab");
+            shellState.codexSelected = null;
+            renderAtlas(host);
+          });
+        });
+        return;
+      }
+
       var imgSrc = isWorld ? "assets/maps/world.webp" : ("assets/maps/" + shellState.atlasRegion + ".webp");
 
       var pinsHtml = "";
@@ -608,6 +645,12 @@
             '<p style="font-family:var(--serif);font-size:13.5px;color:var(--ink-1);line-height:1.8;">' +
               esc((pt && pt.d) || (curWorldMeta && curWorldMeta.desc) || "点击地图上的地标名牌查看风貌。") +
             '</p>' +
+            (pt ? (
+              '<div class="atlas-enter-local">' +
+                '<button class="btn btn-sm btn-wax" id="atlas-enter-local" type="button">✦ 进入「' + esc(pt.n) + '」建筑平面图</button>' +
+                '<span class="tag">含 6–8 处建筑标注 · 双击地标也可进入</span>' +
+              '</div>'
+            ) : '') +
           '</div>';
       }
 
@@ -619,6 +662,7 @@
         b.addEventListener("click", function () {
           shellState.atlasRegion = b.getAttribute("data-reg");
           shellState.atlasSelectedPt = null;
+          shellState.atlasLocalPt = null;
           renderAtlas(host);
         });
       });
@@ -626,13 +670,30 @@
       if (backBtn) backBtn.addEventListener("click", function () {
         shellState.atlasRegion = "world";
         shellState.atlasSelectedPt = null;
+        shellState.atlasLocalPt = null;
         renderAtlas(host);
+      });
+      var enterLocalBtn = host.querySelector("#atlas-enter-local");
+      if (enterLocalBtn) enterLocalBtn.addEventListener("click", function () {
+        var curPt = shellState.atlasSelectedPt || (curReg && curReg.pts && curReg.pts[0]) || null;
+        if (curPt) {
+          shellState.atlasLocalPt = curPt;
+          renderAtlas(host);
+        }
       });
       host.querySelectorAll("[data-pti]").forEach(function (b) {
         b.addEventListener("click", function () {
           var idx = Number(b.getAttribute("data-pti"));
           if (curReg && curReg.pts && curReg.pts[idx]) {
             shellState.atlasSelectedPt = curReg.pts[idx];
+            renderAtlas(host);
+          }
+        });
+        b.addEventListener("dblclick", function () {
+          var idx = Number(b.getAttribute("data-pti"));
+          if (curReg && curReg.pts && curReg.pts[idx]) {
+            shellState.atlasSelectedPt = curReg.pts[idx];
+            shellState.atlasLocalPt = curReg.pts[idx];
             renderAtlas(host);
           }
         });
