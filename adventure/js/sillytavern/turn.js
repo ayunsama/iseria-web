@@ -55,7 +55,7 @@
     else delete next.$workshop;
     ST.people.identify(next,prior);
     ST.people.reconcile(next,prior);
-    ST.chapters.settle(chat.variables,next,chapterList);
+    if (ST.chapters?.settle) ST.chapters.settle(chat.variables,next,chapterList);
     const ruled=ST.runTurnRules(prior,next,withUser.messages.length);
     validate(ruled.vars);
     const message={id:ST.uuid(),role:'assistant',content:fin.content,timestamp:Date.now(),parsed,

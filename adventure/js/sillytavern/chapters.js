@@ -1,4 +1,5 @@
 /* 3.9 主线任务管理器。章节正文来自当前启用的内置书，进度只读旅途任务栏。 */
+window.ST = window.ST || {};
 (function (ST) {
   "use strict";
   const source = "ayunsama/iseria-card@de9e3f3";
