@@ -18,6 +18,7 @@
     status:   { title: "冒险者状态栏", sub: "11 大系统全功能适配右侧卷", defaultWide: false, custom: "status" },
     hero:     { title: "英灵殿", sub: "17柱英灵 / 伴随小窗 / 羁绊残响", defaultWide: false, custom: "hero" },
     atlas:    { title: "世界地图与大陆图鉴", sub: "伊瑟利亚全境交互地图 · 3.9 完整图鉴详录", defaultWide: true, custom: "atlas" },
+    arena:    { title: "破损古卷 · 演武堂", sub: "191 实体蒙特卡洛战力模拟器 · 旅途满状态同步", defaultWide: true, custom: "arena" },
     summary:  { title: "自动结构化摘要", sub: "编年史压缩 · 卷/章/纪元 + L3 记忆", defaultWide: false, custom: "summary" },
     music:    { title: "古典音乐盒", sub: "场景自动切歌 / 歌单", defaultWide: false, vue: "music" }
   };
@@ -380,12 +381,154 @@
       return;
     }
 
+    if (meta.custom === "arena") {
+      body.classList.add("is-flush");
+      renderArenaPane(body);
+      return;
+    }
+
     if (meta.custom === "summary") {
       var sumHost = document.createElement("div");
       sumHost.className = "orig-vue-host";
       body.appendChild(sumHost);
       renderStructuredSummary(sumHost);
     }
+  }
+
+  /* ---------------- 破损古卷演武堂（1:1 完整源码嵌入 + 全屏展开 + 实时旅途同步） ---------------- */
+  function buildArenaJourneyPayload() {
+    var store = getStore();
+    var chat = store && store.activeChat && store.activeChat();
+    var rawVars = (chat && chat.variables) || {};
+    var v = (window.ST && window.ST.people && window.ST.people.reconcile && window.ST.people.normalize)
+      ? window.ST.people.reconcile(window.ST.people.normalize(rawVars))
+      : rawVars;
+    var variables = {};
+    ["主角", "同伴", "召唤物", "契约兽"].forEach(function (key) {
+      var actor = v[key] || {};
+      if (key !== "主角") {
+        variables[key] = actor;
+      } else {
+        var pc = {};
+        ["基础信息", "基础属性", "基础状态", "资产与能力", "防御值", "等阶", "姓名", "加护", "法则", "职业", "技能", "魔法", "神术", "装备", "奥义", "权能"].forEach(function (k) {
+          if (actor[k] !== undefined) pc[k] = actor[k];
+        });
+        variables[key] = pc;
+      }
+    });
+    return variables;
+  }
+
+  function openArenaFullscreenModal() {
+    var modal = document.createElement("dialog");
+    modal.className = "arena-fs-dialog";
+    modal.innerHTML =
+      '<div class="arena-fs-head">' +
+        '<span>⚔ 破损古卷演武堂 · 全屏完整三栏模式（不消耗旅途资源）</span>' +
+        '<div class="arena-fs-acts">' +
+          '<button class="btn btn-sm" id="arena-fs-sync" type="button">↻ 同步旅途存档</button>' +
+          '<button class="btn btn-sm btn-wax" id="arena-fs-close" type="button">退出演武</button>' +
+        '</div>' +
+      '</div>' +
+      '<iframe class="arena-fs-iframe" sandbox="allow-scripts" title="破损古卷演武堂（全屏）"></iframe>';
+
+    var frame = modal.querySelector("iframe");
+    var syncBtn = modal.querySelector("#arena-fs-sync");
+    var closeBtn = modal.querySelector("#arena-fs-close");
+    var statusSpan = modal.querySelector(".arena-fs-head > span");
+    var ready = false;
+    var timer = setTimeout(function () {
+      if (!ready && statusSpan) statusSpan.textContent = "演武堂加载超时，请退出后重试";
+    }, 15000);
+
+    function onMsg(e) {
+      if (e.source !== frame.contentWindow) return;
+      if (e.data === "arena-close") { modal.close(); return; }
+      if (e.data === "arena-mounted") { ready = true; clearTimeout(timer); return; }
+      if (e.data === "arena-ready") {
+        frame.contentWindow.postMessage({ type: "journey", variables: buildArenaJourneyPayload(), embedded: false }, "*");
+      }
+    }
+
+    if (syncBtn) {
+      syncBtn.addEventListener("click", function () {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: "journey-sync", variables: buildArenaJourneyPayload() }, "*");
+          toast("演武堂已同步", "已将当前旅途的主角与同伴档案同步至全屏演武堂。", "success", 2400);
+        }
+      });
+    }
+    if (closeBtn) closeBtn.addEventListener("click", function () { modal.close(); });
+    modal.addEventListener("close", function () {
+      clearTimeout(timer);
+      window.removeEventListener("message", onMsg);
+      modal.remove();
+    });
+
+    window.addEventListener("message", onMsg);
+    frame.src = "arena/index.html?v=3";
+    document.body.appendChild(modal);
+    modal.showModal();
+  }
+
+  function renderArenaPane(body) {
+    body.innerHTML =
+      '<div class="arena-pane-wrap">' +
+        '<div class="arena-host-bar">' +
+          '<span class="arena-host-note" id="arena-host-note">⚔ 满状态模拟演武（不消耗旅途资源 · 含 191 实体与蒙特卡洛战力司）</span>' +
+          '<div class="arena-host-acts">' +
+            '<button class="btn btn-sm" id="btn-arena-sync" type="button" title="重新从当前旅途存档同步主角/同伴/装备/技能">↻ 同步旅途</button>' +
+            '<button class="btn btn-sm btn-gold" id="btn-arena-fs" type="button" title="以全屏完整三栏展开演武古卷">⛶ 全屏演武</button>' +
+          '</div>' +
+        '</div>' +
+        '<iframe class="arena-iframe" id="arena-embed-frame" sandbox="allow-scripts" title="破损古卷演武堂"></iframe>' +
+      '</div>';
+
+    var frame = body.querySelector("#arena-embed-frame");
+    var noteEl = body.querySelector("#arena-host-note");
+    var syncBtn = body.querySelector("#btn-arena-sync");
+    var fsBtn = body.querySelector("#btn-arena-fs");
+    var mounted = false;
+
+    var timer = setTimeout(function () {
+      if (!mounted && noteEl) noteEl.textContent = "演武堂脚本加载较慢，请稍候或点击右侧「全屏演武」重试。";
+    }, 15000);
+
+    function onMsg(e) {
+      if (!frame || e.source !== frame.contentWindow) return;
+      if (e.data === "arena-mounted") {
+        mounted = true;
+        clearTimeout(timer);
+        if (noteEl) noteEl.textContent = "⚔ 演武堂已就绪（满状态模拟，不消耗旅途资源）";
+        return;
+      }
+      if (e.data === "arena-close") {
+        setPaneVisible(false);
+        return;
+      }
+      if (e.data === "arena-ready") {
+        frame.contentWindow.postMessage({ type: "journey", variables: buildArenaJourneyPayload(), embedded: true }, "*");
+      }
+    }
+
+    window.addEventListener("message", onMsg);
+    if (syncBtn) {
+      syncBtn.addEventListener("click", function () {
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: "journey-sync", variables: buildArenaJourneyPayload() }, "*");
+          toast("演武堂已同步", "已从当前旅途刷新主角装备、技能与同行同伴。", "success", 2400);
+        }
+      });
+    }
+    if (fsBtn) {
+      fsBtn.addEventListener("click", openArenaFullscreenModal);
+    }
+
+    frame.src = "arena/index.html?embedded=1&v=3";
+    shellState.activeUnmount = function () {
+      clearTimeout(timer);
+      window.removeEventListener("message", onMsg);
+    };
   }
 
   /* ---------------- 自动结构化摘要上下文（整合原总结助手 + 三层编年史压缩） ---------------- */

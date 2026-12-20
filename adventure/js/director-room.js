@@ -725,29 +725,36 @@
   /* ---------------- SVG 四幕命运时间轴 & 紧张度仪表 ---------------- */
   function renderArcSvg(plan, tenVal) {
     var activeIdx = Math.max(0, STAGES.indexOf(plan.stage || "起"));
+    var labels = ["伏笔", "推进", "爆发", "收束"];
+    var coords = [
+      { x: 46,  y: 54 },
+      { x: 138, y: 38 },
+      { x: 232, y: 26 },
+      { x: 324, y: 46 }
+    ];
     var nodes = STAGES.map(function (st, idx) {
-      var x = 44 + idx * 94;
-      var y = idx === 0 ? 44 : (idx === 1 ? 28 : (idx === 2 ? 16 : 36));
+      var x = coords[idx].x, y = coords[idx].y;
       var isDone = idx < activeIdx;
       var isCur = idx === activeIdx;
-      var fill = isCur ? "#962920" : (isDone ? "#997336" : "#fbf6ea");
-      var stroke = isCur ? "#6e1b14" : "#997336";
-      var txtFill = (isCur || isDone) ? "#fff" : "#483726";
+      var fill = isCur ? "#b9382b" : (isDone ? "#cfa357" : "#18332b");
+      var stroke = isCur ? "#ffe2a6" : (isDone ? "#f2d493" : "#7e9a8d");
+      var txtFill = (isCur || isDone) ? "#fff9eb" : "#d9e6de";
       return (
         '<g class="nd-stage-node" data-set-stage="' + st + '" style="cursor:pointer;">' +
-          (isCur ? '<circle cx="' + x + '" cy="' + y + '" r="17" fill="rgba(150,41,32,0.16)" />' : '') +
-          '<circle cx="' + x + '" cy="' + y + '" r="12.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.8" />' +
-          '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + txtFill + '">' + st + '</text>' +
-          '<text x="' + x + '" y="' + (y + 24) + '" text-anchor="middle" font-size="9.5" fill="' + (isCur ? "#962920" : "#6e5a44") + '">' +
-            (idx === 0 ? "伏笔" : idx === 1 ? "推进" : idx === 2 ? "爆发" : "收束") +
+          (isCur ? '<circle cx="' + x + '" cy="' + y + '" r="20" fill="rgba(235,193,108,0.2)" /><circle cx="' + x + '" cy="' + y + '" r="16" fill="rgba(185,56,43,0.34)" />' : '') +
+          '<circle cx="' + x + '" cy="' + y + '" r="13" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" />' +
+          '<text x="' + x + '" y="' + (y + 4.5) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + txtFill + '">' + st + '</text>' +
+          '<text x="' + x + '" y="' + (y + 27) + '" text-anchor="middle" font-size="10.5" font-weight="' + (isCur ? "700" : "500") + '" fill="' + (isCur ? "#ffe4a8" : "#c7d7cf") + '">' +
+            labels[idx] +
           '</text>' +
         '</g>'
       );
     }).join("");
 
     return (
-      '<svg viewBox="0 0 370 78" style="width:100%;height:78px;display:block;">' +
-        '<path d="M 44 44 Q 90 36 138 28 T 232 16 T 326 36" fill="none" stroke="rgba(153,115,54,0.38)" stroke-width="2.2" stroke-dasharray="4 3" />' +
+      '<svg class="nd-arc-svg" viewBox="0 0 370 96" role="img" aria-label="四幕命运时间轴">' +
+        '<defs><linearGradient id="ndArcGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#c9a45c" stop-opacity=".45"/><stop offset="65%" stop-color="#f0cb7f" stop-opacity=".85"/><stop offset="100%" stop-color="#c9a45c" stop-opacity=".4"/></linearGradient></defs>' +
+        '<path d="M 46 54 Q 92 46 138 38 T 232 26 T 324 46" fill="none" stroke="url(#ndArcGrad)" stroke-width="2.4" stroke-dasharray="5 4" />' +
         nodes +
       '</svg>'
     );
@@ -757,89 +764,108 @@
   function renderNarrativeTab(chat, vars, plan) {
     var tenVal = Math.max(0, Math.min(100, Number(vars.$flags && vars.$flags.紧张度 && vars.$flags.紧张度.当前值) || 35));
     var tenTierName = tensionTier(tenVal);
+    var tenCol = tenVal >= 70 ? "#d95345" : (tenVal >= 40 ? "#e0a54a" : "#5cb489");
     var floorCount = (chat && chat.messages && chat.messages.length) || 0;
     var loc = String(vars.世界.当前地点 || vars.世界.当前位置 || "某处疆域");
 
-    var beatsHtml = (plan.outlineBeats || []).map(function (b, idx) {
+    var beatsHtml = (plan.outlineBeats || []).map(function (b, idx, arr) {
+      var tierCls = idx === 0 ? "is-near" : (idx === arr.length - 1 ? "is-peak" : "is-mid");
       return (
-        '<div class="nd-beat-item">' +
-          '<div class="nd-beat-hd">' +
-            '<span class="nd-pill">' + esc(b.phase || ("节拍 " + (idx + 1))) + '</span>' +
-            '<strong>' + esc(b.title || "") + '</strong>' +
+        '<div class="nd-tl-item ' + tierCls + '">' +
+          '<div class="nd-tl-rail" aria-hidden="true"><span class="nd-tl-dot">' + (idx + 1) + '</span></div>' +
+          '<div class="nd-tl-body">' +
+            '<div class="nd-beat-hd">' +
+              '<span class="nd-pill">' + esc(b.phase || ("节拍 " + (idx + 1))) + '</span>' +
+              '<strong>' + esc(b.title || "") + '</strong>' +
+            '</div>' +
+            '<p>' + esc(b.detail || "") + '</p>' +
           '</div>' +
-          '<p>' + esc(b.detail || "") + '</p>' +
         '</div>'
       );
     }).join("");
 
     var conflictsHtml = (plan.conflicts || []).map(function (c) {
       var t = Math.max(10, Math.min(100, Number(c.tension) || 50));
-      var col = t >= 75 ? "#962920" : (t >= 50 ? "#b87424" : "#3a6b4e");
+      var lvCls = t >= 75 ? "is-high" : (t >= 50 ? "is-mid" : "is-low");
+      var col = t >= 75 ? "#a63024" : (t >= 50 ? "#b87424" : "#2c6b52");
       return (
-        '<div class="nd-conflict-item">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">' +
-            '<strong style="font-size:12px;color:var(--ink-0);">' + esc(c.parties || "") + '</strong>' +
-            '<span style="font-size:10.5px;font-weight:700;color:' + col + ';">张力 ' + t + '%</span>' +
+        '<div class="nd-conflict-item ' + lvCls + '">' +
+          '<div class="nd-cf-head">' +
+            '<strong>' + esc(c.parties || "") + '</strong>' +
+            '<span class="nd-cf-score" style="color:' + col + ';border-color:' + col + '44;background:' + col + '14;">张力 ' + t + '%</span>' +
           '</div>' +
-          '<div style="height:5px;border-radius:99px;background:rgba(145,108,52,0.14);overflow:hidden;margin-bottom:5px;">' +
-            '<i style="display:block;height:100%;width:' + t + '%;background:' + col + ';border-radius:99px;"></i>' +
-          '</div>' +
-          '<div style="font-size:11.5px;color:var(--ink-1);line-height:1.55;">' + esc(c.core || "") + '</div>' +
+          '<div class="nd-cf-track"><i style="width:' + t + '%;background:linear-gradient(90deg,' + col + ',color-mix(in srgb,' + col + ' 72%,#ffe6ad));"></i></div>' +
+          '<p class="nd-cf-core">' + esc(c.core || "") + '</p>' +
         '</div>'
       );
     }).join("");
 
     var bottlenecksHtml = (plan.bottlenecks || []).map(function (b, idx) {
       var lv = String(b.level || "中");
-      var badgeCls = lv === "高" ? "background:rgba(150,41,32,0.14);color:#962920;border-color:rgba(150,41,32,0.35);" : "background:rgba(153,115,54,0.14);color:#7c5821;border-color:rgba(153,115,54,0.35);";
+      var isHigh = lv === "高";
       return (
-        '<div class="nd-risk-item">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-            '<span style="font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid;' + badgeCls + '">风险 · ' + esc(lv) + '</span>' +
-            '<button class="micro-btn" data-adopt-counter="' + idx + '" type="button">采纳为导演指令</button>' +
+        '<div class="nd-risk-item ' + (isHigh ? "is-high" : "is-mid") + '">' +
+          '<div class="nd-rk-head">' +
+            '<span class="nd-rk-badge ' + (isHigh ? "is-high" : "is-mid") + '">风险 · ' + esc(lv) + '</span>' +
+            '<button class="micro-btn nd-adopt-btn" data-adopt-counter="' + idx + '" type="button">✦ 采纳为导演指令</button>' +
           '</div>' +
-          '<div style="font-size:12px;font-weight:700;color:var(--ink-0);margin-top:4px;">' + esc(b.risk || "") + '</div>' +
-          '<div style="font-size:11.5px;color:var(--ink-1);margin-top:3px;">破局建议：' + esc(b.counter || "") + '</div>' +
+          '<div class="nd-rk-title">' + esc(b.risk || "") + '</div>' +
+          '<div class="nd-rk-counter"><em>破局建议</em><span>' + esc(b.counter || "") + '</span></div>' +
         '</div>'
       );
     }).join("");
 
     var npcsHtml = (plan.npcMoves && plan.npcMoves.length)
-      ? '<div class="nd-card"><div class="nd-card-title">关键人物与势力动向</div>' +
-          plan.npcMoves.map(function (n) {
-            var av = window.ISERIA_VISUALS && window.ISERIA_VISUALS.resolvePersonAvatar(n.name);
-            return '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line);">' +
-              (av ? '<img src="' + esc(av) + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid var(--line-strong);flex-shrink:0;" />' : '<div style="width:28px;height:28px;border-radius:50%;background:var(--vellum-2);display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0;">' + esc(String(n.name || "?").slice(0, 1)) + '</div>') +
-              '<div style="min-width:0;flex:1;"><div style="font-size:12px;font-weight:700;color:var(--ink-0);">' + esc(n.name) + ' <small style="font-weight:400;color:var(--ink-2);">· ' + esc(n.stance || "") + '</small></div>' +
-              '<div style="font-size:11.5px;color:var(--ink-1);">' + esc(n.move || "") + '</div></div>' +
-            '</div>';
-          }).join("") +
-        '</div>'
+      ? '<section class="nd-section"><header class="nd-sec-head"><span class="nd-sec-num">04</span><h3>关键人物与势力动向</h3><span class="nd-sec-sub">' + plan.npcMoves.length + ' 项</span></header>' +
+          '<div class="nd-npc-list">' +
+            plan.npcMoves.map(function (n) {
+              var av = window.ISERIA_VISUALS && window.ISERIA_VISUALS.resolvePersonAvatar(n.name);
+              return '<div class="nd-npc-row">' +
+                (av ? '<img src="' + esc(av) + '" class="nd-npc-av" alt="" />' : '<div class="nd-npc-av is-mono">' + esc(String(n.name || "?").slice(0, 1)) + '</div>') +
+                '<div class="nd-npc-body"><div class="nd-npc-hd"><strong>' + esc(n.name) + '</strong><span>' + esc(n.stance || "") + '</span></div>' +
+                '<p>' + esc(n.move || "") + '</p></div>' +
+              '</div>';
+            }).join("") +
+          '</div>' +
+        '</section>'
       : "";
 
     return (
       '<div class="nd-scroll">' +
-        '<div class="nd-hero-card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
-            '<div><strong style="font-family:var(--serif);font-size:13.5px;color:var(--ink-0);">四幕命运轨迹</strong> <span style="font-size:11px;color:var(--ink-2);">· 地点：' + esc(loc) + ' · 第 ' + floorCount + ' 楼</span></div>' +
-            '<label style="display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--wax);cursor:pointer;">' +
-              '<input type="checkbox" id="nd-lock-story" ' + (plan.lockedToStory ? "checked" : "") + ' /><span>锁定注入正文引擎</span>' +
+        /* 层级 1：深翠鎏金导演总控抬头 */
+        '<section class="nd-stage-banner">' +
+          '<div class="nd-sb-top">' +
+            '<div class="nd-sb-id">' +
+              '<span class="nd-sb-kicker">NARRATIVE DIRECTOR · 第 ' + floorCount + ' 楼</span>' +
+              '<h2>四幕命运轨迹</h2>' +
+              '<p>当前地境：' + esc(loc) + '</p>' +
+            '</div>' +
+            '<label class="nd-lock-pill' + (plan.lockedToStory ? " is-on" : "") + '">' +
+              '<input type="checkbox" id="nd-lock-story" ' + (plan.lockedToStory ? "checked" : "") + ' />' +
+              '<span>' + (plan.lockedToStory ? "已锁入正文引擎" : "锁定注入正文") + '</span>' +
             '</label>' +
           '</div>' +
           renderArcSvg(plan, tenVal) +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:11px;">' +
-            '<span>当前紧张度：<b>' + tenVal + '</b>（' + esc(tenTierName) + '）</span>' +
-            '<span>命运骰：<b>' + (plan.fateRoll ? (plan.fateRoll + " · " + esc(plan.fateLabel)) : "待推演掷骰") + '</b></span>' +
+          '<div class="nd-sb-metrics">' +
+            '<div class="nd-metric">' +
+              '<div class="nd-metric-hd"><span>世界紧张度</span><b style="color:' + tenCol + ';">' + tenVal + ' · ' + esc(tenTierName) + '</b></div>' +
+              '<div class="nd-metric-bar"><i style="width:' + tenVal + '%;background:' + tenCol + ';"></i></div>' +
+            '</div>' +
+            '<div class="nd-metric is-dice">' +
+              '<span>命运推演骰</span>' +
+              '<b>' + (plan.fateRoll ? (plan.fateRoll + " · " + esc(plan.fateLabel)) : "待推演掷骰") + '</b>' +
+            '</div>' +
           '</div>' +
-        '</div>' +
+        '</section>' +
 
+        /* 层级 2：独立推演操控带 */
         '<div class="nd-controls">' +
-          '<select id="nd-rhythm" style="flex:1;min-width:140px;padding:6px 8px;border-radius:7px;background:#fffdf8;border:1px solid var(--line-strong);font-size:12px;">' +
+          '<select id="nd-rhythm" aria-label="叙事节奏">' +
             RHYTHM_MODES.map(function (r) {
               return '<option value="' + r.id + '"' + (plan.rhythm === r.id ? " selected" : "") + '>' + esc(r.label) + '</option>';
             }).join("") +
           '</select>' +
-          '<select id="nd-seq" style="padding:6px 8px;border-radius:7px;background:#fffdf8;border:1px solid var(--line-strong);font-size:12px;">' +
+          '<select id="nd-seq" aria-label="序列等级">' +
             [1, 2, 3].map(function (n) {
               return '<option value="' + n + '"' + (Number(plan.sequence) === n ? " selected" : "") + '>序列 ' + n + '</option>';
             }).join("") +
@@ -849,31 +875,35 @@
           '</button>' +
         '</div>' +
 
-        '<div class="nd-card">' +
-          '<div class="nd-card-title">阶段总目标与未来大纲</div>' +
-          '<div style="font-size:12.5px;font-weight:700;color:var(--wax);margin-bottom:8px;">' + esc(plan.currentGoal || "") + '</div>' +
-          beatsHtml +
-        '</div>' +
+        /* 层级 3：本幕宣言 + 节拍时间轴 */
+        '<section class="nd-section">' +
+          '<header class="nd-sec-head"><span class="nd-sec-num">01</span><h3>阶段总目标与未来大纲</h3><span class="nd-sec-sub">' + ((plan.outlineBeats || []).length) + ' 节拍</span></header>' +
+          '<div class="nd-goal-callout"><small>本幕主轴</small><p>' + esc(plan.currentGoal || "") + '</p></div>' +
+          '<div class="nd-timeline">' + beatsHtml + '</div>' +
+        '</section>' +
 
-        '<div class="nd-card">' +
-          '<div class="nd-card-title">核心戏剧冲突矩阵</div>' +
-          conflictsHtml +
-        '</div>' +
+        /* 层级 4：核心戏剧冲突矩阵 */
+        '<section class="nd-section">' +
+          '<header class="nd-sec-head"><span class="nd-sec-num">02</span><h3>核心戏剧冲突矩阵</h3><span class="nd-sec-sub">' + ((plan.conflicts || []).length) + ' 组对峙</span></header>' +
+          '<div class="nd-conflict-list">' + conflictsHtml + '</div>' +
+        '</section>' +
 
-        '<div class="nd-card">' +
-          '<div class="nd-card-title">潜在难点与破局推演</div>' +
-          bottlenecksHtml +
-        '</div>' +
+        /* 层级 5：潜在难点与破局建议 */
+        '<section class="nd-section">' +
+          '<header class="nd-sec-head"><span class="nd-sec-num">03</span><h3>潜在难点与破局推演</h3><span class="nd-sec-sub">可一键采纳</span></header>' +
+          '<div class="nd-risk-list">' + bottlenecksHtml + '</div>' +
+        '</section>' +
 
         npcsHtml +
 
-        '<div class="nd-card">' +
-          '<div class="nd-card-title">导演特别批注（勾选上方“锁定注入”后每轮生效）</div>' +
-          '<div style="display:flex;gap:6px;">' +
-            '<textarea id="nd-director-note" rows="2" placeholder="输入你希望接下来重点刻画的事件、伏笔回收或节奏微调指令…" style="flex:1;padding:7px 9px;border-radius:7px;background:#fffdf8;border:1px solid var(--line-strong);font-size:12px;resize:vertical;">' + esc(plan.directorNote || "") + '</textarea>' +
-            '<button class="btn btn-gold btn-sm" id="nd-save-note" type="button">保存</button>' +
+        /* 层级 6：导演特别批注 */
+        '<section class="nd-section nd-note-sec">' +
+          '<header class="nd-sec-head"><span class="nd-sec-num">✦</span><h3>导演特别批注</h3><span class="nd-sec-sub">锁定注入后每轮生效</span></header>' +
+          '<div class="nd-note-row">' +
+            '<textarea id="nd-director-note" rows="2" placeholder="输入希望重点刻画的事件、伏笔回收或节奏微调指令…">' + esc(plan.directorNote || "") + '</textarea>' +
+            '<button class="btn btn-gold btn-sm" id="nd-save-note" type="button">保存批注</button>' +
           '</div>' +
-        '</div>' +
+        '</section>' +
       '</div>'
     );
   }
@@ -1006,6 +1036,7 @@
           plan.lockedToStory = !!lockEl.checked;
           await savePlan(chat, plan);
           toast(plan.lockedToStory ? "已锁入正文引擎" : "已暂停注入", plan.lockedToStory ? "下轮生成将遵循叙事导演大纲与冲突路线。" : "正文将脱离导演大纲自由演化。", "info");
+          render(container);
         });
       }
       var rhythmEl = container.querySelector("#nd-rhythm");

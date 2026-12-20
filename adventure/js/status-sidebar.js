@@ -33,8 +33,401 @@
     tab: "status",
     editMode: false,
     bagSearch: "",
+    expandedPeople: {},
     lastMount: null
   };
+
+  /* 308px 统一钢笔水彩肖像库（供主角与同伴选头像 / 智能默认匹配） */
+  var AVATAR_CATALOG = [
+    // 异种族（29 张）
+    { id: "elf_f",       l: "精灵 · 女",   cat: "race", tags: "精灵 女 法师 弓手" },
+    { id: "extra5",      l: "精灵 · 男",   cat: "race", tags: "精灵 男 游侠 法师" },
+    { id: "dwarf_m",     l: "矮人 · 男",   cat: "race", tags: "矮人 男 战士 铁匠" },
+    { id: "extra4",      l: "矮人 · 女",   cat: "race", tags: "矮人 女 战士 铁匠" },
+    { id: "orc_m",       l: "兽人 · 男",   cat: "race", tags: "兽人 男 战士 狂战" },
+    { id: "extra6",      l: "兽人 · 女",   cat: "race", tags: "兽人 女 战士 猎人" },
+    { id: "wolf_f",      l: "狼族 · 女",   cat: "race", tags: "狼族 狼人 兽人 女 猎人" },
+    { id: "extra9",      l: "狼族 · 男",   cat: "race", tags: "狼族 狼人 兽人 男 战士" },
+    { id: "extra8",      l: "猫人 · 女",   cat: "race", tags: "猫人 猫耳 兽人 女 斥候" },
+    { id: "extra7",      l: "猫人 · 男",   cat: "race", tags: "猫人 猫耳 兽人 男 斥候" },
+    { id: "lizard_f",    l: "蜥蜴种 · 女", cat: "race", tags: "蜥蜴 女 祭司 猎人" },
+    { id: "lizard_m",    l: "蜥蜴种 · 男", cat: "race", tags: "蜥蜴 男 战士 猎人" },
+    { id: "bloodline_f", l: "血族 · 女",   cat: "race", tags: "血族 吸血鬼 女 贵族 术士" },
+    { id: "bloodline_m", l: "血族 · 男",   cat: "race", tags: "血族 吸血鬼 男 贵族 法师" },
+    { id: "winged_f",    l: "翼民 · 女",   cat: "race", tags: "翼民 翼族 女 骑士 圣职" },
+    { id: "winged_m",    l: "翼民 · 男",   cat: "race", tags: "翼民 翼族 男 骑士 斥候" },
+    { id: "extra10",     l: "海妖 · 女",   cat: "race", tags: "海妖 女 吟游 法师" },
+    { id: "extra11",     l: "海妖 · 男",   cat: "race", tags: "海妖 男 航海 战士" },
+    { id: "extra12",     l: "龙裔 · 女",   cat: "race", tags: "龙裔 女 骑士 战士" },
+    { id: "extra13",     l: "龙裔 · 男",   cat: "race", tags: "龙裔 男 骑士 战士" },
+    { id: "halfling_f",  l: "半身人 · 女", cat: "race", tags: "半身人 侏儒 女 盗贼 商人" },
+    { id: "halfling_m",  l: "半身人 · 男", cat: "race", tags: "半身人 侏儒 男 斥候 吟游" },
+    { id: "demon_f",     l: "魔族 · 女",   cat: "race", tags: "魔族 恶魔 魅魔 女 术士" },
+    { id: "demon_m",     l: "魔族 · 男",   cat: "race", tags: "魔族 恶魔 男 战士 术士" },
+    { id: "automaton_n", l: "械灵 · 中性", cat: "race", tags: "械灵 构装体 中性 魔导" },
+    { id: "automaton_f", l: "械灵 · 女",   cat: "race", tags: "械灵 构装体 女 魔导" },
+    { id: "automaton_m", l: "械灵 · 男",   cat: "race", tags: "械灵 构装体 男 守护" },
+    { id: "golden_f",    l: "黄金妖精",    cat: "race", tags: "黄金妖精 妖精 女 施法" },
+    { id: "elder_f",     l: "先民 · 遗孤", cat: "race", tags: "先民 女 学者 魔导" },
+    { id: "mixblood_m",  l: "混血种 · 男", cat: "race", tags: "混血 半精灵 男 游侠" },
+    { id: "goblin_m",    l: "地精 · 男",   cat: "race", tags: "地精 哥布林 男 斥候 工匠" },
+    { id: "bear_m",      l: "熊族 · 男",   cat: "race", tags: "熊族 兽人 男 战士" },
+    { id: "bull_m",      l: "牛头人 · 男", cat: "race", tags: "牛族 牛头人 兽人 男 重甲" },
+    { id: "boar_m",      l: "野猪人 · 男", cat: "race", tags: "猪族 野猪人 兽人 男 狂战" },
+    { id: "eagle_m",     l: "鹰人 · 男",   cat: "race", tags: "鹰族 兽人 男 弓手 斥候" },
+    { id: "rat_m",       l: "鼠人 · 男",   cat: "race", tags: "鼠族 鼠人 兽人 男 盗贼" },
+    { id: "snake_f",     l: "蛇人 · 女",   cat: "race", tags: "蛇族 蛇人 娜迦 女 术士" },
+    { id: "fishman_m",   l: "鱼人 · 男",   cat: "race", tags: "鱼人 男 水手 猎手" },
+    { id: "mycelium_m",  l: "根网体 · 男", cat: "race", tags: "菌人 根网体 蘑菇人 男" },
+    { id: "mycelium_n",  l: "根网体 · 中性", cat: "race", tags: "菌人 根网体 蘑菇人 中性" },
+    // 冒险与战斗
+    { id: "adventurer",    l: "冒险者 · 女", cat: "combat", tags: "人类 女 冒险者 游侠" },
+    { id: "adventurer_m",  l: "冒险者 · 男", cat: "combat", tags: "人类 男 冒险者 游侠" },
+    { id: "knight_f",      l: "骑士 · 女",   cat: "combat", tags: "人类 女 骑士 圣殿骑士" },
+    { id: "knight_m",      l: "骑士 · 男",   cat: "combat", tags: "人类 男 骑士 圣殿骑士" },
+    { id: "heavy_knight",  l: "重甲骑士",    cat: "combat", tags: "人类 男 重甲 骑士 战士" },
+    { id: "mercenary",     l: "佣兵 · 女",   cat: "combat", tags: "人类 女 佣兵 战士" },
+    { id: "mercenary_m",   l: "佣兵 · 男",   cat: "combat", tags: "人类 男 佣兵 战士" },
+    { id: "extra14",       l: "荒径游侠",    cat: "combat", tags: "人类 男 游侠 猎人 斥候" },
+    { id: "hunter_f",      l: "猎手 · 女",   cat: "combat", tags: "人类 女 猎人 弓手 斥候" },
+    { id: "hunter",        l: "猎手 · 男",   cat: "combat", tags: "人类 男 猎人 弓手" },
+    { id: "assassin_f",    l: "影刃刺客",    cat: "combat", tags: "人类 女 刺客 盗贼 斥候" },
+    { id: "thief",         l: "潜行斥候",    cat: "combat", tags: "人类 男 盗贼 斥候" },
+    { id: "archer_soldier",l: "长弓射手",    cat: "combat", tags: "人类 男 弓手 射手" },
+    { id: "extra0",        l: "女船长",      cat: "combat", tags: "人类 女 船长 海盗 航海" },
+    { id: "extra18",       l: "女卫兵",      cat: "combat", tags: "人类 女 守卫 士兵 战士" },
+    { id: "captain",       l: "守备队长",    cat: "combat", tags: "人类 男 队长 战士 骑士" },
+    // 施法与神职
+    { id: "mage_m",        l: "奥术法师",    cat: "magic", tags: "人类 男 法师 术士 塑能师" },
+    { id: "mage_old",      l: "大魔导师",    cat: "magic", tags: "人类 男 老法师 贤者 学者" },
+    { id: "alchemist_f",   l: "炼金术士 · 女", cat: "magic", tags: "人类 女 炼金 药剂师 法师" },
+    { id: "apothecary_old",l: "老药剂师",    cat: "magic", tags: "人类 男 药剂师 医师" },
+    { id: "extra15",       l: "疗愈医师",    cat: "magic", tags: "人类 女 医师 治疗师 牧师" },
+    { id: "priest",        l: "圣光神官",    cat: "magic", tags: "人类 男 神官 牧师 祭司" },
+    { id: "nun",           l: "修女",        cat: "magic", tags: "人类 女 修女 牧师 神官" },
+    { id: "inquisitor",    l: "异端审判官",  cat: "magic", tags: "人类 男 审判官 圣殿骑士" },
+    { id: "scholar",       l: "学院学者",    cat: "magic", tags: "人类 男 学者 书记 法师" },
+    { id: "bard",          l: "吟游诗人",    cat: "magic", tags: "人类 男 吟游 诗人" },
+    // 贵族、航海与市井
+    { id: "noble",         l: "贵族青年",    cat: "civil", tags: "人类 男 贵族 少爷" },
+    { id: "noble_m",       l: "领主贵族",    cat: "civil", tags: "人类 男 贵族 伯爵" },
+    { id: "navigator_f",   l: "女领航员",    cat: "civil", tags: "人类 女 领航员 航海 水手" },
+    { id: "cartographer_m",l: "制图师",      cat: "civil", tags: "人类 男 制图师 学者" },
+    { id: "sailor_f",      l: "女水手",      cat: "civil", tags: "人类 女 水手 航海" },
+    { id: "extra1",        l: "远洋水手",    cat: "civil", tags: "人类 男 水手 船员" },
+    { id: "craftsman",     l: "铁匠工匠",    cat: "civil", tags: "人类 男 铁匠 工匠 魔导技师" },
+    { id: "extra16",       l: "女铁匠",      cat: "civil", tags: "人类 女 铁匠 工匠" },
+    { id: "merchant",      l: "行商旅贾",    cat: "civil", tags: "人类 男 商人" },
+    { id: "receptionist",  l: "公会接待员",  cat: "civil", tags: "人类 女 前台 接待" },
+    { id: "maid",          l: "宅邸女仆",    cat: "civil", tags: "人类 女 女仆" },
+    { id: "florist_girl",  l: "卖花少女",    cat: "civil", tags: "人类 女 花商 少女" },
+    { id: "extra17",       l: "旅店厨师",    cat: "civil", tags: "人类 男 厨师" },
+    { id: "street_boy",    l: "街头少年",    cat: "civil", tags: "人类 男 少年" }
+  ];
+
+  var EMBLEM_PALETTES = [
+    { name: "古铜深翠", bg1: "#1c3c33", bg2: "#0f231e", ring: "#dfc080", ink: "#fdf1cf" },
+    { name: "蜡封绯红", bg1: "#6e211c", bg2: "#3b110e", ring: "#e6c37a", ink: "#fff4d9" },
+    { name: "星辉湛蓝", bg1: "#1d3252", bg2: "#0f1c31", ring: "#d4ba7d", ink: "#f2ecdc" },
+    { name: "秘银紫夜", bg1: "#3b2449", bg2: "#1d1126", ring: "#d8be86", ink: "#f7ecff" },
+    { name: "鎏金羊皮", bg1: "#e6d4ad", bg2: "#cbb280", ring: "#7d5827", ink: "#3d2612" }
+  ];
+
+  function roleFaceUrl(id) { return "assets/roles/" + id + ".jpg?v=3"; }
+
+  function smartAvatarCandidates(info, name) {
+    var bi = info || {};
+    var race = String(bi.种族 || "");
+    var sex = String(bi.性别 || "");
+    var job = String(bi.职业 || "");
+    var isF = /女|female|^f$/i.test(sex);
+    var isM = /男|male|^m$/i.test(sex);
+    var isN = /不明|无|中性/i.test(sex);
+    var hits = [];
+    // 1) 异种族优先精准匹配
+    var raceRules = [
+      [/精灵/, isM ? ["extra5", "elf_f"] : ["elf_f", "extra5"]],
+      [/矮人/, isF ? ["extra4", "dwarf_m"] : ["dwarf_m", "extra4"]],
+      [/狼/, isF ? ["wolf_f", "extra9"] : ["extra9", "wolf_f"]],
+      [/猫/, isM ? ["extra7", "extra8"] : ["extra8", "extra7"]],
+      [/熊/, ["bear_m"]],
+      [/牛/, ["bull_m"]],
+      [/猪/, ["boar_m"]],
+      [/鹰/, ["eagle_m"]],
+      [/鼠/, ["rat_m"]],
+      [/蛇|娜迦/, ["snake_f"]],
+      [/兽人/, isF ? ["extra6", "wolf_f", "orc_m"] : ["orc_m", "extra9", "bear_m"]],
+      [/蜥蜴/, isF ? ["lizard_f", "lizard_m"] : ["lizard_m", "lizard_f"]],
+      [/血族|吸血鬼/, isF ? ["bloodline_f", "bloodline_m"] : ["bloodline_m", "bloodline_f"]],
+      [/翼民|翼族/, isF ? ["winged_f", "winged_m"] : ["winged_m", "winged_f"]],
+      [/海妖/, isM ? ["extra11", "extra10"] : ["extra10", "extra11"]],
+      [/龙裔/, isF ? ["extra12", "extra13"] : ["extra13", "extra12"]],
+      [/半身人|侏儒/, isF ? ["halfling_f", "halfling_m"] : ["halfling_m", "halfling_f"]],
+      [/魔族|恶魔|魅魔/, isF ? ["demon_f", "demon_m"] : ["demon_m", "demon_f"]],
+      [/械灵|构装/, isN ? ["automaton_n", "automaton_f", "automaton_m"] : (isF ? ["automaton_f", "automaton_n"] : ["automaton_m", "automaton_n"])],
+      [/黄金妖精|妖精/, ["golden_f"]],
+      [/先民/, ["elder_f"]],
+      [/混血|半精灵/, ["mixblood_m", "elf_f"]],
+      [/地精|哥布林/, ["goblin_m"]],
+      [/鱼人/, ["fishman_m"]],
+      [/菌人|根网体|蘑菇/, isN ? ["mycelium_n", "mycelium_m"] : ["mycelium_m", "mycelium_n"]]
+    ];
+    for (var i = 0; i < raceRules.length; i++) {
+      if (raceRules[i][0].test(race)) { hits = hits.concat(raceRules[i][1]); break; }
+    }
+    // 2) 职业补充匹配
+    var jobRules = [
+      [/骑士|圣殿/, isF ? ["knight_f", "heavy_knight"] : ["knight_m", "heavy_knight"]],
+      [/游侠|猎|斥候|弓/, isF ? ["hunter_f", "adventurer", "assassin_f"] : ["extra14", "hunter", "archer_soldier", "adventurer_m"]],
+      [/刺客|盗贼/, isF ? ["assassin_f", "hunter_f"] : ["thief", "extra14"]],
+      [/法师|术士|魔导|塑能|死灵|元素/, isF ? ["alchemist_f", "elf_f", "scholar"] : ["mage_m", "mage_old", "scholar"]],
+      [/神官|牧师|修女|祭司|圣光|治愈|医/, isF ? ["nun", "extra15"] : ["priest", "inquisitor", "apothecary_old"]],
+      [/炼金|药剂/, isF ? ["alchemist_f", "extra15"] : ["apothecary_old", "scholar"]],
+      [/铁匠|工匠|锻造/, isF ? ["extra16", "craftsman"] : ["craftsman", "dwarf_m"]],
+      [/吟游|诗人/, ["bard", "noble"]],
+      [/水手|海盗|航海|领航/, isF ? ["extra0", "navigator_f", "sailor_f"] : ["extra1", "cartographer_m"]],
+      [/战士|佣兵|狂战|武士/, isF ? ["mercenary", "extra18", "knight_f"] : ["mercenary_m", "captain", "heavy_knight"]],
+      [/贵族|领主/, ["noble", "noble_m"]]
+    ];
+    for (var j = 0; j < jobRules.length; j++) {
+      if (jobRules[j][0].test(job)) { hits = hits.concat(jobRules[j][1]); break; }
+    }
+    // 3) 性别通用兜底
+    hits = hits.concat(isF
+      ? ["adventurer", "knight_f", "hunter_f", "alchemist_f", "mercenary", "navigator_f"]
+      : ["adventurer_m", "extra14", "knight_m", "mage_m", "mercenary_m", "noble"]);
+    // 去重
+    var uniq = [], seen = {};
+    hits.forEach(function (id) { if (!seen[id]) { seen[id] = true; uniq.push(id); } });
+    return uniq;
+  }
+
+  function resolveHeroPortrait(vars) {
+    var pc = vars.主角 || {}, bi = pc.基础信息 || {}, bs = pc.基础状态 || {};
+    if (bi.头像 && String(bi.头像).trim()) return String(bi.头像).trim();
+    var nm = String(bi.姓名 || "").trim();
+    if (nm && vars.$avatarMap && vars.$avatarMap[nm]) return String(vars.$avatarMap[nm]);
+    var jobs = cleanKeys(bs.职业信息);
+    var hint = { 种族: bi.种族, 性别: bi.性别, 职业: jobs.join(" ") || bi.职业 || "" };
+    var cands = smartAvatarCandidates(hint, nm);
+    return roleFaceUrl(cands[0] || "adventurer_m");
+  }
+
+  function resolveActorPortrait(nm, actor, vars) {
+    var info = (actor && actor.基础信息) || actor || {};
+    if (actor && actor.头像) return String(actor.头像);
+    if (info.头像) return String(info.头像);
+    if (nm && vars && vars.$avatarMap && vars.$avatarMap[nm]) return String(vars.$avatarMap[nm]);
+    var known = window.ISERIA_VISUALS ? window.ISERIA_VISUALS.resolvePersonAvatar(nm) : "";
+    if (known) return known;
+    var cands = smartAvatarCandidates(info, nm);
+    return roleFaceUrl(cands[0] || "adventurer");
+  }
+
+  function generateEmblemAvatar(name, subtitle, paletteIdx) {
+    var pal = EMBLEM_PALETTES[(Number(paletteIdx) || 0) % EMBLEM_PALETTES.length];
+    var cv = document.createElement("canvas");
+    cv.width = 256; cv.height = 256;
+    var ctx = cv.getContext("2d");
+    var g = ctx.createRadialGradient(104, 86, 18, 128, 128, 148);
+    g.addColorStop(0, pal.bg1);
+    g.addColorStop(1, pal.bg2);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    // 淡淡星芒放射纹
+    ctx.save();
+    ctx.translate(128, 128);
+    ctx.strokeStyle = pal.ring;
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 1.5;
+    for (var i = 0; i < 12; i++) {
+      ctx.rotate(Math.PI / 6);
+      ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(0, 118); ctx.stroke();
+    }
+    ctx.restore();
+    // 双层烫金圆环与菱形星点
+    ctx.strokeStyle = pal.ring;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(128, 128, 114, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(128, 128, 102, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    [[128, 16], [128, 240], [16, 128], [240, 128]].forEach(function (pt) {
+      ctx.fillStyle = pal.ring;
+      ctx.beginPath();
+      ctx.moveTo(pt[0], pt[1] - 6); ctx.lineTo(pt[0] + 6, pt[1]);
+      ctx.lineTo(pt[0], pt[1] + 6); ctx.lineTo(pt[0] - 6, pt[1]);
+      ctx.closePath(); ctx.fill();
+    });
+    // 首字大徽记
+    var ch = String(name || "旅").trim().charAt(0) || "旅";
+    ctx.fillStyle = pal.ink;
+    ctx.font = '700 98px "Noto Serif SC", "Songti SC", Georgia, serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(ch, 128, subtitle ? 116 : 130);
+    if (subtitle) {
+      ctx.globalAlpha = 0.82;
+      ctx.font = '600 22px "Noto Sans SC", sans-serif';
+      ctx.fillText(String(subtitle).slice(0, 6), 128, 184);
+    }
+    return cv.toDataURL("image/jpeg", 0.9);
+  }
+
+  function openAvatarPickerModal(targetKind, targetName) {
+    var store = getStore();
+    var chat = store && store.activeChat();
+    if (!chat || !window.VELLUM) return;
+    var vars = ensureTree(window.ST.clone(chat.variables || {}));
+    var isHero = targetKind === "hero";
+    var actor = isHero ? vars.主角 : ((vars[targetKind] && vars[targetKind][targetName]) || {});
+    var info = isHero
+      ? Object.assign({}, vars.主角.基础信息, { 职业: cleanKeys(vars.主角.基础状态.职业信息).join(" / ") || vars.主角.基础信息.职业 || "" })
+      : Object.assign({}, actor.基础信息 || actor);
+    var dispName = isHero ? (vars.主角.基础信息.姓名 || "未命名旅人") : targetName;
+    var curUrl = isHero ? resolveHeroPortrait(vars) : resolveActorPortrait(targetName, actor, vars);
+    var cands = smartAvatarCandidates(info, dispName);
+    var candIdx = 0;
+    var palIdx = 0;
+    var cat = "all";
+    var query = "";
+
+    var html =
+      '<div class="av-picker">' +
+        '<div class="av-picker-top">' +
+          '<div class="av-preview"><img id="av-prev-img" src="' + esc(curUrl) + '" alt="' + esc(dispName) + '" /></div>' +
+          '<div class="av-preview-meta">' +
+            '<strong>' + esc(dispName) + '</strong>' +
+            '<p>' + esc([info.种族 || "血脉未明", info.性别 || "", info.职业 || ""].filter(Boolean).join(" · ") || "选择肖像、生成纹章或上传图片") + '</p>' +
+            '<div class="av-quick-btns">' +
+              '<button type="button" class="btn btn-sm btn-wax" id="av-btn-smart">✦ 智能匹配默认头像</button>' +
+              '<button type="button" class="btn btn-sm" id="av-btn-emblem">✦ 生成纹章头像</button>' +
+              '<label class="btn btn-sm av-upload-lbl">↑ 上传本地图片<input type="file" id="av-file-inp" accept="image/*" hidden /></label>' +
+              '<button type="button" class="btn btn-sm" id="av-btn-apply">应用当前预览</button>' +
+              '<button type="button" class="btn btn-sm" id="av-btn-reset">恢复自动</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="av-filter-bar">' +
+          '<div class="av-cats">' +
+            [['all','全部'],['race','异种族'],['combat','冒险战斗'],['magic','施法神职'],['civil','贵族市井']].map(function (c) {
+              return '<button type="button" class="micro-btn' + (c[0] === 'all' ? ' is-on' : '') + '" data-avcat="' + c[0] + '">' + c[1] + '</button>';
+            }).join('') +
+          '</div>' +
+          '<input type="search" id="av-search" placeholder="搜索种族或职业（如 精灵 / 血族 / 骑士）…" />' +
+        '</div>' +
+        '<div class="av-grid" id="av-grid"></div>' +
+      '</div>';
+
+    var m = window.VELLUM.openModal("头像工坊 · " + dispName, html);
+    if (!m) return;
+    var prevImg = m.body.querySelector("#av-prev-img");
+    var grid = m.body.querySelector("#av-grid");
+    var selectedUrl = curUrl;
+
+    async function saveAvatar(url, msg) {
+      await mutateVars(function (v) {
+        v.$avatarMap = v.$avatarMap || {};
+        if (isHero) {
+          if (url) v.主角.基础信息.头像 = url;
+          else delete v.主角.基础信息.头像;
+          var hName = String(v.主角.基础信息.姓名 || "").trim();
+          if (hName) {
+            if (url) v.$avatarMap[hName] = url;
+            else delete v.$avatarMap[hName];
+          }
+        } else if (v[targetKind] && v[targetKind][targetName]) {
+          if (url) v[targetKind][targetName].头像 = url;
+          else delete v[targetKind][targetName].头像;
+          if (url) v.$avatarMap[targetName] = url;
+          else delete v.$avatarMap[targetName];
+        }
+      }, msg || "头像已更新");
+      window.VELLUM.closeModal();
+    }
+
+    function drawGrid() {
+      var kw = query.trim().toLowerCase();
+      var list = AVATAR_CATALOG.filter(function (item) {
+        if (cat !== "all" && item.cat !== cat) return false;
+        if (!kw) return true;
+        return (item.l + " " + item.tags + " " + item.id).toLowerCase().indexOf(kw) >= 0;
+      });
+      grid.innerHTML = !list.length
+        ? '<div class="sf-empty" style="grid-column:1/-1;text-align:center;padding:24px;">未找到匹配的肖像。</div>'
+        : list.map(function (item) {
+            var url = roleFaceUrl(item.id);
+            var on = selectedUrl === url;
+            return '<button type="button" class="av-tile' + (on ? ' is-picked' : '') + '" data-avurl="' + esc(url) + '">' +
+              '<img src="' + esc(url) + '" alt="' + esc(item.l) + '" loading="lazy" />' +
+              '<span>' + esc(item.l) + '</span>' +
+            '</button>';
+          }).join("");
+      grid.querySelectorAll("[data-avurl]").forEach(function (b) {
+        b.onclick = function () {
+          selectedUrl = b.getAttribute("data-avurl");
+          prevImg.src = selectedUrl;
+          saveAvatar(selectedUrl, dispName + " 的头像已更换");
+        };
+      });
+    }
+
+    drawGrid();
+
+    m.body.querySelectorAll("[data-avcat]").forEach(function (b) {
+      b.onclick = function () {
+        cat = b.getAttribute("data-avcat");
+        m.body.querySelectorAll("[data-avcat]").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        drawGrid();
+      };
+    });
+    var sInp = m.body.querySelector("#av-search");
+    if (sInp) sInp.oninput = function () { query = sInp.value; drawGrid(); };
+
+    m.body.querySelector("#av-btn-smart").onclick = function () {
+      var id = cands[candIdx % cands.length] || "adventurer_m";
+      candIdx++;
+      selectedUrl = roleFaceUrl(id);
+      prevImg.src = selectedUrl;
+      drawGrid();
+    };
+
+    m.body.querySelector("#av-btn-emblem").onclick = function () {
+      selectedUrl = generateEmblemAvatar(dispName, info.种族 || info.职业 || "", palIdx++);
+      prevImg.src = selectedUrl;
+      drawGrid();
+    };
+
+    m.body.querySelector("#av-file-inp").onchange = function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var cv = document.createElement("canvas");
+          cv.width = 256; cv.height = 256;
+          var ctx = cv.getContext("2d");
+          var s = Math.min(img.width, img.height);
+          var sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+          ctx.drawImage(img, sx, sy, s, s, 0, 0, 256, 256);
+          selectedUrl = cv.toDataURL("image/jpeg", 0.88);
+          prevImg.src = selectedUrl;
+          saveAvatar(selectedUrl, "已上传并保存自定义头像");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    m.body.querySelector("#av-btn-apply").onclick = function () {
+      saveAvatar(selectedUrl, dispName + " 的头像已应用");
+    };
+    m.body.querySelector("#av-btn-reset").onclick = function () {
+      saveAvatar("", "已恢复自动匹配头像");
+    };
+  }
 
   function getStore() { return window.ST && window.ST.store; }
   function toast(t, m, tp) {
@@ -207,12 +600,12 @@
     const details=[bi.种族==='未知种族'?'血脉未明':bi.种族,bi.性别,bi.年龄?bi.年龄+'岁':'',bi.等阶||pc.等阶||'普通','公会 '+(bs.冒险者等级||'F')+' 级'].filter(Boolean);
     const cur=number(exp.当前),max=number(exp.升级所需,200);
     return `<header class="sf-hero">
-      <div class="sf-avatar"><img alt="" src="${esc(avatar)}"><b>Lv. ${esc(lv)}</b></div>
+      <button type="button" class="sf-avatar sf-avatar-btn" id="sb-pick-avatar" title="点击更换主角头像或生成默认头像" aria-label="更换主角头像"><img alt="" src="${esc(avatar)}"><span class="sf-av-hint">换头像</span><b>Lv. ${esc(lv)}</b></button>
       <div class="sf-name"><h2>${esc(bi.姓名||'未命名旅人')} <small>${esc(title)}</small></h2>
       <p>${esc(details.join(' · '))}</p>
       <div class="sf-armor"><span>${glyph('def')} 防御 <b>${esc(pc.防御值??bs.防御值??10)}</b></span>
       <span><img alt="" src="assets/codex/svg/resources/01-coin.svg">${esc(ac.货币??0)}${sbState.editMode?'<button class="micro-btn" id="sb-gold-plus" type="button">+10</button>':''}</span></div></div>
-      <details class="sf-tools"><summary aria-label="角色工具" title="角色工具"><svg width="22" height="8" viewBox="0 0 22 8" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="2"/><circle cx="11" cy="4" r="2"/><circle cx="19" cy="4" r="2"/></svg></summary><div class="sf-popup"><button type="button" id="sb-toggle-edit">${sbState.editMode?'退出修改':'修改模式'}</button><button type="button" id="sb-open-raw">全量变量树</button></div></details>
+      <details class="sf-tools"><summary aria-label="角色工具" title="角色工具"><svg width="22" height="8" viewBox="0 0 22 8" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="2"/><circle cx="11" cy="4" r="2"/><circle cx="19" cy="4" r="2"/></svg></summary><div class="sf-popup"><button type="button" id="sb-open-avatar">更换主角头像</button><button type="button" id="sb-toggle-edit">${sbState.editMode?'退出修改':'修改模式'}</button><button type="button" id="sb-open-raw">全量变量树</button></div></details>
       <button type="button" class="sf-exp" data-sf-go="growth" title="查看成长"><span>历练</span><i><i style="width:${progress(cur,max)}%"></i></i><b>${cur} / ${max}</b></button>
     </header>`;
   }
@@ -520,8 +913,159 @@
     }
 
     if (sbState.tab === "ally") {
+      var formatVal = function (val) {
+        if (val == null) return "";
+        if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") return String(val);
+        if (Array.isArray(val)) return val.map(formatVal).filter(Boolean).join("、");
+        if (typeof val === "object") {
+          if (val.当前 != null && val.最大 != null) return val.当前 + "/" + val.最大;
+          return cleanKeys(val).map(function (k) {
+            var sub = val[k];
+            if (sub && typeof sub === "object") return k + "（" + formatVal(sub) + "）";
+            return k + "：" + sub;
+          }).join(" · ");
+        }
+        return "";
+      };
+
+      var renderPersonDossier = function (nm, p, isCompanion) {
+        var grp = isCompanion ? "同伴" : "主要NPC";
+        var pInfo = (p.基础信息 && typeof p.基础信息 === "object") ? p.基础信息 : p;
+        var pState = (p.基础状态 && typeof p.基础状态 === "object") ? p.基础状态 : p;
+        var pAssets = (p.资产与能力 && typeof p.资产与能力 === "object") ? p.资产与能力 : p;
+        var pAttrs = (p.基础属性 && typeof p.基础属性 === "object") ? p.基础属性 : ((p.属性 && typeof p.属性 === "object") ? p.属性 : null);
+
+        // 1. 身份与位置标签
+        var jobText = "";
+        if (pState.职业信息 && typeof pState.职业信息 === "object" && cleanKeys(pState.职业信息).length) {
+          jobText = cleanKeys(pState.职业信息).map(function (jk) {
+            var jv = pState.职业信息[jk];
+            return jk + (jv && jv.等级 ? (" Lv." + jv.等级) : "");
+          }).join(" / ");
+        } else if (typeof (pInfo.职业 || p.职业) === "string") {
+          jobText = pInfo.职业 || p.职业;
+        }
+        var chips = [
+          pInfo.种族 || p.种族 ? ["种族", pInfo.种族 || p.种族] : null,
+          pInfo.性别 || p.性别 ? ["性别", pInfo.性别 || p.性别] : null,
+          pInfo.年龄 || p.年龄 ? ["年龄", String(pInfo.年龄 || p.年龄).replace(/岁$/, "") + "岁"] : null,
+          pState.等级 || p.等级 || pState.总等级 ? ["等级", "Lv." + (pState.总等级 || pState.等级 || p.等级)] : null,
+          pInfo.等阶 || p.等阶 ? ["等阶", pInfo.等阶 || p.等阶] : null,
+          jobText ? ["职业", jobText] : null,
+          pInfo.所属势力 || p.所属势力 || p.势力 ? ["势力", pInfo.所属势力 || p.所属势力 || p.势力] : null,
+          p.关系 || p.关系分类 ? ["关系", p.关系 || p.关系分类] : null,
+          p.态度 ? ["态度", p.态度] : null,
+          p.当前位置 || p.位置 ? ["所在", p.当前位置 || p.位置] : null
+        ].filter(Boolean);
+
+        // 2. 资源与防御参数
+        var parseBar = function (raw) {
+          if (raw == null) return null;
+          if (typeof raw === "object" && raw.当前 != null) return { cur: number(raw.当前), max: number(raw.最大, number(raw.当前)) };
+          if (typeof raw === "string" && raw.indexOf("/") > 0) {
+            var sp = raw.split("/"); return { cur: number(sp[0]), max: number(sp[1]) };
+          }
+          if (typeof raw === "number") return { cur: raw, max: raw };
+          return null;
+        };
+        var bars = [
+          ["HP", "hp", parseBar(pState.HP != null ? pState.HP : p.HP)],
+          ["MP", "mp", parseBar(pState.MP != null ? pState.MP : p.MP)],
+          ["SP", "sp", parseBar(pState.SP != null ? pState.SP : p.SP)]
+        ].filter(function (x) { return !!x[2] && (x[2].max > 0 || x[2].cur > 0); });
+        var combatMeta = [
+          (pState.防御值 ?? p.防御值 ?? p.防御) != null ? ("防御 " + (pState.防御值 ?? p.防御值 ?? p.防御)) : "",
+          (pState.先攻修正 ?? p.先攻修正 ?? p.先攻) != null ? ("先攻 " + (pState.先攻修正 ?? p.先攻修正 ?? p.先攻)) : "",
+          (pState.移速 ?? p.移速) ? ("移速 " + (pState.移速 ?? p.移速)) : ""
+        ].filter(Boolean);
+
+        // 3. 六维属性
+        var attrHtml = "";
+        if (pAttrs) {
+          var attrCells = axes.filter(function (ax) { return pAttrs[ax] != null; }).map(function (ax) {
+            var val = number(pAttrs[ax], 10);
+            var mod = window.ST && window.ST.RULES ? window.ST.RULES.abilityMod(val) : Math.floor((val - 10) / 2);
+            return '<div class="sf-pd-attr"><span>' + ax + '</span><b>' + val + '</b><small>' + fmt(mod) + '</small></div>';
+          });
+          if (attrCells.length) attrHtml = '<div class="sf-pd-sec"><div class="sf-pd-h">六维属性</div><div class="sf-pd-attrs">' + attrCells.join("") + '</div></div>';
+        }
+
+        // 4. 技能 / 攻击 / 魔法 / 神术
+        var evSheet = window.EncounterView && typeof window.EncounterView.sheet === "function" ? window.EncounterView.sheet(p) : "";
+        var skillExtra = [];
+        [["攻击", p.攻击], ["能力", p.能力], ["技能", p.技能], ["角色技能", pAssets.角色技能], ["魔法栏", pAssets.魔法栏], ["神术栏", pAssets.神术栏], ["加护", pAssets.加护]].forEach(function (pair) {
+          var v = pair[1];
+          if (!v) return;
+          if (typeof v === "object" && !Array.isArray(v) && !cleanKeys(v).length) return;
+          if (Array.isArray(v) && !v.length) return;
+          if (evSheet && (pair[0] === "角色技能" || pair[0] === "魔法栏" || pair[0] === "神术栏")) return;
+          skillExtra.push('<div class="sf-pd-kv"><em>' + pair[0] + '</em><span>' + esc(formatVal(v)) + '</span></div>');
+        });
+        var skillHtml = (evSheet || skillExtra.length)
+          ? '<div class="sf-pd-sec"><div class="sf-pd-h">战斗与人物技艺</div>' + (evSheet || "") + skillExtra.join("") + '</div>'
+          : "";
+
+        // 5. 装备与物品
+        var gearParts = [];
+        [["装备栏", pAssets.装备栏], ["装备", p.装备], ["物品栏", pAssets.物品栏]].forEach(function (pair) {
+          var v = pair[1];
+          if (!v) return;
+          if (typeof v === "object" && !Array.isArray(v) && !cleanKeys(v).length) return;
+          if (Array.isArray(v) && !v.length) return;
+          gearParts.push('<div class="sf-pd-kv"><em>' + pair[0] + '</em><span>' + esc(formatVal(v)) + '</span></div>');
+        });
+        var gearHtml = gearParts.length ? '<div class="sf-pd-sec"><div class="sf-pd-h">持装与随身物品</div>' + gearParts.join("") + '</div>' : "";
+
+        // 6. 叙事档案（外貌、性格、背景、心里话、羁绊、其余扩展键值）
+        var narrativeFields = ["外貌", "性格", "背景", "简介", "描述", "身份", "说明", "状态", "羁绊", "目标", "秘密", "记忆", "备注", "心里话"];
+        var seenKeys = new Set(["头像", "基础信息", "基础状态", "基础属性", "属性", "资产与能力", "种族", "性别", "年龄", "等级", "总等级", "等阶", "职业", "职业信息", "所属势力", "势力", "关系", "关系分类", "态度", "当前位置", "位置", "好感度", "HP", "MP", "SP", "防御值", "防御", "先攻修正", "先攻", "移速", "攻击", "能力", "技能", "角色技能", "魔法栏", "神术栏", "加护", "装备栏", "装备", "物品栏"]);
+        var bioRows = [];
+        narrativeFields.forEach(function (fk) {
+          seenKeys.add(fk);
+          var val = p[fk] != null ? p[fk] : (pInfo !== p ? pInfo[fk] : null);
+          if (val != null && String(formatVal(val)).trim()) {
+            bioRows.push('<div class="sf-pd-bio' + (fk === "心里话" ? " is-quote" : "") + '"><em>' + esc(fk) + '</em><p>' + (fk === "心里话" ? ("「" + esc(formatVal(val)) + "」") : esc(formatVal(val))) + '</p></div>');
+          }
+        });
+        cleanKeys(p).forEach(function (rk) {
+          if (seenKeys.has(rk)) return;
+          var txt = formatVal(p[rk]);
+          if (txt && txt.trim()) bioRows.push('<div class="sf-pd-kv"><em>' + esc(rk) + '</em><span>' + esc(txt) + '</span></div>');
+        });
+        var bioHtml = bioRows.length ? '<div class="sf-pd-sec"><div class="sf-pd-h">人物档案与性情</div>' + bioRows.join("") + '</div>' : "";
+
+        return (
+          '<div class="sf-person-dossier">' +
+            (chips.length ? '<div class="sf-pd-chips">' + chips.map(function (c) { return '<span><small>' + esc(c[0]) + '</small>' + esc(c[1]) + '</span>'; }).join("") + '</div>' : '') +
+            (bars.length || combatMeta.length
+              ? '<div class="sf-pd-sec"><div class="sf-pd-h">体魄与战备' + (combatMeta.length ? '<small>' + esc(combatMeta.join(" · ")) + '</small>' : '') + '</div>' +
+                  (bars.length ? '<div class="sf-pd-bars">' + bars.map(function (b) {
+                    var pct = progress(b[2].cur, b[2].max);
+                    return '<div class="sf-pd-bar ' + b[1] + '"><div><b>' + b[0] + '</b><span>' + b[2].cur + ' / ' + b[2].max + '</span></div><i><i style="width:' + pct + '%"></i></i></div>';
+                  }).join("") + '</div>' : '') +
+                '</div>'
+              : '') +
+            attrHtml +
+            skillHtml +
+            gearHtml +
+            bioHtml +
+            (!chips.length && !bars.length && !attrHtml && !skillHtml && !gearHtml && !bioHtml
+              ? '<div class="sf-empty">此人物尚无更多详细卷宗，随旅途深入交互后将自动补录。</div>' : '') +
+            '<div class="sf-pd-foot">' +
+              '<button type="button" class="micro-btn" data-person-av="' + esc(nm) + '" data-person-g="' + grp + '">更换头像</button>' +
+              (sbState.editMode
+                ? '<button type="button" class="micro-btn" data-fav-op="inc" data-fav-g="' + grp + '" data-fav-n="' + esc(nm) + '">好感 +5</button>' +
+                  '<button type="button" class="micro-btn" data-fav-op="dec" data-fav-g="' + grp + '" data-fav-n="' + esc(nm) + '">好感 -5</button>' +
+                  '<button type="button" class="micro-btn" data-person-heal="' + esc(nm) + '" data-person-g="' + grp + '">生命回满</button>'
+                : '') +
+            '</div>' +
+          '</div>'
+        );
+      };
+
       var renderPeopleGroup = function (title, map, isCompanion) {
         var ks = cleanKeys(map);
+        var grp = isCompanion ? "同伴" : "主要NPC";
         return (
           '<div class="card sf-read sf-people">' +
             '<div class="card-head"><span class="card-title">' + esc(title) + '</span><span class="tag">' + ks.length + '</span></div>' +
@@ -529,37 +1073,39 @@
               ? '<div class="sf-empty">当前暂无在案' + esc(title) + '。</div>'
               : ks.map(function (nm) {
                   var p = map[nm] || {};
-                  var hp = p.基础状态?.HP ?? p.HP, details=window.EncounterView.sheet(p);
+                  var key = grp + ":" + nm;
+                  var open = !!sbState.expandedPeople[key];
+                  var hp = p.基础状态?.HP ?? p.HP;
                   var fav = p.好感度 != null ? p.好感度 : "—";
                   var favNum = typeof p.好感度 === "number" ? Math.max(0, Math.min(100, p.好感度)) : 0;
-                  var av = window.ISERIA_VISUALS ? window.ISERIA_VISUALS.resolvePersonAvatar(nm) : "";
-                  return '<div class="sf-person">' +
-                    (av
-                      ? '<img src="' + esc(av) + '" alt="' + esc(nm) + '" class="sf-portrait" />'
-                      : '<div class="sf-portrait">' + esc(nm.slice(0, 1)) + '</div>') +
-                    '<div style="flex:1;min-width:0;">' +
-                      '<div class="sf-person-head">' +
-                        '<div class="sf-person-name"><strong>' + esc(nm) + '</strong> ' +
-                          (p.职业 && typeof p.职业==='string' ? '<span class="sf-role">'+esc(p.职业)+'</span>' : '') +
-                          (p.等阶 ? '<span class="tag">' + esc(p.等阶) + '</span>' : '') +
-                          (p.关系分类 ? ' <span class="tag">' + esc(p.关系分类) + '</span>' : '') +
+                  var av = resolveActorPortrait(nm, p, vars);
+                  var roleTxt = (p.基础信息 && p.基础信息.职业) || (typeof p.职业 === "string" ? p.职业 : "");
+                  return '<div class="sf-person is-clickable' + (open ? ' is-open' : '') + '">' +
+                    '<div class="sf-person-summary" role="button" tabindex="0" aria-expanded="' + open + '" data-person-toggle="' + esc(key) + '">' +
+                      (av
+                        ? '<img src="' + esc(av) + '" alt="' + esc(nm) + '" class="sf-portrait" />'
+                        : '<div class="sf-portrait">' + esc(nm.slice(0, 1)) + '</div>') +
+                      '<div style="flex:1;min-width:0;">' +
+                        '<div class="sf-person-head">' +
+                          '<div class="sf-person-name"><strong>' + esc(nm) + '</strong> ' +
+                            (roleTxt ? '<span class="sf-role">' + esc(roleTxt) + '</span>' : '') +
+                            (p.等阶 ? '<span class="tag">' + esc(p.等阶) + '</span>' : '') +
+                            (p.关系分类 ? ' <span class="tag">' + esc(p.关系分类) + '</span>' : '') +
+                          '</div>' +
+                          '<div class="sf-liking">' +
+                            '<span class="tag is-wax">好感 ' + esc(fav) + '</span>' +
+                            '<span class="sf-person-caret" aria-hidden="true">' + (open ? '收起' : '详情') + glyph('down') + '</span>' +
+                          '</div>' +
                         '</div>' +
-                        '<div class="sf-liking">' +
-                          '<span class="tag is-wax">好感 ' + esc(fav) + '</span>' +
-                          (sbState.editMode
-                            ? '<button class="micro-btn" data-fav-op="inc" data-fav-g="' + (isCompanion ? "同伴" : "主要NPC") + '" data-fav-n="' + esc(nm) + '" type="button">+5</button>' +
-                              '<button class="micro-btn" data-fav-op="dec" data-fav-g="' + (isCompanion ? "同伴" : "主要NPC") + '" data-fav-n="' + esc(nm) + '" type="button">-5</button>'
-                            : '') +
+                        (typeof p.好感度 === "number" ? '<div style="height:6px;border-radius:99px;background:rgba(145,108,52,0.14);overflow:hidden;margin-bottom:5px;"><i style="display:block;height:100%;width:' + favNum + '%;background:linear-gradient(90deg,#c58a3c,#962920);"></i></div>' : '') +
+                        '<div class="sf-person-notes">' +
+                          (p.当前位置 || p.位置 ? ('<b>位置：</b>' + esc(p.当前位置 || p.位置) + '　') : '') +
+                          (hp != null ? ('<b>HP </b>' + esc(hp.当前 != null ? (hp.当前 + "/" + hp.最大) : hp)) : '') +
+                          (!open && p.心里话 ? ('<div style="margin-top:3px;font-style:italic;color:var(--ink-1);">「' + esc(p.心里话) + '」</div>') : '') +
                         '</div>' +
-                      '</div>' +
-                      (typeof p.好感度 === "number" ? '<div style="height:6px;border-radius:99px;background:rgba(145,108,52,0.14);overflow:hidden;margin-bottom:5px;"><i style="display:block;height:100%;width:' + favNum + '%;background:linear-gradient(90deg,#c58a3c,#962920);"></i></div>' : '') +
-                      '<div class="sf-person-notes">' +
-                        (p.当前位置 || p.位置 ? ('<b>位置：</b>' + esc(p.当前位置 || p.位置) + '　') : '') +
-                        (hp != null ? ('<b>HP </b>' + esc(hp.当前 != null ? (hp.当前 + "/" + hp.最大) : hp) + '　') : '') +
-                        (details ? '<details><summary>人物技艺'+glyph('down')+'</summary>'+details+'</details>' : '') +
-                        (p.心里话 ? ('<div style="margin-top:3px;font-style:italic;color:var(--ink-1);">「' + esc(p.心里话) + '」</div>') : '') +
                       '</div>' +
                     '</div>' +
+                    (open ? renderPersonDossier(nm, p, isCompanion) : '') +
                   '</div>';
                 }).join("")) +
           '</div>'
@@ -727,7 +1273,7 @@
     var vars = ensureTree(window.ST.clone((chat && chat.variables) || window.ST.initialStatData()));
     var pc = vars.主角, bi = pc.基础信息;
     var faithView = window.ST.faithPool(pc);
-    const avatar=window.ISERIA_VISUALS?.resolvePersonAvatar(bi.姓名||"")||"assets/npc/lance.png";
+    const avatar=resolveHeroPortrait(vars);
     const onStatus=sbState.tab==="status";
     const wasTab=container.querySelector(".sf-tab.btn-wax")?.dataset.sbtab;
     container.innerHTML='<div class="sb-wrap sf-wrap">'+profile(pc,avatar)+navigation()+
@@ -778,6 +1324,10 @@
       input.focus();
       input.setSelectionRange(input.value.length,input.value.length);
     });
+    var pickAvBtn = container.querySelector("#sb-pick-avatar");
+    if (pickAvBtn) pickAvBtn.addEventListener("click", function () { openAvatarPickerModal("hero"); });
+    var openAvMenu = container.querySelector("#sb-open-avatar");
+    if (openAvMenu) openAvMenu.addEventListener("click", function () { openAvatarPickerModal("hero"); });
     var editBtn = container.querySelector("#sb-toggle-edit");
     if (editBtn) editBtn.addEventListener("click", function () {
       sbState.editMode = !sbState.editMode;
@@ -913,6 +1463,38 @@
       if (t && t.trim()) mutateVars(function (v) { v.主角.任务[t.trim()] = { 状态: "进行中", 目标: "待补充目标" }; });
     });
 
+    container.querySelectorAll("[data-person-toggle]").forEach(function (el) {
+      var toggle = function () {
+        var k = el.getAttribute("data-person-toggle");
+        sbState.expandedPeople[k] = !sbState.expandedPeople[k];
+        render(container);
+      };
+      el.addEventListener("click", toggle);
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+      });
+    });
+
+    container.querySelectorAll("[data-person-av]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openAvatarPickerModal(b.getAttribute("data-person-g"), b.getAttribute("data-person-av"));
+      });
+    });
+
+    container.querySelectorAll("[data-person-heal]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var g = b.getAttribute("data-person-g"), nm = b.getAttribute("data-person-heal");
+        mutateVars(function (v) {
+          var p = v[g] && v[g][nm];
+          if (!p) return;
+          var hp = (p.基础状态 && p.基础状态.HP) || p.HP;
+          if (hp && typeof hp === "object" && hp.最大 != null) hp.当前 = hp.最大;
+        }, nm + " 生命已回满");
+      });
+    });
+
     container.querySelectorAll("[data-fav-op]").forEach(function (b) {
       b.addEventListener("click", function () {
         var op = b.getAttribute("data-fav-op"), g = b.getAttribute("data-fav-g"), nm = b.getAttribute("data-fav-n");
@@ -959,6 +1541,8 @@
 
   window.STATUS_SIDEBAR = {
     render: render,
+    resolveHeroPortrait: resolveHeroPortrait,
+    resolveActorPortrait: resolveActorPortrait,
     showAllies: function () { sbState.tab="ally"; window.VELLUM.openPane("status",true); },
     refreshIfVisible: function () {
       if (sbState.lastMount && document.body.contains(sbState.lastMount)) {

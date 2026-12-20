@@ -68,3 +68,72 @@
  .story-pane[data-reader] .opt-btn{font-size:14px;min-height:40px}
  .story-pane[data-reader] .opt-btn small{margin:1px 0 0}
 }
+
+/* The book and action dock share one measure, independent of the adjacent drawer. */
+.story-pane[data-reader=scene]{container-type:inline-size;--leaf:min(91%,900px);--gutter:max(4.5%,calc((100% - 900px)/2))}
+/* Layer 1: Atmospheric backdrop with soft central breathing window & folio vignette */
+.story-pane[data-reader=scene] #mist{background:radial-gradient(ellipse 72% 58% at 50% 24%,rgba(8,22,18,.26) 0%,rgba(6,15,12,.76) 72%,rgba(4,10,8,.92) 100%),linear-gradient(180deg,rgba(7,17,14,.74) 0%,rgba(7,16,13,.38) 38%,rgba(6,13,11,.88) 100%)}
+/* Layer 2: Frosted emerald header & ceremonial chapter banner */
+.story-pane[data-reader=scene] .scroll-header{background:linear-gradient(180deg,rgba(10,24,20,.94),rgba(12,26,22,.86));backdrop-filter:blur(10px);border-bottom:1px solid rgba(214,180,112,.36);box-shadow:0 6px 20px rgba(3,9,7,.42);z-index:3}
+.story-pane[data-reader=scene] #placeLine{width:var(--leaf);margin-inline:auto;padding:15px 4px 11px;border-bottom:1px solid rgba(214,180,112,.32);display:flex;align-items:center;gap:8px;color:#f5d99e;font:700 16px/1.45 var(--serif);letter-spacing:.12em;text-shadow:0 2px 10px rgba(0,0,0,.78)}
+.story-pane[data-reader=scene] #placeLine:before{content:'✦';color:#e7bc6c;font-size:13px;filter:drop-shadow(0 0 6px rgba(231,188,108,.55))}
+.story-pane[data-reader=scene] #placeLine:after{content:'';flex:1;height:1px;margin-left:8px;background:linear-gradient(90deg,rgba(214,180,112,.45),transparent)}
+.story-pane[data-reader=scene]:not(:has(.has-battle)) .story-scroll{padding:14px 0 28px;gap:18px;scrollbar-width:thin}
+/* Layer 3: Sculpted narrative folio & differentiated card materials */
+.story-pane[data-reader=scene] .floor-card:not(.has-battle){width:var(--leaf);max-width:none;margin-inline:auto;line-height:1.9;padding:16px 22px 18px;border-radius:12px;background:linear-gradient(180deg,rgba(12,26,22,.56) 0%,rgba(9,20,17,.68) 100%);border:1px solid rgba(210,178,116,.16);border-left:3px solid rgba(210,178,116,.52);box-shadow:0 10px 28px rgba(3,9,7,.36),inset 0 1px 0 rgba(255,235,192,.08);backdrop-filter:blur(4px)}
+.story-pane[data-reader=scene] .floor-card.has-battle{padding:12px 14px 16px}
+.story-pane[data-reader=scene] .battle-prelude{background:linear-gradient(180deg,rgba(12,26,22,.72) 0%,rgba(9,20,17,.84) 100%);border:1px solid rgba(210,178,116,.24);border-left:3px solid rgba(210,178,116,.62);color:#f0e7d1;box-shadow:0 8px 22px rgba(3,9,7,.36)}
+.story-pane[data-reader=scene] .battle-prelude p{color:#f0e7d1}
+.story-pane[data-reader=scene] .floor-card.is-user{background:linear-gradient(135deg,rgba(36,68,57,.72),rgba(20,42,35,.78));border-color:rgba(225,189,121,.34);border-left:3px solid #e7c27c;padding:12px 18px;box-shadow:0 6px 18px rgba(3,10,8,.34)}
+.story-pane[data-reader=scene] .floor-meta{padding-bottom:8px;margin-bottom:10px;border-bottom:1px dashed rgba(210,178,116,.24);letter-spacing:.06em;font-size:12px;color:#dec18a}
+.story-pane[data-reader=scene] .dlg-row{background:linear-gradient(95deg,rgba(196,154,78,.18) 0%,rgba(22,42,35,.52) 55%,rgba(14,28,24,.28) 100%);border:1px solid rgba(210,178,116,.22);border-left:3px solid #e2bc72;border-radius:10px;padding:14px 16px;margin:10px 0;box-shadow:0 6px 16px rgba(3,10,8,.28)}
+.story-pane[data-reader=scene] .dlg-av{box-shadow:0 0 0 2px rgba(15,32,26,.9),0 0 0 3.5px rgba(226,188,114,.62),0 4px 12px rgba(0,0,0,.45)}
+/* Differentiated game panels: Unit (slate-bronze), Quest (warm amber parchment), Check (celadon-silver), Fate (bi-polar gold/crimson) */
+.story-pane[data-reader=scene] .gp-unit{background:linear-gradient(160deg,rgba(20,38,34,.92),rgba(13,25,22,.96));border:1px solid rgba(196,166,110,.34);border-top:3px solid #b89658;border-radius:11px;box-shadow:0 12px 28px rgba(3,9,7,.46),inset 0 1px 0 rgba(255,240,200,.08);margin:14px 0}
+.story-pane[data-reader=scene] .gp-quest{background:linear-gradient(155deg,rgba(48,36,21,.92) 0%,rgba(26,28,22,.95) 56%,rgba(16,24,20,.96) 100%);border:1px solid rgba(224,184,104,.46);border-top:3px solid #e2b866;border-radius:11px;box-shadow:0 14px 32px rgba(6,5,2,.5),inset 0 1px 0 rgba(255,228,168,.14);margin:14px 0}
+.story-pane[data-reader=scene] .gp-check{background:linear-gradient(150deg,rgba(18,40,38,.94) 0%,rgba(12,26,26,.96) 100%);border:1px solid rgba(132,196,174,.38);border-top:3px solid #7ec9a8;border-radius:11px;box-shadow:0 12px 28px rgba(2,10,9,.48),inset 0 1px 0 rgba(198,248,228,.1);margin:14px 0}
+.story-pane[data-reader=scene] .gp-fate{background:linear-gradient(90deg,rgba(44,34,19,.94) 0%,rgba(18,22,20,.96) 50%,rgba(46,20,20,.94) 100%);border:1px solid rgba(214,174,104,.44);border-top:3px solid #d9aa56;border-radius:11px;box-shadow:0 14px 32px rgba(4,7,6,.54),inset 0 1px 0 rgba(255,232,182,.12);margin:14px 0}
+.story-pane[data-reader=scene] .gp-lore-item{font:14px/1.7 var(--sans);padding:9px 12px;background:rgba(255,248,230,.04);border:1px solid rgba(212,182,124,.14);border-radius:7px}
+.story-pane[data-reader=scene] .gp-lore-item:last-child:nth-child(odd){grid-column:1/-1}
+.story-pane[data-reader=scene] .gp-unit .gp-section-stack{gap:6px}
+.story-pane[data-reader=scene] .gp-quest-status{color:#a8e6be;background:rgba(39,96,68,.55);border:1px solid rgba(140,218,172,.35)}
+.story-pane[data-reader=scene] .gp-quest-status.is-fail{color:#ffc2ac;background:#77352650}
+.story-pane[data-reader=scene] .gp-quest-status.is-done{color:#f3ddb0;background:#75582766}
+.story-pane[data-reader=scene] .gp-quest-goals li{font-size:14px;padding:8px 11px;background:rgba(255,244,218,.045);border-radius:7px}
+.story-pane[data-reader=scene] .gp-quest-goals li.is-done i{color:#90d3a7}
+.story-pane[data-reader=scene] .gp-quest-goals li.is-locked{opacity:.74}
+.story-pane[data-reader=scene] .gp-quest-head .gp-title{font-size:19px;color:#fff2d1}
+.story-pane[data-reader=scene] :is(.gp-quest-kicker,.gp-quest-due,.gp-quest-status,.gp-lore-item b){font-size:13px}
+/* Layer 4: Elevated foreground command dock */
+.story-pane[data-reader=scene] .story-dock{padding:14px var(--gutter) 16px;gap:11px;background:linear-gradient(180deg,rgba(11,25,21,.96) 0%,rgba(7,16,13,.98) 100%);backdrop-filter:blur(14px);border-top:1px solid rgba(218,184,116,.48);box-shadow:0 -14px 34px rgba(3,9,7,.62),inset 0 1px 0 rgba(255,232,182,.14);z-index:4}
+.story-pane[data-reader=scene] #story-options{gap:10px}
+.story-pane[data-reader=scene] .opt-btn{font-size:14px;padding:11px 14px;border-radius:9px;min-height:46px;background:linear-gradient(145deg,rgba(36,62,53,.92),rgba(21,41,35,.95));border:1px solid rgba(190,162,108,.44);box-shadow:0 4px 12px rgba(3,10,8,.34),inset 0 1px 0 rgba(255,240,204,.1);transition:transform .14s,border-color .14s,background .14s,box-shadow .14s}
+.story-pane[data-reader=scene] .opt-btn:hover{transform:translateY(-1px);background:linear-gradient(145deg,rgba(48,80,68,.96),rgba(28,54,46,.98));border-color:#e5c382;box-shadow:0 7px 18px rgba(3,10,8,.46),0 0 0 1px rgba(229,195,130,.24)}
+.story-pane[data-reader=scene] #story-input{min-height:46px;font-size:15.5px;padding-inline:15px;border-radius:9px;background:rgba(15,30,25,.92);border:1px solid rgba(188,158,104,.42);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.story-pane[data-reader=scene] #story-input:focus{border-color:#e5c382;box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 0 2px rgba(229,195,130,.22)}
+.story-pane[data-reader=scene] #story-send{min-height:46px;font-size:15px;font-weight:700;padding-inline:20px;border-radius:9px;background:linear-gradient(180deg,#edd092,#cca355);color:#1f1608;border:1px solid #f4dc9f;box-shadow:0 4px 12px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,250,232,.55)}
+.story-pane[data-reader=scene] #story-send:hover{filter:brightness(1.06)}
+.story-pane[data-reader=scene] #story-latest{right:var(--gutter);box-shadow:0 6px 18px rgba(0,0,0,.42)}
+.story-pane[data-reader=scene] #tb-loc{display:none}
+.story-pane[data-reader=scene]:has(#placeLine:empty) #tb-loc,.story-pane[data-reader=scene]:has(.has-battle) #tb-loc{display:inline-flex}
+/* Parchment scroll mode layered paper depth */
+.story-pane[data-reader=scroll] .story-scroll{background:radial-gradient(ellipse at 50% 0%,rgba(255,250,236,.7),transparent 65%)}
+.story-pane[data-reader=scroll] .floor-card:not(.has-battle){max-width:900px;margin-inline:auto;border-left:3px solid rgba(156,120,62,.58);box-shadow:0 8px 24px rgba(72,49,18,.08),inset 0 1px 0 rgba(255,255,255,.72)}
+.story-pane[data-reader=scroll] .story-dock{box-shadow:0 -10px 26px rgba(68,46,16,.11);border-top:1.5px solid #cbb07d}
+@container (min-width:700px){
+ .story-pane[data-reader=scene] #story-options:has(>.opt-btn:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width:699px){
+ .story-pane[data-reader=scene] #story-options>.opt-btn:last-child:nth-child(odd){grid-column:1/-1}
+ .story-pane[data-reader=scene] #story-options{gap:6px}
+}
+@container (max-width:570px){
+ .story-pane[data-reader=scene] .floor-card:not(.has-battle){padding:12px 13px 14px;border-radius:9px}
+ .story-pane[data-reader=scene] #story-options{grid-template-columns:1fr}
+ .story-pane[data-reader=scene] #placeLine{font-size:14px;padding:9px 0 7px}
+ .story-pane[data-reader=scene] .story-dock{padding-block:8px;gap:7px}
+ .story-pane[data-reader=scene] .opt-btn{min-height:39px;padding:7px 10px}
+ .story-pane[data-reader=scene] #story-input{min-width:0;min-height:42px;font-size:15px;padding-inline:10px}
+ .story-pane[data-reader=scene] #story-send{min-height:42px;font-size:14px;padding-inline:11px;flex-shrink:0}
+ .story-pane[data-reader=scene] .gp-lore-grid{grid-template-columns:1fr}
+}

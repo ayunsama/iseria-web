@@ -388,19 +388,29 @@
       }
 
       var mRaw = String(m.content || "");
+      // 提取已清洗的正文（剥离 <scene>/<thinking>/<maintext>/<UpdateVariable> 等原始协议标签），防止战前/战后前导正文裸露标签
+      var cleanBattleSrc = (m.parsed && (m.parsed.maintextRolled || m.parsed.maintext)) || mRaw;
+      function extractBattlePrelude(src) {
+        var s = String(src || "");
+        var pos = s.search(/⚔️?战斗轮|【战斗开始】/);
+        var pre = pos > 0 ? s.slice(0, pos) : (pos === 0 ? "" : s);
+        return pre
+          .replace(/<(?:scene|thinking|think|pp|sum|UpdateVariable|options)[^>]*>[\s\S]*?<\/(?:scene|thinking|think|pp|sum|UpdateVariable|options)>/gi, "")
+          .replace(/<\/?maintext[^>]*>/gi, "")
+          .trim();
+      }
       if(m.battleReport){
         const report=m.battleReport;
         card.className="floor-card";
-        const pre=mRaw.split(/⚔️?战斗轮|【战斗开始】/)[0];
-        card.innerHTML=renderProseHTML(pre,userName)+'<details class="think-fold"><summary>战报 · '+esc(report.结果)+' · '+esc(report.轮次)+' 轮</summary><pre>'+esc(report.摘要)+'</pre></details>'+receipt;
+        const pre=extractBattlePrelude(cleanBattleSrc);
+        card.innerHTML=(pre ? '<div class="story-prose">' + renderProseHTML(pre,userName) + '</div>' : '')+'<details class="think-fold"><summary>战报 · '+esc(report.结果)+' · '+esc(report.轮次)+' 轮</summary><pre>'+esc(report.摘要)+'</pre></details>'+receipt;
         scrollEl.appendChild(card);return;
       }
       var mIsBattle = isLatest && hasBattleNow;
       card.className = "floor-card" + (mIsBattle ? " has-battle" : (isLatest ? "" : " is-history"));
 
       if (mIsBattle) {
-        var mkPos = mRaw.search(/⚔️战斗轮|【战斗开始】/);
-        var pre = mkPos > 0 ? mRaw.slice(0, mkPos).trim() : "";
+        var pre = extractBattlePrelude(cleanBattleSrc);
         if (pre) {
           var preEl = document.createElement("div");
           preEl.className = "battle-prelude story-prose";

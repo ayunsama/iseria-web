@@ -33,9 +33,9 @@ const fieldParty=(()=>{
      options.push({name,slot,item:{物品名:name,面板效果:item.面板效果,品阶:item.品阶||'普通'}})
    }
    refresh()
-   roster=cfg.party.map(([name,actor,skills],i)=>{
+   roster=cfg.party.map(([name,actor,skills,avatar],i)=>{
      const u=i?{...ally,n:clean(name)}:ally,b=actor.基础状态
-     u.h=u.before=b.HP.当前;u.max=b.HP.最大;u.def=defense(actor,equipped(actor))
+     u.h=u.before=b.HP.当前;u.max=b.HP.最大;u.def=defense(actor,equipped(actor));u.avatar=avatar||''
      u.skills=skills.map(s=>({...s,atoms:Array.isArray(s.atoms)?s.atoms.map(e=>({...e,type:e?.type??e?.effectType})):[]}));u.index=i;u.joined=!i;u.weapon=dice(equipped(actor).主手)
      for(const [k,key] of [['SP','sp'],['MP','mp'],[b.信仰之池?'信仰之池':'信仰','faith']]){
        const r=b[k]
@@ -70,6 +70,7 @@ const fieldParty=(()=>{
    const u=roster[i]
    if(!dlg.open||!bonus||busy||phase!=='fight'||!u?.h||u===ally)return
    bonus=false;ally.guard=false;ally=units[0]=u;u.joined=true
+   if(u.avatar)art[0]=art.face0=u.avatar
    chronicle(u.n+' 替补上场');dlg.close();paint()
  }
  const canShare=s=>['友方单体','队友','ally'].includes(s.target)

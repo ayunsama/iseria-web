@@ -204,10 +204,6 @@
     query: "",
     popupOpen: false,
     lineIndex: 0,
-    lastBubble: "",
-    lastTag: "吐槽",
-    lastTagKind: "banter",
-    liveBusy: false,
     pos: null
   };
 
@@ -377,9 +373,15 @@
   }
 
   function setBubble(text, tag, kind) {
-    uiState.lastBubble = text;
-    uiState.lastTag = tag || "吐槽";
-    uiState.lastTagKind = kind || "banter";
+    const hero=getActiveHero();
+    if (!hero) return;
+    const t=threadFor(hero);
+    if (kind === "tip") {
+      t.advice={text,label:tag||"战术指导",seq:++threadSeq};
+      t.notice=null;
+    } else {
+      t.notice={text,label:tag||"提示",kind:kind||"status"};
+    }
   }
 
   function buildContextLine(hero, mode) {
@@ -389,7 +391,8 @@
     var hp = bs.HP || {};
     var hpCur = Number(hp.当前), hpMax = Number(hp.最大);
     var hpPct = (hpMax > 0 && Number.isFinite(hpCur)) ? Math.round(hpCur / hpMax * 100) : null;
-    var tension = Number((vars.$flags && vars.$flags.紧张度) != null ? vars.$flags.紧张度 : (vars.世界 && vars.世界.紧张度));
+    var rawTen = (vars.$flags && vars.$flags.紧张度) != null ? vars.$flags.紧张度 : (vars.世界 && vars.世界.紧张度);
+    var tension = Number(typeof rawTen === "object" && rawTen ? rawTen.当前值 : rawTen);
     var loc = (vars.世界 && (vars.世界.当前位置 || vars.世界.当前地点)) || "";
     var snap = (vars.$flags && vars.$flags.战斗快照) || {};
     var inCombat = !!(snap && snap.enemies && Object.keys(snap.enemies).length > 0);
@@ -442,7 +445,7 @@
     }
     var cur = String(target.value || "").trim();
     var next = cur ? (cur + "，" + text) : text;
-    if (next.length > 500) next = text.slice(0, 500);
+    if (next.length > 500 && cur) { window.VELLUM?.toast("行动栏已满","请先整理现有行动，草稿已保留。","info"); return; }
     target.value = next;
     target.dispatchEvent(new Event("input", { bubbles: true }));
     target.focus();
@@ -513,52 +516,201 @@
     return true;
   }
 
-  /** Optional live LLM banter/guidance inside the mini-popup */
-  async function askLiveAI(mode) {
-    var hero = getActiveHero();
-    if (!hero || uiState.liveBusy) return;
-    var st = getStore();
-    var api = st && st.state && st.state.settings && st.state.settings.api;
-    if (!api || !String(api.apiKey || "").trim() || !window.ST || !window.ST.createApiRouter) {
-      var fallback = buildContextLine(hero, mode);
-      setBubble(fallback, mode === "tip" ? "本地指导" : "吐槽", mode === "tip" ? "tip" : "banter");
-      refreshPopup();
+  // Popup conversations are separate from story turns, with one local history per journey and spirit.
+  const threads = new Map();
+  const WHISPER_PREFIX = "iseria.whisper.v1.";
+  let threadSeq = 0;
+  function threadKey(hero) {
+    return WHISPER_PREFIX + JSON.stringify([getChat()?.id ?? null, hero.id || hero.name]);
+  }
+  function threadFor(hero) {
+    const key = threadKey(hero);
+    if (threads.has(key)) return threads.get(key);
+    const t = { key, chatId:getChat()?.id, turns:[], advice:null, notice:null, draft:"", request:null, error:"", partial:"" };
+    if (t.chatId) try {
+      const old = JSON.parse(localStorage.getItem(key) || "[]");
+      if (Array.isArray(old)) {
+        t.turns = old
+          .filter(m => m && typeof m.ask==="string" && typeof m.reply==="string")
+          .slice(-20)
+          .map(m => ({ ask: m.ask, reply: m.reply, seq: ++threadSeq }));
+      }
+    } catch (_) { t.volatile=true; }
+    threads.set(key,t);
+    return t;
+  }
+  function remember(t) {
+    if (!t.chatId) { t.volatile=true; return; }
+    try {
+      localStorage.setItem(t.key,JSON.stringify(t.turns.map(m=>({ask:m.ask,reply:m.reply}))));
+      t.volatile=false;
+    } catch (_) { t.volatile=true; }
+  }
+  /** 删除某个旅途存档对应的全部本地英灵私聊缓存与内存线程 */
+  function purgeChatThreads(chatId) {
+    if (!chatId) return 0;
+    let removed = 0;
+    const prefix = WHISPER_PREFIX + "[" + JSON.stringify(chatId) + ",";
+    for (const [k, t] of Array.from(threads.entries())) {
+      if (t.chatId === chatId || k.startsWith(prefix)) {
+        if (t.request && t.request.ctrl) {
+          try { t.request.ctrl.abort(); } catch (_) {}
+        }
+        threads.delete(k);
+        removed++;
+      }
+    }
+    try {
+      const toDel = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(prefix)) toDel.push(k);
+      }
+      toDel.forEach(k => { localStorage.removeItem(k); removed++; });
+    } catch (_) {}
+    return removed;
+  }
+  /** 统一选择可填入主线行动栏的英灵建议：仅取有效私聊回复或明确请求的指导，绝不取缔契/蓄能/战斗状态通知 */
+  function injectableLine(t) {
+    if (!t) return "";
+    const latestTurn = t.turns && t.turns.length ? t.turns[t.turns.length - 1] : null;
+    const turnText = latestTurn && latestTurn.reply ? String(latestTurn.reply).trim() : "";
+    const advText = t.advice && t.advice.text ? String(t.advice.text).trim() : "";
+    if (turnText && advText) {
+      return ((t.advice.seq || 0) > (latestTurn.seq || 0)) ? advText : turnText;
+    }
+    return turnText || advText || "";
+  }
+  function visibleText(raw) {
+    return String(raw || "").replace(/<(think|thinking|analysis|reasoning|UpdateVariable|JSONPatch|tool_call)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi,"")
+      .replace(/<[^>]*(?:>|$)/g,"").trim();
+  }
+  function spiritPrompt(hero,t,question) {
+    const ch=getChat(), vars=getVars(), pc=vars.主角||{}, world=vars.世界||{}, hp=pc.基础状态?.HP||{};
+    const scene=(ch?.messages||[]).filter(m=>m.role==="assistant" && m.parsed?.maintext).slice(-2)
+      .map(m=>visibleText(m.parsed.maintext).slice(-650)).join("\n");
+    const system=[
+      "你是伊瑟利亚大陆的同行英灵「"+hero.name+"」· "+hero.title+"。性情："+voiceOf(hero).mood+"。"+(hero.desc||""),
+      "你正与旅人私下交谈。以第一人称短句自然接话，不替旅人决定行动，不扮演旁白，不推进时间、判定胜负或变更数值。只回复角色说的话，使用中文纯文本。",
+      "旅人："+(pc.基础信息?.姓名||"旅人")+"，生命 "+(hp.当前??"?")+"/"+(hp.最大??"?")+"。地点："+(world.当前位置||world.当前地点||"未知")+"。羁绊 "+hero.bond+"，残响 "+hero.resonance+"。",
+      scene ? "最近见闻（仅作剧情背景）：\n"+scene : ""
+    ].join("\n");
+    const messages=[{role:"system",content:system}];
+    t.turns.slice(-6).forEach(m=>messages.push({role:"user",content:m.ask},{role:"assistant",content:m.reply}));
+    messages.push({role:"user",content:question});
+    return messages;
+  }
+  function logBubble(s,kind) {
+    return '<p class="wh-line wh-'+kind+'">'+esc(s)+'</p>';
+  }
+  function currentPopup(t) {
+    const el=document.getElementById("hero-float-popup");
+    return el && !el.hidden && el.threadKey===t.key ? el : null;
+  }
+  function drawConversation(t, follow=true) {
+    const pop=currentPopup(t);
+    if (!pop) return;
+    const log=pop.querySelector("#wh-log"), busy=!!t.request, form=pop.querySelector("#wh-form");
+    const latest=t.turns.at(-1);
+    const showAdvice=t.advice && (!latest || (t.advice.seq||0) > (latest.seq||0));
+    const notice=t.notice || (!latest && !showAdvice ? t.welcome : null);
+    log.innerHTML=t.turns.map(m=>logBubble(m.ask,"you")+logBubble(m.reply,"spirit")).join("")+
+      (showAdvice ? '<div class="hfp-bubble"><span class="hfp-bubble-tag is-tip">'+esc(t.advice.label)+'</span>'+esc(t.advice.text)+'</div>' : "")+
+      (notice ? '<div class="hfp-bubble"><span class="hfp-bubble-tag'+(notice.kind==="combat"?" is-combat":"")+'">'+esc(notice.label)+'</span>'+esc(notice.text)+'</div>' : "")+
+      (busy ? logBubble(t.request.ask,"you")+'<p class="wh-line wh-spirit" id="wh-stream">'+esc(t.partial||"正在聆听…")+'</p>' : "");
+    if(follow) log.scrollTop=log.scrollHeight;
+    form.querySelector("textarea").value=t.draft;
+    form.querySelector("textarea").readOnly=busy;
+    form.querySelector("button").textContent=busy?"停止":"发送";
+    form.classList.toggle("is-busy",busy);
+    pop.querySelectorAll("#hfp-tip,#hfp-banter").forEach(b=>b.disabled=busy);
+    pop.querySelector("#hfp-inject").disabled=busy||!injectableLine(t);
+    const info=pop.querySelector("#wh-info");
+    info.textContent=t.error || (t.volatile?"当前仅在此页面保留。":"私聊不会推进剧情或消耗残响");
+    info.classList.toggle("is-error",!!t.error);
+    pop.querySelector("#wh-config").hidden=!t.config;
+    pop.querySelector("#wh-retry").hidden=!t.retry || busy;
+  }
+  async function converse(hero,t,mode) {
+    if (t.request || threadKey(getActiveHero())!==t.key) return;
+    const quick=mode==="tip"||mode==="banter";
+    const ask=quick ? (mode==="tip"?"现在的局势，你建议我怎么做？":"说说你刚才注意到了什么吧。") : t.draft.trim();
+    if (!ask) { currentPopup(t)?.querySelector("textarea").focus();return; }
+    const api=getStore()?.state.settings?.api, ST=window.ST;
+    t.error="";t.retry=null;t.config=false;
+    if (!getChat()?.id) { t.error="请先开启一段旅途。";drawConversation(t);return; }
+    if (!api?.apiKey?.trim() || !api.model?.trim() || !api.baseUrl?.trim() || !ST?.createApiRouter || !ST?.sendStream) {
+      if (quick) { t.advice={label:mode==="tip"?"本地指导":"本地吐槽",text:buildContextLine(hero,mode),seq:++threadSeq}; t.notice=null; }
+      else { t.error="配置模型后即可交谈，草稿已保留。"; t.config=true; }
+      drawConversation(t);
       return;
     }
-
-    uiState.liveBusy = true;
-    setBubble("正在感应你的当前处境…", mode === "tip" ? "推演中" : "感应中", mode === "tip" ? "tip" : "banter");
-    refreshPopup();
-
+    const ctrl=new AbortController();
+    t.request={ctrl,ask};t.partial="";t.notice=null;
+    if (!quick) t.draft="";
+    drawConversation(t);
     try {
-      var vars = getVars();
-      var summary = "当前角色：" + ((vars.主角 && vars.主角.基础信息 && vars.主角.基础信息.姓名) || "旅人") +
-        "；HP：" + ((vars.主角 && vars.主角.基础状态 && vars.主角.基础状态.HP && vars.主角.基础状态.HP.当前) || "?") + "/" + ((vars.主角 && vars.主角.基础状态 && vars.主角.基础状态.HP && vars.主角.基础状态.HP.最大) || "?") +
-        "；地点：" + ((vars.世界 && (vars.世界.当前位置 || vars.世界.当前地点)) || "未知") +
-        "；紧张度：" + ((vars.$flags && vars.$flags.紧张度) || 35) +
-        "；英灵羁绊：" + hero.bond + "，残响：" + hero.resonance + "。";
-      var sysPrompt = "你是伊瑟利亚大陆的指引英灵「" + hero.name + "」（" + hero.title + "）。" +
-        (mode === "tip"
-          ? "请以角色口吻给出一句 25-60 字的实用行动或战斗指导建议，不要输出格式标签。"
-          : "请以角色性格给出一句 20-50 字的生动吐槽或贴心提醒，不要输出格式标签。");
-      var collected = "";
-      var router = window.ST.createApiRouter(api);
-      await window.ST.sendStream(router, {
-        task: "chat",
-        messages: [
-          { role: "system", content: sysPrompt },
-          { role: "user", content: summary }
-        ],
-        onChunk: function (d) { collected += d; }
-      });
-      var clean = String(collected || "").replace(/<[^>]+>/g, "").trim().slice(0, 140);
-      setBubble(clean || buildContextLine(hero, mode), mode === "tip" ? "实时指导" : "实时吐槽", mode === "tip" ? "tip" : "banter");
-    } catch (e) {
-      setBubble(buildContextLine(hero, mode), mode === "tip" ? "离线指导" : "吐槽", mode === "tip" ? "tip" : "banter");
+      const router=ST.createApiRouter(api);
+      let raw="";
+      await ST.sendStream(router,{task:"chat",messages:spiritPrompt(hero,t,ask),signal:ctrl.signal,
+        onChunk(delta) {
+          if (ctrl.signal.aborted) return;
+          raw+=delta; t.partial=visibleText(raw);
+          const pop=currentPopup(t);
+          if(!pop || !t.partial) return;
+          const log=pop.querySelector("#wh-log");
+          const streamEl=pop.querySelector("#wh-stream");
+          if(!log || !streamEl) return;
+          const follow=log.scrollHeight-log.scrollTop-log.clientHeight<35;
+          streamEl.textContent=t.partial;
+          if(follow)log.scrollTop=log.scrollHeight;
+        }});
+      if (ctrl.signal.aborted || !t.partial) throw Error("empty");
+      t.turns.push({ask,reply:t.partial,seq:++threadSeq});
+      t.turns=t.turns.slice(-20);
+      remember(t);
+    } catch (err) {
+      if(!quick)t.draft=ask;
+      const stopped=ctrl.signal.aborted;
+      if (quick&&!stopped) { t.advice={label:mode==="tip"?"本地指导":"本地吐槽",text:buildContextLine(hero,mode),seq:++threadSeq}; t.notice=null; }
+      t.config=!stopped && /^HTTP (401|403)/.test(String(err?.message));
+      t.error=stopped?"已停止。":t.config?"接口未通过验证，请检查设置。":quick?"模型未响应，已显示本地建议。":"未收到完整回复，可重新发送。";
+      if(!stopped)t.retry=mode;
     } finally {
-      uiState.liveBusy = false;
-      refreshPopup();
+      t.partial="";t.request=null;
+      drawConversation(t);
     }
+  }
+  function bindConversation(pop,hero,t) {
+    const form=pop.querySelector("#wh-form"), input=form.querySelector("textarea");
+    input.oninput=()=>{t.draft=input.value; t.error=""; t.retry=null;pop.querySelector("#wh-retry").hidden=true;
+      const info=pop.querySelector("#wh-info");
+      if(!t.config){info.textContent=t.volatile?"当前仅在此页面保留。":"私聊不会推进剧情或消耗残响";info.classList.remove("is-error");}
+    };
+    input.onkeydown=e=>{
+      if(e.key!=="Enter" || e.shiftKey || e.isComposing || e.keyCode===229)return;
+      e.preventDefault();e.stopPropagation();
+      if(!t.request && !e.repeat)form.requestSubmit();
+    };
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(t.request)t.request.ctrl.abort();
+      else converse(hero,t,"chat");
+    };
+    pop.querySelector("#wh-config").onclick=()=>window.VELLUM?.openSettings?.("api");
+    pop.querySelector("#wh-retry").onclick=()=>converse(hero,t,t.retry||"chat");
+    pop.querySelector("#hfp-banter").onclick=()=>converse(hero,t,"banter");
+    pop.querySelector("#hfp-tip").onclick=()=>converse(hero,t,"tip");
+    pop.querySelector("#hfp-inject").onclick=()=>{
+      const line=injectableLine(t);
+      if(!line)return;
+      injectActionText("听取"+hero.name+"建议："+line.slice(0,120));
+    };
+    pop.querySelector("#wh-actions").ontoggle=e=>{
+      t.expanded=e.target.open;
+      if(t.expanded)applySavedPos(pop);
+    };
+    drawConversation(t);
   }
 
   /** Register prompt injector so combat/story GM sees live bond, resonance & active buff */
@@ -821,7 +973,7 @@
       fab.id = "hero-float-fab";
       fab.className = "hfp-fab";
       fab.type = "button";
-      fab.title = "展开英灵小窗（吐槽 / 指导 / 战斗残响）";
+      fab.title = "展开英灵小窗（私聊 / 指导 / 战斗残响）";
       fab.setAttribute("aria-label", "展开英灵小窗");
       fab.onclick = function () { openPopup(); };
       document.body.appendChild(fab);
@@ -841,8 +993,8 @@
 
   function applySavedPos(pop) {
     if (!uiState.pos || window.innerWidth <= 700) return;
-    var maxL = Math.max(8, window.innerWidth - 324);
-    var maxT = Math.max(8, window.innerHeight - 160);
+    var maxL = Math.max(8, window.innerWidth - pop.offsetWidth - 8);
+    var maxT = Math.max(8, window.innerHeight - pop.offsetHeight - 8);
     pop.style.left = Math.max(8, Math.min(maxL, uiState.pos.left)) + "px";
     pop.style.top = Math.max(8, Math.min(maxT, uiState.pos.top)) + "px";
     pop.style.right = "auto";
@@ -862,7 +1014,7 @@
     head.onpointermove = function (e) {
       if (!dragging) return;
       var nl = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, sl + (e.clientX - sx)));
-      var nt = Math.max(8, Math.min(window.innerHeight - 60, st + (e.clientY - sy)));
+      var nt = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight - 8, st + (e.clientY - sy)));
       pop.style.left = nl + "px";
       pop.style.top = nt + "px";
       pop.style.right = "auto";
@@ -904,10 +1056,10 @@
 
     fab.hidden = true;
     pop.hidden = false;
-    if (!uiState.lastBubble) {
-      setBubble(buildContextLine(hero, "banter"), "吐槽", "banter");
-    }
-
+    const t=threadFor(hero);
+    const restoreFocus=pop.threadKey===t.key && document.activeElement?.id==="wh-input";
+    pop.threadKey=t.key;
+    if (!t.welcome) t.welcome={label:"同行",text:buildContextLine(hero,"banter")};
     var v = voiceOf(hero);
     var opts = allHeroes().map(function (h) {
       return '<option value="' + esc(h.name) + '"' + (h.name === hero.name ? " selected" : "") + '>' + esc(h.name) + ' · ' + esc(h.title) + '</option>';
@@ -924,13 +1076,12 @@
       '</button>';
     }).join("");
 
-    var tagCls = uiState.lastTagKind === "tip" ? "is-tip" : (uiState.lastTagKind === "combat" ? "is-combat" : "");
     pop.innerHTML =
       '<header class="hfp-head" id="hfp-drag">' +
         '<div class="hfp-head-av"><img src="' + esc(hero.img) + '" alt="' + esc(hero.name) + '" /></div>' +
         '<div class="hfp-head-info">' +
           '<div class="hfp-head-name"><span>' + esc(hero.name) + '</span><span class="hfp-mood">' + esc(v.mood) + '</span></div>' +
-          '<div class="hfp-head-sub">' + esc(hero.title) + ' · ' + esc(hero.tier.label) + '档</div>' +
+          '<div class="hfp-head-sub">' + esc(hero.title) + ' · ' + esc(hero.tier.label) + '</div>' +
         '</div>' +
         '<button class="hfp-hbtn" type="button" id="hfp-hall" title="打开英灵殿总览">殿</button>' +
         '<button class="hfp-hbtn" type="button" id="hfp-min" title="收起为浮标">−</button>' +
@@ -940,27 +1091,25 @@
           '<div><div class="hfp-bar-lbl"><span>羁绊</span><span>' + hero.bond + '/100</span></div><div class="hfp-bar-track is-bond"><i style="width:' + hero.bond + '%"></i></div></div>' +
           '<div><div class="hfp-bar-lbl"><span>残响</span><span>' + hero.resonance + '/100</span></div><div class="hfp-bar-track is-res"><i style="width:' + hero.resonance + '%"></i></div></div>' +
         '</div>' +
-        '<div class="hfp-bubble"><span class="hfp-bubble-tag ' + tagCls + '">' + esc(uiState.lastTag) + '</span>' + esc(uiState.lastBubble) + '</div>' +
+        '<div id="wh-log" role="log" aria-label="与'+esc(hero.name)+'的私聊" aria-live="polite"></div>' +
         '<div class="hfp-row">' +
           '<button class="hfp-btn" type="button" id="hfp-banter">吐槽一下</button>' +
           '<button class="hfp-btn" type="button" id="hfp-tip">战术指导</button>' +
           '<button class="hfp-btn" type="button" id="hfp-inject">填入行动</button>' +
         '</div>' +
-        '<div class="hfp-echo-grid">' + echoBtns + '</div>' +
+        '<form id="wh-form"><textarea id="wh-input" rows="2" maxlength="1200" aria-label="和'+esc(hero.name)+'私聊" placeholder="想和'+esc(hero.name)+'说些什么？" title="回车发送，Shift + 回车换行"></textarea><button type="submit">发送</button></form>'+
+        '<div class="wh-note"><span id="wh-info" role="status"></span><button type="button" id="wh-retry" hidden>重试</button><button type="button" id="wh-config" hidden>接口设置</button></div>'+
+        '<details id="wh-actions"'+(t.expanded?' open':'')+'><summary>英灵助战 <small>共鸣 · 援护 · 奥义</small></summary><div class="hfp-echo-grid">' + echoBtns + '</div></details>' +
         '<select class="hfp-switch" id="hfp-switch" aria-label="切换同行英灵">' + opts + '</select>' +
       '</div>';
 
+    bindConversation(pop,hero,t);
+    if(restoreFocus)pop.querySelector("#wh-input").focus({preventScroll:true});
     applySavedPos(pop);
     bindDrag(pop.querySelector("#hfp-drag"), pop);
     pop.querySelector("#hfp-min").onclick = minimizePopup;
     pop.querySelector("#hfp-hall").onclick = function () {
-      if (window.VELLUM && window.VELLUM.openPane) window.VELLUM.openPane("hero", true);
-    };
-    pop.querySelector("#hfp-banter").onclick = function () { askLiveAI("banter"); };
-    pop.querySelector("#hfp-tip").onclick = function () { askLiveAI("tip"); };
-    pop.querySelector("#hfp-inject").onclick = function () {
-      injectActionText("听取" + hero.name + "建议：" + uiState.lastBubble.slice(0, 80));
-      if (window.VELLUM && window.VELLUM.toast) window.VELLUM.toast("已写入行动栏", "可直接补充细节后落笔推进。", "info");
+      if (window.VELLUM && window.VELLUM.openPane) {minimizePopup();window.VELLUM.openPane("hero", true);}
     };
     pop.querySelector("#hfp-switch").onchange = function (e) {
       contractHero(e.target.value);
@@ -1006,6 +1155,21 @@
     if (st && typeof st.onVariablesSilent === "function") {
       try { st.onVariablesSilent(refreshAll); } catch (e) {}
     }
+    let lastKey=getActiveHero() && threadKey(getActiveHero());
+    let knownChatIds=new Set((st?.state?.chats||[]).map(c=>c && c.id).filter(Boolean));
+    st?.subscribe?.(()=>{
+      const curIds=new Set((st.state?.chats||[]).map(c=>c && c.id).filter(Boolean));
+      for(const oldId of knownChatIds){
+        if(!curIds.has(oldId)) purgeChatThreads(oldId);
+      }
+      knownChatIds=curIds;
+      const hero=getActiveHero(), next=hero && threadKey(hero);
+      if(next!==lastKey) { lastKey=next;refreshAll(); }
+    });
+    window.addEventListener("resize",()=>{
+      const pop=document.getElementById("hero-float-popup");
+      if(pop&&!pop.hidden)applySavedPos(pop);
+    });
     refreshPopup();
   }
 
@@ -1023,6 +1187,7 @@
     togglePopup: togglePopup,
     getActiveHero: getActiveHero,
     contractHero: contractHero,
+    purgeChatThreads: purgeChatThreads,
     chargeResonance: chargeResonance,
     triggerCombatEcho: triggerCombatEcho,
     ECHO_COSTS: ECHO_COSTS
