@@ -11,22 +11,27 @@
  const extra=['女海盗|女船长','水手|海员|船员|水兵|舰员|大副|二副|三副|舵手|水手长|水手伙计','制图师','领航员|航海士','女矮人|矮人.*女','男精灵|精灵.*男','女兽人|兽人.*女','男猫|猫.*男','猫耳|猫人','狼人|狼族','女海妖|海妖.*女','海妖','女龙裔|龙裔.*女','龙裔','游侠','医师|治疗师','女铁匠|铁匠.*女','厨师','女卫兵|女守卫|守卫.*女','男花商']
  roles.unshift(...extra.map((pattern,i)=>[pattern,'extra'+i]))
  const racePortraits=[
-   [/蜥蜴(?:人|族|裔|兽)?|蜥裔|蜥族/,'lizard',/鳞片|竖瞳|骨刃长矛|尾巴扫过/],
-   [/鱼人|蛙人|两栖人/,'fishman',/鳃裂|脚蹼|鱼鳍/],
-   [/哥布林|地精/,'goblin',/尖耳矮小|绿皮/],
-   [/半身人|霍比特|侏儒/,'halfling',null],
-   [/菌人|蘑菇人|孢子人/,'mycelium',/菌盖|孢子/],
-   [/蛇人|蛇族|蛇裔|娜迦/,'snake',/蛇尾|蛇瞳/],
-   [/狼族|狼裔|狼人|狼耳/,'wolf',null],
-   [/熊族|熊裔|熊人/,'bear',null],
-   [/野猪人|猪族|猪裔/,'boar',null],
-   [/牛头人|牛族|牛裔/,'bull',null],
-   [/鹰人|鹰族|鹰裔/,'eagle',null],
-   [/鼠人|鼠族|鼠裔/,'rat',null],
-   [/羊人|羊族|咩咩/,'sheep',null],
-   [/翼民|翼族/,'winged',/背后羽翼|双翼收拢/],
-   [/构装体|发条人|魔导偶/,'automaton',/齿轮关节|发条驱动/],
-   [/魔族|恶魔|魅魔/,'demon',/恶魔之角|硫磺气息/]
+   [/蜥蜴(?:人|族|裔|兽)?|蜥裔|蜥族/,'lizard',/鳞片|竖瞳|骨刃长矛|尾巴扫过/,{m:['lizard_m'],f:['lizard_f'],all:['lizard_m','lizard_f']}],
+   [/鱼人|蛙人|两栖人/,'fishman',/鳃裂|脚蹼|鱼鳍/,{all:['fishman_m']}],
+   [/哥布林|地精/,'goblin',/尖耳矮小|绿皮/,{all:['goblin_m']}],
+   [/半身人|霍比特|侏儒/,'halfling',null,{m:['halfling_m'],f:['halfling_f'],all:['halfling_m','halfling_f']}],
+   [/菌人|蘑菇人|孢子人|根网体/,'mycelium',/菌盖|孢子/,{m:['mycelium_m'],all:['mycelium_m','mycelium_n']}],
+   [/蛇人|蛇族|蛇裔|娜迦/,'snake',/蛇尾|蛇瞳/,{all:['snake_f']}],
+   [/狼族|狼裔|狼人|狼耳/,'wolf',null,{m:['extra9'],f:['wolf_f'],all:['extra9','wolf_f']}],
+   [/熊族|熊裔|熊人/,'bear',null,{all:['bear_m']}],
+   [/野猪人|猪族|猪裔/,'boar',null,{all:['boar_m']}],
+   [/牛头人|牛族|牛裔/,'bull',null,{all:['bull_m']}],
+   [/鹰人|鹰族|鹰裔/,'eagle',null,{all:['eagle_m']}],
+   [/鼠人|鼠族|鼠裔/,'rat',null,{all:['rat_m']}],
+   [/羊人|羊族|咩咩/,'sheep',null,null],
+   [/翼民|翼族/,'winged',/背后羽翼|双翼收拢/,{m:['winged_m'],f:['winged_f'],all:['winged_m','winged_f']}],
+   [/构装体|发条人|魔导偶|械灵/,'automaton',/齿轮关节|发条驱动/,{m:['automaton_m'],f:['automaton_f'],all:['automaton_n','automaton_m','automaton_f']}],
+   [/魔族|恶魔|魅魔/,'demon',/恶魔之角|硫磺气息/,{m:['demon_m'],f:['demon_f'],all:['demon_m','demon_f']}],
+   [/血族|吸血鬼|真祖/,'bloodline',/苍白皮肤|獠牙|绯红瞳/,{m:['bloodline_m'],f:['bloodline_f'],all:['bloodline_m','bloodline_f']}],
+   [/混血(?:种|儿)?|半精灵|半兽人/,'mixblood',null,{all:['mixblood_m']}],
+   [/先民/,'elder',null,{all:['elder_f']}],
+   [/黄金妖精/,'golden',null,{all:['golden_f']}],
+   [/炎裔|火元素人/,'flame',null,null]
  ]
  const speechRoles=[
    [/二副|大副|三副|把艇|救生艇|小艇|缆绳|桅杆|甲板|抛锚|起锚|船舱|划桨|礁石|舵轮|船舷/,'extra1','sailor_f']
@@ -49,7 +54,7 @@
  function faceUrl(id){
    return id.startsWith('codex:')
      ?'assets/codex/portraits/'+id.slice(6)+'.webp'
-     :'assets/roles/'+id+'.jpg?v=2'
+     :'assets/roles/'+id+'.jpg?v=3'
  }
  function avatar(name,base,ctx){
    if(!chat||base&&!base.includes('/svg/'))return base
@@ -86,9 +91,14 @@
    let pool=null
    let matchedSpecific=false
    if(raceHit){
-     // 龙裔/海妖/兽人若档案已明确且有专属 roles 图，优先专属图；否则走 codex 种族立绘
+     // 龙裔/海妖/兽人若档案已明确且有专属 roles 图，优先专属图；否则优先 308px 钢笔水彩异种族头像，无专属时回退 codex 立绘
      if(resolved&&/龙裔|海妖|矮人|精灵|兽人/.test(baseHint)){
        pool=resolved.row[1].split(' ')
+     }else if(raceHit[3]){
+       const rm=raceHit[3]
+       if(female&&rm.f)pool=rm.f
+       else if(explicitMale&&rm.m)pool=rm.m
+       else pool=rm.all
      }else{
        pool=['codex:'+raceHit[1]]
      }
