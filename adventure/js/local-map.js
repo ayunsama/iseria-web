@@ -84,9 +84,9 @@
       { n: "港区水手酒馆", k: "宿歇", d: "水手与押运兵聚集之处，可打听新大陆航线与走私风声。" }
     ],
     "坎特伯里": [
-      { n: "圣光大教堂（教皇领·圣都）", k: "圣都", d: "被独立内墙包围的教会世俗领地「城中之国」，主大陆最高尖塔所在；由圣殿骑士把守，王国士兵不得入内。" },
-      { n: "狮心王宫", k: "王廷", d: "坐落山顶高地的阿尔比恩王室居所与骑士授勋厅，锦旗迎风猎猎。" },
-      { n: "枢机审判庭", k: "戒严", d: "教皇领内的宗教裁判所与卷宗密库，对外来施法者戒备森严。" },
+      { n: "圣光大教堂（教皇领·圣都）", k: "圣都", d: "被独立内墙环抱的教会世俗领地「城中之国」，圣光神教会总坛与教皇居所所在。主大陆最高的大圣堂尖塔直入云霄，城中任何角落皆可见其轮廓；内设绝对警戒符文与信仰之池，由精锐圣殿骑士团日夜把守，阿尔比恩王国士兵未经许可不得入内。朝圣者仅可于外庭祈祷接受基础治愈与净化。" },
+      { n: "狮心王宫", k: "王廷", d: "坐落于坎特伯里山顶高地的阿尔比恩王室居所与骑士授勋厅。高耸的石砌塔楼上王室锦旗迎风猎猎，贵族宅邸沿山坡层层铺开；禁卫军团日夜驻防内庭，是王室执政、接待各国使节与诸王储派系暗中博弈的权力中枢。" },
+      { n: "枢机审判庭", k: "戒严", d: "教皇领北侧高墙封闭的宗教裁判所与禁忌卷宗密库所在，对外来施法者与异端学说戒备森严，审讯与档案调阅皆须枢机大主教签发许可。" },
       { n: "王都冒险者公会", k: "公会", d: "登记冒险者阶位、悬赏委托与魔物讨伐战报的石砌大厅。" },
       { n: "白银十字医院", k: "疗养", d: "神官与药剂师共同主持的救济院，出售常规解毒与疗伤药。" },
       { n: "黄金秤集市", k: "商业", d: "贯穿东城的喧嚣长街，汇集织物、马具、草药与书卷摊位，中央立有金色天平雕像。" },
@@ -616,6 +616,9 @@
       var introHtml = (window.ISERIA_ROSTER && window.ISERIA_ROSTER.renderCityIntroHtml)
         ? window.ISERIA_ROSTER.renderCityIntroHtml(pt, statusText)
         : "";
+      var occHtml = (window.ISERIA_ROSTER && window.ISERIA_ROSTER.renderBuildingOccupantsHtml)
+        ? window.ISERIA_ROSTER.renderBuildingOccupantsHtml(regionId, pt.n, sel.n)
+        : "";
       host.innerHTML =
         '<div class="lm-wrap">' +
           '<nav class="lm-crumb" aria-label="舆图路径">' +
@@ -636,6 +639,7 @@
               '<span class="lm-kind-pill">' + esc(sel.k) + '</span>' +
             '</div>' +
             '<p class="lm-detail-desc">' + esc(sel.d) + '</p>' +
+            occHtml +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
               '<button class="btn btn-sm btn-wax" type="button" id="lm-go-bldg">前往此建筑（写入行动）</button>' +
               '<button class="btn btn-sm" type="button" data-lm-back="region">← 返回' + esc(curWorld.name) + '地图</button>' +

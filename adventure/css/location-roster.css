@@ -281,10 +281,53 @@
 
 .lr-card-desc {
   font-size: 12.5px;
-  line-height: 1.62;
+  line-height: 1.72;
   color: #483523;
   margin: 0;
 }
+
+.lr-card-role {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b4b25;
+}
+
+.lr-loc-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(150, 41, 32, 0.1);
+  border: 1px solid rgba(150, 41, 32, 0.28);
+  color: #7e251d;
+  font-weight: 600;
+}
+
+.lr-bldg-occ {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(244, 232, 204, 0.72);
+  border: 1px dashed rgba(157, 122, 67, 0.55);
+}
+
+.lr-occ-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 999px;
+  background: #fffdf8;
+  border: 1px solid rgba(145, 110, 58, 0.48);
+  font-size: 11.5px;
+  color: #2e1f12;
+}
+
+.lr-occ-chip.is-player { border-color: #2f607d; background: #edf5fa; }
+.lr-occ-chip.is-split { border-color: #c27816; background: #fff4dd; }
+.lr-occ-chip.is-known { border-color: #2f6e52; background: #eef8f2; }
 
 .lr-pin-dots {
   display: inline-flex;
