@@ -31,8 +31,8 @@
  const speechRoles=[
    [/二副|大副|三副|把艇|救生艇|小艇|缆绳|桅杆|甲板|抛锚|起锚|船舱|划桨|礁石|舵轮|船舷/,'extra1','sailor_f']
  ]
- const fallbackMale=['merchant_fat','merchant','miner','fisherman','extra1','extra19','extra15','extra17']
- const fallbackFemale=['sailor_f','extra2','navigator_f','extra14','extra16','extra18']
+ const fallbackMale=['levy_militia','coachman','peddler','miner','villager_old','merchant_fat','baker','innkeeper','merchant','waiter']
+ const fallbackFemale=['market_auntie','washer_girl','old_woman','tavern_maid','farmer','sailor_f']
  const pairedRoles=[
    [/制图师|绘图师|地图师/,'cartographer_m','extra2'],
    [/领航员|航海士|领航师/,'extra3','navigator_f'],
@@ -47,7 +47,9 @@
    hits.set(label,value)
  }
  function faceUrl(id){
-   return id.startsWith('codex:')?'assets/codex/portraits/'+id.slice(6)+'.webp':'assets/roles/'+id+'.jpg'
+   return id.startsWith('codex:')
+     ?'assets/codex/portraits/'+id.slice(6)+'.webp'
+     :'assets/roles/'+id+'.jpg?v=2'
  }
  function avatar(name,base,ctx){
    if(!chat||base&&!base.includes('/svg/'))return base
@@ -106,8 +108,8 @@
    }
 
    let id=remember.get(name)
-   // 若命中新规则，或历史记忆停留在旧版 256px 卡通/通用帅哥池，强制刷新到统一水彩风头像
-   const staleGeneric=!matchedSpecific&&['adventurer','adventurer_m','mercenary','mercenary_m','scholar','clerk','tavern_maid','levy_militia','coachman','peddler','baker','innkeeper'].includes(id)
+   // 若命中新规则，或历史记忆停留在不贴合的冒险者/佣兵通用池，刷新到贴合的平民/职业头像
+   const staleGeneric=!matchedSpecific&&['adventurer','adventurer_m','mercenary','mercenary_m','scholar','clerk'].includes(id)
    if(!id||staleGeneric||(matchedSpecific&&!pool.includes(id))||(!matchedSpecific&&!pool.includes(id))){
      id=pool[hash(chat.id+name)%pool.length]
      if(remember.has(name)||remember.size<500){remember.set(name,id);try{localStorage.setItem(key(),JSON.stringify([...remember]))}catch{}}
