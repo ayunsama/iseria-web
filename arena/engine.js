@@ -1910,6 +1910,7 @@
   const CSS = `
 #arx-backdrop, #arx-backdrop *{ -webkit-tap-highlight-color:transparent; }
 #arx-fab{ position:fixed; right:20px; bottom:86px; z-index:99988; width:56px; height:56px; cursor:pointer; user-select:none; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 6px 14px rgba(38,10,8,.58)); transition:transform .22s ease; }
+#arx-fab[hidden]{ display:none !important; }
 #arx-fab:hover{ transform:scale(1.09) rotate(-4deg); }
 #arx-fab svg{ width:56px; height:56px; display:block; }
 #arx-backdrop{ position:fixed; inset:0; z-index:99992; display:none; align-items:center; justify-content:center; background:radial-gradient(circle at center, rgba(24,15,8,.76) 0%, rgba(10,6,3,.90) 100%); backdrop-filter:blur(3px); font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; color:#23160a; font-size:13px; }
@@ -3428,14 +3429,36 @@
 
   renderRoster();
   fab.hidden = true;
+  const _embedFromUrl = /(?:[?&])embedded=1(?:&|$)/.test(location.search || '');
+  let _journeyInited = false;
   window.addEventListener('message', function receive(event) {
-    if (event.source !== parent || event.data?.type !== 'journey') return;
-    window.removeEventListener('message', receive);
-    journey = event.data.variables;
-    state.sideA = importUnitsFromStatData(journey).map(t => cloneRosterUnit(t, 'A'));
-    renderAll();
-    toggleOverlay(true);
-    parent.postMessage('arena-mounted', '*');
+    if (event.source !== parent || !event.data || typeof event.data !== 'object') return;
+    if (event.data.type === 'journey') {
+      journey = event.data.variables || {};
+      const imported = importUnitsFromStatData(journey).map(t => cloneRosterUnit(t, 'A'));
+      if (imported.length) state.sideA = imported;
+      if (_embedFromUrl || event.data.embedded) {
+        backdrop.classList.add('arx-embedded');
+        pdoc.documentElement.style.height = '100%';
+        pdoc.body.style.height = '100%';
+        pdoc.body.style.margin = '0';
+      } else {
+        backdrop.classList.remove('arx-embedded');
+      }
+      renderAll();
+      toggleOverlay(true);
+      if (!_journeyInited) {
+        _journeyInited = true;
+        parent.postMessage('arena-mounted', '*');
+      }
+      return;
+    }
+    if (event.data.type === 'journey-sync') {
+      journey = event.data.variables || {};
+      const imported = importUnitsFromStatData(journey).map(t => cloneRosterUnit(t, 'A'));
+      if (imported.length) state.sideA = imported;
+      renderAll();
+    }
   });
   parent.postMessage('arena-ready', '*');
 
@@ -3487,7 +3510,6 @@
     }
   } catch (_e) {}
   window.addEventListener('pagehide', _arenaCleanup);
-  window.addEventListener('unload', _arenaCleanup);
   const existingHubHost = pdoc.getElementById('arx-hub-host');
   if (existingHubHost) mountArenaInto(existingHubHost);
 

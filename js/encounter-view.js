@@ -97,18 +97,25 @@ window.ISERIA_BATTLE={
  const foes=Array.from(body.matchAll(/\[名称\|([^\]]+)\]([\s\S]*?)(?=\[名称\||<\/enemy_data>|$)/g),m=>({
  boss:/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王)\s*\]/i.test(m[2]),name:m[1],hp:m[2].match(/\[HP\|(\d+)\/(\d+)/),def:+m[2].match(/防御值\|(\d+)/)?.[1]||10}));
  if(!foes.length)for(const m of body.matchAll(/敌人[:：]\s*\[([^\]]+)\]\s*HP\s*\[(\d+)\/(\d+)\]\s*防御\[(\d+)/g))foes.push({name:m[1],hp:[0,m[2],m[3]],def:+m[4]});
- const frame=document.createElement('iframe'),btn=document.createElement('button');
- btn.textContent='同伴与 NPC';btn.onclick=()=>STATUS_SIDEBAR.showAllies();
- frame.className='evstage';frame.style='display:block;border:0;width:100%;height:clamp(710px,86vh,950px)';
+ const frame=document.createElement('iframe'),bar=document.createElement('div'),tag=document.createElement('span'),btn=document.createElement('button');
+ bar.className='battle-bar';
+ tag.className='battle-bar-tag';tag.textContent='⚔ 遭遇战 · '+(scene.name||'即时战场');
+ btn.type='button';btn.className='battle-ally-btn';btn.textContent='同伴与 NPC';btn.onclick=()=>STATUS_SIDEBAR.showAllies();
+ bar.append(tag,btn);
+ frame.className='evstage';frame.style='display:block;border:0;width:100%;height:clamp(620px,74vh,740px)';
  frame.title='伊瑟利亚 · 战斗 2.4.1';
  const validHP=a=>{const h=a?.基础状态?.HP;return Number.isSafeInteger(h?.当前)&&Number.isSafeInteger(h?.最大)&&h.当前>0&&h.当前<=h.最大};
  if(!validHP(v.主角)){host.textContent="主角 HP 数据无效或已倒地。";return {updateContext(){},unmount(){}}}
- const party=Object.entries(v.同伴||{}).filter(([k,a])=>!k.startsWith('_')&&a?.在队!==false&&!a?.离队&&a?.状态!=='离队'&&validHP(a)).map(([k,a])=>[k,a,EncounterView.skills(a,true)]);
+ const heroAvatar=(window.STATUS_SIDEBAR?.resolveHeroPortrait?.(v))||'';
+ const party=Object.entries(v.同伴||{}).filter(([k,a])=>!k.startsWith('_')&&a?.在队!==false&&!a?.离队&&a?.状态!=='离队'&&validHP(a)).map(([k,a])=>{
+  const av=(window.STATUS_SIDEBAR?.resolveActorPortrait?.(k,a,v))||(window.ISERIA_VISUALS?.resolvePersonAvatar?.(k))||'';
+  return [k,a,EncounterView.skills(a,true),av];
+ });
  const mate=party[0];
  if(!foes.length||foes.length>2||foes.some(f=>!f.hp||+f.hp[1]<=0||+f.hp[1]>+f.hp[2]||!Number.isSafeInteger(+f.hp[2])||!Number.isSafeInteger(f.def))){
  host.textContent='当前战场支持 1–2 名敌人，请检查敌人名称和 HP 数据。';return {updateContext(){},unmount(){}}
  }
- frame.config={scene,foes,mate,party,hero:v.主角,skills:EncounterView.skills(v.主角),commit(r){
+ frame.config={scene,foes,mate,party,hero:v.主角,heroAvatar,skills:EncounterView.skills(v.主角),commit(r){
  // World ticks replace the chat wrapper without changing the live encounter.
  const live=st.activeChat();
  if(!r?.settled||r.scope!=='story'||!frame.isConnected||live?.id!==ch.id||live?.variables!==v||live.messages.at(-1)!==floor||floor.battleReport)return;
@@ -128,6 +135,6 @@ window.ISERIA_BATTLE={
  (v.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,关键事件:r.keyEvents.slice(-12).map(x=>String(x).slice(0,160)),摘要:r.log.slice(-8).join('\n'),主手:r.weapon,参战方:[...r.participants.filter(p=>p.id!==0&&!p.absent),...r.party]};
  st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
  }};
- frame.src='impact.html?v=31';host.append(btn,frame);
+ frame.src='impact.html?v=32';host.append(bar,frame);
  return {updateContext(){},unmount(){frame.remove()}};
  }};
