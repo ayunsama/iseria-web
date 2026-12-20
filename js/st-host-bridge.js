@@ -284,30 +284,18 @@
       for (var i = 0; i < updates.length; i++) {
         var u = updates[i];
         if (!u) continue;
-        // 首页创角器选择开场白时会触发 { message_id: 0, swipe_id: N }
-        // 若当前处于全屏创角大厅，仅记录所选开场白而不中途打断捏人流程！
+        // 首页创角器点击「选择开场白」会触发 { message_id: 0, swipe_id: N }
+        // 与原卡源码一致：直接跳转至新开局，并由该开场白原本的 initial 变量树完整覆盖
         if (u.message_id === 0 && u.swipe_id != null && Number(u.swipe_id) > 0) {
           var swipeNum = Number(u.swipe_id);
-          if (window.VELLUM && typeof window.VELLUM.isCreationGateOpen === "function" && window.VELLUM.isCreationGateOpen()) {
-            if (typeof window.VELLUM.setPendingOpening === "function") {
-              window.VELLUM.setPendingOpening(swipeNum);
-            }
+          if (window.VELLUM && typeof window.VELLUM.jumpToOpening === "function") {
+            await window.VELLUM.jumpToOpening(swipeNum);
             continue;
           }
           var ops = (window.ISERIA && window.ISERIA.OPENINGS) || [];
           var op = ops[swipeNum - 1] || ops[0];
           if (op && st.startWithOpening) {
-            var keepVars = clone(ch.variables || {});
             await st.startWithOpening(op.id);
-            var afterCh = st.activeChat();
-            if (afterCh && keepVars && keepVars.主角 && keepVars.主角.基础信息 && keepVars.主角.基础信息.姓名) {
-              var merged = Object.assign({}, afterCh.variables || {}, {
-                主角: Object.assign({}, (afterCh.variables && afterCh.variables.主角) || {}, keepVars.主角),
-                英灵: keepVars.英灵 || (afterCh.variables && afterCh.variables.英灵),
-                同伴: Object.assign({}, (afterCh.variables && afterCh.variables.同伴) || {}, keepVars.同伴 || {})
-              });
-              await st.setChatVariables(merged, afterCh);
-            }
             showToast("success", "已切换开场白：「" + op.name + "」", "启程");
           }
           continue;

@@ -6238,6 +6238,14 @@ function applyConstructPreset() {
     // 先清除所有锁定
     clearAllLocks();
 
+    var th = window.TavernHelper;
+    var hasDirectJump = !!(th && typeof th.setChatMessages === 'function');
+    var __origAlert = window.alert;
+    if (hasDirectJump) {
+        // Web 端点击开场白即刻跳转新开局，静默原版阻塞式 alert 以免卡住跳转
+        window.alert = function () {};
+    }
+    try {
     switch (index) {
         case 1: // 开场白1：从零转生
             applyBabyReincarnationPreset();
@@ -6267,14 +6275,16 @@ function applyConstructPreset() {
             applyMainlinePreset();
             break;
     }
+    } finally {
+        if (hasDirectJump) window.alert = __origAlert;
+    }
 
-    // ---- 跳转到第零楼的对应swipe页 ----
+    // ---- 跳转到第零楼的对应swipe页（Web 端由宿主直接跳转新开局并覆盖原版变量） ----
     // 开场白1→第2页(swipe_id=1)，开场白2→第3页(swipe_id=2)，以此类推
     // 开场白6→swipe_id=6（第7页），开场白7→swipe_id=7（第8页），开场白8→swipe_id=8（第9页）；若第零楼页数不足需调整 targetSwipeId
     try {
         var targetSwipeId = index; // 1→1, 2→2, 3→3, 4→4
-        var th = window.TavernHelper;
-        if (th && typeof th.setChatMessages === 'function') {
+        if (hasDirectJump) {
             th.setChatMessages([{ message_id: 0, swipe_id: targetSwipeId }])
                 .then(function() {
                     console.log('✅ 已跳转到第零楼第' + (targetSwipeId + 1) + '页');
