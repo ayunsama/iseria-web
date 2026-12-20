@@ -117,12 +117,45 @@
       );
     });
 
-    // 块级节点始终和段落并列，包括没有空行的连续对白。
+    // 块级节点始终和段落并列，包括没有空行的连续对白；同时优雅渲染偶发 Markdown 标题、分隔线与列表，杜绝 ### / --- / * 裸露
     return text.split(/\0(\d+)\0/g).map(function (part, index) {
       if (index % 2) return blocks[Number(part)];
       return part.split(/\n{2,}/).map(function (para) {
         var trimmed = para.trim();
-        return trimmed ? "<p>" + inlineProse(trimmed) + "</p>" : "";
+        if (!trimmed) return "";
+        if (/^(?:---+|\*\*\*+|___+)$/.test(trimmed)) return '<hr class="prose-hr" />';
+        var hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) return '<h4 class="prose-h">' + inlineProse(hMatch[2].trim()) + '</h4>';
+        var lines = trimmed.split("\n");
+        var isList = lines.length >= 1 && lines.every(function (ln) { return /^[ \t]*[*\-•]\s+/.test(ln.trim()); });
+        if (isList) {
+          return '<ul class="prose-list">' + lines.map(function (ln) {
+            return '<li>' + inlineProse(ln.trim().replace(/^[*\-•]\s+/, "")) + '</li>';
+          }).join("") + '</ul>';
+        }
+        // 处理段内混排的单独分隔线或标题行
+        var hasSub = lines.some(function (ln) {
+          var t = ln.trim();
+          return /^(?:---+|\*\*\*+)$/.test(t) || /^#{1,4}\s+/.test(t) || /^[*\-•]\s+/.test(t);
+        });
+        if (hasSub) {
+          var out = [], buf = [], liBuf = [];
+          function flushBuf() { if (buf.length) { out.push("<p>" + inlineProse(buf.join("\n")) + "</p>"); buf = []; } }
+          function flushLi() { if (liBuf.length) { out.push('<ul class="prose-list">' + liBuf.join("") + '</ul>'); liBuf = []; } }
+          lines.forEach(function (ln) {
+            var t = ln.trim();
+            if (!t) { flushBuf(); flushLi(); return; }
+            if (/^(?:---+|\*\*\*+)$/.test(t)) { flushBuf(); flushLi(); out.push('<hr class="prose-hr" />'); return; }
+            var hm = t.match(/^#{1,4}\s+(.+)$/);
+            if (hm) { flushBuf(); flushLi(); out.push('<h4 class="prose-h">' + inlineProse(hm[1].trim()) + '</h4>'); return; }
+            if (/^[*\-•]\s+/.test(t)) { flushBuf(); liBuf.push('<li>' + inlineProse(t.replace(/^[*\-•]\s+/, "")) + '</li>'); return; }
+            flushLi();
+            buf.push(t);
+          });
+          flushBuf(); flushLi();
+          return out.join("");
+        }
+        return "<p>" + inlineProse(trimmed) + "</p>";
       }).join("");
     }).join("");
   }
@@ -392,7 +425,7 @@
       var cleanBattleSrc = (m.parsed && (m.parsed.maintextRolled || m.parsed.maintext)) || mRaw;
       function extractBattlePrelude(src) {
         var s = String(src || "");
-        var pos = s.search(/⚔️?战斗轮|【战斗开始】/);
+        var pos = s.search(/(?:^|\n)[ \t]*(?:#{1,4}[ \t]*)?(?:⚔️?[ \t]*战斗轮|【战斗开始】|⚔️?[ \t]*战斗开始)/);
         var pre = pos > 0 ? s.slice(0, pos) : (pos === 0 ? "" : s);
         return pre
           .replace(/<(?:scene|thinking|think|pp|sum|UpdateVariable|options)[^>]*>[\s\S]*?<\/(?:scene|thinking|think|pp|sum|UpdateVariable|options)>/gi, "")

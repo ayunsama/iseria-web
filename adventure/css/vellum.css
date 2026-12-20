@@ -593,6 +593,32 @@ img { display: block; max-width: 100%; }
   border-radius: 0 0 9px 9px;
   border-top: 1px solid rgba(206, 170, 98, 0.24);
 }
+/* 正文内偶发 Markdown 标题 / 分隔线 / 列表优雅排版，杜绝 ### / --- / * 裸露 */
+.story-prose .prose-hr {
+  border: none;
+  height: 1px;
+  margin: 14px 0;
+  background: linear-gradient(90deg, transparent, rgba(196, 158, 92, 0.45) 20%, rgba(196, 158, 92, 0.45) 80%, transparent);
+}
+.story-prose .prose-h {
+  margin: 14px 0 8px;
+  font: 700 1em/1.45 var(--serif);
+  letter-spacing: 0.04em;
+  color: var(--bronze);
+  padding-left: 9px;
+  border-left: 2.5px solid rgba(196, 158, 92, 0.72);
+}
+.story-pane[data-reader=scene] .story-prose .prose-h {
+  color: #ebd094;
+}
+.story-prose .prose-list {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+}
+.story-prose .prose-list li {
+  margin: 4px 0;
+  line-height: 1.75;
+}
 
 .stream-caret {
   display: inline-block;

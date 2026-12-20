@@ -16,6 +16,8 @@
 
     (this.lorebook.entries || []).forEach(function (entry) {
       if (entry.disable) return; // 世界书条目被禁用（ST 语义）
+      // Web 端已内置即时交互战场（impact.html），屏蔽原卡纯文字跑团「[战斗回合协议]」避免抢跑文字战斗回合与消耗多余 Token
+      if (String(entry.comment || "").trim() === "[战斗回合协议]") return;
       if (isRecursivePass && entry.excludeRecursion) return; // 递归扫描中跳过 excludeRecursion 条目
       if (entry.constant) {
         matched.push({ entry: entry, score: -9999, matchedKeywords: ["constant"] });
