@@ -6,14 +6,37 @@
  let mode=0,size=18,chat,world,remember=new Map(),hits=new Map()
  try{mode=Number(localStorage.iseriaReader)||0;size=Number(localStorage.iseriaText)||18}catch{}
  const roles=[
- ['老药剂|药师','apothecary_old'],['炼金','alchemist_f'],['面包','baker'],['强盗|盗匪','bandit_m'],['吟游|诗人','bard'],['酒保','barkeep_old'],['乞丐','beggar'],['主教','bishop_normal bishop_fat'],['黑市','blackmarket'],['屠夫','butcher'],['管家','butler'],['队长','captain'],['书记|文员','clerk'],['马车|车夫','coachman'],['工匠|铁匠','craftsman'],['弩手','crossbowman'],['矮人','dwarf_m'],['精灵','elf_f'],['农夫','farmer'],['渔夫','fisherman'],['花商|卖花','florist_girl'],['戟兵','halberdier'],['重甲','heavy_knight'],['猎人','hunter hunter_f'],['旅店|老板娘','innkeeper'],['审判官','inquisitor'],['骑士','knight_m knight_f'],['民兵','levy_militia'],['老法师','mage_old'],['法师|术士','mage_m'],['女仆','maid'],['大婶','market_auntie'],['佣兵','mercenary mercenary_m'],['矿工','miner'],['少爷|年轻贵族|贵族青年','noble noble_fop'],['贵族|伯爵|侯爵|公爵','noble_m noble_thin'],['修女','nun'],['老妇|婆婆','old_woman'],['兽人','orc_m'],['小贩','peddler'],['商人|商贩|商贾','merchant merchant_fat'],['神父|神官','priest'],['前台|接待','receptionist'],['学者','scholar'],['守卫|卫兵|士兵','soldier'],['男孩','street_boy'],['酒馆女','tavern_maid'],['盗贼','thief'],['老人|村长','villager_old'],['侍者|伙计','waiter'],['洗衣','washer_girl'],['刺客','assassin_f'],['弓手','archer_soldier'],['冒险者','adventurer adventurer_m']
+ ['老药剂|药师','apothecary_old'],['炼金','alchemist_f'],['面包','baker'],['强盗|盗匪','bandit_m'],['吟游|诗人','bard'],['酒保','barkeep_old'],['乞丐','beggar'],['主教','bishop_normal bishop_fat'],['黑市','blackmarket'],['屠夫','butcher'],['管家','butler'],['队长','captain'],['书记|文员','clerk'],['马车|车夫','coachman'],['工匠|铁匠','craftsman'],['弩手','crossbowman'],['矮人','dwarf_m'],['精灵','elf_f'],['农夫','farmer'],['渔夫|渔民|船夫','fisherman'],['花商|卖花','florist_girl'],['戟兵','halberdier'],['重甲','heavy_knight'],['猎人','hunter hunter_f'],['旅店|老板娘','innkeeper'],['审判官','inquisitor'],['骑士','knight_m knight_f'],['民兵','levy_militia'],['老法师','mage_old'],['法师|术士','mage_m'],['女仆','maid'],['大婶|大娘|婆子|妇人','market_auntie'],['佣兵','mercenary mercenary_m'],['矿工','miner'],['少爷|年轻贵族|贵族青年','noble noble_fop'],['贵族|伯爵|侯爵|公爵','noble_m noble_thin'],['修女','nun'],['老妇|婆婆|老太','old_woman'],['兽人','orc_m'],['小贩','peddler'],['商人|商贩|商贾','merchant merchant_fat'],['神父|神官','priest'],['前台|接待','receptionist'],['学者','scholar'],['守卫|卫兵|士兵','soldier'],['男孩','street_boy'],['酒馆女','tavern_maid'],['盗贼','thief'],['老人|村长','villager_old'],['侍者|伙计','waiter'],['洗衣','washer_girl'],['刺客','assassin_f'],['弓手','archer_soldier'],['冒险者','adventurer adventurer_m']
  ]
- const extra=['女海盗|女船长','水手|海员','制图师','领航员|航海士','女矮人|矮人.*女','男精灵|精灵.*男','女兽人|兽人.*女','男猫|猫.*男','猫耳|猫人','狼人|狼族','女海妖|海妖.*女','海妖','女龙裔|龙裔.*女','龙裔','游侠','医师|治疗师','女铁匠|铁匠.*女','厨师','女卫兵|女守卫|守卫.*女','男花商']
+ const extra=['女海盗|女船长','水手|海员|船员|水兵|舰员|大副|二副|三副|舵手|水手长|水手伙计','制图师','领航员|航海士','女矮人|矮人.*女','男精灵|精灵.*男','女兽人|兽人.*女','男猫|猫.*男','猫耳|猫人','狼人|狼族','女海妖|海妖.*女','海妖','女龙裔|龙裔.*女','龙裔','游侠','医师|治疗师','女铁匠|铁匠.*女','厨师','女卫兵|女守卫|守卫.*女','男花商']
  roles.unshift(...extra.map((pattern,i)=>[pattern,'extra'+i]))
+ const racePortraits=[
+   [/蜥蜴(?:人|族|裔|兽)?|蜥裔|蜥族/,'lizard',/鳞片|竖瞳|骨刃长矛|尾巴扫过/],
+   [/鱼人|蛙人|两栖人/,'fishman',/鳃裂|脚蹼|鱼鳍/],
+   [/哥布林|地精/,'goblin',/尖耳矮小|绿皮/],
+   [/半身人|霍比特|侏儒/,'halfling',null],
+   [/菌人|蘑菇人|孢子人/,'mycelium',/菌盖|孢子/],
+   [/蛇人|蛇族|蛇裔|娜迦/,'snake',/蛇尾|蛇瞳/],
+   [/狼族|狼裔|狼人|狼耳/,'wolf',null],
+   [/熊族|熊裔|熊人/,'bear',null],
+   [/野猪人|猪族|猪裔/,'boar',null],
+   [/牛头人|牛族|牛裔/,'bull',null],
+   [/鹰人|鹰族|鹰裔/,'eagle',null],
+   [/鼠人|鼠族|鼠裔/,'rat',null],
+   [/羊人|羊族|咩咩/,'sheep',null],
+   [/翼民|翼族/,'winged',/背后羽翼|双翼收拢/],
+   [/构装体|发条人|魔导偶/,'automaton',/齿轮关节|发条驱动/],
+   [/魔族|恶魔|魅魔/,'demon',/恶魔之角|硫磺气息/]
+ ]
+ const speechRoles=[
+   [/二副|大副|三副|把艇|救生艇|小艇|缆绳|桅杆|甲板|抛锚|起锚|船舱|划桨|礁石|舵轮|船舷/,'extra1','sailor_f']
+ ]
+ const fallbackMale=['levy_militia','coachman','peddler','miner','villager_old','merchant_fat','baker','innkeeper']
+ const fallbackFemale=['market_auntie','washer_girl','old_woman']
  const pairedRoles=[
    [/制图师|绘图师|地图师/,'cartographer_m','extra2'],
    [/领航员|航海士|领航师/,'extra3','navigator_f'],
-   [/水手|海员/,'extra1','sailor_f'],
+   [/水手|海员|船员|水兵|舰员|大副|二副|三副|舵手|水手长/,'extra1','sailor_f'],
    [/花商|卖花|花贩/,'extra19','florist_girl']
  ]
  const scenes=['酒馆|酒吧','旅店|旅馆|客栈','卧房|客房|卧室','药店|药铺','铁匠|锻造','武器店','书店','面包店','裁缝','杂货','小巷|街巷','市场|市集','贫民','广场','城门','石桥|吊桥','屋顶','村庄|村落|村$','风车','草地|草原','森林|林地|林$','白桦','沼泽','湖','瀑布','雪山|山口','沙漠','竹林','峡谷','松林','牢房|监狱','地牢','晶洞','山洞|洞穴','蓄水池','遗迹|废墟','墓穴|陵墓','地下神殿','矿井|矿洞','火山|熔岩','王座|王宫','花园','舞厅','议事厅','书房','宅邸','大教堂','教堂','神社|神庙','学院','炼金室','图书馆','营地|篝火','军营','城墙','战场','荒村','海滩|海岸','港|码头','甲板|船上']
@@ -23,30 +46,74 @@
    if(hits.size>=100&&!hits.has(label))hits.delete(hits.keys().next().value)
    hits.set(label,value)
  }
- function avatar(name,base){
+ function faceUrl(id){
+   return id.startsWith('codex:')?'assets/codex/portraits/'+id.slice(6)+'.webp':'assets/roles/'+id+'.jpg'
+ }
+ function avatar(name,base,ctx){
    if(!chat||base&&!base.includes('/svg/'))return base
    const actor=chat.variables?.同伴?.[name]||chat.variables?.主要NPC?.[name]||{}
    const info=actor.基础信息||actor
-   const hint=[name,info.职业,info.身份,info.种族,info.性别,actor.职业].join(' ')
-   const pair=pairedRoles.find(([rule])=>rule.test(hint))
-   const row=roles.find(([rule])=>new RegExp(rule).test(hint))
-   let pool=(row?.[1]||'adventurer adventurer_m scholar clerk merchant mercenary').split(' ')
+   const before=String(ctx?.before||'')
+   const speech=String(ctx?.speech||'')
+   const baseHint=[name,info.职业,info.身份,info.种族,info.性别,actor.职业].join(' ')
    const sex=String(info.性别||actor.性别||'').trim()
-   const gender=/^(女|female$|f$)/i.test(sex)?'女':/^(男|male$|m$)/i.test(sex)?'男':hint.match(/[男女]/)?.[0]
-   const female=gender==='女'
-   if(pair){
-     const [,male,woman]=pair
-     pool=gender?[female?woman:male]:[male,woman]
+   const gender=/^(女|female$|f$)/i.test(sex)?'女':/^(男|male$|m$)/i.test(sex)?'男':(baseHint+before.slice(-80)).match(/[男女]|少女|妇人|女子|老妇|汉子|大叔|青年|少年/)?.[0]
+   const female=gender&&/^(?:女|少女|妇人|女子|老妇)$/.test(gender)
+   const explicitMale=gender&&/^(?:男|汉子|大叔|青年|少年)$/.test(gender)
+
+   // 1) 优先从角色档案 + 紧邻上文推断种族（如蜥蜴族/鱼人/哥布林等），直接走 codex/portraits 立绘
+   const raceHit=racePortraits.find(([re,,bodyRe])=>{
+     if(re.test(baseHint))return true
+     if(before&&(re.test(before)||(bodyRe&&bodyRe.test(before))))return true
+     return false
+   })
+   // 2) 职业/身份匹配：档案字段 > 紧邻上文 > 台词中的强职业线索（避免台词提到他人身份误伤）
+   const matchSource=(text)=>{
+     if(!text)return null
+     const p=pairedRoles.find(([rule])=>rule.test(text))
+     const r=roles.find(([rule])=>new RegExp(rule).test(text))
+     return (p||r)?{pair:p,row:r}:null
    }
+   const resolved=matchSource(baseHint)
+     ||(!raceHit&&before?matchSource(before):null)
+     ||(!raceHit&&speech?(()=>{
+       const sp=speechRoles.find(([re])=>re.test(speech))
+       return sp?{pair:[sp[0],sp[1],sp[2]],row:null}:null
+     })():null)
+
+   let pool=null
+   let matchedSpecific=false
+   if(raceHit){
+     // 龙裔/海妖/兽人若档案已明确且有专属 roles 图，优先专属图；否则走 codex 种族立绘
+     if(resolved&&/龙裔|海妖|矮人|精灵|兽人/.test(baseHint)){
+       pool=resolved.row[1].split(' ')
+     }else{
+       pool=['codex:'+raceHit[1]]
+     }
+     matchedSpecific=true
+   }else if(resolved){
+     matchedSpecific=true
+     if(resolved.pair){
+       const [,male,woman]=resolved.pair
+       pool=(female||explicitMale)?[female?woman:male]:[male]
+       if(male==='extra1'&&!female)pool=['extra1','fisherman']
+     }else{
+       pool=resolved.row[1].split(' ')
+       if(female&&pool.some(x=>x.endsWith('_f')))pool=pool.filter(x=>x.endsWith('_f'))
+     }
+   }else{
+     pool=female?fallbackFemale:fallbackMale
+   }
+
    let id=remember.get(name)
-   if(!id||((pair||row)&&!pool.includes(id))){
-     if(female&&pool.some(x=>x.endsWith('_f')))pool=pool.filter(x=>x.endsWith('_f'))
-     if(!pair&&!row&&female)pool=['adventurer','hunter_f','receptionist']
+   // 若命中新规则，或历史记忆停留在旧版通用帅哥池(mercenary/adventurer/scholar/clerk/merchant)，强制刷新到贴合的新头像
+   const staleGeneric=!matchedSpecific&&['adventurer','adventurer_m','mercenary','mercenary_m','scholar','clerk','merchant','tavern_maid'].includes(id)
+   if(!id||staleGeneric||(matchedSpecific&&!pool.includes(id))||(!matchedSpecific&&!pool.includes(id))){
      id=pool[hash(chat.id+name)%pool.length]
      if(remember.has(name)||remember.size<500){remember.set(name,id);try{localStorage.setItem(key(),JSON.stringify([...remember]))}catch{}}
    }
    log('人物 · '+name,id)
-   return 'assets/roles/'+id+'.jpg'
+   return faceUrl(id)
  }
  function scene(w){
    const loc=String(w.当前地点||w.当前位置||'')
@@ -64,7 +131,7 @@
  function sync(active,displayWorld){
    if(chat?.id!==active?.id){
      hits.clear();remember=new Map()
-     try{for(const [n,id] of JSON.parse(localStorage.getItem('iseria.faces.'+active.id)||'[]'))if(/^[a-z0-9_]+$/.test(id))remember.set(n,id)}catch{}
+     try{for(const [n,id] of JSON.parse(localStorage.getItem('iseria.faces.'+active.id)||'[]'))if(/^(?:codex:)?[a-z0-9_]+$/.test(id))remember.set(n,id)}catch{}
    }
    chat=active
    world=displayWorld||chat?.variables?.世界||{}

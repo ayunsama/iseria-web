@@ -14,7 +14,7 @@
   var sceneBannerCollapsed = false;
 
   /* 角色名 → 本地高清立绘（优先统一视觉资产调度中心） */
-  function findAvatar(name) {
+  function findAvatar(name, ctx) {
     var n = String(name || "").trim();
     if (!n) return "";
     if (window.ISERIA_VISUALS && typeof window.ISERIA_VISUALS.resolvePersonAvatar === "function") {
@@ -32,7 +32,7 @@
         }
       }
     }
-    return window.IseriaReader?.avatar(n,u) || u || "";
+    return window.IseriaReader?.avatar(n, u, ctx) || u || "";
   }
 
   /** 将正文文本渲染为优雅羊皮纸段落 + 角色对话气泡（兼容开场白与普通楼层） */
@@ -99,11 +99,13 @@
     });
 
     // 剥离 <角色|情绪>台词</角色> 对话气泡
-    text = text.replace(/<([^<>|/\n]{1,16}?)(?:\s*\|\s*([^<>\n]{1,20}))?>([\s\S]*?)<\/\1\s*>/g, function (m, who, mood, speech) {
+    text = text.replace(/<([^<>|/\n]{1,16}?)(?:\s*\|\s*([^<>\n]{1,20}))?>([\s\S]*?)<\/\1\s*>/g, function (m, who, mood, speech, offset, fullSrc) {
       if (/^(?:pp|game_data|maintext|thinking|think|思维链|sum|vars|option|选项栏|UpdateVariable|enemy_data|ally_data|npc_data|战斗结算|检定结算|小剧场|英灵低语|残响共鸣)$/i.test(who.trim())) {
         return m;
       }
-      var av = findAvatar(who.trim());
+      var beforeSegs = String(fullSrc || "").slice(Math.max(0, offset - 320), offset).split(/<\/[^>\n]+>/);
+      var nearBefore = (beforeSegs[beforeSegs.length - 1] || "").trim();
+      var av = findAvatar(who.trim(), { before: nearBefore, speech: String(speech || "").trim(), mood: String(mood || "").trim() });
       var avHtml = av
         ? '<img class="dlg-av" src="' + esc(av) + '" alt="' + esc(who.trim()) + '" />'
         : '<div class="dlg-av-mono">' + esc(who.trim().slice(0, 1)) + '</div>';
