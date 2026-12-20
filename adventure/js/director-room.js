@@ -37,9 +37,9 @@
     var n = Math.max(0, Math.min(100, Number(val) || 0));
     if (n <= 20) return "平静期";
     if (n <= 40) return "暗流期";
-    if (n <= 60) return "涌动期";
-    if (n <= 80) return "激荡期";
-    return "临界期";
+    if (n <= 60) return "动荡期";
+    if (n <= 80) return "危机期";
+    return "决战期";
   }
 
   function lookupEquipByName(name) {
@@ -923,8 +923,25 @@
   function render(container) {
     lastMountEl = container;
     var store = getStore();
+    if (store && typeof store.subscribe === "function" && !container.__ndSubbed) {
+      container.__ndSubbed = true;
+      var unsub = store.subscribe(function () {
+        if (!document.body.contains(container)) { unsub(); container.__ndSubbed = false; return; }
+        var ch = store.activeChat && store.activeChat();
+        var tv = ch && ch.variables && ch.variables.$flags && ch.variables.$flags.紧张度 && ch.variables.$flags.紧张度.当前值;
+        var loc = ch && ch.variables && ch.variables.世界 && (ch.variables.世界.当前地点 || ch.variables.世界.当前位置);
+        var key = String(tv) + "|" + String(loc) + "|" + ((ch && ch.messages && ch.messages.length) || 0);
+        if (container.__ndLastKey !== key) {
+          container.__ndLastKey = key;
+          render(container);
+        }
+      });
+    }
     var chat = store && store.activeChat();
     var vars = ensureTree(window.ST ? window.ST.clone((chat && chat.variables) || window.ST.initialStatData()) : {});
+    var tenNow = (vars.$flags && vars.$flags.紧张度 && vars.$flags.紧张度.当前值);
+    var locNow = (vars.世界 && (vars.世界.当前地点 || vars.世界.当前位置)) || "";
+    container.__ndLastKey = String(tenNow) + "|" + String(locNow) + "|" + ((chat && chat.messages && chat.messages.length) || 0);
     var plan = getPlan(chat, vars);
 
 

@@ -208,7 +208,18 @@
     var v = vars || getActiveVars() || {};
     var w = v["世界"] || {};
     var pc = v["主角"] || {};
-    var pcLocRaw = String(w["当前地点"] || w["当前位置"] || pc["当前地点"] || pc["位置"] || "").trim();
+    // 若最新楼层 scene 已更新地点，优先使用最新地点保持与顶栏/场景头同源
+    var freshSceneLoc = "";
+    try {
+      var st = window.ST && window.ST.store;
+      var ch = st && typeof st.activeChat === "function" ? st.activeChat() : null;
+      var msgs = (ch && ch.messages) || [];
+      for (var mi = msgs.length - 1; mi >= 0; mi--) {
+        var sc = msgs[mi] && msgs[mi].parsed && msgs[mi].parsed.scene;
+        if (sc && (sc.loc || sc.location)) { freshSceneLoc = String(sc.loc || sc.location).trim(); break; }
+      }
+    } catch (_) {}
+    var pcLocRaw = String(freshSceneLoc || w["当前地点"] || w["当前位置"] || pc["当前地点"] || pc["位置"] || "").trim();
     var pcMatch = matchCityAndBuilding(pcLocRaw);
 
     var out = {
@@ -239,10 +250,14 @@
         if (!c || typeof c !== "object") return;
         var nm = String(c["姓名"] || k);
         var rawLoc = actorLocOf(c);
+        var stateTxt = String(c["状态"] || "");
+        var isExplicitSplit = /分队|留守|驻留/.test(stateTxt);
         var m = rawLoc ? matchCityAndBuilding(rawLoc) : null;
         var split = false;
         var target = null;
-        if (m) {
+        if (!isExplicitSplit && /随队|同行/.test(stateTxt) && pcMatch) {
+          target = { rid: pcMatch.rid, name: pcMatch.name, building: pcMatch.building };
+        } else if (m) {
           target = m;
           split = !pcMatch || (m.rid + ":" + m.name) !== (pcMatch.rid + ":" + pcMatch.name);
         } else if (pcMatch) {
@@ -325,14 +340,22 @@
       var look = (clean.match(/外貌[:：][ \t]*([^\n\r]+)/) || [])[1] || "";
       var bg = ((clean.match(/(?:背景|生平|备注)[:：][ \t]*(?:\n[ \t]*-[ \t]*)?([^\n\r]+)/) || [])[1] || "").replace(/^-[ \t]*/, "");
 
-      var richParts = [];
-      if (faction.trim()) richParts.push("所属：" + faction.trim());
-      if (base.trim()) richParts.push("底色：" + base.trim());
-      if (tone.trim()) richParts.push("性情：" + tone.trim());
-      if (look.trim()) richParts.push("外貌：" + look.trim());
-      if (bg.trim()) richParts.push("背景：" + bg.trim());
-      if (!richParts.length && mark.trim()) richParts.push("特征：" + mark.trim());
-      var fullDesc = richParts.join("；").slice(0, 380);
+      // 精炼 NPC 简介（控制在约 90–120 字，便于在建筑卡片内一眼扫完）
+      function trimSentence(s, maxLen) {
+        var t = String(s || "").replace(/\s+/g, " ").trim();
+        if (!t) return "";
+        if (t.length <= maxLen) return t;
+        var cut = t.slice(0, maxLen);
+        var p = Math.max(cut.lastIndexOf("。"), cut.lastIndexOf("；"), cut.lastIndexOf("，"));
+        return (p >= Math.floor(maxLen * 0.55) ? cut.slice(0, p + 1) : cut + "…");
+      }
+      var lead = base.trim() || bg.trim() || tone.trim() || look.trim() || mark.trim();
+      var shortParts = [];
+      if (lead) shortParts.push(trimSentence(lead, 86));
+      if (look.trim() && lead !== look.trim() && shortParts.join("").length < 64) {
+        shortParts.push(trimSentence(look.trim(), 40));
+      }
+      var fullDesc = shortParts.join(" ").slice(0, 125);
 
       var hint = NPC_BUILDING_HINTS[name] || NPC_BUILDING_HINTS[name.replace(/（.*）/, "").trim()] || null;
       var hit = null;
