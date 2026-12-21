@@ -56,11 +56,25 @@ run(async(p,load)=>{
  assert.deepEqual(Object.keys(checks).filter(k=>!checks[k]),[])
  await p.setViewportSize({width:390,height:844})
  await f.evaluate(()=>{paint();BattleHUD.toggle()})
- const timed=f.evaluate(()=>BattleHUD.ring('测试'))
- await f.waitForSelector('.timing-ring')
- await p.waitForTimeout(490)
- await p.keyboard.press('Space')
- assert.equal(await timed,true)
+ // Drive the real input handlers at precise edges of the 200 ms window.
+ // Wall-clock sleeps are unreliable when several browser suites run at once.
+ const hits=await f.evaluate(async()=>{
+   const values=[]
+   let time=0
+   const now=performance.now
+   try{
+     performance.now=()=>time
+     for(const delta of [459,460,550,660,661]){
+       const pending=BattleHUD.ring('测试')
+       time+=delta
+       if(delta===550)document.activeElement.click()
+       else window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',cancelable:true}))
+       values.push(await pending)
+     }
+   }finally{performance.now=now}
+   return values
+ })
+ assert.deepEqual(hits,[false,true,true,true,false])
  assert.equal(await f.evaluate(()=>BattleHUD.ring('超时')),false)
  const layout=await f.evaluate(()=>({
    overflow:document.documentElement.scrollWidth>innerWidth+2,

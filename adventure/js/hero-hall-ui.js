@@ -289,7 +289,14 @@
     if (!target) {
       target = list.find(function (h) { return h.id === "gemini"; }) || list.find(function (h) { return h.id === "rain"; }) || list[0];
     }
-    return mergeHero(target, vars);
+    var merged = mergeHero(target, vars);
+    const ledger = window.EncounterView?.echoLedger?.();
+    if(ledger?.name===merged.name){
+      merged.resonance = Math.max(0, merged.resonance-ledger.spent);
+      merged.bond = Math.min(100, merged.bond+ledger.gain);
+      merged.tier = bondTierOf(merged.bond);
+    }
+    return merged;
   }
 
   function voiceOf(hero) {
@@ -472,10 +479,21 @@
     }
 
     const field=window.EncounterView?.liveFrame?.();
-    if(field&&!field.echoReady?.()){
-      window.VELLUM?.toast?.('英灵介入','请在主角行动时关闭菜单后使用。','info');
-      return false;
+    if(field){
+      const ledger=window.EncounterView.echoLedger();
+      if(!hero.isActive||!ledger||!field.echoReady?.()||hero.name!==ledger.name){
+        window.VELLUM?.toast?.('英灵介入','请在主角行动时关闭菜单，并使用本场同行英灵。','info');
+        return false;
+      }
+      if(!field.applyEcho({kind,heroName:hero.name,bond:hero.bond}))return false;
+      ledger.spent+=spec.cost;
+      ledger.gain+=spec.bondGain;
+      ledger.render();
+      setBubble(spec.label+"已生效 · 战后扣除 "+spec.cost+" 残响","战斗介入","combat");
+      refreshAll();
+      return true;
     }
+
     var sigSkill = (hero.skills && hero.skills[0]) || spec.label;
     var nextRes = 0, nextBond = 0;
     var bonusVal = 2 + hero.tier.level;
@@ -506,12 +524,6 @@
 
     if (!ok) return false;
 
-    if(field){
-      field.applyEcho({kind,heroName:hero.name,bond:hero.bond});
-      setBubble(spec.label+"已生效 · 消耗 "+spec.cost+" 残响","战斗介入","combat");
-      refreshAll();
-      return true;
-    }
     var actionText = kind === "ultimate"
       ? "使用【英灵奥义】(" + hero.name + "·" + sigSkill + "，耗残响" + spec.cost + "，羁绊" + nextBond + ")"
       : (kind === "guard"

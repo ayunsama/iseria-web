@@ -297,6 +297,7 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 <link rel="stylesheet" href="css/battle-hud.css?v=1">
 <div id=game><header><div class=row><img id=flag alt=""><div><strong id=title>伊瑟利亚</strong><small>ISERIA　 /　断钟之夜</small></div></div><nav><button id=sound onclick="music()">音效 关</button><button id=fast onclick="speed()">1×</button><button onclick="help()">规则</button><button onclick="reset()">重来</button></nav></header><main id=view></main></div>
 <dialog id=dlg></dialog>
+<script src="js/battle-scene.js"></script>
 <script src="js/battle-hud.js"></script>
 <script src="js/battle-tactics.js"></script>
 <script src="js/battle-rules.js"></script>
@@ -310,8 +311,8 @@ const equips=[['鸢盾',2,'防御 +2'],['狮心护符',0,'命中 +2']];
 const moves=['普攻','破甲斩','圣光矢','防御','撤退','晨祷','英灵护阵','交叉斩','火球术','圣盾祷言'],icons=['sword','axe','sun','shield','boot'];
 const outcome={victory:'战斗胜利',defeat:'队伍战败',escaped:'成功脱离',surrender:'放下武器'};
 const die=n=>1+Math.floor(Math.random()*n), delay=ms=>new Promise(r=>setTimeout(r,ms/rate)),num=n=>n>=0?'+'+n:n;
-function music(){sound=!sound;$('sound').textContent='音效 '+(sound?'开':'关');tone(480)}
-function tone(f){if(!sound||!window.AudioContext)return;try{audio=audio||new AudioContext();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.11;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.32);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.34)}catch{}}
+function music(){sound=!sound;$('sound').textContent='音效 '+(sound?'开':'关');if(!sound&&audio)audio.suspend().catch(()=>{});tone(480);BattleScene.pressure()}
+function tone(f){BattleScene.voice(f<=150?'impact_heavy':'chime')}
 function speed(){rate=rate===1?2:rate===2?4:1;$('fast').textContent=rate+'×'}
 function modal(name,html){dlg.innerHTML='<div class="dlg-head"><h2>'+name+'</h2><button type="button" class="dlg-close" onclick="dlg.close()">✕ 关闭</button></div>'+html;if(!dlg.open)dlg.showModal()}
 function reset(){if(cfg)return;if(phase==='fight'||phase==='result'){modal('重新开始？','<div class="dlg-cast"><div class="dlg-empty"><b>确认重置本场战斗？</b>本场进度、回合记录与战报将会清除并返回遭遇前。</div><div class="dlg-actions"><button type="button" onclick="dlg.close()">取消</button><button type="button" class="gold" onclick="intro()">返回遭遇前</button></div></div>')}else intro()}
@@ -470,7 +471,7 @@ function menu(p,desc,u){
  const isSquad=squad.length>=3
  const btn=(s,f,d=false,icon='')=>'<button '+(busy||d?'disabled':'')+' onclick="'+f+'">'+(icon?pic(icon):'')+s+'</button>'
  let commands=page===3?btn('破甲斩　5 SP','choose(1)',!legal(1),'axe')+btn('圣光矢　6 MP','choose(2)',!legal(2),'sun')+btn('返回','page=0;paint()'):page!==2?btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('极境','arcMenu()',false,'r24')+btn('物品',cfg?'fieldParty.itemMenu()':'bag(true)',false,'r7')+btn('装备',cfg?'fieldParty.gearMenu()':'bag(false)',false,'r0')+btn('战术','tactics()',!cfg&&!mates.length,'r3')+(cfg?btn('敌情','scout()',false,'r15'):btn('交涉','parley()',false,'r15'))+btn('逃跑','choose(4)',false,'r14'):btn('确认'+moves[action],'act()',!legal(action))+(offensive()?btn(aim?'瞄准头部':'瞄准躯干','aim=1-aim;paint()')+btn('切换目标','target=enemies()[(enemies().indexOf(target)+1)%enemies().length]??target;paint()',enemies().length<2):'')+btn('返回','page=0;action=aim=0;paint()')
- const memberCards=squad.map(a=>'<div class="member '+(cfg&&Tactics.targetOf(a.id)?'marked ':'')+(u===a?'now':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b>'+a.n+(cfg&&Tactics.state.cover?.to===a.id?' · 援护':'')+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+((a===hero?ward:a.ward)?.shield?'盾 '+(a===hero?ward:a.ward).shield+' · ':'')+(tags(a)?tags(a)+' ':'')+(a!==hero?'自动 · '+(a.strategy||strategy):auto?'托管':'手动')+'</small></b>'+(cfg?BattleHUD.stance(a):'')+meters(a)+'</div>').join('')
+ const memberCards=squad.map(a=>'<div class="member '+(cfg&&Tactics.targetOf(a.id)?'marked ':'')+(u===a?'now':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b title="'+a.n+'">'+(cfg?a.n.split('·')[0]:a.n)+(cfg&&Tactics.state.cover?.to===a.id?' · 援护':'')+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+((a===hero?ward:a.ward)?.shield?'盾 '+(a===hero?ward:a.ward).shield+' · ':'')+(tags(a)?tags(a)+' ':'')+(a!==hero?'自动 · '+(a.strategy||strategy):auto?'托管':'手动')+'</small></b>'+(cfg?BattleHUD.stance(a):'')+meters(a)+'</div>').join('')
  const planText=!mates.length?'独自作战':mates.length===1?(mates[0].n+' · '+forecast(mates[0])):(mates.length+' 名同伴同场参战 · 点击「战术」下达独立指令')
  return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class="party'+(isSquad?' is-squad':'')+'"><div class="party-list">'+memberCards+'</div><div class=footer><span>'+weapons[weapon][0]+' · '+off()+'</span><button onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ '+planText+(cfg?'':bonus?' · 可换装或用药':' · 已用附赠动作')+'</div></div></div>'
 }
@@ -478,6 +479,7 @@ function paint(){if(cfg&&phase==='fight'){fieldParty.update();Tactics.refresh();
 function renderBattle(){if(phase!=='fight')return;if(!living(target))target=enemies()[0]??2;
 let p=preview(),u=units[queue[idx]],lock=busy?'disabled':'',desc=action===9?'圣盾祷言 · 全队防御 +4，旅人恢复 8 HP':action===5?'晨祷 · 全队恢复 12 HP':action===6?'英灵护阵 · 每战一次　全队防御 +4 至各自行动，恢复 6 SP':offensive()?moves[action]+' · '+(aim?'头部':'躯干')+'　命中率 '+p.chance+'%'+(action===1?' · 破甲':action===2||action!==8&&weapon===1?' · 克制':''):action===3?(cfg&&Tactics.targetOf(1)?'反制 · 减伤 60% 并反击，回复 4 SP':'防御 +4　回复 4 SP'):'脱离概率 65% · 失败消耗本回合';
 $('title').textContent=cfg?cfg.scene.name+' · '+cfg.scene.weather:'废弃教堂 · '+mode+(rewind?'　◈ 回溯':'')+(until>=round?'　◈ 圣域 '+(until-round+1):'');
+if(cfg)$('title').title=$('title').textContent;
 const activeFoes=units.filter(a=>!a.absent&&a.side==='foe');
 const foePos=u=>{
  const n=activeFoes.length,k=activeFoes.indexOf(u);
@@ -672,6 +674,7 @@ async function invoke(i){
  if(busy||used[i]||phase!=='fight'||!dlg.open||!arts[i])return
  if(cfg){const skill=arcSkill(i);if(arcIssue(skill))return;pay(skill.fees)}
  const s=session,[k,n,g,c]=arts[i];busy=true;used[i]=true;dlg.close();feedback=null;notice=k+' · '+n;paint();chronicle(notice)
+ if(cfg&&i===0)BattleScene.cue({event:'ultimate',id:1,label:n})
  const timed=i===0?await BattleHUD.ring('看破 · 极境'):false
  try{await theatre(i,s)}catch{document.querySelector(".cine")?.remove()}if(s!==session)return
  if(i===0){
@@ -706,7 +709,8 @@ function fx(from,to,txt,hit,info){
  }
  let sparks=hit?Array.from({length:info.crit?22:13},(_,i)=>'<i style="--angle:'+i*137+'deg;--len:'+(42+i%5*12)+'px"></i>').join(''):''
  if(b)b.insertAdjacentHTML('beforeend','<div class="strike '+(magic?'arcane ':'')+(info?.crit?'critical ':'')+(hit?'landed ':'')+(enemy?'':'friendly')+'"'+style+'>'+sparks+'<strong>'+(info?(hit?(info.head?'头部':'躯干')+' · '+info.move:'未命中'):'')+'<b>'+txt+'</b></strong></div>')
- tone(hit?magic?640:112:330);if(hit)tone(info.crit?52:76)
+ if(cfg)BattleScene.hit(from,[{id:to,hit,info}],{name:info?.move||txt,atoms:[]})
+ else tone(hit?magic?640:112:330)
 }
 function fxBatch(from,entries,skillObj){
  paint()
@@ -725,10 +729,7 @@ function fxBatch(from,entries,skillObj){
   const sparks=item.hit?Array.from({length:12},(_,i)=>'<i style="--angle:'+i*137+'deg;--len:'+(38+i%4*12)+'px"></i>').join(''):''
   b.insertAdjacentHTML('beforeend','<div class="strike arcane '+(item.info?.crit?'critical ':'')+(item.hit?'landed ':'')+(enemy?'':'friendly')+'" style="--t:'+1/rate+'s;--y:42%;">'+sparks+'<strong>'+(item.info?.move||'')+'<b>'+item.txt+'</b></strong></div>')
  }
- tone(anyHit?620:340)
- if(!quiet.matches&&skillObj&&window.BattleFX&&entries.length){
-  try{window.BattleFX.play(skillObj,$('u'+from)||$('u1'),$('u'+entries[0].id)||$('u2'),sceneTexture,rate)}catch{}
- }
+ if(cfg&&skillObj&&entries.length)BattleScene.hit(from,entries,skillObj)
 }
 function attack(i,j,name,plus,n,sides,flat,multi=1,head=0,breaks=false,timed=false){
  const a=units[i],b=units[j],r=die(20),dc=ac(b)+head*4,hit=isAlly(i)&&Tactics.empowered()||r===20||r!==1&&r+plus>=dc,crit=isAlly(i)?Tactics.crit(r):r===20;
@@ -752,7 +753,19 @@ function attack(i,j,name,plus,n,sides,flat,multi=1,head=0,breaks=false,timed=fal
  lastImpact=notice
  log(msg);historyLog.push({round,actor:a.n,target:b.n,name,roll:r,modifier:plus,dc,hit,dice,dmg,part,crit,summary:notice,hpAfter:b.h});fx(i,j,hit?(crit?'暴击 ':'')+'−'+dmg:'闪避',hit,{crit,head,before,move})}
 function toggleAuto(){auto=!auto;if(busy)return;paint();if(auto&&!busy)bot()}
-function bot(){if(!auto||busy||phase!=='fight')return;if(hero.h<=24&&inventory[0]&&bonus)useItem(5);aim=0;action=legal(2)?2:legal(1)?1:0;act()}
+function bot(){
+ if(!auto||busy||phase!=='fight')return
+ if(cfg){
+   // Respect costs and cooldowns. Keep inventory and one-shot powers under manual control.
+   const options=customList().filter(o=>!o.reason&&!learned[o.id-100].isUltimate)
+   const low=hero.h*3<hero.max
+   const heal=low&&options.find(o=>learned[o.id-100].atoms.some(e=>e.type==='heal'))
+   const attack=options.filter(o=>BattleRules.hostile(learned[o.id-100]))
+   const choice=heal||attack.find(o=>learned[o.id-100].aoe&&enemies().length>1)||attack[0]
+   if(choice){pickRelic('skills',choice.id);if(dlg.open)return cast(choice.id)}
+ }else if(hero.h<=24&&inventory[0]&&bonus)useItem(5)
+ aim=0;action=legal(2)?2:legal(1)?1:0;act()
+}
 async function act(){if(phase!=='fight'||busy||!legal(action))return;busy=true;const s=session,p=preview();
 const timed=cfg&&(aim||action===3&&Tactics.targetOf(1))?await BattleHUD.ring(action===3?'看破 · 反制':'看破 · 重击'):false
 if(s!==session)return
@@ -779,7 +792,7 @@ async function turn(s){if(s!==session||phase!=='fight')return;if(!enemies().leng
 if(!a.h){if(!a.dead&&isAlly(i)&&a.saves<3){let r=die(20);if(r===20){if(cfg)Tactics.gain(15);a.h=1;a.fails=a.saves=0}else if(r<10)a.fails+=r===1?2:1;else a.saves++;if(a.fails>=3)a.dead=true;log(a.n+' 死亡豁免 '+r+(a.h?' 苏醒':'　成功 '+a.saves+' 失败 '+a.fails));notice=a.n+(a.dead?'伤重阵亡':a.h?'重新站了起来':'仍在生死边缘');paint();await delay(900);if(s!==session)return}if(!a.h){idx++;if(idx===queue.length){nextRound();if(!enemies().length)return finish("victory");if(!livingAllies().length)return finish("defeat");await delay(1500);if(s!==session)return}return turn(s)}}
 if(i===1){page=0;busy=false;bonus=true;action=aim=0;log('轮到你行动');paint();if(auto)bot();return}
 notice=(isAlly(i)&&i!==1)?a.n+' · '+forecast(a):cfg?a.n+' 准备行动':i===2?'亡灵守卫举剑突刺':round%3===2?'守钟者举盾蓄力':round%3===0?'守钟者挥下重击':'守钟者发动盾击';paint();await delay(610);if(s!==session)return;ai(i);return advance(s)}
-function finish(result){if(phase!=='fight')return;duel=rewind=false;until=0;session++;busy=true;auto=false;phase='result';dlg.close();log(outcome[result]);tone(result==='victory'?784:120);
+function finish(result){if(phase!=='fight')return;BattleScene.close();duel=rewind=false;until=0;session++;busy=true;auto=false;phase='result';dlg.close();log(outcome[result]);tone(result==='victory'?784:120);
 report={companion:{name:'艾琳',control:'auto',strategy},spiritUsed:!spirit,battleId,result,rounds:round,location:'废弃教堂',difficulty:mode,initiative:queue.map(i=>[units[i].n,units[i].init]),participants:units.map(u=>({id:u.id,name:u.n,absent:u.absent,hpBefore:u.before??u.max,hpAfter:u.h,mpAfter:u.mp,spAfter:u.sp,faithAfter:u.faith,status:u.dead?'dead':u.h?'alive':u.saves>=3?'stable':'down'})),weapon:weapons[weapon][0],offhand:off(),itemsConsumed:{疗伤药:2-inventory[0],星露:1-inventory[1]},keyEvents:events,attacks:historyLog,log:logs.slice().reverse(),settled:true,specials:arts.filter((_,i)=>used[i]).map(a=>a[1]),scope:'offline',skills:learned.map(s=>clean(s.name)),instruction:'仅续写后果，不重复结算或更改战果。'};
 if(cfg){report.fate={hope:Tactics.state.hope,despair:Tactics.state.despair,doom:Tactics.state.doom};report.scope="story";report.spiritUsed=events.some(s=>/^✦ (英灵|羁绊)/.test(s));report.weapon=report.offhand=report.difficulty=null;report.location=cfg.scene.name;report.itemsConsumed={};fieldParty.finish(report)}summary()}
 function summary(){labelView();view.className='';view.innerHTML='<section class=story><article><label>遭遇结算　 /　 '+round+' 轮</label><h1>'+outcome[report.result]+'</h1>'+units.filter(a=>!a.absent).map(a=>'<div class="row spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+a.n+'</b><span>'+(a.before??a.max)+' → '+a.h+' HP　'+(a.h?'存活':a.dead?'阵亡':'倒地')+'</span></div>').join('')+'<p>'+(cfg?meters(hero):report.weapon+' · '+off()+'<br><small>剩余 MP '+hero.mp+'　SP '+hero.sp+'　信仰 '+hero.faith+'　疗伤药 × '+inventory[0]+'　星露 × '+inventory[1]+'</small>')+'</p><div class="row wrap"><button class=gold onclick="back()">返回正文　›</button><button onclick="jsonReport()">结构化战报</button><button onclick="showLog()">回放记录</button></div></article></section>';cut()}
@@ -823,12 +836,13 @@ let sceneTexture
 function linkedStart(){
  sceneTexture=new Image()
  sceneTexture.src=cfg.scene.path
+ BattleScene.init()
  if(!quiet.matches){
  const script=document.createElement('script')
  script.src='js/battle-fx.js?v=1'
  document.head.append(script)
  }
- document.body.style.setProperty('--bg','url('+cfg.scene.path+')')
+ document.body.style.setProperty('--bg','url("'+sceneTexture.src+'")')
  const {hero:h,heroAvatar,mate,foes}=cfg
  if(heroAvatar)art[1]=art.face1=heroAvatar
  if(mate?.[3])art[0]=art.face0=mate[3]
@@ -847,7 +861,7 @@ function linkedStart(){
  const a=units[i],f=foes[i-2]
  if(!f){a.absent=a.dead=true;a.n='';a.h=0;continue}
  a.n=clean(f.name);a.h=+f.hp[1];a.max=+f.hp[2];a.def=f.def
- const img=parent.ISERIA_VISUALS?.resolveEnemyImage(a.n);if(img)art[i]=art["face"+i]=img
+ const img=f.art||parent.ISERIA_VISUALS?.resolveEnemyImage(a.n);if(img)art[i]=art["face"+i]=img
  }
  units.forEach(a=>a.before=a.h)
  inventory=[0,0];spirit=false;fieldParty.init()
@@ -935,8 +949,9 @@ function tags(u){return Object.entries(u.dots||{}).map(([k,e])=>ongoing[k]+(e.tu
 // Live Hero Hall Echo bridge from parent EncounterView shell
 window.echoReady=()=>!!cfg&&phase==='fight'&&!busy&&!dlg.open&&queue[idx]===1&&living(1)&&enemies().length>0
 window.applyEcho=d=>{
- if(!window.echoReady())return false
+ if(!window.echoReady()||!['resonate','guard','ultimate'].includes(d.kind))return false
  const name=clean(d.heroName||'同行英灵'),bond=Number(d.bond)||0
+ chronicle('✦ 英灵介入 · '+name)
  if(d.kind==='resonate'){
   const gainHp=Math.min(hero.max-hero.h,Math.max(12,Math.round(hero.max*0.15)))
   hero.h+=gainHp

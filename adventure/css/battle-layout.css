@@ -32,7 +32,7 @@
  .classic #field .unit .plate{font-size:12px}
  .classic:not(.tactical) #field .ribbon{max-width:96%;pointer-events:none}
  .windows .cmd button{padding:2px;font-size:12px}
- header .row{min-width:0}
- header strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ header .row,header .row>div{min-width:0;max-width:100%}
+ header strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  header nav{flex-shrink:0}
 }

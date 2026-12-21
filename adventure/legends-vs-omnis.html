@@ -86,6 +86,10 @@
   .banner-art{width:160px;height:160px;object-fit:contain;margin:0 auto 10px;display:block;filter:drop-shadow(0 8px 24px rgba(217,83,79,.45))}
   .banner-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
   .banner{overflow:auto}
+  .brand small{max-width:275px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  #btn-challenge[aria-pressed=true]{background:#522224;border-color:#df9869}
+  @media(max-width:1160px){.brand{display:none}}
+  @media(max-width:400px){.topbar .actions{gap:4px}.topbar .cbtn{font-size:11px;padding:6px 4px}}
   @media(max-width:1000px){
     .topbar{padding:7px 10px;gap:6px}
     .brand,.roster-strip{display:none}
@@ -104,7 +108,7 @@
       <div class="brand-crest"><img id="lead-avatar" src="assets/battle/bestiary/legend-erika.webp" alt="艾莉卡" /></div>
       <div>
         <h1>四传奇决战 · 第五代魔王奥姆尼斯</h1>
-        <small>主控：艾莉卡·冯·艾森（当代勇者） · 完整 Web 战斗面板三阶段连战</small>
+        <small>艾莉卡领队 · 三阶段连战</small>
       </div>
     </div>
     <div class="phases" id="phase-tabs">
@@ -114,7 +118,8 @@
     </div>
     <div class="actions">
       <button class="cbtn" id="btn-awake" type="button">立绘：命格觉醒</button>
-      <button class="cbtn" id="btn-heal" type="button">全队满状态重置</button>
+      <button class="cbtn" id="btn-challenge" type="button" aria-pressed="false" title="从第一阶段重新开始，三阶段生命改为 1350 / 1680 / 3000">高压重开</button>
+      <button class="cbtn" id="btn-heal" type="button">重置本阶段</button>
     </div>
   </header>
 
@@ -206,6 +211,8 @@
     }
   };
 
+  let challenge=false;
+  const phaseHP=i=>challenge?[0,1350,1680,3000][i]:PHASES[i].hp;
   let awakened = true;
   let currentPhase = 1;
   let cleared = new Set();
@@ -382,6 +389,7 @@
 
     document.querySelectorAll("#phase-tabs .pbtn").forEach(btn => {
       const p = Number(btn.dataset.phase);
+      btn.querySelector('em').textContent=phaseHP(p)+' HP';
       btn.classList.toggle("is-active", p === currentPhase);
       btn.classList.toggle("is-done", cleared.has(p));
     });
@@ -462,10 +470,10 @@
           el.parentElement.classList.toggle('is-down',!u.h)
         }
       },
-      scene: ph.scene,
+      scene: challenge?{...ph.scene,name:'高压 · '+ph.scene.name}:ph.scene,
       foes: [{
-        name: ph.enemyName,
-        hp: ["", ph.hp, ph.hp],
+        name: ph.enemyName,art:ph.art,
+        hp: ["", phaseHP(phaseNum), phaseHP(phaseNum)],
         def: ph.def,
         hit: ph.hit,
         atk: ph.atk,
@@ -498,7 +506,7 @@
               art: next.art,
               kicker: "PHASE " + phaseNum + " CLEARED",
               title: "进入第 " + (phaseNum + 1) + " 阶段 · " + next.shortName,
-              text: next.announce,
+              text: next.announce.replace('2500 HP',phaseHP(3)+' HP'),
               buttons: [
                 { label: "保留当前状态迎战阶段 " + (phaseNum + 1) + " ›", gold: true, onClick: () => mountPhase(phaseNum + 1) },
                 { label: "全队休整回满再战", onClick: () => { state = createFreshTeam(); mountPhase(phaseNum + 1); } }
@@ -536,8 +544,9 @@
 
   document.getElementById("phase-tabs").addEventListener("click", e => {
     const btn = e.target.closest("[data-phase]");
-    if (!btn) return;
+    if (!btn||Number(btn.dataset.phase)===currentPhase) return;
     document.getElementById("phase-banner").classList.remove("is-show");
+    if(!state.erika.基础状态.HP.当前&&!state.allies.some(a=>a.actor.基础状态.HP.当前))state=createFreshTeam();
     mountPhase(Number(btn.dataset.phase));
   });
 
@@ -548,6 +557,14 @@
     document.getElementById("battle-frame").contentWindow?.setBattleArt?.(artOf('erika'),state.allies.map(a=>artOf(a.key)));
   });
 
+  document.getElementById("btn-challenge").addEventListener("click", function(){
+    challenge=!challenge;
+    this.textContent=challenge?'普通重开':'高压重开';
+    this.setAttribute('aria-pressed',String(challenge));
+    this.title=challenge?'按原版数值重新开始':'高压模式从第一阶段重新开始，生命 1350 / 1680 / 3000';
+    document.getElementById('phase-banner').classList.remove('is-show');
+    cleared.clear();state=createFreshTeam();mountPhase(1);
+  });
   document.getElementById("btn-heal").addEventListener("click", function () {
     document.getElementById("phase-banner").classList.remove("is-show");
     cleared.clear();

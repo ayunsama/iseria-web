@@ -94,7 +94,15 @@ const BattleHUD=(()=>{
        if(!to||to.bottom<=list.top||to.top>=list.bottom)continue
        const x=from.left+from.width/2-rect.left,y=from.bottom-rect.top
        const X=to.left+to.width*.48-rect.left,Y=Math.max(to.top,list.top)-rect.top
-       paths.push('<path d="M'+x+' '+y+' C'+x+' '+(y+35)+' '+X+' '+(Y-35)+' '+X+' '+Y+'"/><circle cx="'+X+'" cy="'+Y+'" r="3"/>')
+       const top=list.top-rect.top
+       let path='M'+x+' '+y
+       if(Y>top+25){
+         const rail=(to.left+to.width/2<list.left+list.width/2?to.right+2:to.left-2)-rect.left
+         path+=' Q'+x+' '+(top-9)+' '+rail+' '+(top-5)+' L'+rail+' '+(Y-3)+' L'+X+' '+Y
+       }else{
+         path+=' C'+x+' '+(y+12)+' '+X+' '+(Y-14)+' '+X+' '+Y
+       }
+       paths.push('<path d="'+path+'"/><circle cx="'+X+'" cy="'+Y+'" r="3"/>')
      }
    }
    svg.innerHTML=paths.join('')
@@ -108,7 +116,8 @@ const BattleHUD=(()=>{
    view.insertAdjacentHTML('beforeend','<svg id="threat-lines" aria-hidden="true"></svg>')
    document.querySelector('.party-list')?.addEventListener('scroll',redraw,{passive:true})
    redraw()
-   for(const cue of s.cues.splice(0))window.BattleScene?.cue(cue)
+   BattleScene.pressure()
+   for(const cue of s.cues.splice(0))BattleScene.cue(cue)
  }
  function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(lines)}
  window.addEventListener('resize',redraw)
