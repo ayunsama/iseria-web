@@ -318,6 +318,114 @@
 .sf-pd-jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
 .sf-pd-job{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;background:#fffaf0;border:1px solid #dac7a1;font-size:12.5px}
 .sf-pd-job strong{color:#352616}.sf-pd-job span{color:#962920;font-weight:700}.sf-pd-job small{margin-left:auto;color:#735e3e}
+
+/* ---------- Character Rename Button & Modal ---------- */
+.sf-rename-btn{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;border:1px solid rgba(235,204,136,.42);background:rgba(16,32,26,.48);color:#ffe7b5;font:600 12px/1.35 var(--sans);letter-spacing:0;text-shadow:none;vertical-align:middle;cursor:pointer;opacity:.78;transition:opacity .15s,background .15s,border-color .15s,transform .15s}
+.sf-rename-btn:hover,.sf-rename-btn:focus-visible{opacity:1;background:rgba(150,41,32,.86);border-color:#f2d18e;color:#fff9eb;transform:translateY(-1px)}
+.sf-rename-btn.is-edit{opacity:1;background:#962920;border-color:#f0cc84;color:#fff8e8;padding:2px 9px}
+.sf-rename-form{display:flex;flex-direction:column;gap:10px}
+.sf-rename-desc{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin:0}
+.sf-rename-lbl{font:700 13px/1.3 var(--serif);color:var(--ink-0)}
+.sf-rename-input{width:100%;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line-strong);background:#fffdf8;color:var(--ink-0);font:600 15px/1.3 var(--serif)}
+.sf-rename-input:focus{outline:none;border-color:var(--bronze);box-shadow:0 0 0 3px rgba(153,115,54,.16)}
+.sf-rename-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+/* ---------- 8-Tier Equipment & Inventory Rarity Hierarchy ---------- */
+.sf-item-body{min-width:0;flex:1}
+.sf-item-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;margin-bottom:3px}
+.sf-item-name{font:700 16px/1.35 var(--serif);color:var(--ink-0)}
+.sf-item-qty{font:600 12.5px/1 Georgia,serif;color:var(--ink-2);margin-left:auto}
+.sf-rank-pill{display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:999px;font:700 11px/1.45 var(--sans);letter-spacing:.03em;border:1px solid transparent;white-space:nowrap;vertical-align:middle}
+.sf-slot-text .sf-rank-pill{padding:0 5px;font-size:10px;line-height:1.35;margin-left:4px}
+
+.codex-icon-slot.is-art .slot-ico{width:100%;height:100%;object-fit:cover;border-radius:6px;padding:3px}
+.sf-items .bag-edit-row{position:relative;overflow:hidden;border-radius:10px;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.sf-slot{position:relative;overflow:hidden;transition:border-color .16s ease,box-shadow .16s ease}
+
+/* Tier 0: 粗制 / 破旧 */
+.bag-edit-row.r-tier-0,.sf-slot.r-tier-0{background:#f1ece0;border:1px dashed #bfb59f;opacity:.9}
+.sf-rank-pill.r-tier-0{background:#e5dfd1;color:#736a59;border-color:#c8bfa9}
+
+/* Tier 1: 普通 */
+.bag-edit-row.r-tier-1,.sf-slot.r-tier-1{background:#faf4e6;border:1px solid rgba(145,108,52,.26)}
+.sf-rank-pill.r-tier-1{background:#ede4cf;color:#625038;border-color:#d4c4a2}
+
+/* Tier 2: 优良 / 上等 */
+.bag-edit-row.r-tier-2,.sf-slot.r-tier-2{background:linear-gradient(135deg,#f8fbf3,#eef5e7);border:1px solid rgba(64,122,78,.36);border-left:3px solid #488557}
+.sf-rank-pill.r-tier-2{background:#e2f0e3;color:#275d36;border-color:#9dc4a5}
+.codex-icon-slot.r-tier-2{background:radial-gradient(circle,#f4faf0,#ddecd9)}
+
+/* Tier 3: 稀有 / 精良 */
+.bag-edit-row.r-tier-3,.sf-slot.r-tier-3{background:linear-gradient(135deg,#f5f9ff,#e7f0fb);border:1px solid rgba(50,103,168,.44);border-left:3px solid #356eb2;box-shadow:0 2px 8px rgba(42,92,152,.08)}
+.sf-rank-pill.r-tier-3{background:#dce9fa;color:#1d4e8a;border-color:#8cb2e0}
+.codex-icon-slot.r-tier-3{background:radial-gradient(circle,#f2f8ff,#d8e7fa);box-shadow:0 0 0 1px rgba(53,110,178,.28)}
+.bag-edit-row.r-tier-3 .sf-item-name,.sf-slot.r-tier-3 .sf-slot-text b{color:#1c4373}
+
+/* Tier 4: 史诗 */
+.bag-edit-row.r-tier-4,.sf-slot.r-tier-4{background:linear-gradient(135deg,#fbf6ff,#efe5fa);border:1px solid rgba(124,72,174,.5);border-left:3.5px solid #7d45b3;box-shadow:0 3px 11px rgba(102,52,150,.12)}
+.sf-rank-pill.r-tier-4{background:#ebd9fb;color:#5b268d;border-color:#bc94e3}
+.codex-icon-slot.r-tier-4{background:radial-gradient(circle,#faf3ff,#e5d0f7);box-shadow:0 0 10px rgba(125,69,179,.28)}
+.bag-edit-row.r-tier-4 .sf-item-name,.sf-slot.r-tier-4 .sf-slot-text b{color:#4e2279}
+
+/* Tier 5: 传说 / 传奇 */
+.bag-edit-row.r-tier-5,.sf-slot.r-tier-5{
+  background:radial-gradient(ellipse 90% 100% at 8% 15%,rgba(255,244,204,.95),transparent 60%),linear-gradient(135deg,#fffaf0 0%,#f7e7be 55%,#f2daa0 100%);
+  border:1.5px solid #c9922c;
+  border-left:4px solid #b57613;
+  box-shadow:0 4px 16px rgba(190,128,24,.22),inset 0 1px 0 rgba(255,252,235,.9);
+}
+.bag-edit-row.r-tier-5::before{
+  content:"";position:absolute;inset:0 0 auto;height:2px;
+  background:linear-gradient(90deg,transparent,#e6b84e,#fff2b8,#e6b84e,transparent);
+}
+.sf-rank-pill.r-tier-5{
+  background:linear-gradient(180deg,#d99a26,#b06d0c);
+  color:#fffaf0;border-color:#8f5507;
+  box-shadow:0 1px 4px rgba(176,109,12,.3);
+}
+.codex-icon-slot.r-tier-5{
+  background:radial-gradient(circle,#fff9dc,#f2d380);
+  box-shadow:0 0 0 1.5px #d49b2a,0 0 14px rgba(212,155,42,.48);
+}
+.bag-edit-row.r-tier-5 .sf-item-name,.sf-slot.r-tier-5 .sf-slot-text b{color:#7c4704;font-size:17px;letter-spacing:.03em}
+.bag-edit-row.r-tier-5 .sf-item-note{color:#5a411f}
+
+/* Tier 6: 神话 */
+.bag-edit-row.r-tier-6,.sf-slot.r-tier-6{
+  background:radial-gradient(ellipse 90% 100% at 8% 15%,rgba(255,226,204,.95),transparent 58%),linear-gradient(135deg,#fff6f0 0%,#f9d8c8 55%,#f2c2b2 100%);
+  border:1.5px solid #c24b2e;
+  border-left:4px solid #a12c1d;
+  box-shadow:0 5px 18px rgba(168,48,30,.24),inset 0 1px 0 rgba(255,245,235,.85);
+}
+.sf-rank-pill.r-tier-6{
+  background:linear-gradient(180deg,#c93e2b,#8e1f16);
+  color:#fff6e8;border-color:#70160f;
+  box-shadow:0 1px 5px rgba(142,31,22,.34);
+}
+.codex-icon-slot.r-tier-6{
+  background:radial-gradient(circle,#fff0e0,#f2b89f);
+  box-shadow:0 0 0 1.5px #c94b2e,0 0 15px rgba(201,75,46,.48);
+}
+.bag-edit-row.r-tier-6 .sf-item-name,.sf-slot.r-tier-6 .sf-slot-text b{color:#7e1d15;font-size:17px}
+
+/* Tier 7: 唯一 / 太古 */
+.bag-edit-row.r-tier-7,.sf-slot.r-tier-7{
+  background:radial-gradient(ellipse 95% 120% at 12% 10%,rgba(92,148,196,.32),transparent 62%),linear-gradient(135deg,#1d2633 0%,#282338 58%,#1e1b29 100%);
+  border:1.5px solid #e0b965;
+  border-left:4px solid #f2ce7c;
+  color:#f5ebd4;
+  box-shadow:0 6px 20px rgba(25,22,40,.34),0 0 0 1px rgba(224,185,101,.28);
+}
+.sf-rank-pill.r-tier-7{
+  background:linear-gradient(180deg,#f0cc75,#bf8a2e);
+  color:#1e1608;border-color:#fff0bf;
+}
+.codex-icon-slot.r-tier-7{
+  background:radial-gradient(circle,#3c5a7a,#1a2230);
+  box-shadow:0 0 0 1.5px #f0cc75,0 0 16px rgba(114,196,255,.5);
+}
+.bag-edit-row.r-tier-7 .sf-item-name,.sf-slot.r-tier-7 .sf-slot-text b{color:#ffe5a3;font-size:17px}
+.bag-edit-row.r-tier-7 .sf-item-note,.bag-edit-row.r-tier-7 .sf-item-qty,.sf-slot.r-tier-7 .sf-slot-text span{color:#d8cbb0}
 .sf-pd-skill{padding:6px 9px;border-radius:6px;background:#fffaf0;border:1px solid #dfd0ae;border-left:3px solid #9b7438}
 .sf-pd-skill.is-mp{border-left-color:#356998}.sf-pd-skill.is-fp{border-left-color:#b88428}.sf-pd-skill.is-wax{border-left-color:#962920}.sf-pd-skill.is-gold{border-left-color:#a57c2a}
 .sf-pd-skill>div{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:#2f2114}

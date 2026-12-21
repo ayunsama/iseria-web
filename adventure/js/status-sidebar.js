@@ -624,6 +624,67 @@
       <p aria-live="polite" class="sf-guide"></p></div></div></section>`;
   }
 
+  function openRenameHeroModal() {
+    var store = getStore();
+    var chat = store && store.activeChat();
+    if (!chat || !window.VELLUM) return;
+    var vars = ensureTree(window.ST.clone(chat.variables || {}));
+    var oldName = String(vars.主角.基础信息.姓名 || "").trim();
+    var html =
+      '<form class="sf-rename-form" id="sf-rename-form">' +
+        '<p class="sf-rename-desc">修改后将同步更新状态栏、顶部铭牌、后续叙事中的主角称呼与头像绑定。</p>' +
+        '<label class="sf-rename-lbl" for="sf-rename-input">新角色名</label>' +
+        '<input id="sf-rename-input" class="sf-rename-input" type="text" maxlength="24" value="' + esc(oldName) + '" placeholder="请输入新的角色名字…" autocomplete="off" />' +
+        '<div class="sf-rename-actions">' +
+          '<button type="button" class="btn btn-sm" id="sf-rename-cancel">取消</button>' +
+          '<button type="submit" class="btn btn-sm btn-wax">保存新名字</button>' +
+        '</div>' +
+      '</form>';
+    var m = window.VELLUM.openModal("修改角色名字", html);
+    if (!m || !m.body) return;
+    var input = m.body.querySelector("#sf-rename-input");
+    var form = m.body.querySelector("#sf-rename-form");
+    var cancel = m.body.querySelector("#sf-rename-cancel");
+    if (input) {
+      setTimeout(function () { input.focus(); input.select(); }, 40);
+    }
+    if (cancel) cancel.addEventListener("click", function () { window.VELLUM.closeModal(); });
+    if (form) form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var nextName = String(input ? input.value : "").trim();
+      if (!nextName) {
+        toast("名字不能为空", "请输入至少 1 个字符的角色名。", "warn");
+        if (input) input.focus();
+        return;
+      }
+      if (nextName === oldName) {
+        window.VELLUM.closeModal();
+        return;
+      }
+      await mutateVars(function (v) {
+        v.主角.基础信息.姓名 = nextName;
+        if (v.$avatarMap && oldName && v.$avatarMap[oldName] && !v.$avatarMap[nextName]) {
+          v.$avatarMap[nextName] = v.$avatarMap[oldName];
+        }
+      }, "已更名为「" + nextName + "」");
+      window.VELLUM.closeModal();
+    });
+  }
+
+  function rarityInfo(rankText) {
+    var V = window.ISERIA_VISUALS;
+    if (V && typeof V.resolveRarityMeta === "function") return V.resolveRarityMeta(rankText);
+    var r = String(rankText || "普通").trim();
+    if (/唯一|太古/.test(r)) return { tier: 7, label: r || "唯一", cls: "r-tier-7", glyph: "✧" };
+    if (/神话/.test(r)) return { tier: 6, label: r || "神话", cls: "r-tier-6", glyph: "❖" };
+    if (/传说|传奇/.test(r)) return { tier: 5, label: r || "传说", cls: "r-tier-5", glyph: "✦" };
+    if (/史诗/.test(r)) return { tier: 4, label: r || "史诗", cls: "r-tier-4", glyph: "◆" };
+    if (/稀有|精良/.test(r)) return { tier: 3, label: r || "稀有", cls: "r-tier-3", glyph: "◇" };
+    if (/优良|上等/.test(r)) return { tier: 2, label: r || "优良", cls: "r-tier-2", glyph: "·" };
+    if (/粗制|破旧/.test(r)) return { tier: 0, label: r || "粗制", cls: "r-tier-0", glyph: "" };
+    return { tier: 1, label: r || "普通", cls: "r-tier-1", glyph: "" };
+  }
+
   function profile(pc,avatar){
     const bi=pc.基础信息,bs=pc.基础状态,ac=pc.资产与能力,exp=bs.经验值;
     const jobs=cleanKeys(bs.职业信息);
@@ -633,11 +694,11 @@
     const cur=number(exp.当前),max=number(exp.升级所需,200);
     return `<header class="sf-hero">
       <button type="button" class="sf-avatar sf-avatar-btn" id="sb-pick-avatar" title="点击更换主角头像或生成默认头像" aria-label="更换主角头像"><img alt="" src="${esc(avatar)}"><span class="sf-av-hint">换头像</span><b>Lv. ${esc(lv)}</b></button>
-      <div class="sf-name"><h2>${esc(bi.姓名||'未命名旅人')} <small>${esc(title)}</small></h2>
+      <div class="sf-name"><h2><span>${esc(bi.姓名||'未命名旅人')}</span><button type="button" class="sf-rename-btn${sbState.editMode?' is-edit':''}" id="sb-rename-btn" title="修改角色名字" aria-label="修改角色名字">✎${sbState.editMode?' 改名':''}</button> <small>${esc(title)}</small></h2>
       <p>${esc(details.join(' · '))}</p>
       <div class="sf-armor"><span>${glyph('def')} 防御 <b>${esc(pc.防御值??bs.防御值??10)}</b></span>
       <span><img alt="" src="assets/codex/svg/resources/01-coin.svg">${esc(ac.货币??0)}${sbState.editMode?'<button class="micro-btn" id="sb-gold-plus" type="button">+10</button>':''}</span></div></div>
-      <details class="sf-tools"><summary aria-label="角色工具" title="角色工具"><svg width="22" height="8" viewBox="0 0 22 8" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="2"/><circle cx="11" cy="4" r="2"/><circle cx="19" cy="4" r="2"/></svg></summary><div class="sf-popup"><button type="button" id="sb-open-avatar">更换主角头像</button><button type="button" id="sb-toggle-edit">${sbState.editMode?'退出修改':'修改模式'}</button><button type="button" id="sb-open-raw">全量变量树</button></div></details>
+      <details class="sf-tools"><summary aria-label="角色工具" title="角色工具"><svg width="22" height="8" viewBox="0 0 22 8" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="2"/><circle cx="11" cy="4" r="2"/><circle cx="19" cy="4" r="2"/></svg></summary><div class="sf-popup"><button type="button" id="sb-open-rename">修改角色名</button><button type="button" id="sb-open-avatar">更换主角头像</button><button type="button" id="sb-toggle-edit">${sbState.editMode?'退出修改':'修改模式'}</button><button type="button" id="sb-open-raw">全量变量树</button></div></details>
       <button type="button" class="sf-exp" data-sf-go="growth" title="查看成长"><span>历练</span><i><i style="width:${progress(cur,max)}%"></i></i><b>${cur} / ${max}</b></button>
     </header>`;
   }
@@ -650,10 +711,12 @@
   }
   function equipSlotBadge(name, slotOrCat, rank) {
     var V = window.ISERIA_VISUALS;
+    var rm = rarityInfo(rank || "普通");
     var ico = V ? V.resolveGearOrItemIcon(name, slotOrCat) : "assets/codex/svg/gear/01-sword.svg";
-    var frm = V ? V.resolveRarityFrame(rank || "普通") : "assets/codex/svg/rarity/tier-1.svg";
+    var frm = V ? V.resolveRarityFrame(rank || "普通") : ("assets/codex/svg/rarity/tier-" + rm.tier + ".svg");
+    var isRaster = /\.(?:webp|png|jpe?g)(?:\?|$)/i.test(ico);
     return (
-      '<span class="codex-icon-slot" title="' + esc(rank || "普通") + '">' +
+      '<span class="codex-icon-slot ' + rm.cls + (isRaster ? ' is-art' : '') + '" title="' + esc(rm.label) + '">' +
         '<img class="slot-ico" src="' + esc(ico) + '" alt="" />' +
         '<img class="slot-frame" src="' + esc(frm) + '" alt="" />' +
       '</span>'
@@ -825,6 +888,10 @@
       var bagKeys = cleanKeys(inv).filter(function (nm) {
         if (!sbState.bagSearch.trim()) return true;
         return nm.toLowerCase().indexOf(sbState.bagSearch.trim().toLowerCase()) >= 0;
+      }).sort(function (a, b) {
+        var ta = rarityInfo((inv[a] && inv[a].品阶) || "普通").tier;
+        var tb = rarityInfo((inv[b] && inv[b].品阶) || "普通").tier;
+        return tb - ta;
       });
       return (
         '<div class="card sf-read sf-equipment">' +
@@ -833,11 +900,12 @@
             slots.map(function (sl) {
               var it = eqs[sl];
               var nm = typeof it === "object" && it ? (it.物品名 || it.名称 || "") : (it || "");
-              var rnk = (typeof it === "object" && it && it.品阶) || (nm ? "优良" : "粗制");
-              return '<div class="sf-slot' + (nm ? '' : ' sf-vacant') + '">' +
+              var rnk = (typeof it === "object" && it && it.品阶) || (nm ? "普通" : "粗制");
+              var rm = rarityInfo(rnk);
+              return '<div class="sf-slot ' + (nm ? rm.cls : 'sf-vacant') + '">' +
                 equipSlotBadge(nm || sl, sl, rnk) +
-                '<div class="sf-slot-text"><span>'+esc(sl)+'</span><b>'+esc(nm || '空')+'</b></div>' +
-                (nm ? '<button class="micro-btn" aria-label="卸下'+esc(nm)+'" data-unequip="' + esc(sl) + '" type="button">卸下</button>' : '') +
+                '<div class="sf-slot-text"><span>' + esc(sl) + (nm && rm.tier >= 2 ? ' <i class="sf-rank-pill ' + rm.cls + '">' + (rm.glyph ? rm.glyph + ' ' : '') + esc(rm.label) + '</i>' : '') + '</span><b>' + esc(nm || '空') + '</b></div>' +
+                (nm ? '<button class="micro-btn" aria-label="卸下' + esc(nm) + '" data-unequip="' + esc(sl) + '" type="button">卸下</button>' : '') +
               '</div>';
             }).join("") +
           '</div>' +
@@ -855,9 +923,11 @@
                 var it = inv[nm] || {};
                 var qty = typeof it === "object" ? (Number(it.数量) || 1) : 1;
                 var slot = (it && it.装备位 && it.装备位 !== "无") ? it.装备位 : "";
-                return '<div class="bag-edit-row">' +
-                  equipSlotBadge(nm, (it && (it.装备位 || it.物品大类)) || nm, (it && it.品阶) || "普通") +
-                  '<div style="min-width:0;flex:1;"><strong>' + esc(nm) + '</strong> <span class="tag">' + esc((it && it.品阶) || "普通") + '</span> ×' + qty +
+                var rnk = (it && it.品阶) || "普通";
+                var rm = rarityInfo(rnk);
+                return '<div class="bag-edit-row ' + rm.cls + '">' +
+                  equipSlotBadge(nm, (it && (it.装备位 || it.物品大类)) || nm, rnk) +
+                  '<div class="sf-item-body"><div class="sf-item-head"><strong class="sf-item-name">' + esc(nm) + '</strong><span class="sf-rank-pill ' + rm.cls + '">' + (rm.glyph ? rm.glyph + ' ' : '') + esc(rm.label) + '</span><span class="sf-item-qty">×' + qty + '</span></div>' +
                     '<div class="sf-item-note">' + esc((it && (it.其它说明 || it.描述)) || "") + '</div>' +
                   '</div>' +
                   '<div class="sf-item-buttons">' +
@@ -1565,6 +1635,10 @@
       input.focus();
       input.setSelectionRange(input.value.length,input.value.length);
     });
+    var renameBtn = container.querySelector("#sb-rename-btn");
+    if (renameBtn) renameBtn.addEventListener("click", openRenameHeroModal);
+    var openRenameMenu = container.querySelector("#sb-open-rename");
+    if (openRenameMenu) openRenameMenu.addEventListener("click", openRenameHeroModal);
     var pickAvBtn = container.querySelector("#sb-pick-avatar");
     if (pickAvBtn) pickAvBtn.addEventListener("click", function () { openAvatarPickerModal("hero"); });
     var openAvMenu = container.querySelector("#sb-open-avatar");
