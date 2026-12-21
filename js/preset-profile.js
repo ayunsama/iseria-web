@@ -159,7 +159,7 @@
     TOGGLES.forEach(function (g) {
       g.items.forEach(function (it) { if (it.locked) toggles[it.id] = true; });
     });
-    var output = Object.assign({}, OUTPUT_DEFAULT, n.output || {});
+    var output = Object.assign({}, OUTPUT_DEFAULT, n.output || {}, profile.output || {});
     var sampling = Object.assign({}, SAMPLING_DEFAULT, n.sampling || {});
     return { style: style, toggles: toggles, output: output, sampling: sampling };
   }

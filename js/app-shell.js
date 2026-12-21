@@ -1145,20 +1145,45 @@
     const key = secondary ? fields.secApiKey : fields.apiKey;
     const box = document.createElement("div");
     box.style.cssText = "display:grid;gap:6px;min-width:0;margin-top:5px";
-    box.innerHTML = '<button class="btn btn-sm" type="button" style="justify-self:start">拉取模型</button>' +
-      '<small role="status" aria-live="polite"></small><div hidden><input type="search" placeholder="搜索模型名称" style="width:100%">' +
+    box.innerHTML =
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+        '<button class="btn btn-sm" type="button" data-act="fetch">拉取模型</button>' +
+        '<button class="btn btn-sm" type="button" data-act="test">测试连通</button>' +
+      '</div>' +
+      '<small role="status" aria-live="polite" style="line-height:1.45;"></small>' +
+      '<div hidden><input type="search" placeholder="搜索模型名称" style="width:100%">' +
       '<select size="5" aria-label="可用模型" style="display:block;width:100%;height:auto;margin-top:5px"></select></div>';
     model.after(box);
-    const [button,status,panel] = box.children;
+    const btnRow = box.children[0];
+    const button = btnRow.querySelector('[data-act="fetch"]');
+    const testBtn = btnRow.querySelector('[data-act="test"]');
+    const status = box.children[1];
+    const panel = box.children[2];
     const [filter,list] = panel.children;
     let request, models = [];
+    function resolveTarget() {
+      const provider = secondary ? "openai" : fields.provider.value;
+      const ownUrl = url.value.trim();
+      const raw = ownUrl || fields.baseUrl.value.trim();
+      const ownKey = key.value.trim();
+      const secret = ownKey || (secondary && !ownUrl ? fields.apiKey.value.trim() : "");
+      return { provider, raw, secret };
+    }
+    function parseBaseUrl(raw) {
+      const endpoint = new URL(raw);
+      if(!/^https?:$/.test(endpoint.protocol)||endpoint.username||endpoint.password||endpoint.search||endpoint.hash) throw Error("bad_url");
+      return endpoint;
+    }
     function reset() {
       request?.abort();
       request = null;
       panel.hidden = true;
+      status.style.color = "";
       status.textContent = filter.value = "";
       button.disabled = false;
       button.textContent = "拉取模型";
+      testBtn.disabled = false;
+      testBtn.textContent = "测试连通";
     }
     for (const el of [url,key,secondary ? fields.baseUrl : fields.provider]) el.addEventListener("input",reset);
     filter.onkeydown = e => { if(e.key==="Enter") e.preventDefault(); };
@@ -1167,6 +1192,7 @@
       const matches = models.filter(id=>id.toLowerCase().includes(q));
       list.replaceChildren(...matches.map(id=>new Option(id,id)));
       list.selectedIndex = matches.indexOf(model.value);
+      status.style.color = "";
       status.textContent = matches.length ? "找到 "+matches.length+" 个模型 · 点选填入" : "没有匹配项";
     };
     list.onchange = () => {
@@ -1174,26 +1200,32 @@
       model.value = list.value;
       model.dispatchEvent(new Event("input",{bubbles:true}));
       panel.hidden = true;
+      status.style.color = "";
       status.textContent = "已填入，保存配置后生效";
       button.textContent = "重新拉取";
     };
     button.onclick = async () => {
       reset();
-      const provider = secondary ? "openai" : fields.provider.value;
-      const raw = url.value.trim() || fields.baseUrl.value.trim();
+      const { provider, raw, secret } = resolveTarget();
       let endpoint;
       try {
-        endpoint = new URL(raw);
-        if(!/^https?:$/.test(endpoint.protocol)||endpoint.username||endpoint.password||endpoint.search||endpoint.hash) throw Error();
+        endpoint = parseBaseUrl(raw);
       } catch {
+        status.style.color = "var(--wax)";
         status.textContent = "请填写完整的 Base URL，例如 https://example.com/v1";
         return;
       }
-      let path = endpoint.pathname.replace(/\/+$/,"").replace(/\/(chat\/completions|messages|models)$/,"");
-      if(!path && provider!=="openai") path = provider==="gemini"?"/v1beta":"/v1";
-      endpoint.pathname = path+"/models";
+      let basePath = endpoint.pathname.replace(/\/+$/,"").replace(/\/(chat\/completions|messages|models)$/,"");
+      const candidatePaths = [];
+      if(!basePath) {
+        if(provider==="gemini") candidatePaths.push("/v1beta/models");
+        else if(provider==="anthropic") candidatePaths.push("/v1/models");
+        else candidatePaths.push("/v1/models", "/models");
+      } else {
+        candidatePaths.push(basePath + "/models");
+        if(provider==="openai" && !/\/v\d+$/i.test(basePath)) candidatePaths.push(basePath + "/v1/models");
+      }
       const headers = {Accept:"application/json"};
-      const secret = key.value.trim();
       if(provider==="anthropic"){
         headers["anthropic-version"]="2023-06-01";
         headers["anthropic-dangerous-direct-browser-access"]="true";
@@ -1207,24 +1239,38 @@
       button.textContent="正在拉取…";
       try {
         const ids = new Set();
-        let more;
-        do {
-          const res = await fetch(endpoint,{headers,signal:ctrl.signal,redirect:"error",credentials:"omit",cache:"no-store"});
-          if(!res.ok)throw Error(String(res.status));
-          const json = await res.json();
-          const rows = Array.isArray(json)?json:json.data||json.models;
-          if(!Array.isArray(rows))throw Error("format");
-          const before = ids.size;
-          for(const row of rows){
-            if(provider==="gemini" && Array.isArray(row?.supportedGenerationMethods)&&!row.supportedGenerationMethods.includes("generateContent"))continue;
-            let id = typeof row==="string"?row:row?.id||row?.name;
-            if(typeof id!=="string"||!id.trim())continue;
-            ids.add(provider==="gemini"?id.replace(/^models\//,""):id.trim());
+        let lastErr = null;
+        for (let ci = 0; ci < candidatePaths.length; ci++) {
+          const ep = new URL(endpoint.href);
+          ep.pathname = candidatePaths[ci];
+          ep.search = "";
+          let more;
+          try {
+            do {
+              const res = await fetch(ep,{headers,signal:ctrl.signal,redirect:"follow",credentials:"omit",cache:"no-store"});
+              if(!res.ok)throw Error(String(res.status));
+              const json = await res.json();
+              const rows = Array.isArray(json)?json:json.data||json.models;
+              if(!Array.isArray(rows))throw Error("format");
+              const before = ids.size;
+              for(const row of rows){
+                if(provider==="gemini" && Array.isArray(row?.supportedGenerationMethods)&&!row.supportedGenerationMethods.includes("generateContent"))continue;
+                let id = typeof row==="string"?row:row?.id||row?.name;
+                if(typeof id!=="string"||!id.trim())continue;
+                ids.add(provider==="gemini"?id.replace(/^models\//,""):id.trim());
+              }
+              more = provider==="gemini"?json.nextPageToken:provider==="anthropic"&&json.has_more&&json.last_id;
+              if(more)ep.searchParams.set(provider==="gemini"?"pageToken":"after_id",more);
+              if(ids.size===before && provider!=="gemini")break;
+            }while(more);
+            lastErr = null;
+            break;
+          } catch (err) {
+            lastErr = err;
+            if (err.message !== "404" || ci === candidatePaths.length - 1) throw err;
           }
-          more = provider==="gemini"?json.nextPageToken:provider==="anthropic"&&json.has_more&&json.last_id;
-          if(more)endpoint.searchParams.set(provider==="gemini"?"pageToken":"after_id",more);
-          if(ids.size===before && provider!=="gemini")break;
-        }while(more);
+        }
+        if(lastErr) throw lastErr;
         if(request!==ctrl)return;
         models = [...ids].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
         if(!models.length){status.textContent="没有可用模型，可手动填写";return}
@@ -1233,14 +1279,86 @@
         filter.focus();
       } catch(e) {
         if(request!==ctrl)return;
-        status.textContent = ctrl.signal.aborted?"拉取超时，请重试":
-          /^(401|403)$/.test(e.message)?"鉴权失败，请检查该接口的 Key 和权限":
-          e.message==="404"?"找不到模型列表，请检查地址是否包含版本路径":
-          e.message==="429"?"请求过于频繁，请稍后再试":
-          "拉取失败，请检查网络、跨域权限或接口格式。仍可手动填写。";
+        status.style.color = "var(--wax)";
+        const isNetOrCors = e && (e.name === "TypeError" || /failed to fetch|networkerror|load failed/i.test(String(e.message || "")));
+        status.textContent = ctrl.signal.aborted ? "拉取超时，请重试" :
+          /^(401|403)$/.test(e.message) ? "鉴权失败（HTTP " + e.message + "），请检查该接口的 Key 和权限" :
+          e.message==="404" ? "找不到模型列表（HTTP 404），请检查地址是否含 /v1，或手动填模型名后点「测试连通」" :
+          e.message==="429" ? "请求过于频繁（HTTP 429），请稍后再试" :
+          e.message==="format" ? "接口返回的模型列表格式非标准，请手动填写模型名并点「测试连通」" :
+          isNetOrCors ? "浏览器跨域（CORS）被该中转站拦截或网络不可达：酒馆走本地后端不受限，纯网页版需接口支持浏览器直连（CORS）。可手动填模型名点「测试连通」确认，或更换支持 CORS 的接口。" :
+          "拉取失败（" + String(e.message || "未知错误") + "），可手动填写模型名并点「测试连通」。";
       } finally {
         clearTimeout(timer);
         if(request===ctrl){button.disabled=false;button.textContent="重新拉取"}
+      }
+    };
+    testBtn.onclick = async () => {
+      reset();
+      const { provider, raw, secret } = resolveTarget();
+      const modelId = model.value.trim();
+      let endpoint;
+      try {
+        endpoint = parseBaseUrl(raw);
+      } catch {
+        status.style.color = "var(--wax)";
+        status.textContent = "请先填写完整的 Base URL";
+        return;
+      }
+      if(!secret){
+        status.style.color = "var(--wax)";
+        status.textContent = "请先填写 API Key";
+        return;
+      }
+      if(!modelId){
+        status.style.color = "var(--wax)";
+        status.textContent = "请先填写或拉取模型名称，再测试连通";
+        return;
+      }
+      const ctrl = request = new AbortController();
+      const timer = setTimeout(()=>ctrl.abort(),15000);
+      testBtn.disabled = true;
+      testBtn.textContent = "测试中…";
+      try {
+        let basePath = endpoint.pathname.replace(/\/+$/,"").replace(/\/(chat\/completions|messages|models)$/,"");
+        let reqUrl, reqHeaders, reqBody;
+        if(provider==="anthropic"){
+          endpoint.pathname = (basePath || "/v1") + "/messages";
+          reqUrl = endpoint.href;
+          reqHeaders = { "Content-Type":"application/json", Accept:"application/json", "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true", "x-api-key":secret };
+          reqBody = JSON.stringify({ model: modelId, max_tokens: 4, messages: [{ role: "user", content: "hi" }] });
+        } else if(provider==="gemini"){
+          endpoint.pathname = (basePath || "/v1beta") + "/models/" + encodeURIComponent(modelId) + ":generateContent";
+          reqUrl = endpoint.href;
+          reqHeaders = { "Content-Type":"application/json", Accept:"application/json", "x-goog-api-key":secret };
+          reqBody = JSON.stringify({ contents: [{ role: "user", parts: [{ text: "hi" }] }], generationConfig: { maxOutputTokens: 4 } });
+        } else {
+          endpoint.pathname = (basePath || "/v1") + "/chat/completions";
+          reqUrl = endpoint.href;
+          reqHeaders = { "Content-Type":"application/json", Accept:"application/json", Authorization: "Bearer " + secret };
+          reqBody = JSON.stringify({ model: modelId, messages: [{ role: "user", content: "hi" }], max_tokens: 4 });
+        }
+        const res = await fetch(reqUrl, { method: "POST", headers: reqHeaders, body: reqBody, signal: ctrl.signal, redirect: "follow", credentials: "omit", cache: "no-store" });
+        if(request!==ctrl)return;
+        if(res.ok){
+          status.style.color = "var(--forest, #2f6b48)";
+          status.textContent = "连通成功（HTTP " + res.status + "）· 该接口支持网页直连，保存后即可生效。";
+        } else {
+          let detail = "";
+          try { detail = (await res.text()).replace(/\s+/g, " ").trim().slice(0, 90); } catch {}
+          status.style.color = "var(--wax)";
+          status.textContent = "连通失败（HTTP " + res.status + "）" + (detail ? "：" + detail : "");
+        }
+      } catch (e) {
+        if(request!==ctrl)return;
+        status.style.color = "var(--wax)";
+        const isNetOrCors = e && (e.name === "TypeError" || /failed to fetch|networkerror|load failed/i.test(String(e.message || "")));
+        status.textContent = ctrl.signal.aborted ? "连通测试超时（15 秒），请检查网络或中转站状态" :
+          isNetOrCors ? "被浏览器跨域（CORS）拦截或无法连接：该中转站未对网页放行 CORS（酒馆因走本地服务端转发才可用）。建议更换支持浏览器直连的接口。" :
+          "连通失败：" + String(e.message || "未知错误");
+      } finally {
+        clearTimeout(timer);
+        if(request===ctrl){testBtn.disabled=false;testBtn.textContent="测试连通"}
       }
     };
   }
@@ -1477,14 +1595,46 @@
     } else if (shellState.settingsTab === "preset") {
       var prof = (ST && ST.PRESET_PROFILE) || { singles: [], toggles: [] };
       var curProfile = Object.assign({}, settings.presetProfile || {});
-      var curSingles = prof.narrativeOf(settings).style;
-      var curToggles = prof.narrativeOf(settings).toggles;
+      var curNar = prof.narrativeOf(settings);
+      var curSingles = curNar.style;
+      var curToggles = curNar.toggles;
+      var curOut = curNar.output || { language: "简体中文", dialogue: "60%", minChars: 800, maxChars: 2200 };
       var currentPreset=store.activePreset?.()||s.presets.find(p=>p.id===settings.activePresetId);
       var presetLabel = currentPreset?.name || "自定义预设";
+      var lenPresets = [
+        { k: "brief", label: "精炼（500–1200 字）", min: 500, max: 1200 },
+        { k: "std", label: "标准（800–2200 字）", min: 800, max: 2200 },
+        { k: "rich", label: "详尽（1500–3200 字）", min: 1500, max: 3200 },
+        { k: "epic", label: "史诗（2200–4500 字）", min: 2200, max: 4500 }
+      ];
+      var dlgOptions = [
+        { v: "30%", l: "30% · 偏环境与动作描写" },
+        { v: "50%", l: "50% · 描写与对白均衡" },
+        { v: "60%", l: "60% · 偏角色对话互动（默认）" },
+        { v: "75%", l: "75% · 高密度对话推进" }
+      ];
 
       host.innerHTML = tabsHtml +
         '<form id="st-preset-form">' +
           '<div id="preset-info" aria-live="polite"><strong></strong><span></span><p></p></div>' +
+          '<div class="card">' +
+            '<div class="card-head"><span class="card-title">正文字数与对白篇幅</span><span class="tag">即时写入提示词</span></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
+              lenPresets.map(function (lp) {
+                var active = Number(curOut.minChars) === lp.min && Number(curOut.maxChars) === lp.max;
+                return '<button type="button" class="btn btn-sm' + (active ? " btn-wax" : "") + '" data-len-min="' + lp.min + '" data-len-max="' + lp.max + '">' + esc(lp.label) + '</button>';
+              }).join("") +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>正文最少字数</label><input type="number" name="outMinChars" min="200" max="8000" step="100" value="' + esc(curOut.minChars || 800) + '" /></div>' +
+              '<div class="field"><label>正文最多字数</label><input type="number" name="outMaxChars" min="300" max="12000" step="100" value="' + esc(curOut.maxChars || 2200) + '" /></div>' +
+              '<div class="field" style="grid-column:1/3;"><label>对白占比参考</label><select name="outDialogue">' +
+                dlgOptions.map(function (op) {
+                  return '<option value="' + esc(op.v) + '"' + (curOut.dialogue === op.v ? " selected" : "") + '>' + esc(op.l) + '</option>';
+                }).join("") +
+              '</select></div>' +
+            '</div>' +
+          '</div>' +
           '<div class="card">' +
             '<div class="card-head"><span class="card-title">叙事偏好与预设策展</span><span class="tag">' + esc(presetLabel) + '</span></div>' +
             '<div class="grid-2">' +
@@ -1515,6 +1665,23 @@
         '</form>';
 
       const presetForm=host.querySelector("#st-preset-form");
+      function syncLenPills(){
+        const mn = Number(presetForm.elements.outMinChars.value);
+        const mx = Number(presetForm.elements.outMaxChars.value);
+        presetForm.querySelectorAll("[data-len-min]").forEach(btn => {
+          btn.classList.toggle("btn-wax", Number(btn.dataset.lenMin) === mn && Number(btn.dataset.lenMax) === mx);
+        });
+      }
+      presetForm.querySelectorAll("[data-len-min]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          presetForm.elements.outMinChars.value = btn.dataset.lenMin;
+          presetForm.elements.outMaxChars.value = btn.dataset.lenMax;
+          syncLenPills();
+          presetForm.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      });
+      presetForm.elements.outMinChars.addEventListener("input", syncLenPills);
+      presetForm.elements.outMaxChars.addEventListener("input", syncLenPills);
       function readProfile(){
         var fd = new FormData(presetForm);
         var nextSingles = {};
@@ -1527,13 +1694,26 @@
             nextToggles[it.id] = it.locked ? true : !!fd.get("tog_" + it.id);
           });
         });
-        return {...curProfile,singles:nextSingles,toggles:nextToggles};
+        var minChars = Math.max(200, Math.min(8000, Number(fd.get("outMinChars")) || 800));
+        var maxChars = Math.max(300, Math.min(12000, Number(fd.get("outMaxChars")) || 2200));
+        var nextOutput = Object.assign({}, curOut, {
+          minChars: minChars,
+          maxChars: maxChars,
+          dialogue: String(fd.get("outDialogue") || curOut.dialogue || "60%")
+        });
+        return {...curProfile,singles:nextSingles,toggles:nextToggles,output:nextOutput};
       }
       ST.bindPresetReview(presetForm,store,readProfile,()=>renderSettingsContent(host));
       presetForm.addEventListener("submit",async function(e){
         e.preventDefault();
-        await store.updateSettings({presetProfile:readProfile()});
-        toast("预设策展已更新", "下一回合叙事将按新策展组装提示词。", "success");
+        var nextProf = readProfile();
+        if (nextProf.output.minChars > nextProf.output.maxChars) {
+          toast("字数范围无效", "正文最少字数不能大于最多字数，请调整后再保存。", "warn");
+          return;
+        }
+        var nextNar = Object.assign({}, settings.narrative || {}, { output: nextProf.output });
+        await store.updateSettings({presetProfile:nextProf,narrative:nextNar});
+        toast("预设策展已更新", "正文字数（" + nextProf.output.minChars + "–" + nextProf.output.maxChars + " 字）与叙事偏好将在下一回合生效。", "success");
         renderSettingsContent(host);
       });
     } else if (shellState.settingsTab === "lore") {

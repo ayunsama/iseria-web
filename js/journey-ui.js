@@ -171,6 +171,7 @@
       info.classList.toggle("has-warning",!!notes.length);
     }
     form.addEventListener("change",preview);
+    form.addEventListener("input",preview);
     preview();
     reset.onclick=async()=>{
       const defaults=ST.PRESET_PROFILE.narrativeOf({});
@@ -179,7 +180,7 @@
       if(!confirm("恢复内置 Web 预设 5.3 的默认叙事偏好？自定义预设原件、接口和存档均会保留。"))return;
       reset.disabled=true;
       try{
-        await store.updateSettings({activePresetId:builtinPreset.id,presetProfile:{singles:defaults.style,toggles:defaults.toggles},
+        await store.updateSettings({activePresetId:builtinPreset.id,presetProfile:{singles:defaults.style,toggles:defaults.toggles,output:defaults.output},
           narrative:{...settings.narrative,output:defaults.output}});
         refresh();
       }catch{reset.disabled=false;window.VELLUM.toast("恢复失败","请检查本机存储","warn")}
