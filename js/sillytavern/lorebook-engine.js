@@ -5,6 +5,22 @@
 (function (ST) {
   "use strict";
 
+  // Web 端已有专属前端渲染/变量管线/即时交互战场，统一跳过原 SillyTavern 遗留协议与空壳边界，确保新老存档立即生效
+  var WEB_LEGACY_SKIP = {
+    "[战斗回合协议]": 1,
+    "[图片CG]": 1,
+    "[地点卡片控制器]": 1,
+    "[变量列表]": 1,
+    "[mvu_update]变量更新规则": 1,
+    "[mvu_update]变量输出格式": 1,
+    "[mvu_update]变量输出格式强调": 1,
+    "[mvu_update]变量输出自检": 1
+  };
+  ST.isWebLegacyEntry = function (entry) {
+    var c = String((entry && entry.comment) || "").trim();
+    return !!(WEB_LEGACY_SKIP[c] || /^\[边界\]/.test(c));
+  };
+
   function LorebookEngine(lorebook) { this.lorebook = lorebook; }
 
   LorebookEngine.prototype.scan = function (text, additionalContext, isRecursivePass) {
@@ -16,8 +32,7 @@
 
     (this.lorebook.entries || []).forEach(function (entry) {
       if (entry.disable) return; // 世界书条目被禁用（ST 语义）
-      // Web 端已内置即时交互战场（impact.html），屏蔽原卡纯文字跑团「[战斗回合协议]」避免抢跑文字战斗回合与消耗多余 Token
-      if (String(entry.comment || "").trim() === "[战斗回合协议]") return;
+      if (ST.isWebLegacyEntry(entry)) return;
       if (isRecursivePass && entry.excludeRecursion) return; // 递归扫描中跳过 excludeRecursion 条目
       if (entry.constant) {
         matched.push({ entry: entry, score: -9999, matchedKeywords: ["constant"] });

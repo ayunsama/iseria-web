@@ -539,11 +539,11 @@
         "    </enemy_data>\n" +
         "    ★ 严禁在开战楼层自行演算第 1 轮攻击/先攻、严禁输出「### 战斗开始」「📍 战场态势」「可用资源」「请指示本回合行动」等文字跑团格式！\n" +
         "    ★ 首领敌人方可在等阶标注「首领」，普通敌人不得标注。等玩家在网页战场打完并返回正文后，下轮会收到已结算战报，届时仅续写战后后果与战利品，勿重复扣血。\n" +
-        "11. 家族成员禁止 remove（死亡改 存亡=已故、失踪改 失踪）；出生年月日与资质写入后永不改；培养计划里的成长进度/上次结算由脚本托管。\n" +
-        "12. 产业写入 /产业/{产业名}，严格 JSON：{ 类型, 位置, 描述, 结算周期, 每期收益, 上次结算, 状态, 购入价, 其他说明 }；" +
+        "12. 家族成员禁止 remove（死亡改 存亡=已故、失踪改 失踪）；出生年月日与资质写入后永不改；培养计划里的成长进度/上次结算由脚本托管。\n" +
+        "13. 产业写入 /产业/{产业名}，严格 JSON：{ 类型, 位置, 描述, 结算周期, 每期收益, 上次结算, 状态, 购入价, 其他说明 }；" +
         "枚举 类型[房产/田地/商铺/工坊/矿场/股权/船运/其他]、状态[运营中/停业/升级中]、结算周期[每月/每季度]；每期收益可为负（净维护费）。\n" +
-        "13. 产业收益由结算脚本按 上次结算+周期 自动补算并入账，绝对不要自己算、也不要写 /世界/追踪记录；产业禁止 remove（失去改 状态=停业并在其他说明写清）。\n" +
-        "14. 剧情里出现「另一个讲述者」时（酒馆说书人开口、亡魂附耳、场外看客插话），把 /世界/叙述者/临时 设为该叙述者 id、" +
+        "14. 产业收益由结算脚本按 上次结算+周期 自动补算并入账，绝对不要自己算、也不要写 /世界/追踪记录；产业禁止 remove（失去改 状态=停业并在其他说明写清）。\n" +
+        "15. 剧情里出现「另一个讲述者」时（酒馆说书人开口、亡魂附耳、场外看客插话），把 /世界/叙述者/临时 设为该叙述者 id、" +
         "/世界/叙述者/来源 写清是谁（例：坎特伯里酒馆的说书人）；那段场景结束、讲述者离场时，把 临时 与 来源 置空即还原。" +
         "可选 id：world（世界意识）、bard（白鸦）、dead（缇丝）、acolyte（艾梅）、dealer（薇拉）、fae（铃）、clerk（钟塔记录员）、watcher（穹顶旁观者）。" +
         "只能改用已有 id，不要自创；玩家自己选的那位由设置决定，你不要动它。";
@@ -896,15 +896,29 @@
         });
           checkTurn();
           var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
-          if (dice) asm.messages.splice(-1, 0, {role:"system",content:ST.diceInstructions(dice) + "\n脚本宏已处理的数值禁止再写入变量补丁。"});
+          // 统一将末尾动态补充合并至最后一条尾部 system 消息，避免碎片化多条 system 并默认不再注入旧版 739 字战斗骰池
+          function appendTailSystem(txt) {
+            var s = String(txt || "").trim();
+            if (!s) return;
+            var prev = asm.messages.length >= 2 ? asm.messages[asm.messages.length - 2] : null;
+            if (prev && prev.role === "system" && asm.messages.length > 2) {
+              prev.content = (prev.content ? prev.content + "\n\n" : "") + s;
+            } else {
+              asm.messages.splice(-1, 0, { role: "system", content: s });
+            }
+          }
+          if (dice && state.settings.agent && state.settings.agent.dicePoolEnabled) {
+            appendTailSystem(ST.diceInstructions(dice) + "\n脚本宏已处理的数值禁止再写入变量补丁。");
+          }
           if (window.EncounterView && !withUser.oncePrompts?.some(x=>String(x.id).startsWith('battle:'))) {
-            asm.messages.splice(-1,0,{role:'system',content:'仅在正文明确习得新技能时，沿用现有变量更新协议（新增使用insert），写入主角/资产与能力下角色技能、魔法栏或神术栏之一。保留来源、类型、描述、明确的消耗SP或消耗MP或消耗信仰、持续与目标。不要将尝试、旁观或未学会的招式加入。技能值必须为JSON对象，例如{"类型":"战技","消耗SP":3,"描述":"霜刃","effects":[{"type":"damage","value":12},{"type":"lifesteal","value":20}]}。仅在已习得时记录极境，类型与名称配对为奥义/千星坠落、权能/月冕回溯、规则/静默圣域或死斗，使用内置效果，不填effects。演出可选填vfx对象，如{"element":"ice","form":"slash","color":"#84FAFF","intensity":4}，不得写脚本。普通主动需明确消耗，免费写0。可用burn、poison、bleed对单敌或regen对自身，turns为1到9轮；execute斩杀百分比须搭配damage。被动true_dmg_aura每轮全敌真伤。主动可用damage对单敌、heal对自身、lifesteal按本次伤害百分比吸血。被动可用self_regen每轮回血、dmg_reduce减伤百分比、reflect反伤百分比、shield_regen每轮补盾、dmg_cap_pct单击伤害上限百分比、revive复活次数(1到5且另填value2为复活血量百分比)。value用正整数。被动stat_amp伤害增幅与lifesteal吸血(各1到100%)可常驻或在技能对象增加"trigger":"on_hp_change","condition":{"hp_percent_below":30}表示生命严格低于30%才生效。未知数值留空。'});
+            appendTailSystem('仅在正文明确习得新技能时，沿用现有变量更新协议（新增使用insert），写入主角/资产与能力下角色技能、魔法栏或神术栏之一。保留来源、类型、描述、明确的消耗SP或消耗MP或消耗信仰、持续与目标。不要将尝试、旁观或未学会的招式加入。技能值必须为JSON对象，例如{"类型":"战技","消耗SP":3,"描述":"霜刃","effects":[{"type":"damage","value":12},{"type":"lifesteal","value":20}]}。仅在已习得时记录极境，类型与名称配对为奥义/千星坠落、权能/月冕回溯、规则/静默圣域或死斗，使用内置效果，不填effects。演出可选填vfx对象，如{"element":"ice","form":"slash","color":"#84FAFF","intensity":4}，不得写脚本。普通主动需明确消耗，免费写0。可用burn、poison、bleed对单敌或regen对自身，turns为1到9轮；execute斩杀百分比须搭配damage。被动true_dmg_aura每轮全敌真伤。主动可用damage对单敌、heal对自身、lifesteal按本次伤害百分比吸血。被动可用self_regen每轮回血、dmg_reduce减伤百分比、reflect反伤百分比、shield_regen每轮补盾、dmg_cap_pct单击伤害上限百分比、revive复活次数(1到5且另填value2为复活血量百分比)。value用正整数。被动stat_amp伤害增幅与lifesteal吸血(各1到100%)可常驻或在技能对象增加"trigger":"on_hp_change","condition":{"hp_percent_below":30}表示生命严格低于30%才生效。未知数值留空。');
           }
           /* 战斗轮一次性战果摘要注入（对应原卡 injectPrompts(..., { once: true })） */
           if (Array.isArray(withUser.oncePrompts) && withUser.oncePrompts.length) {
             withUser.oncePrompts.forEach(function (item) {
               if (item && item.content) {
-                asm.messages.splice(-1, 0, { role: item.role || "system", content: String(item.content) });
+                if (!item.role || item.role === "system") appendTailSystem(item.content);
+                else asm.messages.splice(-1, 0, { role: item.role, content: String(item.content) });
               }
             });
           }
@@ -923,7 +937,7 @@
                 if (trimmed) {
                   var firstLine = trimmed.split("\n")[0].trim();
                   if (firstLine && existingJoined.indexOf(firstLine) >= 0) return;
-                  asm.messages.splice(-1, 0, { role: "system", content: trimmed });
+                  appendTailSystem(trimmed);
                   existingJoined += "\n" + trimmed;
                 }
               } catch (injErr) { console.warn("[INJECTOR]", injErr); }
