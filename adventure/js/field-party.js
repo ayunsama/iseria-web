@@ -34,9 +34,19 @@ const fieldParty=(()=>{
    }
    refresh()
    roster=cfg.party.map(([name,actor,skills,avatar],i)=>{
-     const u=i?{...ally,n:clean(name)}:ally,b=actor.基础状态
+     const b=actor.基础状态
+     let u
+     if(i===0){
+       u=ally
+       u.n=clean(name);u.absent=false;u.dead=false
+     }else{
+       const id=units.length
+       u=unit(id,clean(name),b.HP.当前,defense(actor,equipped(actor)),2)
+       units.push(u)
+     }
      u.h=u.before=b.HP.当前;u.max=b.HP.最大;u.def=defense(actor,equipped(actor));u.avatar=avatar||''
-     u.skills=skills.map(s=>({...s,atoms:Array.isArray(s.atoms)?s.atoms.map(e=>({...e,type:e?.type??e?.effectType})):[]}));u.index=i;u.joined=!i;u.weapon=dice(equipped(actor).主手)
+     if(u.avatar)art[u.id]=art['face'+u.id]=u.avatar
+     u.skills=skills.map(s=>({...s,atoms:Array.isArray(s.atoms)?s.atoms.map(e=>({...e,type:e?.type??e?.effectType})):[]}));u.index=i;u.joined=true;u.weapon=dice(equipped(actor).主手);u.strategy=strategy
      for(const [k,key] of [['SP','sp'],['MP','mp'],[b.信仰之池?'信仰之池':'信仰','faith']]){
        const r=b[k]
        u[key]=Number.isSafeInteger(r?.当前)&&r.当前>=0&&r.当前<=(r.最大??r.当前)?r.当前:undefined
@@ -167,39 +177,113 @@ button.fp-opt small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margi
    eq[o.slot]=o.item;changes[o.slot]=o.name;bonus=false;refresh()
    chronicle(hero.n+' 换装 · '+clean(o.name));dlg.close();paint()
  }
+ function setStrategy(idx, strat){
+   if(idx===-1){
+     strategy=strat
+     roster.forEach(u=>{u.strategy=strat})
+     log('全队战术 · '+strat)
+   }else{
+     const u=roster[idx]
+     if(!u)return
+     u.strategy=strat
+     if(u===ally)strategy=strat
+     log(u.n+' · 战术切换为「'+strat+'」')
+   }
+   paint();tactics()
+ }
+ function squadPanel(){
+   const allStrats=[
+     ['均衡',11,'自动兼顾输出与低血量救援'],
+     ['优先治疗',27,'队友受伤时优先施放治疗术'],
+     ['集火',21,'全力输出当前锁定的敌方目标'],
+     ['固守',26,'进入防御姿态，防御 +4']
+   ]
+   const squadCards=roster.map((u,i)=>{
+     const st=u.strategy||strategy
+     const actLabel=u.dead?'已阵亡':!u.h?'倒地濒危':plan(u).label
+     const hpPct=u.max?Math.round(u.h/u.max*100):0
+     const pills=allStrats.map(([name])=>
+       '<button type="button" class="fp-pill'+(st===name?' is-on':'')+'" onclick="fieldParty.setStrategy('+i+',\''+name+'\')">'+(name==='优先治疗'?'治疗':name)+'</button>'
+     ).join('')
+     return '<div class="fp-mate-card'+(u.h<=0?' is-down':'')+'">'+
+       '<div class="fp-mate-head">'+
+         '<img src="'+(art['face'+u.id]||u.avatar||'')+'" alt="">'+
+         '<div class="fp-mate-info">'+
+           '<div class="fp-mate-top"><b>'+clean(u.n)+'</b><span class="fp-mate-def">防 '+ac(u)+'</span></div>'+
+           '<div class="fp-mate-bars">'+
+             '<span class="fp-b">HP <b>'+u.h+'/'+u.max+'</b><i style="width:'+hpPct+'%;--bc:#e87461"></i></span>'+
+             (u.mp!=null?'<span class="fp-b">MP <b>'+u.mp+'/'+u.mpMax+'</b><i style="width:'+Math.round(u.mp/(u.mpMax||1)*100)+'%;--bc:#66cafa"></i></span>':'')+
+             (u.sp!=null?'<span class="fp-b">SP <b>'+u.sp+'/'+u.spMax+'</b><i style="width:'+Math.round(u.sp/(u.spMax||1)*100)+'%;--bc:#73deb0"></i></span>':'')+
+           '</div>'+
+           '<div class="fp-mate-plan">下轮预计：<em>'+clean(actLabel)+'</em></div>'+
+         '</div>'+
+       '</div>'+
+       '<div class="fp-mate-pills">'+pills+'</div>'+
+     '</div>'
+   }).join('')
+   const globalCards=allStrats.map(([name,icon,note])=>
+     '<button type="button" class="fp-gorder'+(strategy===name?' is-on':'')+'" onclick="fieldParty.setStrategy(-1,\''+name+'\')">'+
+       glyph(icon)+'<span><b>全队 · '+name+'</b><small>'+note+'</small></span>'+
+     '</button>'
+   ).join('')
+   return '<div class="fp-sec-h"><span>全队统一号令</span><small>不消耗回合 · 即时生效</small></div>'+
+     '<div class="fp-gorders">'+globalCards+'</div>'+
+     '<div class="fp-sec-h" style="margin-top:14px"><span>在场同伴独立指令</span><small>共 '+roster.length+' 名同伴同场参战</small></div>'+
+     '<div class="fp-mates">'+squadCards+'</div>'
+ }
  function reserves(){
-   return '<p>轮换消耗附赠动作，替补沿用同伴行动位。</p>'+roster.map((u,i)=>'<button '+(!bonus||u===ally||!u.h?'disabled':'')+' onclick="fieldParty.swap('+i+')">'+u.n+' '+u.h+'/'+u.max+' HP</button>').join(' ')
+   return squadPanel()
  }
  function swap(i){
    const u=roster[i]
-   if(!dlg.open||!bonus||busy||phase!=='fight'||!u?.h||u===ally)return
-   bonus=false;ally.guard=false;ally=units[0]=u;u.joined=true
-   if(u.avatar)art[0]=art.face0=u.avatar
-   chronicle(u.n+' 替补上场');dlg.close();paint()
+   if(!u)return
+   chronicle(u.n+' 已在战场队列中')
+   dlg.close();paint()
  }
  const canShare=s=>['友方单体','队友','ally'].includes(s.target)
- function plan(){
-   const patient=[hero,ally].filter(u=>u.h>0&&u.h<u.max).sort((a,b)=>a.h/a.max-b.h/b.max)[0]
-   const usable=ally.skills.filter(s=>!s.passive&&s.fees.length&&s.fees.every(([k,n])=>Number.isSafeInteger(n)&&n>=0&&ally[k]>=n)&&validAtoms(s)&&s.atoms.length===1)
-   const heal=usable.find(s=>s.atoms[0].type==='heal'&&(canShare(s)?patient:ally.h<ally.max))
-   const recipient=heal&&canShare(heal)?patient:ally
-   const dmg=usable.find(s=>s.atoms[0].type==='damage')
-   if(strategy==='固守'&&hero.h)return {guard:true,label:'防御'}
-   if(strategy!=='集火'&&recipient&&(strategy==='优先治疗'||recipient.h*2<recipient.max)){
+ function plan(actor){
+   const me=actor||ally
+   const st=me.strategy||strategy
+   const friendlyList=[hero,...roster].filter(u=>!u.absent&&u.h>0&&u.h<u.max).sort((a,b)=>a.h/a.max-b.h/b.max)
+   const patient=friendlyList[0]
+   const usable=(me.skills||[]).filter(s=>!s.passive&&s.fees.length&&s.fees.every(([k,n])=>Number.isSafeInteger(n)&&n>=0&&me[k]>=n)&&validAtoms(s)&&s.atoms.length>=1)
+   const heal=usable.find(s=>s.atoms.some(e=>e.type==='heal')&&(canShare(s)?patient:me.h<me.max))
+   const recipient=heal&&canShare(heal)?patient:me
+   const dmg=usable.find(s=>s.atoms.some(e=>e.type==='damage'))
+   if(st==='固守'&&hero.h)return {guard:true,label:'防御'}
+   if(st!=='集火'&&recipient&&(st==='优先治疗'||recipient.h*2<recipient.max)){
      if(heal)return {s:heal,u:recipient,label:clean(heal.name)+' → '+recipient.n}
    }
-   const u=units[mateTarget()]
+   const tid=st==='集火'&&living(target)?target:(enemies().sort((a,b)=>units[a].h-units[b].h)[0]??target)
+   const u=units[tid]
+   if(!u)return {guard:true,label:'待命'}
    return {s:dmg,u,label:(dmg?clean(dmg.name):'普攻')+' → '+u.n}
  }
- function move(){
-   const {guard,s,u,label}=plan()
-   if(guard){ally.guard=true;log(ally.n+' · 固守');return fx(0,0,'固守',false)}
-   if(!s)return attack(0,u.id,'普攻',5,...(ally.weapon||[1,6,2]))
-   for(const [k,n] of s.fees)ally[k]-=n
-   const value=s.atoms[0].value,before=u.h
-   if(u.id<2){u.h=Math.min(u.max,u.h+value);chronicle(ally.n+' · '+label+' +'+(u.h-before))}
-   else harm(u,value,ally.n+' · '+clean(s.name))
-   fx(0,u.id,(u.id<2?'+':'−')+Math.abs(before-u.h),u.id>1,u.id<2?null:{before,move:clean(s.name)})
+ function move(actor){
+   const me=actor||ally
+   const {guard,s,u,label}=plan(me)
+   if(guard){me.guard=true;log(me.n+' · 固守');return fx(me.id,me.id,'固守',false)}
+   if(!s)return attack(me.id,u.id,'普攻',6,...(me.weapon||[1,6,2]))
+   for(const [k,n] of s.fees)me[k]-=n
+   const before=u.h
+   const healAtom=s.atoms.find(e=>e.type==='heal')
+   const dmgAtom=s.atoms.find(e=>e.type==='damage')
+   if(healAtom&&isAlly(u.id)){
+     u.h=Math.min(u.max,u.h+healAtom.value)
+     chronicle(me.n+' · '+label+' +'+(u.h-before))
+     return fx(me.id,u.id,'+'+(u.h-before),false)
+   }
+   let totalDmg=dmgAtom?dmgAtom.value:0
+   if(totalDmg>0)harm(u,totalDmg,me.n+' · '+clean(s.name))
+   for(const e of s.atoms){
+     if(['burn','poison','bleed'].includes(e.type)&&u.h>0){
+       u.dots=u.dots||{};u.dots[e.type]={v:e.value,t:e.turns}
+     }else if(e.type==='lifesteal'&&totalDmg>0){
+       const gain=Math.min(me.max-me.h,Math.floor(totalDmg*e.value/100))
+       if(gain>0){me.h+=gain;log(me.n+' 汲取生命 +'+gain)}
+     }
+   }
+   fx(me.id,u.id,'−'+Math.abs(before-u.h),true,{before,move:clean(s.name)})
  }
  function update(){
    for(const i of enemies()){
@@ -222,12 +306,14 @@ button.fp-opt small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margi
    }
    const heavy=u.charging
    if(heavy){u.charging=false;u.next=round+(u.stage===3?1:2)}
-   attack(u.id,living(1)?1:0,heavy?'蓄力重击':'压制',4+u.stage,heavy?2:1,8,2*u.stage)
+   const pool=livingAllies()
+   const tgt=pool.length?pool[Math.floor(Math.random()*pool.length)]:1
+   attack(u.id,tgt,heavy?'蓄力重击':'压制',4+u.stage,heavy?2:1,8,2*u.stage)
  }
  function finish(r){
    r.weapon=weapons[0][0];r.offhand=clean(eq.副手?.物品名);r.changes=changes
    r.party=roster.filter(u=>u.joined).map(u=>({index:u.index,name:u.n,hpBefore:u.before,hpAfter:u.h,mpAfter:u.mp,spAfter:u.sp,faithAfter:u.faith}))
-   r.companion=ally.absent?null:ally.n
+   r.companion=roster.map(u=>u.n).join('、')||null
  }
- return {init,gearMenu,equip,reserves,swap,plan,move,update,intent,boss,finish,roll:()=>dice(eq?.主手)}
+ return {init,gearMenu,equip,reserves,squadPanel,setStrategy,swap,plan,move,update,intent,boss,finish,roll:()=>dice(eq?.主手)}
 })()
