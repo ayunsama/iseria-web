@@ -137,7 +137,15 @@
       enemyName: "奥姆尼斯·万象拟态",
       hp: 450,
       def: 26,
-      atk: "4d10+10",
+      hit: 18,
+      atk: "3d10+10",
+      breakLimit: 160,
+      moves: [
+        { name: "拟态武装打击", dice: [3, 10, 10], hit: 18, aoe: 1 },
+        { name: "创生刃雨", dice: [4, 8, 8], hit: 18, aoe: 2 },
+        { name: "拟态术式投射", dice: [4, 10, 10], hit: 18, aoe: 1 },
+        { name: "✦奥义·万象归流", dice: [6, 10, 12], hit: 22, aoe: 4, auto: true, ultimate: true }
+      ],
       art: "assets/battle/bestiary/omnis-1.webp",
       scene: { name: "裂穹魔殿 · 第一阶段", path: "assets/battle/ruins.webp", dark: true, weather: "黑雾翻涌" },
       announce: "第五代魔王·奥姆尼斯以【第一阶段·万象拟态】现身！其拟态武装与术式随时变幻，四传奇全员集结迎战！"
@@ -148,10 +156,20 @@
       enemyName: "奥姆尼斯·万象术核",
       hp: 480,
       def: 20,
-      atk: "5d10+12",
+      hit: 20,
+      atk: "4d10+10",
+      breakLimit: 180,
+      dmgReduce: 25,
+      lifesteal: 15,
+      moves: [
+        { name: "术核脉冲", dice: [4, 10, 10], hit: 20, aoe: 1 },
+        { name: "渊律坍缩潮汐", dice: [4, 8, 10], hit: 20, aoe: 2 },
+        { name: "万象解析射线", dice: [5, 8, 10], hit: 20, aoe: 1, breaks: true },
+        { name: "✦奥义·万象崩解领域", dice: [6, 8, 12], hit: 22, aoe: 4, auto: true, ultimate: true }
+      ],
       art: "assets/battle/bestiary/omnis-2.webp",
-      scene: { name: "渊术坍缩核 · 第二阶段", path: "assets/battle/chapel.webp", dark: true, weather: "魔律风暴" },
-      announce: "魔王一阶段·万象拟态崩解！纯粹魔力坍缩重聚——进入【第二阶段·万象术核】！"
+      scene: { name: "渊术坍缩核 · 第二阶段", path: "assets/battle/chapel.webp", dark: true, weather: "魔律风暴（25%减伤·15%吸血）" },
+      announce: "魔王一阶段·万象拟态崩解！纯粹魔力坍缩重聚——进入【第二阶段·万象术核（25%减伤 · 15%渊术吸血）】！"
     },
     3: {
       num: 3,
@@ -159,10 +177,22 @@
       enemyName: "奥姆尼斯·绝望相",
       hp: 2500,
       def: 21,
-      atk: "6d10+12",
+      hit: 18,
+      atk: "4d10+8",
+      breakLimit: 260,
+      regen: 75,
+      auraDmg: 10,
+      reflect: 10,
+      immuneStun: true,
+      moves: [
+        { name: "触须横扫", dice: [4, 10, 8], hit: 18, aoe: 2 },
+        { name: "酸液喷吐", dice: [4, 8, 8], hit: 18, aoe: 2, breaks: true },
+        { name: "遗民哀嚎", dice: [3, 8, 6], hit: 18, aoe: 4, auto: true },
+        { name: "✦奥义·终焉万骸归葬", dice: [6, 10, 12], hit: 20, aoe: 4, auto: true, ultimate: true }
+      ],
       art: "assets/battle/bestiary/omnis-3.webp",
-      scene: { name: "终末零点 · 第三阶段", path: "assets/battle/mire.webp", dark: true, weather: "万骸暗蚀" },
-      announce: "魔王二阶段·万象术核彻底破碎！千万年魔潮残骸化作不可名状肉山——进入【第三阶段·绝望相·终焉决战（2500 HP）】！"
+      scene: { name: "终末零点 · 第三阶段", path: "assets/battle/mire.webp", dark: true, weather: "霸体 · 再生75 · 暗蚀10 · 反伤10%" },
+      announce: "魔王二阶段·万象术核彻底破碎！千万年魔潮残骸化作不可名状肉山——进入【第三阶段·绝望相（2500 HP · 霸体免控 · 再生75/轮 · 暗蚀与反伤）】！"
     }
   };
 
@@ -388,7 +418,22 @@
     frame.title = "伊瑟利亚战斗面板";
     frame.config = {
       scene: ph.scene,
-      foes: [{ name: ph.enemyName, hp: ["", ph.hp, ph.hp], def: ph.def, atk: ph.atk, boss: true }],
+      foes: [{
+        name: ph.enemyName,
+        hp: ["", ph.hp, ph.hp],
+        def: ph.def,
+        hit: ph.hit,
+        atk: ph.atk,
+        breakLimit: ph.breakLimit,
+        moves: ph.moves,
+        regen: ph.regen || 0,
+        auraDmg: ph.auraDmg || 0,
+        dmgReduce: ph.dmgReduce || 0,
+        lifesteal: ph.lifesteal || 0,
+        reflect: ph.reflect || 0,
+        immuneStun: !!ph.immuneStun,
+        boss: true
+      }],
       mate: aliveMate,
       party: party,
       hero: state.erika,
@@ -438,7 +483,7 @@
       }
     };
     oldFrame.replaceWith(frame);
-    frame.src = "impact.html?v=34&p=" + phaseNum + "&t=" + Date.now();
+    frame.src = "impact.html?v=35&p=" + phaseNum + "&t=" + Date.now();
   }
 
   document.getElementById("phase-tabs").addEventListener("click", e => {
