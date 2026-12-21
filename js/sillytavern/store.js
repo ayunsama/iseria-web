@@ -69,18 +69,15 @@
     /* ---------------- 载入角色卡自带资产（真实世界书 / 专属预设） ---------------- */
     async function seedBuiltinAssets() {
       state.assets = { worldbook: false, preset: false, worldbookEntries: 0 };
-      // 仅替换未编辑的旧内置书。ID 不变，原开关与其他自定义书不受影响。
-      const legacy = state.lorebooks.find(b => b.name === '伊瑟利亚3.7' && b.entries.length === 340);
+      // 仅替换旧版内置书（3.7 · 340 条）。ID 不变，原开关与其他自定义书不受影响。
+      const legacy = state.lorebooks.find(b => b.name === '伊瑟利亚3.7' && Array.isArray(b.entries) && b.entries.length === 340);
       if (legacy) {
         try {
-          const previous = ST.importLorebook(await (await fetch('data/iseria-worldbook.json')).json());
-          if (ST.sameBuiltinBook(legacy, previous)) {
-            const updated = ST.importLorebook(await (await fetch('data/card39.json')).json());
-            if (updated.entries.length < 369) throw new Error('3.9 世界书不完整');
-            const next = Object.assign({}, legacy, updated, {updatedAt: Date.now()});
-            await ST.saveLorebook(next);
-            state.lorebooks = state.lorebooks.map(b => b === legacy ? next : b);
-          }
+          const updated = ST.importLorebook(await (await fetch('data/card39.json')).json());
+          if (updated.entries.length < 369) throw new Error('3.9 世界书不完整');
+          const next = Object.assign({}, legacy, updated, { updatedAt: Date.now() });
+          await ST.saveLorebook(next);
+          state.lorebooks = state.lorebooks.map(b => b === legacy ? next : b);
         } catch (error) { console.warn('保留原世界书', error); }
       }
       // 幂等补齐/升级内置触发器与统一规范后的 8 条大国地点条目，保留现有开关与自定义条目
@@ -137,7 +134,7 @@
           }
         } catch (e) { /* file:// 或离线时跳过，可手动导入 */ }
       }
-      try { await ST.installPreset51(state,updateSettings); }
+      try { await (ST.installPresetWeb || ST.installPreset51)(state, updateSettings); }
       catch(e){ console.warn("保留当前预设",e); }
       try { ST.installOpenings(await (await fetch('data/openings39.json')).json()); }
       catch(e){ console.warn("保留经典开场",e); }
@@ -504,49 +501,20 @@
         "输出时在检定处标注所取骰值，例如「命中检定 d20=14+3=17 ≥ 15，成功」。";
     }
 
-    /* 回合收尾三件套：实跑发现模型会用 <UpdateVariable> 但漏掉日期与经验申报
-       （50 楼实跑：日期 50 楼只推进 0 次、经验 0 申报，还发明了不存在的 /世界/时间 字段）。
-       这类「软约定」散在世界书条目里，检索注入后仍会被忽略，所以在尾部易变区做硬提醒。 */
+    /* 回合尾部极简硬锚点（~370字）：所有同伴/神术/休息/家族/产业/技能静态 Schema
+       均已上移至 preset-web.json 稳定前缀（100% 复用 KV 缓存），尾部仅留最易遗忘的 4 条格式硬锁。 */
     function buildTurnClosing() {
-      return "【回合格式与按需结算】\n" +
-        "1. 正文必须包在 <maintext>…</maintext> 内。\n" +
-        "2. JSONPatch 必含 /世界/日期 的 replace（按剧情推进；禁写不存在的 /世界/时间）。\n" +
-        "3. 有战斗/收获/劳作必申报 基础获取；纯赶路对话免报。\n" +
-        "4. 任何需要掷骰的判定（攻击/豁免/技能/察觉）一律写 {{roll 1d20}} 或 {{roll 2d6+3}}，" +
-        "系统会在显示时掷出真值；严禁自己编造骰面数字，也不要写「骰池」。\n" +
-        "5. 主线是阶段性目标（非预设章节）：剧情推进到新阶段时，用 JSONPatch 更新 " +
-        "/主线/阶段（一句话阶段名）与 /主线/目标（本阶段要达成什么）；完成时把旧阶段 append 进 /主线/已完成。\n" +
-        "6. 结下盟约的角色写入 /同伴/{名字}，严格 JSON：{ 姓名, 身份, 状态, 关系, 基础状态:{HP:{当前,最大}}, 技能:[], 备注 }；" +
-        "已有人物跨分组沿用人物ID，禁止编造或修改ID。召唤物与契约兽分别写入 /召唤物 与 /契约兽（同结构）。\n" +
-        "7. 神术只消耗「信仰之池」，绝不扣 MP：施术前用 delta 减 /主角/基础状态/信仰之池/当前；" +
-        "阶位消耗 Lv1=4、Lv2=8、Lv3=14、Lv4=22、Lv5=34、Lv6+=50（越高阶越吃池）。" +
-        "池不足时神明可拒绝或只降下残缺效果，不得凭空施术。\n" +
-        "8. 习得神术写入 /主角/资产与能力/神术栏/{术名}，严格 JSON：{ 等级, 消耗信仰, 描述 }；" +
-        "术式名必须取自该神在「神明术式库」中的术列表（按 /主角/基础信息/信仰 取用），不得跨神借名。\n" +
-        "9. 休息必须真的发生在剧情里。角色确实停下来歇脚之后，才把 /世界/恢复/类型 写成 短休 / 长休 / 祈祷，" +
-        "并把 /世界/恢复/说明 写清在哪儿歇、歇了多久；引擎下一回合按 短休=上限30%、长休=回满、祈祷=1d4+感知修正 结算，结算完自动清空该标记。\n" +
-        "   每天上限：短休 2 次、祈祷 感知修正次（至少 1）、长休 1 次；跨日过夜会自动算一次长休。\n" +
-        "   不要自己编恢复数值，也不要为了回池凭空安排一次休息 —— 在危险的地方歇脚本来就该有代价，" +
-        "守卫会巡逻、荒野会有人来、时间会往前走。\n" +
-        "10. 家族写入 /家族/成员/{姓名}，严格 JSON：{ 称谓, 世代, 性别, 种族, 出生年月日, 存亡, 所在地, 身份, 好感度, 资质, 魔力回路, 等阶, 培养计划, 技能, 描述 }；" +
-        "枚举 称谓[父亲/母亲/祖父/祖母/外祖父/外祖母/兄/姐/弟/妹/配偶/儿子/女儿/亲戚/其他]、世代[祖辈/父母辈/同辈/子辈]、存亡[在世/已故/失踪/已独立]。\n" +
-        "11. 【Web 即时战场触发协议（强制）】网页端已内置可视化交互战场，严禁 AI 在正文里自己跑文字战斗回合！\n" +
-        "    当剧情判定战斗不可避免时：在 <maintext> 内只写简短的开战导火索（2~4 句气氛铺垫），随后立刻换新行严格按以下格式输出 1~2 名敌人并结束 </maintext>：\n" +
-        "    【战斗开始】\n" +
-        "    环境:[地境简述]\n" +
-        "    <enemy_data>\n" +
-        "    [名称|敌名][等阶|黑铁/青铜/白银/首领][HP|当前/最大][防御值|数值]\n" +
-        "    </enemy_data>\n" +
-        "    ★ 严禁在开战楼层自行演算第 1 轮攻击/先攻、严禁输出「### 战斗开始」「📍 战场态势」「可用资源」「请指示本回合行动」等文字跑团格式！\n" +
-        "    ★ 首领敌人方可在等阶标注「首领」，普通敌人不得标注。等玩家在网页战场打完并返回正文后，下轮会收到已结算战报，届时仅续写战后后果与战利品，勿重复扣血。\n" +
-        "12. 家族成员禁止 remove（死亡改 存亡=已故、失踪改 失踪）；出生年月日与资质写入后永不改；培养计划里的成长进度/上次结算由脚本托管。\n" +
-        "13. 产业写入 /产业/{产业名}，严格 JSON：{ 类型, 位置, 描述, 结算周期, 每期收益, 上次结算, 状态, 购入价, 其他说明 }；" +
-        "枚举 类型[房产/田地/商铺/工坊/矿场/股权/船运/其他]、状态[运营中/停业/升级中]、结算周期[每月/每季度]；每期收益可为负（净维护费）。\n" +
-        "14. 产业收益由结算脚本按 上次结算+周期 自动补算并入账，绝对不要自己算、也不要写 /世界/追踪记录；产业禁止 remove（失去改 状态=停业并在其他说明写清）。\n" +
-        "15. 剧情里出现「另一个讲述者」时（酒馆说书人开口、亡魂附耳、场外看客插话），把 /世界/叙述者/临时 设为该叙述者 id、" +
-        "/世界/叙述者/来源 写清是谁（例：坎特伯里酒馆的说书人）；那段场景结束、讲述者离场时，把 临时 与 来源 置空即还原。" +
-        "可选 id：world（世界意识）、bard（白鸦）、dead（缇丝）、acolyte（艾梅）、dealer（薇拉）、fae（铃）、clerk（钟塔记录员）、watcher（穹顶旁观者）。" +
-        "只能改用已有 id，不要自创；玩家自己选的那位由设置决定，你不要动它。";
+      return "【本回合硬性格式锚点】\n" +
+        "1. 正文必须包在 <maintext>…</maintext> 内；非战斗回合在 </maintext> 后输出 <选项栏>（3~4 行无编号行动）。\n" +
+        "2. <UpdateVariable> JSONPatch 必含 /世界/日期 推进（禁写不存在的 /世界/时间）；有战斗/收获/劳作必申报基础经验，主线推进时同步更新 /主线/阶段 与 /主线/目标。\n" +
+        "3. 需要掷骰的判定一律写 {{roll:1d20}} 或 {{roll:2d12}}，严禁自编骰面或提及「骰子池」。\n" +
+        "4. 【Web 即时战场触发协议（强制）】严禁在正文里自己演算文字战斗回合！当战斗不可避免时，在 <maintext> 内只写 2~4 句开战导火索，随即换新行输出敌人并立刻结束 </maintext>：\n" +
+        "   【战斗开始】\n" +
+        "   环境:[地境简述]\n" +
+        "   <enemy_data>\n" +
+        "   [名称|敌名][等阶|黑铁/青铜/白银/首领][HP|当前/最大][防御值|数值]\n" +
+        "   </enemy_data>\n" +
+        "   严禁输出「### 战斗开始」「📍 战场态势」「可用资源」「请指示本回合行动」等文字跑团格式；仅首领敌人标「首领」；收到战后战报时只续写后果与战利品，勿重复扣血。";
     }
 
     /* 采样参数（设置 · 叙事偏好 → 采样）：卡里是 temperature 1.01 / presence 0.5 /
@@ -874,25 +842,10 @@
           dicePool: (state.settings.agent && state.settings.agent.dicePoolEnabled) ? buildDicePool() : "",
           turnClosing: [buildTurnClosing(),...(withUser.variables.$workshop?.规则||[])].join("\n"),
           ledgerDigest: buildLedgerDigest(withUser),
-          /* 预设策展：哪些条目注入、宏变量取什么值，全部来自「设置 · 叙事偏好」。
-             未配置时就是「照卡默认」（preset-profile.js 里的 SINGLE_DEFAULT / TOGGLES.on）。 */
+          /* 预设策展：内置 5.2 预设已将活人感/西幻红线/静态 Schema 全量编入稳定前缀 webStory，
+             不再挂载已废弃且与 Web 战场冲突的旧 narratorText / WEB_OUTPUT_CONTRACT。 */
           presetEnabled: ST.presetEnabled ? ST.presetEnabled(state.settings) : null,
-          presetVars: ST.presetVars ? ST.presetVars(state.settings) : null,
-          /* 叙述者段 + 文风契约（活人感）：叙述者管「谁在讲」，文风契约管「像不像活人写的」。
-             两者都钉在稳定前缀里；camera 档没有叙述者段，但文风契约照旧生效。 */
-          narratorText: (function () {
-            var parts = [];
-            /* 剧情内临时叙述者（/世界/叙述者/临时）优先于设置里选的那位 */
-            var pick = ST.narratorFor ? ST.narratorFor(state.settings, withUser.variables && withUser.variables.世界) : null;
-            if (ST.narratorPrompt) parts.push(ST.narratorPrompt(pick ? pick.narrator : ST.narratorOf(state.settings)));
-            if (ST.humanStylePrompt) parts.push(ST.humanStylePrompt());
-            /* 输出契约：界面读的标签（敌情 / 战报 / 选项 / 变量回写）。世界书 29 条常驻
-               条目合计 12 万字，只能按需检索，实测开打那回合没检索到敌人输出规则 —— 
-               这一段是兜底，只讲界面接口，不复述规则正文。 */
-            if (ST.webOutputPrompt) parts.push(ST.webOutputPrompt());
-            return parts.filter(Boolean).join("\n\n");
-          })(),
-          narratorBefore: ST.COT_PROMPT_ID || null
+          presetVars: ST.presetVars ? ST.presetVars(state.settings) : null
         });
           checkTurn();
           var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
@@ -910,7 +863,9 @@
           if (dice && state.settings.agent && state.settings.agent.dicePoolEnabled) {
             appendTailSystem(ST.diceInstructions(dice) + "\n脚本宏已处理的数值禁止再写入变量补丁。");
           }
-          if (window.EncounterView && !withUser.oncePrompts?.some(x=>String(x.id).startsWith('battle:'))) {
+          // 内置 Web 预设 5.2 已把技能 Schema 移入稳定前缀（web-static-schema），仅对外部自定义预设在尾部兜底注入
+          var isBuiltinWeb = ST.isBuiltinPreset ? ST.isBuiltinPreset(preset) : false;
+          if (!isBuiltinWeb && window.EncounterView && !withUser.oncePrompts?.some(x=>String(x.id).startsWith('battle:'))) {
             appendTailSystem('仅在正文明确习得新技能时，沿用现有变量更新协议（新增使用insert），写入主角/资产与能力下角色技能、魔法栏或神术栏之一。保留来源、类型、描述、明确的消耗SP或消耗MP或消耗信仰、持续与目标。不要将尝试、旁观或未学会的招式加入。技能值必须为JSON对象，例如{"类型":"战技","消耗SP":3,"描述":"霜刃","effects":[{"type":"damage","value":12},{"type":"lifesteal","value":20}]}。仅在已习得时记录极境，类型与名称配对为奥义/千星坠落、权能/月冕回溯、规则/静默圣域或死斗，使用内置效果，不填effects。演出可选填vfx对象，如{"element":"ice","form":"slash","color":"#84FAFF","intensity":4}，不得写脚本。普通主动需明确消耗，免费写0。可用burn、poison、bleed对单敌或regen对自身，turns为1到9轮；execute斩杀百分比须搭配damage。被动true_dmg_aura每轮全敌真伤。主动可用damage对单敌、heal对自身、lifesteal按本次伤害百分比吸血。被动可用self_regen每轮回血、dmg_reduce减伤百分比、reflect反伤百分比、shield_regen每轮补盾、dmg_cap_pct单击伤害上限百分比、revive复活次数(1到5且另填value2为复活血量百分比)。value用正整数。被动stat_amp伤害增幅与lifesteal吸血(各1到100%)可常驻或在技能对象增加"trigger":"on_hp_change","condition":{"hp_percent_below":30}表示生命严格低于30%才生效。未知数值留空。');
           }
           /* 战斗轮一次性战果摘要注入（对应原卡 injectPrompts(..., { once: true })） */
