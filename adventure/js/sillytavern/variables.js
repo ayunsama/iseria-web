@@ -39,12 +39,89 @@
       .replace(/<(元剧场|disclaimer)>[\s\S]*?<\/\1>/g, "");
   };
 
-  ST.formatVariablesForPrompt = function (variables) {
-    var entries = Object.entries(variables || {});
-    if (!entries.length) return "";
-    var lines = entries.map(function (kv) {
-      return kv[0] + ": " + (typeof kv[1] === "object" ? JSON.stringify(kv[1]) : kv[1]);
+  /** 高密度状态快照裁剪：去除空值/空对象/纯前端私有元数据，并将分队不在场同伴压缩为单行索引，大幅提升每 Token 信息密度 */
+  function pruneForPrompt(val, depth) {
+    if (depth > 8 || val == null || val === "") return undefined;
+    if (typeof val !== "object") return val;
+    if (Array.isArray(val)) {
+      var arr = val.map(function (x) { return pruneForPrompt(x, depth + 1); }).filter(function (x) { return x !== undefined; });
+      return arr.length ? arr : undefined;
+    }
+    var out = {}, count = 0;
+    Object.keys(val).forEach(function (k) {
+      if (!k || k.charAt(0) === "_" || k === "$avatarMap" || k === "头像" || k === "创角世界书" || k === "人物ID" || k === "出生年月日") return;
+      var pv = pruneForPrompt(val[k], depth + 1);
+      if (pv !== undefined) { out[k] = pv; count++; }
     });
+    return count ? out : undefined;
+  }
+
+  function compactActor(actor, isRemote) {
+    if (!actor || typeof actor !== "object") return actor;
+    if (isRemote) {
+      return pruneForPrompt({
+        身份: actor.身份, 职业: actor.职业, 状态: actor.状态, 态度: actor.态度,
+        好感度: actor.好感度, 当前地点: actor.当前地点 || actor.当前位置,
+        简述: String(actor.背景 || actor.背景故事 || actor.简介 || "").slice(0, 48)
+      }, 0);
+    }
+    var bs = actor.基础状态 || {};
+    var hp = bs.HP || actor.HP, mp = bs.MP || actor.MP, sp = bs.SP || actor.SP;
+    var eq = actor.装备栏 || (actor.资产与能力 && actor.资产与能力.装备栏);
+    var eqShort = eq ? Object.keys(eq).reduce(function (acc, sl) {
+      if (eq[sl] && eq[sl].物品名) acc[sl] = eq[sl].物品名;
+      return acc;
+    }, {}) : undefined;
+    var sk = actor.技能 || (actor.资产与能力 && actor.资产与能力.角色技能);
+    var skList = sk && typeof sk === "object" && !Array.isArray(sk) ? Object.keys(sk).filter(function (k) { return k && k.charAt(0) !== "_"; }) : sk;
+    return pruneForPrompt({
+      种族: actor.种族, 职业: actor.职业, 等阶: actor.等阶, 身份: actor.身份, 状态: actor.状态,
+      好感度: actor.好感度, 当前位置: actor.当前位置 || actor.当前地点, 防御值: actor.防御值,
+      等级: bs.总等级 || bs.等级 || actor.等级,
+      HP: hp && hp.当前 != null ? (hp.当前 + "/" + hp.最大) : hp,
+      MP: mp && mp.最大 > 0 ? (mp.当前 + "/" + mp.最大) : undefined,
+      SP: sp && sp.最大 > 0 ? (sp.当前 + "/" + sp.最大) : undefined,
+      装备: eqShort, 技能: skList,
+      性格: String(actor.性格 || "").slice(0, 40),
+      心里话: actor.心里话
+    }, 0);
+  }
+
+  ST.formatVariablesForPrompt = function (variables) {
+    if (!variables || typeof variables !== "object") return "";
+    var lines = [];
+    Object.keys(variables).forEach(function (k) {
+      if (!k || k.charAt(0) === "_" || k === "$avatarMap") return;
+      var raw = variables[k];
+      if (raw == null || raw === "") return;
+      var val;
+      if (k === "同伴" && typeof raw === "object") {
+        var cOut = {};
+        Object.keys(raw).forEach(function (nm) {
+          if (!nm || nm.charAt(0) === "_") return;
+          var a = raw[nm];
+          var remote = !!(a && (a.在队 === false || a.离队 || /驻留|留守|分队|离队/.test(String(a.状态 || ""))));
+          var cp = compactActor(a, remote);
+          if (cp) cOut[nm] = cp;
+        });
+        val = Object.keys(cOut).length ? cOut : undefined;
+      } else if (k === "主要NPC" && typeof raw === "object") {
+        var nOut = {};
+        Object.keys(raw).forEach(function (nm) {
+          if (!nm || nm.charAt(0) === "_") return;
+          var cp = compactActor(raw[nm], true);
+          if (cp) nOut[nm] = cp;
+        });
+        val = Object.keys(nOut).length ? nOut : undefined;
+      } else if (k === "英灵" && typeof raw === "object") {
+        val = pruneForPrompt({ 名称: raw.名称, 状态: raw.状态, 羁绊值: raw.羁绊值, 残响之力: raw.残响之力, 英灵技: raw.英灵技 }, 0);
+      } else {
+        val = pruneForPrompt(raw, 0);
+      }
+      if (val === undefined) return;
+      lines.push(k + ": " + (typeof val === "object" ? JSON.stringify(val) : val));
+    });
+    if (!lines.length) return "";
     return "[当前状态]\n" + lines.join("\n");
   };
 

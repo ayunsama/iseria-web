@@ -700,6 +700,7 @@
         ? ST.chapters.managed(e)
         : ["[主线推进协议]","[主线任务管理器]"].includes(e.comment);
       if (isManaged) return false;
+      if (ST.isWebLegacyEntry && ST.isWebLegacyEntry(e)) return false;
       const k = e.comment || '';
       if (/^(角色\/前传|\[DLC\]前传)/.test(k)) return pre;
       if (k.startsWith('[DLC]魔王胜利')) return alt;

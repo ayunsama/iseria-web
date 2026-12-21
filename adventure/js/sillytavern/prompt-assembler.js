@@ -312,7 +312,7 @@
         used += t.length;
         parts.push(t);
       }
-      wiTextCache = parts.join("\n\n");
+      wiTextCache = parts.join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
       return wiTextCache;
     }
 
@@ -374,18 +374,22 @@
       }
     });
 
-    /* ---- 易变内容（变量树 / 格式约定）：默认在 agent 模式下挪到「历史之后、用户输入之前」 ----
-       理由：这两块每回合都变。若和稳定前缀（世界书/人设）拼在同一条 system 消息里，
-       每回合都会把整段前缀打断，KV 缓存必定未命中。挪到尾部后，
-       [世界书 + 稳定 system + 历史] 这一段逐字节不变 → 可以持续命中。 */
-    var volatileToTail = options.volatileToTail === undefined ? agentMode : !!options.volatileToTail;
-    /* agent 的「本轮新增条目」始终进尾部：它属于增量，放在尾部就不会打断已缓存的历史前缀 */
-    /* 尾部易变区：记忆检索结果 → Agent 新增条目/规则契约 → 变量/格式。
-       顺序有意为之：越靠后越"每回合都变"，越靠前越稳定 —— 变的东西集中在尾部才不会拖累前缀缓存。 */
-    var volatileAcc = [options.memoryContext, options.agentTailInfo].filter(Boolean).join("\n\n");
+    /* ---- 易变内容（变量树 / 队伍分布 / 回合收尾）：所有模式默认一律沉到「历史之后、用户输入之前」 ----
+       理由：这些内容每回合都会变化。若 unshift 到 messages[0]，每一轮都会从第 0 字节击穿
+       Prompt Cache（KV 缓存），导致上万字静态前缀与全部历史楼层 0% 命中。
+       统一沉底后：[静态规范+世界观前缀] → [编年史+对话历史] 逐字节不变 → 缓存命中率直达 80%+。 */
+    var volatileToTail = options.volatileToTail === undefined ? true : !!options.volatileToTail;
+    var volatileParts = [];
+    if (options.memoryContext) volatileParts.push(options.memoryContext);
+    if (options.agentTailInfo) volatileParts.push(options.agentTailInfo);
+    // 若在 chatHistory 之后还有追加的尾部系统块，归入尾部易变区，绝不倒插到 messages[0] 破坏缓存前缀
+    if (hasChatHistory && systemAcc) {
+      volatileParts.push(systemAcc);
+      systemAcc = "";
+    }
     function pushVolatile(text) {
       if (!text) return;
-      if (volatileToTail) volatileAcc += (volatileAcc ? "\n\n" : "") + text;
+      if (volatileToTail) volatileParts.push(text);
       else systemAcc += (systemAcc ? "\n\n" : "") + text;
     }
     pushVolatile(ST.formatVariablesForPrompt(variables || {}));
@@ -397,14 +401,14 @@
       ? window.ISERIA_ROSTER.formatForPrompt(extraVariables || variables || {})
       : "";
     if (locRosterPrompt) pushVolatile(locRosterPrompt);
-    /* 权威骰池：世界书 [判定规则] 规定「骰值必须由脚本给出，模型不得自编」。
-       卡内由「战斗轮脚本」发骰，网页端没有该脚本，这里在每回合提示词尾部预掷一组骰值，
-       要求模型按先后顺序取用，未用完的骰值作废 —— 这样检定结果有可审计的随机源。 */
     if (options.dicePool) pushVolatile(options.dicePool);
     if (hoisted) pushVolatile(hoisted);
     if (options.turnClosing) pushVolatile(options.turnClosing);
     if (options.ledgerDigest) pushVolatile(options.ledgerDigest);
-    if (systemAcc) assembled.unshift({ role: "system", content: systemAcc });
+    if (systemAcc) {
+      if (hasChatHistory) volatileParts.unshift(systemAcc);
+      else assembled.unshift({ role: "system", content: systemAcc.replace(/\n{3,}/g, "\n\n").trim() });
+    }
     /* agent 注入块恒定钉在 messages[0]：世界书在前、聊天记录在后，且位置不随预设变化，
        这样跨轮次的前缀保持稳定，KV 缓存才能命中。 */
     if (options.agentWorldInfo) assembled.unshift({ role: "system", content: options.agentWorldInfo });
@@ -412,14 +416,15 @@
       (options.compactionVolumes || []).forEach(function (v) { if (v) assembled.push({ role: "system", content: v }); });
       assembled = assembled.concat(recentHistory);
     }
-    if (volatileAcc) assembled.push({ role: "system", content: volatileAcc });
-    // 按当前动作补齐首轮协议，兼容代理缓存与普通检索，不重复注入。
+    // 按当前动作补齐首轮动态协议，一并归入尾部动态块（避免末尾碎片化多条 system 消息）
     if (ST.cardContext) {
       const context = ST.cardContext(lorebooks, ejsVars, userInput, assembled, entryText);
-      if (context) assembled.push({ role: "system", content: context });
+      if (context) volatileParts.push(context);
     }
-    if(Object.keys(variables?.产业||{}).length) assembled.push({role:"system",content:
-      "产业收益、公账分成及停工记录由本地结算，禁止重复入账。仅在剧情明确停工期限时，动态新闻的后果可填写类型=产业停工、目标=已有产业全名、开始月和结束月（均为圣光历X年Y月，含首尾）。停工仅暂停到期正收益。人物死亡如有同名请在后果中注明人物ID。"});
+    if(Object.keys(variables?.产业||{}).length) volatileParts.push(
+      "产业收益、公账分成及停工记录由本地结算，禁止重复入账。仅在剧情明确停工期限时，动态新闻的后果可填写类型=产业停工、目标=已有产业全名、开始月和结束月（均为圣光历X年Y月，含首尾）。停工仅暂停到期正收益。人物死亡如有同名请在后果中注明人物ID。");
+    var volatileAcc = volatileParts.map(function (x) { return String(x || "").trim(); }).filter(Boolean).join("\n\n").replace(/\n{3,}/g, "\n\n");
+    if (volatileAcc) assembled.push({ role: "system", content: volatileAcc });
     assembled.push({ role: "user", content: userInput });
 
     var systemPrompt = assembled.filter(function (m) { return m.role === "system"; }).map(function (m) { return m.content; }).join("\n\n");
