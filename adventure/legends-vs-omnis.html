@@ -143,7 +143,7 @@
 </div>
 
 <script src="js/visual-assets.js"></script>
-<script src="js/encounter-view.js?v=40"></script>
+<script src="js/encounter-view.js?v=41"></script>
 <script>
 (function () {
   "use strict";
@@ -231,8 +231,8 @@
           },
           "勇者权能·不屈": {
             类型: "技能", 被动: true, 来源: "勇者权能",
-            描述: "HP 归零时自动复活并恢复至 50% 最大 HP（每阶段 1 次）",
-            effects: [{ type: "revive", value: 1, value2: 50 }]
+            描述: "受到致命伤害时保留 1 HP，每阶段 1 次",
+            effects: [{ type: "last_stand", value: 1 }]
           },
           "勇者之躯": {
             类型: "技能", 被动: true, 来源: "勇者命格",
@@ -396,6 +396,7 @@
 
   function mountPhase(phaseNum, drill=null) {
     currentPhase = phaseNum;
+    if(drill?.name==='不屈 · 濒死')state.erika.基础状态.HP.当前=3;
     document.getElementById('btn-drill').textContent=drill?'演练中 · 换场':'机制演练';
     document.getElementById('btn-drill').setAttribute('aria-pressed',String(!!drill));
     const ph = PHASES[phaseNum];
@@ -491,7 +492,7 @@
       }
     };
     oldFrame.replaceWith(frame);
-    frame.src = "impact.html?v=40&p=" + phaseNum + "&t=" + Date.now();
+    frame.src = "impact.html?v=41&p=" + phaseNum + "&t=" + Date.now();
   }
 
   document.getElementById("phase-tabs").addEventListener("click", e => {
@@ -505,11 +506,11 @@
   document.getElementById("btn-drill").onclick=()=>{
     const max=phaseHP(3);
     const options=[
-      [1,'反伤与复写',phaseHP(1)],[2,'渊术领域',phaseHP(2)],[2,'击破与重启',1],
+      [1,'反伤与复写',phaseHP(1)],[1,'不屈 · 濒死',phaseHP(1)],[2,'渊术领域',phaseHP(2)],[2,'击破与重启',1],
       [3,'75% · 霸王',Math.floor(max*.75)+1],[3,'50% · 理之主',Math.floor(max*.5)+1],
       [3,'25% · 双王',Math.floor(max*.25)+1],[3,'10% · 归葬',Math.floor(max*.04)]];
     showBanner({art:PHASES[currentPhase].art,kicker:"MECHANICS",title:"机制演练 · 选择起点",
-      text:"固定骰序重开，艾莉卡先手，同伴固守。试拟态奥义可依次用战神之怒、断钢、战意汲取，再防御两轮。试术核或归葬可连续防御。召唤从血线上方 1 HP 开始，归葬从 4% 开始。",
+      text:"固定骰序重开，艾莉卡先手，同伴固守。不屈演练从 3 HP 起手，用战神之怒触发反伤。试拟态奥义可依次用战神之怒、断钢、战意汲取，再防御两轮。试术核或归葬可连续防御。召唤从血线上方 1 HP 开始，归葬从 4% 开始。",
       buttons:options.map(([num,name,hp])=>({label:name,onClick:()=>{cleared.clear();state=createFreshTeam();mountPhase(num,{name,hp,seed:3900+num})}})).concat({label:"取消",onClick:()=>{}})})
   };
   document.getElementById("btn-awake").addEventListener("click", function () {

@@ -15,20 +15,28 @@ const BattleRules=(()=>{
    if(bypass!=='true')raw=Math.round(raw*(1+.15*Omnis.curse(u,2)))
    const {damage,absorbed,reflected}=w&&bypass!=='true'?w.receive(u,raw,bypass==='shield'):{damage:raw}
    if(absorbed)log(u.n+' 护盾吸收 '+absorbed)
-   const lost=Math.min(u.h,damage)
+   const held=w?.hold(u,damage)
+   const lost=held?u.h-1:Math.min(u.h,damage)
+   if(held){
+     chronicle(u.n+' · 勇者权能·不屈 · 抵挡致命伤害，保留 1 HP')
+     if(cfg)Tactics.state.cues.push({event:'stand',id:u.id,before:u.h})
+   }
    u.h-=lost
    if(!u.h){
      if(u===hero&&rewind){
        rewind=false;u.h=Math.ceil(u.max/2);u.weak=u.fails=u.saves=0;u.stun=false
        chronicle('月冕回溯 · HP '+u.h)
-     }else if(w?.rescue(u))chronicle(u.n+' 触发不屈复活 · HP '+u.h)
+     }else if(w?.rescue(u)){
+       chronicle(u.n+' 触发复活 · HP '+u.h)
+       if(cfg)Tactics.state.cues.push({event:'stand',id:u.id,revived:u.h})
+     }
      else{
        if(damage-lost>=u.max)u.dead=true
        if(cfg)Tactics.gain(0,20)
        chronicle(u.n+(u.dead?' 阵亡':' 倒地'))
      }
    }
-   if(allowReflect&&reflected&&source?.h)harm(source,reflected,'反伤')
+   if(allowReflect&&reflected&&source?.h)harm(source,held?Math.floor(reflected*lost/(lost+1)):reflected,'反伤')
    return lost
  }
  function damage(u,amount,label,attacker,pierce=false,k){

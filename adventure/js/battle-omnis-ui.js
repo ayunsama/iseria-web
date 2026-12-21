@@ -63,7 +63,7 @@ const OmnisUI=(()=>{
    if(s.p!==3)return ''
    return '<div class="om-waves">'+['加尔巴罗斯','奥斯维尔','伊莉丝','亚斯塔禄'].map((n,i)=>{
      const u=units.find(a=>a.shade===i+1)
-     return '<div class="'+(u?.h?'live':'')+'">'+glyph(['wrath','tax','skull','claw'][i])+'<strong>'+[75,50,25,25][i]+'% · '+n+'</strong><small>'+['霸体 · 叠加破甲','穿盾射线 · 魔耗翻倍','混乱 · 灵魂汲取','免疫魔法 · 每轮召两兽'][i]+'</small><b>'+(u?u.h?u.h+' / '+u.max+' HP':'已退场':'待降临')+'</b></div>'
+     return '<div class="'+(u?.h?'live':'')+'">'+'<img class="om-portrait" alt="" src="'+Omnis.portrait(i+1)+'">' +'<strong>'+[75,50,25,25][i]+'% · '+n+'</strong><small>'+['霸体 · 叠加破甲','穿盾射线 · 魔耗翻倍','混乱 · 灵魂汲取','免疫魔法 · 每轮召两兽'][i]+'</small><b>'+(u?u.h?u.h+' / '+u.max+' HP':'已退场':'待降临')+'</b></div>'
    }).join('')+'</div>'
  }
  function options(){

@@ -295,7 +295,8 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 </style>
 <link rel="stylesheet" href="css/battle-layout.css?v=1">
 <link rel="stylesheet" href="css/battle-hud.css?v=1">
-<link rel="stylesheet" href="css/battle-omnis.css">
+<link rel="stylesheet" href="css/battle-omnis.css?v=2">
+<link rel="stylesheet" href="css/battle-status.css">
 <link rel="stylesheet" href="css/battle-mixer.css">
 <div id=game><header><div class=row><img id=flag alt=""><div><strong id=title>伊瑟利亚</strong><small>ISERIA　 /　断钟之夜</small></div></div><nav><button id=sound type="button">开启声音</button><button id=mixer type="button" aria-label="音乐与音效" title="音乐与音效"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5h3m4 0h9M2 15h9m4 0h3"/><circle cx="7" cy="5" r="2"/><circle cx="13" cy="15" r="2"/></svg></button><button id=fast onclick="speed()">1×</button><button onclick="help()">规则</button><button onclick="reset()">重来</button></nav></header><main id=view></main></div>
 <dialog id=dlg></dialog>
@@ -319,11 +320,12 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 <script src="js/battle-audio.js?v=2"></script>
 <script src="js/battle-scene.js?v=4"></script>
 <script src="js/battle-sigils.js"></script>
-<script src="js/battle-omnis-ui.js"></script>
-<script src="js/battle-hud.js?v=2"></script>
-<script src="js/battle-omnis.js"></script>
+<script src="js/battle-omnis-ui.js?v=2"></script>
+<script src="js/battle-status.js"></script>
+<script src="js/battle-hud.js?v=3"></script>
+<script src="js/battle-omnis.js?v=2"></script>
 <script src="js/battle-tactics.js?v=3"></script>
-<script src="js/battle-rules.js?v=3"></script>
+<script src="js/battle-rules.js?v=4"></script>
 <script src="js/field-party.js?v=9"></script>
 <script>
 const art={"0":"assets/battle/demo/0.webp","1":"assets/battle/demo/1.webp","2":"assets/battle/demo/2.webp","3":"assets/battle/demo/3.webp","axe":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5oiY5panPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKC0zNCkgc2NhbGUoMC45MSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNMTAgMzBMNDAgMThMNjUgMjZMODYgMTZROTkgNDAgODMgNjJMNjEgNDRMMzkgMzlMMTkgNDdaIiBmaWxsPSIjZjE3YzY4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTQ2IDlINTdMNTMgOTNINDNaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTgwIDI1TDc3IDQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","bg":"assets/battle/demo/bg.webp","boot":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5oiY5peXPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTI0IDE1UTQ2IDQgNjggMThMOTEgMTVMNzkgMzVMOTEgNThRNjQgNjYgNTAgNTRMMjQgNTdaIiBmaWxsPSIjZjE3YzY4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTE2IDhIMjZWOTJIMTZaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTM4IDI1TDU3IDMzTDcyIDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","face0":"assets/battle/demo/face0.webp","face1":"assets/battle/demo/face1.webp","face2":"assets/battle/demo/face2.webp","face3":"assets/battle/demo/face3.webp","flag":"assets/battle/demo/flag.webp","mana":"assets/battle/demo/mana.webp","potion":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+55aX5Lyk6I2vPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NCA0NSkgcm90YXRlKDApIHNjYWxlKDAuODcpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTM2IDEwSDY0VjQyQTI5IDI3IDAgMSAxIDM2IDQyWiIgZmlsbD0iIzgwYzY5MiIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIvPjxwYXRoIGQ9Ik0zMSAxOEg2OVYzMEgzMVpNMjQgNjFRNDQgNTEgNzYgNjFRNzggOTAgNTAgODlRMjIgOTAgMjQgNjFaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTM0IDYzVjcwIiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwIDY5KSByb3RhdGUoMCkgc2NhbGUoMC40OCkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgODhDLTI4IDM0IDI1IC02IDUwIDI4Qzc1IC02IDEyOCAzNCA1MCA4OFoiIGZpbGw9IiM4MGM2OTIiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48cGF0aCBkPSJNMzkgNTBMNTAgMzRMNjEgNTBMNTAgNzBaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTIyIDM5UTIyIDI4IDMxIDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","r0":"assets/battle/glyph/r0.webp","r1":"assets/battle/glyph/r1.webp","r10":"assets/battle/glyph/r10.webp","r11":"assets/battle/glyph/r11.webp","r12":"assets/battle/glyph/r12.webp","r13":"assets/battle/glyph/r13.webp","r14":"assets/battle/glyph/r14.webp","r15":"assets/battle/glyph/r15.webp","r16":"assets/battle/glyph/r16.webp","r17":"assets/battle/glyph/r17.webp","r18":"assets/battle/glyph/r18.webp","r19":"assets/battle/glyph/r19.webp","r2":"assets/battle/glyph/r2.webp","r20":"assets/battle/glyph/r20.webp","r21":"assets/battle/glyph/r21.webp","r22":"assets/battle/glyph/r22.webp","r23":"assets/battle/glyph/r23.webp","r24":"assets/battle/glyph/r24.webp","r25":"assets/battle/glyph/r25.webp","r26":"assets/battle/glyph/r26.webp","r27":"assets/battle/glyph/r27.webp","r28":"assets/battle/glyph/r28.webp","r29":"assets/battle/glyph/r29.webp","r3":"assets/battle/glyph/r3.webp","r30":"assets/battle/glyph/r30.webp","r31":"assets/battle/glyph/r31.webp","r4":"assets/battle/glyph/r4.webp","r5":"assets/battle/glyph/r5.webp","r6":"assets/battle/glyph/r6.webp","r7":"assets/battle/glyph/r7.webp","r8":"assets/battle/glyph/r8.webp","r9":"assets/battle/glyph/r9.webp","shield":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5ZyG55u+PC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNDAiIGZpbGw9IiM3OWJmZWIiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSIzMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTFhYzU1IiBzdHJva2Utd2lkdGg9IjQuNSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwIDUwKSByb3RhdGUoMCkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgMTlsMi44IDQgLTIuOCA0IC0yLjggLTRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwIDUwKSByb3RhdGUoNDUpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTUwIDE5bDIuOCA0IC0yLjggNCAtMi44IC00WiIgZmlsbD0iI2ZmZTU5OCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDkwKSBzY2FsZSgxKSB0cmFuc2xhdGUoLTUwIC01MCkiPjxwYXRoIGQ9Ik01MCAxOWwyLjggNCAtMi44IDQgLTIuOCAtNFoiIGZpbGw9IiNmZmU1OTgiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSIxLjciLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAgNTApIHJvdGF0ZSgxMzUpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTUwIDE5bDIuOCA0IC0yLjggNCAtMi44IC00WiIgZmlsbD0iI2ZmZTU5OCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDE4MCkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgMTlsMi44IDQgLTIuOCA0IC0yLjggLTRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwIDUwKSByb3RhdGUoMjI1KSBzY2FsZSgxKSB0cmFuc2xhdGUoLTUwIC01MCkiPjxwYXRoIGQ9Ik01MCAxOWwyLjggNCAtMi44IDQgLTIuOCAtNFoiIGZpbGw9IiNmZmU1OTgiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSIxLjciLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAgNTApIHJvdGF0ZSgyNzApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTUwIDE5bDIuOCA0IC0yLjggNCAtMi44IC00WiIgZmlsbD0iI2ZmZTU5OCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDMxNSkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgMTlsMi44IDQgLTIuOCA0IC0yLjggLTRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9nPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjE1IiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","sun":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5Zyj54mpPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTM4IDlINjJWMzhIOTFWNjJINjJWOTFIMzhWNjJIOVYzOEgzOFoiIGZpbGw9IiM4MGM2OTIiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48cGF0aCBkPSJNNTAgMjdMNTYgNDRMNzMgNTBMNTYgNTZMNTAgNzNMNDQgNTZMMjcgNTBMNDQgNDRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","sword":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+6ZW/5YmRPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKC0zNCkgc2NhbGUoMC45MSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgNkw1OSAyNEw1NSA2N0g0NUw0MSAyNFoiIGZpbGw9IiNmMTdjNjgiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48cGF0aCBkPSJNMjUgNjBMNTAgNjVMNzUgNjBMNzEgNzNMNTUgNzBMNTQgOTJINDZMNDUgNzBMMjkgNzNaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTUwIDE3VjU3TTQ2IDc4SDU0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo="},$=s=>document.getElementById(s),view=$('view'),dlg=$('dlg'),pic=i=>'<img class="icoimg" src="'+art[i]+'" alt="">';
@@ -371,7 +373,7 @@ function meters(a){
  if(!max)return "";const minus=fee?.[0]===k?fee[1]:0
  return '<div class="res" style="--ink:'+c+'"><b>'+k+'</b><div class="track"><i style="width:'+100*n/max+'%"></i>'+(minus?'<em style="right:'+100*(1-n/max)+'%;width:'+100*minus/max+'%"></em>':'')+'</div><strong>'+(minus?n+'→'+(n-minus):n+'/'+max)+'</strong></div>'
  }
- return '<div class="resgrid">'+line('HP',a.h,a.max,'#f08470')+line('MP',a.mp,a.mpMax??(a===hero?16:12),'#66cafa')+(a.sp!=null?line('SP',a.sp,a.spMax??12,'#73deb0'):'')+(a.faith!=null?line('信仰',a.faith,a.faithMax??16,'#ffd373'):'')+'</div>'
+ return '<div class="resgrid">'+line('HP',a.h,a.max,'#f08470')+(cfg&&phase==='fight'?BattleStatus.strip(a):'')+line('MP',a.mp,a.mpMax??(a===hero?16:12),'#66cafa')+(a.sp!=null?line('SP',a.sp,a.spMax??12,'#73deb0'):'')+(a.faith!=null?line('信仰',a.faith,a.faithMax??16,'#ffd373'):'')+'</div>'
 }
 let feedback=null
 function banner(u,desc){
@@ -496,9 +498,9 @@ function menu(p,desc,u){
  const isSquad=squad.length>=3
  const btn=(s,f,d=false,icon='')=>'<button '+(busy||d?'disabled':'')+' onclick="'+f+'">'+(icon?pic(icon):'')+s+'</button>'
  let commands=page===3?btn('破甲斩　5 SP','choose(1)',!legal(1),'axe')+btn('圣光矢　6 MP','choose(2)',!legal(2),'sun')+btn('返回','page=0;paint()'):page!==2?btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('极境','arcMenu()',false,'r24')+btn('物品',cfg?'fieldParty.itemMenu()':'bag(true)',false,'r7')+btn('装备',cfg?'fieldParty.gearMenu()':'bag(false)',false,'r0')+btn('战术','tactics()',!cfg&&!mates.length,'r3')+(cfg?btn('敌情','scout()',false,'r15'):btn('交涉','parley()',false,'r15'))+btn(Omnis.locked?'禁逃':'逃跑','choose(4)',Omnis.locked,'r14'):btn('确认'+moves[action],'act()',!legal(action))+(offensive()?btn(aim?'瞄准头部':'瞄准躯干','aim=1-aim;paint()')+btn('切换目标','target=enemies()[(enemies().indexOf(target)+1)%enemies().length]??target;paint()',enemies().length<2):'')+btn('返回','page=0;action=aim=0;paint()')
- const memberCards=squad.map(a=>'<div class="member '+(cfg&&Tactics.targetOf(a.id)?'marked ':'')+(u===a?'now':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b title="'+a.n+'">'+(cfg?a.n.split('·')[0]:a.n)+(cfg&&Tactics.state.cover?.to===a.id?' · 援护':'')+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+((a===hero?ward:a.ward)?.shield?'盾 '+(a===hero?ward:a.ward).shield+' · ':'')+(tags(a)?tags(a)+' ':'')+(a!==hero?'自动 · '+(a.strategy||strategy):auto?'托管':'手动')+'</small></b>'+(cfg?BattleHUD.stance(a):'')+meters(a)+'</div>').join('')
+ const memberCards=squad.map(a=>'<div class="member '+(cfg&&Tactics.targetOf(a.id)?'marked ':'')+(u===a?'now ':'')+(a.stood&&a.h===1?'bs-lit':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b title="'+a.n+'">'+(cfg?a.n.split('·')[0]:a.n)+(cfg&&Tactics.state.cover?.to===a.id?' · 援护':'')+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(cfg?'':((a===hero?ward:a.ward)?.shield?'盾 '+(a===hero?ward:a.ward).shield+' · ':'')+(tags(a)?tags(a)+' ':''))+(a!==hero?'自动 · '+(a.strategy||strategy):auto?'托管':'手动')+'</small></b>'+(cfg?BattleHUD.stance(a):'')+meters(a)+'</div>').join('')
  const planText=!mates.length?'独自作战':mates.length===1?(mates[0].n+' · '+forecast(mates[0])):(mates.length+' 名同伴同场参战 · 点击「战术」下达独立指令')
- return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class="party'+(isSquad?' is-squad':'')+'"><div class="party-list">'+memberCards+'</div><div class=footer><span>'+weapons[weapon][0]+' · '+off()+'</span><button onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ '+planText+(cfg?'':bonus?' · 可换装或用药':' · 已用附赠动作')+'</div></div></div>'
+ return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class="party'+(isSquad?' is-squad':'')+'"><div class="party-list">'+memberCards+'</div><div class=footer><span>'+weapons[weapon][0]+(cfg?'':' · '+off())+'</span><button onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ '+planText+(cfg?'':bonus?' · 可换装或用药':' · 已用附赠动作')+'</div></div></div>'
 }
 function paint(){if(cfg&&phase==='fight'){fieldParty.update();Tactics.refresh();cfg.onState?.(units)}renderBattle();BattleHUD.refresh();if(phase==='fight')BattleScene.score();aura(document.querySelector('.edict canvas'))}
 function renderBattle(){if(phase!=='fight')return;if(!living(target))target=enemies()[0]??2;
@@ -856,12 +858,19 @@ document.addEventListener('keydown',e=>{if(dlg.open||$('battle-mix').open||phase
 const cfg=window.frameElement?.config
 if(cfg)for(const skill of cfg.skills||[])if(Array.isArray(skill.atoms))skill.atoms=skill.atoms.map(e=>({...e,type:e?.type??e?.effectType}))
 const clean=x=>String(x??'').replace(/[<>&"']/g,'').slice(0,90)
-const rules={execute:'斩杀线',true_dmg_aura:'每轮全敌真伤',burn:'灼烧',poison:'中毒',bleed:'流血',regen:'回春',stat_amp:'伤害提升',shield_regen:'每轮补盾至',dmg_cap_pct:'单次伤害上限 · 最大生命',revive:'复活次数',damage:'对目标造成伤害',heal:'自身恢复生命',lifesteal:'吸血',reflect:'反伤',self_regen:'每轮回血',dmg_reduce:'减伤'}
+const rules={last_stand:'致命伤害保留 1 HP · 每场次数',execute:'斩杀线',true_dmg_aura:'每轮全敌真伤',burn:'灼烧',poison:'中毒',bleed:'流血',regen:'回春',stat_amp:'伤害提升',shield_regen:'每轮补盾至',dmg_cap_pct:'单次伤害上限 · 最大生命',revive:'复活次数',damage:'对目标造成伤害',heal:'自身恢复生命',lifesteal:'吸血',reflect:'反伤',self_regen:'每轮回血',dmg_reduce:'减伤'}
 // 3.9 演武台受击顺序。每场战斗独立计数。
 function protection(stats){
- let shield=0, lives=stats.revive||0
+ let shield=0, lives=stats.revive||0, stand=!!stats.last_stand
  return {
   get shield(){return shield},
+  get standReady(){return stand},
+  hold(unit,damage){
+    if(!stand||!unit.h||damage<unit.h)return false
+    stand=false
+    unit.stood=unit.h
+    return true
+  },
   refresh(factor=1){shield=Math.ceil(Math.max(shield,stats.shield_regen||0)*factor)},
   receive(unit,amount,bypass=false){
    const reduced=Math.max(1,Math.round(amount*(1-Math.min(85,stats.dmg_reduce||0)/100)))
@@ -954,14 +963,14 @@ function validAtoms(s){
  if(!Array.isArray(s.atoms)||s.atoms.some(e=>!e||typeof e.type!=='string'||
   (['burn','poison','bleed','regen'].includes(e.type)&&(!Number.isInteger(e.turns)||e.turns<1||e.turns>9))))return false
  return Array.isArray(s.atoms)&&s.atoms.length>0&&s.atoms.length<=8&&s.atoms.every(e=>e&&
- (s.passive?['true_dmg_aura','stat_amp','lifesteal','shield_regen','dmg_cap_pct','revive','self_regen','reflect','dmg_reduce']:['execute','damage','heal','lifesteal','burn','bleed','poison','regen']).includes(e.type)&&(e.type!=='revive'||(e.value<=5&&Number.isInteger(e.value2)&&e.value2>=1&&e.value2<=100))&&Number.isInteger(e.value)&&e.value>0&&e.value<=(['execute','stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?100:9999))&&(s.passive||s.atoms.some(e=>!['execute','lifesteal'].includes(e.type))&&(!s.atoms.some(e=>['execute','lifesteal'].includes(e.type))||s.atoms.some(e=>e.type==='damage')))
+ (s.passive?['last_stand','true_dmg_aura','stat_amp','lifesteal','shield_regen','dmg_cap_pct','revive','self_regen','reflect','dmg_reduce']:['execute','damage','heal','lifesteal','burn','bleed','poison','regen']).includes(e.type)&&(e.type!=='revive'||(e.value<=5&&Number.isInteger(e.value2)&&e.value2>=1&&e.value2<=100))&&Number.isInteger(e.value)&&e.value>0&&e.value<=(['execute','stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?100:9999))&&(s.passive||s.atoms.some(e=>!['execute','lifesteal'].includes(e.type))&&(!s.atoms.some(e=>['execute','lifesteal'].includes(e.type))||s.atoms.some(e=>e.type==='damage')))
 }
 function customList(){
  return learned.map((s,i)=>{
  const fees=Omnis.fees(hero,s)
  const ok=validAtoms(s)
  const note=ok?(s.condition?'生命低于 '+s.condition.hp_percent_below+'% 时 · ':'')+(s.aoe?'[群体] ':'')+(s.cooldown?'[冷却 '+s.cooldown+' 轮] ':'')+s.atoms.map(e=>rules[e.type]+' '+(e.type==='damage'&&s.dice?s.dice[0]+'d'+s.dice[1]+(s.dice[2]?'+'+s.dice[2]:''):e.value)+(e.type in ongoing?' × '+e.turns+' 轮':'')+(e.type==='revive'?' · 回复 '+e.value2+'% HP':'')+(['execute','stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
- return {title:clean(s.name),type:s.passive?'被动':s.type==='技能'?'战技':clean(s.type),icon:BattleSigils.pick(s),cost:fees.length?fees.map(([k,n])=>(k==='faith'?'信仰':k.toUpperCase())+' '+n).join(' + '):clean(s.cost),note:[note,Omnis.warning(hero,s)].filter(Boolean).join(' · '),id:100+i,tint:s.isUltimate?'#ffd484':s.passive?'#98e3b8':'#9edcff',fees,reason:arcIndex(s)>=0?'请在极境中施放':s.missingCost?'消耗未注明':!ok?'效果未适配':s.passive?(enabled(s,hero)?'生效中':'未触发'):feeIssue(s)}
+ return {title:clean(s.name),type:s.passive?'被动':s.type==='技能'?'战技':clean(s.type),icon:BattleSigils.pick(s),cost:fees.length?fees.map(([k,n])=>(k==='faith'?'信仰':k.toUpperCase())+' '+n).join(' + '):clean(s.cost),note:[note,Omnis.warning(hero,s)].filter(Boolean).join(' · '),id:100+i,tint:s.isUltimate?'#ffd484':s.passive?'#98e3b8':'#9edcff',fees,reason:arcIndex(s)>=0?'请在极境中施放':s.missingCost?'消耗未注明':!ok?'效果未适配':s.passive?(s.atoms.some(e=>e.type==='last_stand')?(ward.standReady?'待触发':'已用尽'):enabled(s,hero)?'生效中':'未触发'):feeIssue(s)}
  })
 }
 async function cast(id){
@@ -985,9 +994,13 @@ function ticks(){
  for(const u of units)for(const [k,e] of Object.entries(u.dots||{})){
   if(!u.h){delete u.dots[k];continue}
   const val=Number(e.value??e.v)||0,tLeft=Number(e.turns??e.t)||1
-  const amount=k==='regen'?Math.min(Omnis.locked?Math.ceil(val/2):val,u.max-u.h):-Math.min(u.h,val)
-  u.h+=amount
-  if(!u.h)u.dead=true
+  let amount=k==='regen'?Math.min(Omnis.locked?Math.ceil(val/2):val,u.max-u.h):-Math.min(u.h,val)
+  if(amount<0&&isAlly(u.id)){
+    amount=-BattleRules.receive(u,-amount,null,false,'true')
+  }else{
+    u.h+=amount
+    if(!u.h)u.dead=true
+  }
   const msg=u.n+' · '+ongoing[k]+' '+(amount>0?'+':'')+amount+' HP'
   log(msg);events.push(msg)
   e.turns=tLeft-1

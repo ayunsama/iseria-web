@@ -74,7 +74,7 @@ const BattleHUD=(()=>{
    '<span class="figure">'+OmnisUI.circle(a)+pic(a.id)+'</span><span class="foe-stats">'+
    '<span class="foe-title">'+(selected?'◆ ':'')+a.n+'</span>'+
    '<span class="foe-hp">'+bar(a.h,a.max,'#de6958')+'<b>'+a.h+' / '+a.max+'</b></span>'+poise+
-   '<small>防 '+ac(a)+(a.strips&&a.startMax?' · 开场 '+a.startMax+' · 剥离 ×'+a.strips:'')+(a.weakness?' · 弱 '+a.weakness:'')+(a.weak||a.thermalUntil>=round?' · 破甲':'')+' '+tags(a)+'</small></span></button>'
+   BattleStatus.strip(a)+'</span></button>'
  }
  function lane(list){
    const n=list.length
@@ -120,7 +120,8 @@ const BattleHUD=(()=>{
    if(current)current.parentElement.scrollLeft=current.offsetLeft-current.parentElement.clientWidth/2
    OmnisUI.refresh()
    BattleScene.pressure()
-   for(const cue of s.cues.splice(0))BattleScene.cue(cue)
+   for(const cue of s.cues.splice(0))cue.event==='stand'?BattleStatus.trigger(cue):BattleScene.cue(cue)
+   BattleStatus.refresh()
  }
  function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(lines)}
  window.addEventListener('resize',redraw)

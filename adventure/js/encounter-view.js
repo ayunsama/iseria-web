@@ -89,6 +89,12 @@ function skills(actor,companion=false){
    !!dice&&(![2,3].includes(dice.length)||!dice.every(Number.isSafeInteger)||dice[0]<1||dice[0]>12||dice[1]<2||dice[1]>100||(dice[2]??0)<0||(dice[2]??0)>999);
  const missingCost=!invalid&&!passive&&!fees.length&&!synthesized&&!isUltimate;
  for(const f of ['目标','范围','持续','冷却','伤害','条件'])if(obj[f]!=null)desc.push(f+' '+text(obj[f]));
+ // The named authority prevents a lethal hit. Ordinary resurrection keeps its percentage.
+ if(passive&&/^勇者权能[·・：:]?不屈$/.test(name)&&!invalid){
+   atoms=(atoms||[]).filter(e=>e?.type!=='revive'&&e?.type!=='last_stand')
+   atoms.push({type:'last_stand',value:1})
+   desc.splice(0,desc.length,'致命伤害时保留 1 HP，每场一次')
+ }
  const icon=icons.find(([re])=>re.test(name+' '+type))?.[1]??15;
  rows.push({
   fees,invalid,missingCost,interrupt:obj.打断===true||obj.interrupt===true,target:obj.目标??obj.target,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,
@@ -324,7 +330,7 @@ window.ISERIA_BATTLE={
   st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
   }
  };
- frame.src='impact.html?v=40';host.append(bar,frame);
+ frame.src='impact.html?v=41';host.append(bar,frame);
  try{window.EncounterView&&typeof window.EncounterView==='object'&&(window.EncounterView._setFrame?.(frame));}catch{}
  return {updateContext(){},unmount(){if(window.EncounterView.liveFrame()===frame.contentWindow)window.EncounterView._setFrame(null);frame.remove()}};
  }

@@ -11,10 +11,10 @@ const Omnis=(()=>{
   [move('渊术·湮灭射线',[8,10,0],20,1,{mp:4,ray:true}),move('渊术·万象裂解',[6,12,0],20,1,{mp:5,split:true}),move('渊术·灾厄之潮',[10,10,0],20,99,{auto:true,tide:true,mp:8})],
   [move('触须横扫',[8,12,20],20,2,{sweep:true}),move('酸液喷吐',[8,12,20],20,2,{acid:true}),move('遗民哀嚎',[8,8,0],20,99,{auto:true,fear:true})]]
  const shades=[
-  ['霸王·加尔巴罗斯',520,27,move('霸王巨刃',[4,10,12],18,1,{armor:true}),'assets/battle/bestiary/demon-guard.webp'],
-  ['理之主·奥斯维尔',380,22,move('法则射线',[6,8,8],16,1,{bypass:true}),'assets/battle/bestiary/necromancer.webp'],
-  ['残壳·伊莉丝',280,19,move('灵魂尖啸',[4,8,6],14,2,{scream:true}),'assets/battle/bestiary/wraith.webp'],
-  ['万兽之门·亚斯塔禄',340,21,{name:'兽潮裂隙',rift:true},'assets/battle/bestiary/abyssal-fang.webp'],
+  ['霸王·加尔巴罗斯',520,27,move('霸王巨刃',[4,10,12],18,1,{armor:true}),'assets/battle/bestiary/king-galbaros.webp'],
+  ['理之主·奥斯维尔',380,22,move('法则射线',[6,8,8],16,1,{bypass:true}),'assets/battle/bestiary/king-osvir.webp'],
+  ['残壳·伊莉丝',280,19,move('灵魂尖啸',[4,8,6],14,2,{scream:true}),'assets/battle/bestiary/king-ilyss.webp'],
+  ['万兽之门·亚斯塔禄',340,21,{name:'兽潮裂隙',rift:true},'assets/battle/bestiary/king-astaroth.webp'],
   ['裂隙魔兽',66,16,move('裂齿撕咬',[2,8,5],12),'assets/battle/bestiary/steel-wolf.webp']
  ]
  let s=null,b=null,p=0
@@ -479,7 +479,7 @@ const Omnis=(()=>{
    if(!s)return null
    return {drill:cfg.drill||undefined,phase:p,power:powers[p],law:laws[p],ultimate:ults[p],released:s.used,revived:s.revived,waves:s.waves,events:s.trace.slice()}
  }
- return {domains,active,owner,activate,hasSeal,interrupt,resist,immune:k=>s?.warded.has(family(k)),init,begin,update,onRound,restart,order,special,modify,after,bonusMove,incoming,damaged,magic,fees,cast,record,lock,skip,
+ return {portrait:i=>shades[i-1][4],domains,active,owner,activate,hasSeal,interrupt,resist,immune:k=>s?.warded.has(family(k)),init,begin,update,onRound,restart,order,special,modify,after,bonusMove,incoming,damaged,magic,fees,cast,record,lock,skip,
   repeated,backlash,curse,rootCount,warning,report,check,titles,powers,laws,ults,
   get state(){return s},get phase(){return p},get boss(){return b},
   get locked(){return p===3&&alive()},get pending(){return !!s?.reboot}}
