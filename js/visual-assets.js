@@ -802,6 +802,10 @@
 
   function resolveEnemyImage(nameOrType) {
     var s = String(nameOrType || "");
+    if (/加尔巴罗斯/.test(s)) return "assets/battle/bestiary/king-galbaros.webp";
+    if (/奥斯维尔/.test(s)) return "assets/battle/bestiary/king-osvir.webp";
+    if (/残壳.*伊莉丝|第三代魔王.*伊莉丝/.test(s)) return "assets/battle/bestiary/king-ilyss.webp";
+    if (/亚斯塔禄/.test(s)) return "assets/battle/bestiary/king-astaroth.webp";
     var bestiaryHit = resolveBestiaryImage(s);
     if (bestiaryHit) return bestiaryHit;
     var boss = resolveBossEntry(s);

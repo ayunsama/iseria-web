@@ -289,7 +289,14 @@
     if (!target) {
       target = list.find(function (h) { return h.id === "gemini"; }) || list.find(function (h) { return h.id === "rain"; }) || list[0];
     }
-    return mergeHero(target, vars);
+    var merged = mergeHero(target, vars);
+    const ledger = window.EncounterView?.echoLedger?.();
+    if(ledger?.name===merged.name){
+      merged.resonance = Math.max(0, merged.resonance-ledger.spent);
+      merged.bond = Math.min(100, merged.bond+ledger.gain);
+      merged.tier = bondTierOf(merged.bond);
+    }
+    return merged;
   }
 
   function voiceOf(hero) {
@@ -469,6 +476,22 @@
       setBubble("残响不足！触发「" + spec.label + "」需要 " + spec.cost + " 残响（当前 " + hero.resonance + "）。", "残响不足", "combat");
       refreshAll();
       return false;
+    }
+
+    const field=window.EncounterView?.liveFrame?.();
+    if(field){
+      const ledger=window.EncounterView.echoLedger();
+      if(!hero.isActive||!ledger||!field.echoReady?.()||hero.name!==ledger.name){
+        window.VELLUM?.toast?.('英灵介入','请在主角行动时关闭菜单，并使用本场同行英灵。','info');
+        return false;
+      }
+      if(!field.applyEcho({kind,heroName:hero.name,bond:hero.bond}))return false;
+      ledger.spent+=spec.cost;
+      ledger.gain+=spec.bondGain;
+      ledger.render();
+      setBubble(spec.label+"已生效 · 战后扣除 "+spec.cost+" 残响","战斗介入","combat");
+      refreshAll();
+      return true;
     }
 
     var sigSkill = (hero.skills && hero.skills[0]) || spec.label;

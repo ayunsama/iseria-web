@@ -3015,7 +3015,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         <span>
                             <span class="arrow" id="leg-arrow">▶</span>
                             <span class="section-title" style="color:#8a3a32;">🏆 传奇装备</span>
-                            <span class="section-subtitle">（让AI根据你的性格、人设、属性与职业自动定制一套传奇武器）</span>
+                            <span class="section-subtitle">（按职业与等级铸造，可单件重铸）</span>
                         </span>
                     </div>
                     <div class="jrpg-custom-skilltree-body" id="leg-body">
@@ -3031,14 +3031,15 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                             </div>
                         </div>
                         <div id="leg-examples" class="jrpg-variant-examples" style="display:none;">
-                            💡 <strong>提示：</strong>先选风格或写描述，再选好<b>数量</b>，点击「AI 生成」。效果数值会按本作规则写成清晰固定值（如 命中+2、额外1d6伤害、防御+2），不会出现百分比。
+                            风格影响名称与来历。攻击、命中和防御按职业与等级结算。
                         </div>
                         <div style="margin-bottom:8px;">
                             <label class="jrpg-cc-label">定制方向描述 <span style="font-weight:normal;color:#6d5c44;">(AI将据此生成，可补充性格/偏好)</span></label>
-                            <textarea class="jrpg-cc-textarea" id="cc-legendary-gear" placeholder="描述你想要的传奇武器风格、机制、外观等...&#10;&#10;例：一柄与灵魂绑定的断钢大剑——持有者HP每降低10点，剑刃攻击检定+1（上限+3）；暴击范围20→19-20；对魔族额外1d6神圣伤害。&#10;核心机制：随战斗成长，解锁勇者传承之力（伤害骰4d6→5d6）。"></textarea>
+                            <textarea class="jrpg-cc-textarea" id="leg-direction" placeholder="例：王都近卫遗留的银白武装，刻有晨曦纹章。"></textarea>
+                            <small>每件附带一个传奇词条，可在卡面免费改选。优先铸造所选部位，其余按列表顺序补齐。格式有误时自动重试一次。</small>
                         </div>
                         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                            <button class="jrpg-btn-sm" style="width:auto;padding:6px 16px;font-size:12px;background:#8a3a32;color:#fff;border-color:#8a3a32;" onclick="generateLegendaryWithAI()">🤖 AI 生成传奇装备</button>
+                            <button class="jrpg-btn-sm" style="width:auto;padding:6px 16px;font-size:12px;background:#8a3a32;color:#fff;border-color:#8a3a32;" id="leg-create" onclick="generateLegendaryWithAI()">🤖 AI 生成传奇装备</button>
                             <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#6d5c44;line-height:28px;">
                                 数量
                                 <select id="leg-count" style="padding:3px 8px;font-size:12px;border:1px solid #8a3a32;border-radius:14px;background:#fff;color:#5a2a2a;cursor:pointer;line-height:normal;">
@@ -3050,11 +3051,15 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                                     <option value="6">6 件</option>
                                 </select>
                             </label>
+                            <label>优先部位 <select id="leg-slot" aria-label="优先部位"></select></label>
                             <button class="jrpg-btn-sm" style="width:auto;padding:6px 16px;font-size:12px;background:#8a6a2f;color:#fff;border-color:#8a6a2f;" onclick="saveLegendaryGear()">💾 保存到变量</button>
-                            <span style="font-size:11px;color:#6d5c44;line-height:28px;">先选风格/写描述 → 选数量 → AI 生成 → 可微调后保存</span>
+                            <span style="font-size:11px;color:#6d5c44;line-height:28px;">签约时自动写入行囊，需自行穿戴</span>
                         </div>
                         <div id="leg-generate-status" style="font-size:12px;color:#8a3a32;margin-top:6px;display:none;padding:6px 10px;background:rgba(192,57,43,0.06);border-radius:4px;"></div>
-                        <div id="leg-result" style="margin-top:8px; max-height:240px; overflow-y:auto;"></div>
+                        <div id="leg-result"></div>
+                        <button type="button" class="jrpg-btn-sm" id="leg-clear" hidden>清空铸造结果</button>
+                        <label class="jrpg-cc-label" for="cc-legendary-gear">手写传奇奇物 · 可选，独立保留，仅供剧情使用</label>
+                        <textarea class="jrpg-cc-textarea" id="cc-legendary-gear" placeholder="名称：旧王的信物&#10;描述：可用它拜访守门人。"></textarea>
                     </div>
                 </div>
 
@@ -11722,7 +11727,7 @@ function applyUndyingPreset() {
         //  🏆 传奇装备·AI 定制（类似变体技能树）
         // ============================================================
         var legOpen = false;
-        var generatedLegendaryGear = '';  // AI 生成的传奇装备文本
+
         var generatedHybridInfo = '';     // AI 生成的混血种特征文本
 
         function toggleLegendaryPanel() {
@@ -11735,11 +11740,11 @@ function applyUndyingPreset() {
         window.toggleLegendaryPanel = toggleLegendaryPanel;
 
         function applyLegendPreset(style, desc) {
-            var descField = document.getElementById('cc-legendary-gear');
+            var descField = document.getElementById('leg-direction');
             var mainClass = document.getElementById('cc-class').value || '该职业';
             var examples = document.getElementById('leg-examples');
             if (!descField) return;
-            descField.value = '【传奇武器风格：' + style + '】\n核心思路：' + desc + '\n适用于职业：' + mainClass + '\n\n请为' + mainClass + '定制一套符合其性格、人设、属性与职业的专属传奇武器。\n效果数值请写成清晰固定修正（如 命中+2、额外1d6伤害、防御+2），不要百分比。';
+            descField.value = style + ' · ' + desc + '（' + mainClass + '）';
             if (examples) examples.style.display = 'block';
             if (!legOpen) toggleLegendaryPanel();
         }
@@ -11805,21 +11810,7 @@ function applyUndyingPreset() {
         }
         window.extractJsonArray = extractJsonArray;
 
-        async function generateLegendaryWithAI() {
-            var statusEl = document.getElementById('leg-generate-status');
-            var resultEl = document.getElementById('leg-result');
-            var gearField = document.getElementById('cc-legendary-gear');
-            if (!gearField) return;
-
-            if (typeof generateRaw === 'undefined') {
-                alert('⚠️ 当前环境不支持AI生成，请确认酒馆助手已加载。\n\n替代方案：手动在上方描述框中填写传奇装备，然后点击"保存到变量"。');
-                return;
-            }
-
-            statusEl.style.display = 'block';
-            statusEl.innerHTML = '🔄 正在请求AI定制传奇装备…';
-            statusEl.style.color = '#8a3a32';
-
+        async function generateLegendaryWithAI(one) {
             // 采集角色信息
             var charName = document.getElementById('cc-name').value || '无名者';
             var race = document.getElementById('cc-race').value || '未知种族';
@@ -11833,22 +11824,20 @@ function applyUndyingPreset() {
             var sub2 = document.getElementById('cc-subclass2').value;
             var lvl = parseInt(document.getElementById('cc-level').value) || 1;
             var blessType = document.getElementById('cc-blessing-type').value;
-            var blessDesc = document.getElementById('blessing-detail').innerText;
             if (blessType === '无') blessType = '';
             var customBless = document.getElementById('cc-custom-trait').value;
             var trait = [blessType, customBless].filter(Boolean).join('；') || '无加护';
             var extraCha = isTransmigrationLocked ? 3 : 0;
             var attrsStr = '力量' + (baseAttrs.str + raceBonus.str) + ' 敏捷' + (baseAttrs.dex + raceBonus.dex) + ' 体质' + (baseAttrs.con + raceBonus.con) + ' 智力' + (baseAttrs.int + raceBonus.int) + ' 感知' + (baseAttrs.wis + raceBonus.wis) + ' 魅力' + (baseAttrs.cha + raceBonus.cha + extraCha);
 
-            var customDesc = gearField.value.trim();
+            var customDesc = document.getElementById('leg-direction').value.trim();
 
             // 用户自定义生成数量（面板「数量」下拉，1~6，默认 3）
             var legCount = parseInt((document.getElementById('leg-count') || {}).value, 10);
             if (!(legCount >= 1)) legCount = 3;
             legCount = Math.max(1, Math.min(6, legCount));
 
-            var promptText = '请为以下角色定制 ' + legCount + ' 件专属传奇装备（可包含武器/防具/饰品，须与角色风格成套），要紧密贴合其性格、人设、属性与职业。\n\n';
-            promptText += '【角色信息】\n';
+            var promptText = '【角色信息】\n';
             promptText += '姓名：' + charName + ' 性别：' + gender + ' 年龄：' + age + '\n';
             promptText += '种族：' + race + '\n';
             promptText += '身份/人设：' + identity + '\n';
@@ -11857,78 +11846,7 @@ function applyUndyingPreset() {
             promptText += '加护/命格：' + trait + '\n';
             if (customDesc) promptText += '【定制方向】\n' + customDesc + '\n';
 
-            promptText += '\n请严格按照以下JSON格式输出传奇装备数据（不要输出其他文字，只输出JSON）：\n';
-            promptText += '```json\n';
-            promptText += '[\n';
-            promptText += '  { "name": "装备名称", "type": "武器/防具/饰品", "effect": "效果描述（用清晰的数值与修正，禁止百分比）", "desc": "外观与来历故事描述" },\n';
-            promptText += '  ...\n';
-            promptText += ']\n';
-            promptText += '```\n\n';
-            promptText += '要求：\n';
-            promptText += '1. 严格生成恰好 ' + legCount + ' 件（不多不少），风格与角色性格、人设、属性、职业高度契合，且彼此成套呼应\n';
-            promptText += '2. effect 用清晰的数值与修正表达，遵守本作数值规则：\n';
-            promptText += '   - 属性/命中/防御/施法修正：用「+N / -N」固定值（如 力量修正+1、攻击检定+2、防御值+2、MP消耗-1），每项 +1~+4，禁止超过 +5\n';
-            promptText += '   - 伤害加成：用固定骰或骰面升阶（如 额外1d6火焰伤害 / 伤害骰 4d6→5d6），禁止超过 2d10\n';
-            promptText += '   - 恢复类：用固定数值（如 每轮结束恢复3点HP）或按 体质修正/职业骰，禁止百分比\n';
-            promptText += '   - 冷却/蓄力/持续：用轮数表述（如 冷却减少1轮），禁止百分比\n';
-            promptText += '   - 暴击：用暴击范围表述（如 暴击范围 20→19-20），禁止写「暴击率+X%」\n';
-            promptText += '   - 减伤/增伤/抗性：禁止百分比（如禁写「受到伤害-15%」），改用固定减伤（如 每次受到攻击伤害-2）或具体机制\n';
-            promptText += '   - 所有数值以角色总等级 Lv.' + lvl + ' 为基准校准，禁止与体系不符的超模数值（如 Lv.3 就给 +10 命中）\n';
-            promptText += '3. desc 要包含外观与来历，有史诗感和故事性\n';
-            promptText += '4. 若角色有命格/加护，装备最好与命格主题相呼应\n';
-            promptText += '5. 只输出JSON数组本身，不要代码围栏、不要解释、不要多余文字';
-
-            try {
-                // 非 RP 生成标志：跳过紧张度脚本的【世界动态】注入，避免污染"只输出 JSON"的技能树任务
-                window.__ISURIA_NON_RP__ = true;
-                try {
-                var result = await generateRaw({ ordered_prompts: ['user_input'],
-                    user_input: promptText,
-                    should_silence: true,
-                    overrides: {
-                        world_info_before: '', world_info_after: '', persona_description: '',
-                        char_description: '', char_personality: '', scenario: '',
-                        dialogue_examples: '', chat_history: { prompts: [] }
-                    }
-                });
-                } finally { window.__ISURIA_NON_RP__ = false; }
-                statusEl.innerHTML = '✅ AI响应完成，正在解析…';
-
-                var parsed = extractJsonArray(result, true);
-                if (!Array.isArray(parsed)) throw new Error('返回数据不是数组');
-
-                var items = parsed.filter(function(it) { return it.name && typeof it.name === 'string' && it.name.trim(); });
-                if (items.length === 0) throw new Error('未解析出有效的装备数据');
-
-                // 组装文本填入 cc-legendary-gear
-                var text = '';
-                items.forEach(function(it) {
-                    text += '◆ ' + (it.type ? it.type + '·' : '') + it.name.trim() + '\n';
-                    if (it.effect) text += '  效果：' + it.effect.trim() + '\n';
-                    if (it.desc) text += '  描述：' + it.desc.trim() + '\n';
-                });
-                gearField.value = text.trim();
-                generatedLegendaryGear = text.trim();
-
-                // 渲染结果预览
-                var html = '';
-                items.forEach(function(it) {
-                    var icon = it.type === '武器' ? '⚔️' : (it.type === '防具' ? '🛡️' : '📿');
-                    html += '<div style="background:rgba(255,250,240,0.8);border:1px solid #8a3a32;border-radius:4px;padding:6px 10px;margin-bottom:6px;">';
-                    html += '<div style="font-weight:bold;color:#8a3a32;">' + icon + ' ' + it.name.trim() + (it.type ? ' <span style="font-size:10px;color:#8a6a2f;">[' + it.type + ']</span>' : '') + '</div>';
-                    if (it.effect) html += '<div style="font-size:11px;color:#4a3623;margin-top:2px;">效果：' + it.effect.trim() + '</div>';
-                    if (it.desc) html += '<div style="font-size:10px;color:#6d5c44;margin-top:2px;">' + it.desc.trim() + '</div>';
-                    html += '</div>';
-                });
-                resultEl.innerHTML = html;
-
-                statusEl.innerHTML = '✅ AI定制完成！请求 ' + legCount + ' 件，实际生成 ' + items.length + ' 件，已填入上方文本框。可手动微调后点击"保存到变量"。';
-                statusEl.style.color = '#4a6b45';
-            } catch(e) {
-                console.error('AI生成失败:', e);
-                statusEl.innerHTML = '❌ AI生成失败：' + e.message + '。请手动填写。';
-                statusEl.style.color = '#8a3a32';
-            }
+            return window.LegendForge.generate(promptText,legCount,one);
         }
         window.generateLegendaryWithAI = generateLegendaryWithAI;
 
@@ -12072,7 +11990,7 @@ function applyUndyingPreset() {
         async function saveLegendaryGear() {
             var gearField = document.getElementById('cc-legendary-gear');
             if (!gearField) return;
-            var text = gearField.value.trim();
+            var text = window.LegendForge.text();
             if (!text) { alert('请先填写或生成传奇装备！'); return; }
             if (typeof Mvu === 'undefined') {
                 alert('⚠️ 当前环境不支持直接保存。\n\n请确认：\n1. 在酒馆中打开了此页面\n2. MVU变量框架已加载');
@@ -12511,6 +12429,7 @@ function switchEquipTab(tab) {
         initAgeGrowthToggle();
 
         function submitCC(enterGame) {
+            if (window.LegendForge.busy) { alert('装备还在铸造，请稍后签约。'); return false; }
             var charName = document.getElementById('cc-name').value || "无名者";
             var gender = document.getElementById('cc-gender').value;
             var age = document.getElementById('cc-age').value || "不明";
@@ -12762,7 +12681,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
 
             // ----- 传奇装备（AI 定制结果）-----
             var legendStr = '';
-            var legendaryGear = document.getElementById('cc-legendary-gear').value;
+            var legendaryGear = window.LegendForge.text();
             if (legendaryGear) {
                 legendStr = '\n\n【命格装备·世界意识馈赠】\n' + legendaryGear.replace(/\n/g, '\n');
             }
@@ -12952,7 +12871,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       // 传奇装备（创建页AI定制/手写）：结构化写入物品栏（品阶:传说），确保跨页存档不丢失
                       (function() {
                           var legField = document.getElementById('cc-legendary-gear');
-                          var legText = (legField && legField.value.trim()) ? legField.value.trim() : (typeof generatedLegendaryGear === 'string' ? generatedLegendaryGear.trim() : '');
+                          var legText = legField.value.trim();
                           if (!legText) return;
                           var blocks = [];
                           if (legText.indexOf('◆') !== -1) {
@@ -12993,6 +12912,8 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                           }
                       })();
                       
+                      window.LegendForge.write(stat.主角.资产与能力.物品栏);
+
                       // 同伴与导入存档共用结构化转换
                       stat.同伴 = buildOpeningCompanions(collectCompanionDraft());
 
@@ -13390,6 +13311,7 @@ var msgText =
                 checkedSkills: checkedSkills,
                 customGear: gv('cc-custom-gear'),
                 legendaryGear: gv('cc-legendary-gear'),
+                forge: window.LegendForge.snapshot(),
                 startYear: gv('iz-start-year'),
                 scenario: (function () { try { return localStorage.getItem('iseria_scenario') || ''; } catch (e) { return ''; } })()
             };
@@ -13414,7 +13336,7 @@ var msgText =
                         if (Number(baseAttrs[k]) !== 8 && Number(baseAttrs[k]) !== 10) attrChanged = true;
                     });
                 }
-                return !!(customNpcs.length || document.querySelector('.npc-checkbox:checked') || nm || idTxt || lvl > 1 || (mainJob && mainJob !== '无职业') || cSkills || cGear || cTrait || (blessType && blessType !== '无') || checkedSk > 0 || hasInv || attrChanged);
+                return !!(customNpcs.length || document.querySelector('.npc-checkbox:checked') || nm || idTxt || lvl > 1 || (mainJob && mainJob !== '无职业') || cSkills || cGear || window.LegendForge.text() || cTrait || (blessType && blessType !== '无') || checkedSk > 0 || hasInv || attrChanged);
             } catch (e) { return false; }
         }
 
@@ -13502,6 +13424,7 @@ var msgText =
                 }
             }
 
+            window.LegendForge.write(itemsObj);
             var tierStr = (typeof tierByLevel === 'function') ? tierByLevel(lvl) : '普通';
             var tName = (typeof talentNames !== 'undefined' && typeof talentLevel !== 'undefined' && talentNames[talentLevel]) ? talentNames[talentLevel] : '平庸';
             var cName = (typeof circuitNames !== 'undefined' && typeof circuitLevel !== 'undefined' && circuitNames[circuitLevel]) ? circuitNames[circuitLevel] : '无回路';
@@ -13800,6 +13723,8 @@ var msgText =
                 if (gearTxt.length) { var cg = document.getElementById('cc-custom-gear'); if (cg && !cg.value) cg.value = gearTxt.join('\n'); }
             }
 
+            window.LegendForge.restore(s._homeForm?.forge);
+            document.getElementById('cc-legendary-gear').value = s._homeForm?.legendaryGear || '';
             // ── 若存档附带 _homeForm 原始表单快照，无损回填自定义装备/技能/加护/年份等草稿项 ──
             if (s._homeForm && typeof s._homeForm === 'object') {
                 var hf = s._homeForm;
@@ -13808,7 +13733,6 @@ var msgText =
                 if (hf.customTrait) setVal('cc-custom-trait', hf.customTrait);
                 if (hf.customSkills) setVal('cc-custom-skills', hf.customSkills);
                 if (hf.customGear) setVal('cc-custom-gear', hf.customGear);
-                if (hf.legendaryGear) setVal('cc-legendary-gear', hf.legendaryGear);
                 if (hf.startYear) {
                     setVal('iz-start-year', hf.startYear);
                     try { if (typeof izSaveStartYear === 'function') izSaveStartYear(hf.startYear, hf.scenario && hf.scenario !== 'custom', true); } catch (eY) {}
@@ -17483,6 +17407,24 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important;height:auto!impo
 <script src="../js/creation-hall/components/insignia.js?v=47"></script>
 <script src="../js/creation-hall/components/career-crests.js?v=47"></script>
 <script src="../js/creation-hall/components/emblem-ui.js?v=47"></script>
+<script src="../js/legend-affixes.js?v=1"></script>
+<script src="../js/creation-hall/components/legend-forge.js?v=2"></script>
+<style>
+#leg-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin-top:10px}
+.forge-card{display:grid;justify-items:center;align-content:start;grid-template-rows:68px auto auto auto 1fr auto minmax(54px,auto) auto;padding:14px 10px;color:#483121;background:linear-gradient(135deg,#f9edcf,#fffaf0 48%,#ecdbb5);border:3px double #ac8444;border-radius:6px;box-shadow:inset 0 0 16px #9862231f;overflow-wrap:anywhere;text-align:center}
+#leg-result .forge-card>.career-art{position:relative!important;inset:auto!important;transform:none!important;width:64px!important;height:64px!important;opacity:1}
+#leg-result .forge-card>.career-art svg{width:100%;height:100%}
+#leg-result .forge-card button,#leg-body #leg-clear{width:auto!important;min-width:100px!important;height:auto!important;min-height:34px;padding:6px 12px!important;white-space:nowrap;border-radius:5px!important;font-size:13px!important}
+#leg-body #leg-clear{margin:10px 0}
+#leg-body #leg-create,#leg-body button[onclick="saveLegendaryGear()"]{width:auto!important;height:auto!important;min-height:36px;white-space:nowrap;border-radius:5px!important}
+#leg-result .forge-card select{width:100%;font:600 14px serif;color:#633b17;border:1px solid #aa8647;background:#fff4d6;padding:6px;text-align:center}
+.forge-card>span{font-size:13px;color:#704422;line-height:1.5;padding:6px 0}
+.forge-card small{color:#82531c;letter-spacing:2px}
+.forge-card strong{font:700 18px/1.8 serif}
+.forge-card b{background:#483326;color:#ffe9b2;border:1px solid #bd9457;padding:3px 7px;font-size:12px}
+.forge-card p{font:14px/1.6 serif;margin:9px 0}
+#leg-clear[hidden]{display:none!important}
+</style>
 
 <script src="../js/creation-hall/components/folio.js?v=47"></script>
 <script src="../js/creation-hall/components/modern-pickers.js?v=43"></script>

@@ -1,0 +1,21 @@
+#mixer{padding-inline:9px;display:grid;place-items:center;color:#eaca8c}
+#mixer svg{width:17px;height:17px}
+#battle-mix{
+ width:min(400px,94vw);max-height:92dvh;padding:22px;text-align:left;
+ background:linear-gradient(155deg,#232332,#111722 74%);color:#eee1c4;
+ border:1px solid #ac8450;box-shadow:0 20px 65px #000c,inset 0 0 0 4px #131722,inset 0 0 0 5px #52412d;
+ border-radius:9px;overflow:auto
+}
+#battle-mix form,#battle-mix label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#battle-mix h2{font:700 20px Georgia,serif;letter-spacing:.14em;color:#ffe0a3;margin:0}
+#battle-mix button{font-size:13px;padding:5px 10px}
+#battle-mix label{font-size:14px;letter-spacing:.04em;color:inherit;margin:18px 0 4px}
+#battle-mix input{flex:1;min-width:0;accent-color:#d8b16d;cursor:pointer;height:24px;margin:0}
+#battle-mix output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;color:#ffdfa6}
+#battle-mix #battle-track{display:block;opacity:1;filter:none;width:100%;text-align:left;cursor:default;padding:12px 10px;margin-top:14px;background:#0a101b;border-block:1px solid #675135;color:#eaca8c;line-height:1.6;font-size:14px}
+#battle-mix #battle-track[data-error="true"]{cursor:pointer;color:#ffbc87}
+#battle-mix details{margin-top:18px;line-height:1.6;font-size:12px;color:#b8bdc8}
+#battle-mix summary{cursor:pointer;color:#dbbf90}
+#battle-mix a{color:#e3c998;text-underline-offset:3px}
+#battle-mix p{font-size:12px;line-height:1.75;margin:10px 0 0}
+@media(max-width:740px){#mixer{padding:5px}#mixer svg{width:15px;height:15px}}

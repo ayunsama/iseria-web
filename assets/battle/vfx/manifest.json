@@ -1,0 +1,122 @@
+{
+  "slash_steel": {
+    "src": "slash_steel.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 550
+  },
+  "slash_cross": {
+    "src": "slash_cross.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 650
+  },
+  "impact_heavy": {
+    "src": "impact_heavy.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 550
+  },
+  "fire_burst": {
+    "src": "fire_burst.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 750
+  },
+  "ice_shatter": {
+    "src": "ice_shatter.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 800
+  },
+  "lightning_strike": {
+    "src": "lightning_strike.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 700
+  },
+  "holy_pillar": {
+    "src": "holy_pillar.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 850
+  },
+  "void_abyss": {
+    "src": "void_abyss.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 850
+  },
+  "poison_mire": {
+    "src": "poison_mire.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 750
+  },
+  "shield_hex": {
+    "src": "shield_hex.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 512,
+    "height": 512,
+    "ms": 700
+  },
+  "break_shatter": {
+    "src": "break_shatter.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 768,
+    "height": 512,
+    "ms": 650
+  },
+  "ultimate_slash": {
+    "src": "ultimate_slash.webp",
+    "format": "sheet",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "width": 1280,
+    "height": 720,
+    "ms": 1200
+  }
+}

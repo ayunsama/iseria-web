@@ -1,0 +1,82 @@
+.om-rail,.om-recent{position:absolute;top:111px;z-index:5;display:grid;gap:7px;left:2%;width:245px}
+.om-seal,.om-recent,.om-domain{display:flex;gap:10px;align-items:center;padding:6px 10px 6px 6px;min-width:0;text-align:left;border:1px solid #bc9c6282;background:linear-gradient(105deg,#10131cf7,#211a1ddf);border-radius:6px;box-shadow:0 4px 14px #0a050935}
+.om-seal:hover,.om-domain:hover{border-color:#ffcf7c}
+.om-seal .relic,.om-domain .relic,.om-waves .relic,.om-sheet .relic,.om-skill .relic{width:46px;height:46px;object-fit:contain;border-radius:4px;border:1px solid #ccb57f82;flex:none}
+.om-seal span,.om-seal small,.om-seal b,.om-recent span,.om-domain small,.om-recent b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.om-seal b,.om-recent b,.om-domain b,.om-waves b{font:700 14px/1.55 Georgia,serif;color:#f5d69a}
+.om-seal em,.om-domain em{font:600 12px/1.4 system-ui;color:#f0dec8}
+.om-seal small,.om-recent span,.om-domain small,.om-waves small{font:12px/1.6 system-ui;color:#c0ccda}
+.om-p2 .om-seal small{color:#9bdafa}.om-p3 .om-seal small{color:#efb3bf}
+.om-seal.armed{border-color:#ff9275;background:linear-gradient(100deg,#261220f5,#6d2828ed);box-shadow:0 0 19px #db493657}
+.om-recent{display:grid;left:auto;right:2%;width:205px;padding:13px;gap:4px}
+.om-recent span{white-space:normal;overflow-wrap:anywhere}
+.om-recent small,.om-sheet small{font:600 11px system-ui;color:#d9b77d;letter-spacing:1px}
+.om-lane{overflow-x:auto;overflow-y:hidden;grid-template-columns:repeat(var(--count),minmax(150px,1fr));scrollbar-width:thin;scrollbar-color:#ad885a #181317}
+.om-lane .foe-card{grid-template-columns:minmax(0,1fr)}
+.om-lane .foe-stats{width:min(284px,98%)}
+.om-lane .foe-title{max-width:100%}
+.tactical .order{overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.tactical .order img,.tactical .order em{flex:none}
+.tactical .order span{min-width:0;text-overflow:ellipsis;overflow:hidden}
+.om-rail.compact{top:101px;left:50%;width:min(740px,96%);transform:translateX(-50%);grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.om-rail.compact .om-seal{padding:3px 6px;gap:7px}
+.om-rail.compact .relic{width:34px;height:34px}
+.om-rail.compact .om-seal b{font-size:13px}
+.om-rail.compact~.om-lane{top:153px}
+.om-tabs,.om-domains,.om-waves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.om-tabs button{font:600 13px system-ui;padding:7px 2px}
+.om-tabs [aria-pressed=true]{border-color:#d7b468;color:#ffdf9c;background:#422e21}
+.om-sheet{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 16px;padding:16px;background:radial-gradient(circle at top left,#422c23,#1a1b24 60%);border:1px solid #b49461a6;box-shadow:inset 0 0 0 3px #100f18;border-radius:7px}
+.om-sheet .relic{width:70px;height:70px}
+.om-sheet h3{font:700 21px Georgia,serif;color:#ffdfad;margin:4px 0}
+.om-sheet p{margin:0;grid-column:1/-1;font:14px/1.7 system-ui;color:#e2ddcf}
+.om-sheet p+p{padding-top:8px;border-top:1px solid #ab926355;color:#b8d0d4}
+.om-counts,.om-skills{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+.om-counts span,.om-skill{border:1px solid #9e895744;background:#151922;padding:5px 8px;font:12px system-ui;color:#ecd1a5;border-radius:4px;overflow-wrap:anywhere}
+.om-waves>div{display:grid;justify-items:center;align-content:start;text-align:center;gap:3px;padding:8px 3px;background:#12151d;border:1px solid #92897955;border-radius:6px;font:600 12px system-ui}
+.om-waves .live{background:#351d23;border-color:#c88d71}
+.om-waves .relic{width:34px;height:34px}
+.om-waves small{font-size:11px}
+.om-trace>div{display:grid;grid-template-columns:38px minmax(54px,110px) 1fr;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid #ceb17731;font:13px/1.5 system-ui;color:#d3dce3;overflow-wrap:anywhere}
+.om-trace{margin:10px 0}.om-trace b{color:#e9c780}.om-trace small{color:#91b8ce}
+.om-domains{grid-template-columns:1fr}
+.om-domain{display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;padding:7px}
+.om-domain .relic{grid-row:span 2;width:41px;height:41px}
+.om-domain small{grid-column:2/-1;white-space:normal}
+.om-domain em{color:#a1ebd3}.om-domain:disabled,.tray .folio:disabled:has(.sigil){opacity:.83;filter:none}
+.om-skill{display:flex;align-items:center;gap:5px;min-width:0;padding:3px}
+.om-skill .relic{width:25px;height:25px}
+.om-skill small{color:#acbbc4}
+.battle-mark.reflect{color:#ffaba3;top:59%}.battle-mark.chain{color:#91ecff;top:56%}
+.school{flex-wrap:wrap}.school button{white-space:nowrap}
+@media(max-width:1000px),(max-height:675px){
+ .om-rail{top:101px;left:50%;width:min(740px,96%);transform:translateX(-50%);grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .om-rail .om-seal{padding:3px 6px;gap:7px}
+ .om-rail .relic{width:34px;height:34px}
+ .om-rail .om-seal b{font-size:13px}
+ .om-rail~.om-lane{top:153px}
+ .om-recent{display:none}
+}
+@media(max-width:740px){
+ .tactical .om-rail{top:78px;gap:4px;width:calc(100% - 10px)}
+ .tactical .om-seal{padding:3px;gap:5px}
+ .tactical .om-seal .relic{width:30px;height:30px}
+ .tactical .om-seal b{font-size:12px}
+ .om-seal em{display:none}
+ .om-seal small{font-size:10px;line-height:1.4}
+ .tactical .om-rail~.om-lane{top:123px;grid-template-columns:repeat(var(--count),minmax(130px,1fr));grid-template-rows:minmax(0,1fr)}
+ .tactical .om-lane:not([data-size="1"]) .tell{font-size:10px;white-space:normal;height:34px;line-height:1.4}
+ .tactical .om-lane .foe-hp{min-width:0;gap:4px}
+ .om-waves{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .om-sheet{gap:8px;padding:12px}.om-sheet h3{font-size:17px}
+ .om-sheet .relic{width:52px;height:52px}
+ .om-trace>div{grid-template-columns:26px 68px 1fr;gap:5px;font-size:12px}
+ .om-tabs{gap:3px}.om-tabs button{font-size:12px}
+}
+
+.om-floor{position:absolute;bottom:5%;width:min(94%,380px);height:auto;transform:translateY(50%) scaleY(.16);transform-origin:center;opacity:.8;filter:drop-shadow(0 0 4px currentColor);pointer-events:none}
+.om-floor.expanded{width:130%;color:#c4a2ff!important;opacity:1}
+.om-floor.ash{opacity:.68}
+.om-lane .figure:has(.om-floor):after{display:none}
+.om-lane .figure img{position:relative}
+.om-lane .foe-stats{position:relative}

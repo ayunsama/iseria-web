@@ -1,0 +1,69 @@
+.om-waves .om-portrait{width:100%;height:80px;object-fit:contain;filter:drop-shadow(0 3px 5px #080510)}
+.om-waves>div:not(.live) .om-portrait{filter:grayscale(.74);opacity:.68}
+.tactical .foe-stats,.tactical .member .resgrid{grid-template-columns:minmax(0,1fr);min-width:0}
+.tactical .foe-stats{padding:4px 7px;gap:3px}
+.tactical .member .resgrid{row-gap:2px}
+.tactical .member .res{line-height:1.12}
+.tactical .member .resgrid .track i,.tactical .foe-hp .bar i{min-width:3px}
+.tactical .member .resgrid .track i[style="width:0%"],.tactical .foe-hp .bar i[style^="width:0%;"]{min-width:0}
+.bs-strip{container-type:inline-size;display:flex;gap:3px;align-items:center;min-width:0;max-width:100%;height:22px;overflow:hidden;cursor:help;outline-offset:1px}
+.foe-stats .bs-strip{justify-content:center}
+.bs-strip:hover,.bs-strip:focus-visible{outline:1px solid #dbb77b82;border-radius:4px}
+.bs-badge,.bs-more{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:3px;background:linear-gradient(125deg,var(--base,#481d25),#110f19);border:1px solid color-mix(in srgb,var(--fg,#ff9d92) 56%,#11111a);border-radius:4px;padding:1px 4px 1px 1px;box-shadow:inset 0 1px #fff1;white-space:nowrap;font:600 10px/1.1 system-ui;color:var(--fg,#ffab9f);height:21px;text-shadow:0 1px 1px #030206;overflow:hidden}
+.bs-strip [hidden]{display:none}
+.bs-badge.armor{--base:#263349;--fg:#bdd6f3}
+.bs-badge.ward{--base:#143957;--fg:#8fe5ff}
+.bs-badge.gold,.bs-more{--base:#523317;--fg:#ffda8a}
+.bs-badge.good,.bs-badge.toxic{--base:#153f32;--fg:#98e7ac}
+.bs-badge.hex{--base:#352149;--fg:#dab4ff}
+.bs-badge.spent{--base:#272733;--fg:#afb5c5}
+.bs-badge.spent img{filter:grayscale(1)}
+.bs-badge strong{font:700 11px/1 system-ui;color:#fff2da}
+.bs-badge strong:empty{display:none}
+.bs-badge sup{position:static;font:10px/1 system-ui;border-left:1px solid #ffffff42;padding-left:3px}
+.bs-strip .bs-badge img.sigil,.bs-grid .bs-badge img.sigil{display:block;object-fit:contain;width:17px;height:17px;box-shadow:none;border:0;border-radius:2px;margin:0}
+.bs-more{padding:2px 4px;width:26px}
+@container (max-width:219px){.bs-strip .bs-badge:has(strong:not(:empty)) .bs-label{display:none}.bs-strip .bs-badge{gap:2px}}
+@container (max-width:130px){.bs-strip .bs-badge sup{display:none}.bs-strip .bs-badge{padding-right:2px}}
+@container (max-width:80px){.bs-strip .bs-badge img.sigil{display:none}}
+.bs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:8px;margin:14px 0}
+.bs-grid>div{display:grid;justify-items:start;align-content:start;gap:7px;padding:12px;background:linear-gradient(130deg,#242435,#111620);border:1px solid #cca66165;border-radius:6px;font:13px/1.5 system-ui;color:#ddd8ca}
+.bs-grid .bs-badge{font-size:14px;gap:6px;height:34px;padding:3px 9px 3px 3px}
+.bs-grid .bs-badge img.sigil{width:26px;height:26px}
+.bs-grid .bs-badge strong{font-size:15px}
+.bs-health{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:#18131d;border:1px solid #d7ad62;height:23px;margin-top:15px}
+.bs-health span{position:absolute;inset:0 auto 0 0;background:linear-gradient(#c26a55,#792f30)}
+.bs-health b{position:relative;color:#fff5d9;font:700 13px system-ui;text-shadow:0 1px 3px black}
+.bs-awaken{position:fixed;z-index:200;pointer-events:none;left:50%;top:32%;transform:translate(-50%,-50%);width:min(510px,95vw);display:flex;align-items:center;justify-content:space-between;gap:6px;color:#ffe8aa;background:linear-gradient(110deg,#1d1414f7,#5f331bfd,#241521fc);border:1px solid #ffc96c;border-block:3px double #ffe199;border-radius:8px;box-shadow:0 0 45px #ffa32f7d,inset 0 0 25px #080815;overflow:hidden;animation:bs-reveal 1.8s both}
+.bs-awaken .bs-face{width:27%;height:135px;object-fit:cover;object-position:center 10%;mask-image:linear-gradient(to right,#000 60%,transparent)}
+.bs-awaken div{flex:1;display:grid;gap:5px;padding:10px 0}
+.bs-awaken small{font:12px system-ui;color:#edc38f}
+.bs-awaken b{font:700 38px KaiTi,serif;text-shadow:0 0 18px #f8ad49}
+.bs-awaken span{font:13px system-ui;color:#f6e9d2}
+.bs-awaken strong{color:#ffe276;font-size:17px}
+.bs-awaken .sigil{width:16%;border-radius:9px;border:1px solid #e7ba6c;margin-right:5%;box-shadow:0 0 25px #ffd4526b}
+.tactical .party .member.bs-lit{border-color:#ffce56;box-shadow:inset 0 0 20px #ffbb4438;animation:bs-flare 1.5s both}
+.tactical .member.bs-lit .res:first-child .track i{background:#ffcc55;box-shadow:0 0 9px #ffc850}
+@keyframes bs-reveal{0%{opacity:0;transform:translate(-65%,-50%) scale(.88)}14%,82%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-44%,-52%)}}
+@keyframes bs-flare{20%{box-shadow:inset 0 0 40px #ffd06b99,0 0 13px #ffe2a4}}
+@media(max-width:740px){.bs-awaken .bs-face{height:110px}.bs-awaken small{font-size:10px}.bs-awaken span{font-size:11px}.bs-awaken b{font-size:28px}.bs-strip{height:20px}.tactical .foe-stats{padding:3px 4px;gap:2px}.tactical .party .member{padding:3px}.om-waves .om-portrait{height:57px}}
+@media(prefers-reduced-motion:reduce){.bs-awaken,.tactical .party .member.bs-lit{animation:none}}
+
+@media(min-width:741px){
+ .tactical .party.is-squad .plan{display:none}
+ .tactical .party.is-squad .member{padding-block:3px}
+ .tactical .party.is-squad .member .res b{font:600 11px/1.1 system-ui}
+ .tactical .party.is-squad .party-list{gap:4px 8px}
+ .tactical .party.is-squad .member .resgrid{row-gap:2px}
+ .tactical .party.is-squad .res{grid-template-columns:20px minmax(0,1fr) auto}
+}
+@media(min-width:741px) and (max-width:1070px){
+ .tactical .party.is-squad .member{grid-template-columns:minmax(46px,22%) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:2px 6px;align-items:center}
+ .tactical .party.is-squad .member .resgrid{grid-area:1/2/3/3}
+ .tactical .party.is-squad .member .stance{padding:3px;font-size:11px;align-self:start}
+ .tactical .party.is-squad .member>b{align-self:end}
+ .tactical .party.is-squad .member .stance svg{display:none}
+}
+
+.bs-grid .bs-badge{max-width:100%}.bs-grid .bs-label{overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:no-preference){.bs-badge.good{animation:bs-rise .58s both}@keyframes bs-rise{from{box-shadow:inset 0 0 15px #b6ffbeaa}to{box-shadow:inset 0 1px #fff1}}}
