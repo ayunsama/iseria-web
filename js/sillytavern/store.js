@@ -74,7 +74,7 @@
       if (legacy) {
         try {
           const updated = ST.importLorebook(await (await fetch('data/card39.json')).json());
-          if (updated.entries.length < 369) throw new Error('3.9 世界书不完整');
+          if (updated.entries.length < 330) throw new Error('3.9 世界书不完整');
           const next = Object.assign({}, legacy, updated, { updatedAt: Date.now() });
           await ST.saveLorebook(next);
           state.lorebooks = state.lorebooks.map(b => b === legacy ? next : b);
@@ -89,30 +89,34 @@
           /^地点\/(乌尔加特汗国|卡兰蒂亚合众城邦|多尔海姆|奥尔德南帝国|尼弗海姆|希尔凡蒂尔|涅瑞廷|艾瑟尔邦联)$/.test(e.comment || '') &&
           !String(e.content || '').includes('/* _triWrapped */')
         );
-        if (needTrig || needWrap) {
+        const needPruneLegacy = (builtin.entries || []).some(e => ST.isWebLegacyEntry && ST.isWebLegacyEntry(e));
+        if (needTrig || needWrap || needPruneLegacy) {
           try {
-            const latest = ST.importLorebook(await (await fetch('data/card39.json')).json());
-            const latestByComment = {};
-            (latest.entries || []).forEach(e => { latestByComment[e.comment] = e; });
-            let nextEntries = (builtin.entries || []).map(e => {
-              const rep = latestByComment[e.comment];
-              if (!rep) return e;
-              if (needTrig && String(e.comment || '').startsWith('[二级地点触发器]')) {
-                return Object.assign({}, e, { content: rep.content, order: rep.order, excludeRecursion: rep.excludeRecursion, preventRecursion: rep.preventRecursion });
+            let nextEntries = (builtin.entries || []).filter(e => !(ST.isWebLegacyEntry && ST.isWebLegacyEntry(e)));
+            if (needTrig || needWrap) {
+              const latest = ST.importLorebook(await (await fetch('data/card39.json')).json());
+              const latestByComment = {};
+              (latest.entries || []).forEach(e => { latestByComment[e.comment] = e; });
+              nextEntries = nextEntries.map(e => {
+                const rep = latestByComment[e.comment];
+                if (!rep) return e;
+                if (needTrig && String(e.comment || '').startsWith('[二级地点触发器]')) {
+                  return Object.assign({}, e, { content: rep.content, order: rep.order, excludeRecursion: rep.excludeRecursion, preventRecursion: rep.preventRecursion });
+                }
+                if (needWrap && /^地点\/(乌尔加特汗国|卡兰蒂亚合众城邦|多尔海姆|奥尔德南帝国|尼弗海姆|希尔凡蒂尔|涅瑞廷|艾瑟尔邦联)$/.test(e.comment || '') && !String(e.content || '').includes('/* _triWrapped */')) {
+                  return Object.assign({}, e, { content: rep.content });
+                }
+                return e;
+              });
+              if (!curTrig) {
+                const extra = (latest.entries || []).filter(e => String(e.comment || '').startsWith('[二级地点触发器]'));
+                nextEntries = nextEntries.concat(extra);
               }
-              if (needWrap && /^地点\/(乌尔加特汗国|卡兰蒂亚合众城邦|多尔海姆|奥尔德南帝国|尼弗海姆|希尔凡蒂尔|涅瑞廷|艾瑟尔邦联)$/.test(e.comment || '') && !String(e.content || '').includes('/* _triWrapped */')) {
-                return Object.assign({}, e, { content: rep.content });
-              }
-              return e;
-            });
-            if (!curTrig) {
-              const extra = (latest.entries || []).filter(e => String(e.comment || '').startsWith('[二级地点触发器]'));
-              nextEntries = nextEntries.concat(extra);
             }
             const next = Object.assign({}, builtin, { entries: nextEntries, updatedAt: Date.now() });
             await ST.saveLorebook(next);
             state.lorebooks = state.lorebooks.map(b => b === builtin ? next : b);
-          } catch (error) { console.warn('跳过内置触发器补齐', error); }
+          } catch (error) { console.warn('跳过内置世界书清理/补齐', error); }
         }
       }
       if (!state.lorebooks.length) {

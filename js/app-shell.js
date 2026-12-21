@@ -1392,7 +1392,7 @@
           '<div class="card">' +
             '<div class="card-head"><span class="card-title">伊瑟利亚 Agent 模式全套（检索 · 审查 · 导演 · 演化 · 裁判）</span><span class="tag ' + (agCfg.enabled ? "is-wax" : "") + '">' + (agCfg.enabled ? "已开启" : "按需开关") + '</span></div>' +
             '<div style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px;">' +
-              '<label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer;"><input type="checkbox" name="enabled"' + (agCfg.enabled ? " checked" : "") + ' /><span>基础 Agent · 副 API 按需检索 369 条世界书（保前缀 KV 缓存、显著省 Token）</span></label>' +
+              '<label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer;"><input type="checkbox" name="enabled"' + (agCfg.enabled ? " checked" : "") + ' /><span>基础 Agent · 副 API 按需检索 ' + ((s.lorebooks[0] && s.lorebooks[0].entries && s.lorebooks[0].entries.length) || 341) + ' 条世界书（保前缀 KV 缓存、显著省 Token）</span></label>' +
               '<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;"><input type="checkbox" name="review"' + (agCfg.review !== false ? " checked" : "") + ' /><span>规则质检 Agent · 输出后审查战斗/判定/逻辑漏洞</span></label>' +
               '<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;"><input type="checkbox" name="reviewRetry"' + (agCfg.reviewRetry !== false ? " checked" : "") + ' /><span>审查不通过时末尾追加修正指令自动重生成（复用前缀缓存）</span></label>' +
               '<hr style="border:none;border-top:1px dashed var(--line);margin:2px 0;" />' +

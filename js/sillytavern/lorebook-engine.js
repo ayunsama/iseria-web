@@ -5,16 +5,22 @@
 (function (ST) {
   "use strict";
 
-  // Web 端已有专属前端渲染/变量管线/即时交互战场，统一跳过原 SillyTavern 遗留协议与空壳边界，确保新老存档立即生效
+  // Web 端已有专属前端渲染/变量管线/即时交互战场，统一跳过并自动清理原 SillyTavern 遗留协议与空壳边界，确保新老存档立即生效
   var WEB_LEGACY_SKIP = {
+    "[NPC模板]": 1,
+    "[主线任务管理器]": 1,
+    "[主线推进协议]": 1,
     "[战斗回合协议]": 1,
+    "[战斗轮交互协议]": 1,
     "[图片CG]": 1,
     "[地点卡片控制器]": 1,
+    "[config_override]": 1,
     "[变量列表]": 1,
     "[mvu_update]变量更新规则": 1,
     "[mvu_update]变量输出格式": 1,
     "[mvu_update]变量输出格式强调": 1,
-    "[mvu_update]变量输出自检": 1
+    "[mvu_update]变量输出自检": 1,
+    "[initvar]初始化变量勿开": 1
   };
   ST.isWebLegacyEntry = function (entry) {
     var c = String((entry && entry.comment) || "").trim();

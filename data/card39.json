@@ -21,7 +21,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 0
     },
     "1": {
       "comment": "世界/乌尔坎",
@@ -42,7 +43,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 1
     },
     "2": {
       "comment": "世界/莫尔加纳",
@@ -62,7 +64,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 2
     },
     "3": {
       "comment": "世界/历代魔王",
@@ -83,7 +86,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 3
     },
     "4": {
       "comment": "世界/四传奇·羁绊与调色盘",
@@ -126,7 +130,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 4
     },
     "5": {
       "comment": "当前主线·序章",
@@ -143,7 +148,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 5
     },
     "6": {
       "comment": "当前主线·第一章",
@@ -160,7 +166,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 6
     },
     "7": {
       "comment": "当前主线·第二章",
@@ -177,7 +184,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 7
     },
     "8": {
       "comment": "当前主线·第三章",
@@ -194,7 +202,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 8
     },
     "9": {
       "comment": "当前主线·第四章",
@@ -211,7 +220,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 9
     },
     "10": {
       "comment": "当前主线·第五章",
@@ -228,7 +238,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 10
     },
     "11": {
       "comment": "当前主线·第六章",
@@ -245,7 +256,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 11
     },
     "12": {
       "comment": "当前主线·第七章",
@@ -262,7 +274,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 12
     },
     "13": {
       "comment": "当前主线·第八章",
@@ -279,7 +292,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 13
     },
     "14": {
       "comment": "当前主线·第九章",
@@ -296,7 +310,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 14
     },
     "15": {
       "comment": "当前主线·第十章",
@@ -313,7 +328,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 15
     },
     "16": {
       "comment": "当前主线·第十一章",
@@ -330,7 +346,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 16
     },
     "17": {
       "comment": "当前主线·第十二章",
@@ -347,7 +364,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 17
     },
     "18": {
       "comment": "当前主线·第十三章",
@@ -364,7 +382,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 18
     },
     "19": {
       "comment": "当前主线·第十四章",
@@ -381,7 +400,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 19
     },
     "20": {
       "comment": "当前主线·第十五章",
@@ -398,7 +418,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 20
     },
     "21": {
       "comment": "当前主线·第十六章",
@@ -413,7 +434,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 21
     },
     "22": {
       "comment": "当前主线·第十七章",
@@ -428,7 +450,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 22
     },
     "23": {
       "comment": "当前主线·第十八章",
@@ -443,7 +466,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 23
     },
     "24": {
       "comment": "当前主线·第十九章",
@@ -458,7 +482,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 24
     },
     "25": {
       "comment": "当前主线·第二十章",
@@ -473,7 +498,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 25
     },
     "26": {
       "comment": "当前主线·第二十一章",
@@ -488,7 +514,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 26
     },
     "27": {
       "comment": "当前主线·第二十二章",
@@ -503,7 +530,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 27
     },
     "28": {
       "comment": "地点/乌尔加特汗国",
@@ -533,7 +561,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 28
     },
     "29": {
       "comment": "地点/乌尔坎",
@@ -561,7 +590,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 29
     },
     "30": {
       "comment": "地点/云中秘境",
@@ -579,7 +609,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 30
     },
     "31": {
       "comment": "地点/先民遗迹",
@@ -599,7 +630,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 31
     },
     "32": {
       "comment": "地点/凯坦",
@@ -617,7 +649,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 32
     },
     "33": {
       "comment": "地点/卡兰蒂亚合众城邦",
@@ -643,7 +676,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 33
     },
     "34": {
       "comment": "地点/埃雷松",
@@ -661,7 +695,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 34
     },
     "35": {
       "comment": "地点/多尔海姆",
@@ -687,7 +722,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 35
     },
     "36": {
       "comment": "地点/奥尔德南帝国",
@@ -713,7 +749,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 36
     },
     "37": {
       "comment": "地点/尼弗海姆",
@@ -734,7 +771,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 37
     },
     "38": {
       "comment": "地点/希尔凡蒂尔",
@@ -771,7 +809,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 38
     },
     "39": {
       "comment": "地点/涅瑞廷",
@@ -795,7 +834,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 39
     },
     "40": {
       "comment": "地点/烬渊",
@@ -813,7 +853,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 40
     },
     "41": {
       "comment": "地点/绿华之庭",
@@ -831,7 +872,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 41
     },
     "42": {
       "comment": "地点/艾瑟尔邦联",
@@ -855,7 +897,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 42
     },
     "43": {
       "comment": "地点/莫尔加纳",
@@ -879,7 +922,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 43
     },
     "44": {
       "comment": "地点/阿尔卡纳",
@@ -901,7 +945,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 44
     },
     "45": {
       "comment": "地点/阿尔比恩王国/东境",
@@ -929,7 +974,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 45
     },
     "46": {
       "comment": "地点/阿尔比恩王国/北境",
@@ -954,7 +1000,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 46
     },
     "47": {
       "comment": "地点/阿尔比恩王国/南境",
@@ -981,7 +1028,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 47
     },
     "48": {
       "comment": "地点/阿尔比恩王国/西境",
@@ -1006,7 +1054,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 48
     },
     "49": {
       "comment": "地点/霜穹",
@@ -1024,7 +1073,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 49
     },
     "50": {
       "comment": "地点/鳞荒",
@@ -1043,7 +1093,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 50
     },
     "51": {
       "comment": "势力/乌尔加特/历史脉络",
@@ -1062,7 +1113,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 51
     },
     "52": {
       "comment": "势力/乌尔加特汗国",
@@ -1084,7 +1136,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 52
     },
     "53": {
       "comment": "势力/乌尔坎/蜥蜴种帝国",
@@ -1103,7 +1156,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 53
     },
     "54": {
       "comment": "势力/卡兰蒂亚合众城邦",
@@ -1129,7 +1183,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 54
     },
     "55": {
       "comment": "势力/卡兰蒂亚合众城邦/历史脉络",
@@ -1150,7 +1205,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 55
     },
     "56": {
       "comment": "势力/多尔海姆",
@@ -1173,7 +1229,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 56
     },
     "57": {
       "comment": "势力/多尔海姆/历史脉络",
@@ -1194,7 +1251,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 57
     },
     "58": {
       "comment": "势力/奥尔德南帝国",
@@ -1218,7 +1276,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 58
     },
     "59": {
       "comment": "势力/奥尔德南帝国/历史脉络",
@@ -1237,7 +1296,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 59
     },
     "60": {
       "comment": "势力/尼弗海姆",
@@ -1259,7 +1319,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 60
     },
     "61": {
       "comment": "势力/尼弗海姆/历史脉络",
@@ -1280,7 +1341,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 61
     },
     "62": {
       "comment": "势力/希尔凡蒂尔",
@@ -1301,7 +1363,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 62
     },
     "63": {
       "comment": "势力/希尔凡蒂尔/历史脉络",
@@ -1320,7 +1383,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 63
     },
     "64": {
       "comment": "势力/涅瑞廷",
@@ -1343,7 +1407,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 64
     },
     "65": {
       "comment": "势力/涅瑞廷/历史脉络",
@@ -1364,7 +1429,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 65
     },
     "66": {
       "comment": "势力/艾瑟尔邦联",
@@ -1386,7 +1452,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 66
     },
     "67": {
       "comment": "势力/艾瑟尔邦联/历史脉络",
@@ -1406,7 +1473,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 67
     },
     "68": {
       "comment": "势力/艾瑟尔邦联/扩展内容",
@@ -1426,7 +1494,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 68
     },
     "69": {
       "comment": "势力/阿尔比恩王国",
@@ -1447,7 +1516,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 69
     },
     "70": {
       "comment": "势力/阿尔比恩王国/历史脉络",
@@ -1467,7 +1537,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 70
     },
     "71": {
       "comment": "势力/阿尔比恩王国/秘库",
@@ -1485,7 +1556,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 71
     },
     "72": {
       "comment": "组织/冒险者公会",
@@ -1503,7 +1575,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 72
     },
     "73": {
       "comment": "组织/圣光神教会",
@@ -1521,7 +1594,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 73
     },
     "74": {
       "comment": "组织/城邦诸神殿",
@@ -1544,7 +1618,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 74
     },
     "75": {
       "comment": "组织/帝国军神殿",
@@ -1567,7 +1642,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 75
     },
     "76": {
       "comment": "组织/旧日终焉",
@@ -1585,7 +1661,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 76
     },
     "77": {
       "comment": "组织/时钟塔",
@@ -1605,7 +1682,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 77
     },
     "78": {
       "comment": "组织/机械教团",
@@ -1625,7 +1703,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 78
     },
     "79": {
       "comment": "组织/跨国商会",
@@ -1648,7 +1727,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 79
     },
     "80": {
       "comment": "组织/魔女会",
@@ -1666,7 +1746,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 80
     },
     "81": {
       "comment": "角色/伊利亚·艾尔诺尔（贤者候选）",
@@ -1689,7 +1770,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 81
     },
     "82": {
       "comment": "角色/科里维坦·库尔德（神龙候选）",
@@ -1711,7 +1793,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 82
     },
     "83": {
       "comment": "角色/艾莉卡·冯·艾森（勇者候选）",
@@ -1733,7 +1816,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 83
     },
     "84": {
       "comment": "角色/莉莉丝·诺恩（魔女候选）",
@@ -1756,7 +1840,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 84
     },
     "85": {
       "comment": "角色/魔王·奥姆尼斯",
@@ -1777,7 +1862,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 85
     },
     "86": {
       "comment": "角色/亚瑟·格洛斯特",
@@ -1798,7 +1884,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 86
     },
     "87": {
       "comment": "角色/亨利·阿尔比恩",
@@ -1817,7 +1904,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 87
     },
     "88": {
       "comment": "角色/伊丽莎白·阿尔比恩",
@@ -1836,7 +1924,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 88
     },
     "89": {
       "comment": "角色/伊尔莎",
@@ -1854,7 +1943,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 89
     },
     "90": {
       "comment": "角色/伊莲娜·索菲亚",
@@ -1872,7 +1962,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 90
     },
     "91": {
       "comment": "角色/伊莲希尔·法恩迪尔",
@@ -1891,7 +1982,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 91
     },
     "92": {
       "comment": "角色/克劳斯·里希特",
@@ -1912,7 +2004,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 92
     },
     "93": {
       "comment": "角色/兰斯·加兰德",
@@ -1933,7 +2026,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 93
     },
     "94": {
       "comment": "角色/兹托克·阿茨兰",
@@ -1952,7 +2046,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 94
     },
     "95": {
       "comment": "角色/内扎特尔",
@@ -1971,7 +2066,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 95
     },
     "96": {
       "comment": "角色/加尔·戈德布雷克",
@@ -1990,7 +2086,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 96
     },
     "97": {
       "comment": "角色/加尔·洛文",
@@ -2011,7 +2108,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 97
     },
     "98": {
       "comment": "角色/加百列",
@@ -2028,7 +2126,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 98
     },
     "99": {
       "comment": "角色/加雷斯·兰斯洛特",
@@ -2050,7 +2149,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 99
     },
     "100": {
       "comment": "角色/卡帕比尔德·巴拉库兹",
@@ -2068,7 +2168,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 100
     },
     "101": {
       "comment": "角色/卡拉克·特兰佐克",
@@ -2086,7 +2187,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 101
     },
     "102": {
       "comment": "角色/嘟拉",
@@ -2103,7 +2205,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 102
     },
     "103": {
       "comment": "角色/因蒂坎",
@@ -2122,7 +2225,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 103
     },
     "104": {
       "comment": "角色/塞兰迪尔·艾尔西尔",
@@ -2141,7 +2245,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 104
     },
     "105": {
       "comment": "角色/塞拉娜·沃克（拂晓余烬）",
@@ -2160,7 +2265,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 105
     },
     "106": {
       "comment": "角色/塞拉维安·艾尔希尔",
@@ -2179,7 +2285,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 106
     },
     "107": {
       "comment": "角色/塞西莉亚·法恩迪尔",
@@ -2197,7 +2304,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 107
     },
     "108": {
       "comment": "角色/奥古斯特四世",
@@ -2215,7 +2323,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 108
     },
     "109": {
       "comment": "角色/奥古斯都·塞拉斯",
@@ -2233,7 +2342,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 109
     },
     "110": {
       "comment": "角色/孔苏埃洛·奥里安",
@@ -2250,7 +2360,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 110
     },
     "111": {
       "comment": "角色/安塞姆",
@@ -2267,7 +2378,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 111
     },
     "112": {
       "comment": "角色/尤瑟",
@@ -2287,7 +2399,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 112
     },
     "113": {
       "comment": "角色/尤里乌斯·范·施泰因",
@@ -2307,7 +2420,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 113
     },
     "114": {
       "comment": "角色/巴尔丁·格朗姆",
@@ -2326,7 +2440,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 114
     },
     "115": {
       "comment": "角色/巴尔坎·巴尔格",
@@ -2345,7 +2460,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 115
     },
     "116": {
       "comment": "角色/巴尔杜尔",
@@ -2362,7 +2478,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 116
     },
     "117": {
       "comment": "角色/布兰姆·斯通阿克斯",
@@ -2379,7 +2496,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 117
     },
     "118": {
       "comment": "角色/布约恩·库尔曼",
@@ -2398,7 +2516,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 118
     },
     "119": {
       "comment": "角色/希佐阿·科察尔",
@@ -2417,7 +2536,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 119
     },
     "120": {
       "comment": "角色/希索拉尼",
@@ -2435,7 +2555,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 120
     },
     "121": {
       "comment": "角色/希露（第12批次-037号）",
@@ -2454,7 +2575,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 121
     },
     "122": {
       "comment": "角色/庇护十二世",
@@ -2471,7 +2593,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 122
     },
     "123": {
       "comment": "角色/弗里德里希三世",
@@ -2490,7 +2613,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 123
     },
     "124": {
       "comment": "角色/恩巴拉·马尔库",
@@ -2509,7 +2633,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 124
     },
     "125": {
       "comment": "角色/恩雅·因蒂鲁纳",
@@ -2527,7 +2652,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 125
     },
     "126": {
       "comment": "角色/托林·巴拉库兹",
@@ -2546,7 +2672,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 126
     },
     "127": {
       "comment": "角色/无名者",
@@ -2564,7 +2691,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 127
     },
     "128": {
       "comment": "角色/本尼迪克图斯十三世",
@@ -2582,7 +2710,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 128
     },
     "129": {
       "comment": "角色/杜根·布莱索（拂晓余烬）",
@@ -2601,7 +2730,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 129
     },
     "130": {
       "comment": "角色/柊悠真",
@@ -2619,7 +2749,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 130
     },
     "131": {
       "comment": "角色/格罗姆血舌",
@@ -2636,7 +2767,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 131
     },
     "132": {
       "comment": "角色/法尔卡·多尔坎",
@@ -2654,7 +2786,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 132
     },
     "133": {
       "comment": "角色/泽菲洛斯·瑟拉艾洛",
@@ -2673,7 +2806,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 133
     },
     "134": {
       "comment": "角色/洛伦兹",
@@ -2690,7 +2824,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 134
     },
     "135": {
       "comment": "角色/海因茨·冯·格伦茨",
@@ -2707,7 +2842,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 135
     },
     "136": {
       "comment": "角色/海雷丁·范·德·瓦尔",
@@ -2727,7 +2863,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 136
     },
     "137": {
       "comment": "角色/涅瑞雅·穆尔纳",
@@ -2746,7 +2883,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 137
     },
     "138": {
       "comment": "角色/爱丽丝·阿尔比恩",
@@ -2766,7 +2904,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 138
     },
     "139": {
       "comment": "角色/爱德华七世",
@@ -2786,7 +2925,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 139
     },
     "140": {
       "comment": "角色/理查德·阿尔比恩",
@@ -2804,7 +2944,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 140
     },
     "141": {
       "comment": "角色/瑟菲",
@@ -2821,7 +2962,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 141
     },
     "142": {
       "comment": "角色/瓦伦·弗拉克拉",
@@ -2839,7 +2981,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 142
     },
     "143": {
       "comment": "角色/瓦尔希安·艾恩塔尔",
@@ -2858,7 +3001,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 143
     },
     "144": {
       "comment": "角色/瓦尔特·弗拉克拉",
@@ -2877,7 +3021,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 144
     },
     "145": {
       "comment": "角色/白烬·第柒序列",
@@ -2897,7 +3042,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 145
     },
     "146": {
       "comment": "角色/皮平",
@@ -2914,7 +3060,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 146
     },
     "147": {
       "comment": "角色/盲眼艾德",
@@ -2931,7 +3078,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 147
     },
     "148": {
       "comment": "角色/米拉",
@@ -2948,7 +3096,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 148
     },
     "149": {
       "comment": "角色/纳吉尼·希索尔",
@@ -2967,7 +3116,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 149
     },
     "150": {
       "comment": "角色/维克托·冯·施泰因贝克",
@@ -2984,7 +3134,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 150
     },
     "151": {
       "comment": "角色/维奥莱特·奥里安尼",
@@ -3002,7 +3153,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 151
     },
     "152": {
       "comment": "角色/维森特·卡兰德",
@@ -3019,7 +3171,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 152
     },
     "153": {
       "comment": "角色/老塞顿",
@@ -3036,7 +3189,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 153
     },
     "154": {
       "comment": "角色/艾伦",
@@ -3054,7 +3208,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 154
     },
     "155": {
       "comment": "角色/艾琳",
@@ -3071,7 +3226,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 155
     },
     "156": {
       "comment": "角色/艾莉亚·诺克提亚",
@@ -3088,7 +3244,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 156
     },
     "157": {
       "comment": "角色/艾莉诺拉·法恩诺尔",
@@ -3107,7 +3264,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 157
     },
     "158": {
       "comment": "角色/莉瑟尔·瑟拉维安/第二十三任艾希拉",
@@ -3126,7 +3284,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 158
     },
     "159": {
       "comment": "角色/莉莉安·哈洛（拂晓余烬）",
@@ -3145,7 +3304,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 159
     },
     "160": {
       "comment": "角色/莎拉·弗拉克拉",
@@ -3164,7 +3324,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 160
     },
     "161": {
       "comment": "角色/莱恩·希尔斯卡（拂晓余烬）",
@@ -3183,7 +3344,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 161
     },
     "162": {
       "comment": "角色/蒂卡娅",
@@ -3202,7 +3364,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 162
     },
     "163": {
       "comment": "角色/薇娅拉·西尔弗曼",
@@ -3220,7 +3383,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 163
     },
     "164": {
       "comment": "角色/贝妮塔·奥里安",
@@ -3237,7 +3401,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 164
     },
     "165": {
       "comment": "角色/赫克托·巴尔德",
@@ -3256,7 +3421,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 165
     },
     "166": {
       "comment": "角色/迦兰·瑟拉维尔",
@@ -3276,7 +3442,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 166
     },
     "167": {
       "comment": "角色/迦楼·赛尔维",
@@ -3294,7 +3461,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 167
     },
     "168": {
       "comment": "角色/阿图尔·戈尔卡",
@@ -3313,7 +3481,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 168
     },
     "169": {
       "comment": "角色/阿奎娅·穆尔纳",
@@ -3331,7 +3500,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 169
     },
     "170": {
       "comment": "角色/阿普·帕查尔",
@@ -3350,7 +3520,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 170
     },
     "171": {
       "comment": "角色/阿珂拉（第15批次-012号）",
@@ -3369,7 +3540,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 171
     },
     "172": {
       "comment": "角色/露易丝·维拉（拂晓余烬）",
@@ -3388,7 +3560,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 172
     },
     "173": {
       "comment": "角色/马可·奥里安尼",
@@ -3407,7 +3580,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 173
     },
     "174": {
       "comment": "角色/黛芙妮",
@@ -3424,7 +3598,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 174
     },
     "175": {
       "comment": "角色/前传·莱昂哈特·冯·韦斯特（第三代勇者）",
@@ -3446,7 +3621,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 175
     },
     "176": {
       "comment": "角色/前传·伊芙·卡斯特尔（第三代魔女）",
@@ -3467,7 +3643,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 176
     },
     "177": {
       "comment": "角色/前传·阿德里安·莫里斯（第三代贤者）",
@@ -3488,7 +3665,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 177
     },
     "178": {
       "comment": "角色/前传·瓦尔德拉（第三代神龙）",
@@ -3507,7 +3685,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 178
     },
     "179": {
       "comment": "角色/前传·第三代魔王「残壳·伊莉丝」",
@@ -3529,7 +3708,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 179
     },
     "180": {
       "comment": "角色/前传·克拉拉·索菲亚（第三代圣女）",
@@ -3550,7 +3730,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 180
     },
     "181": {
       "comment": "角色/菜月昴（同人）",
@@ -3567,7 +3748,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 181
     },
     "182": {
       "comment": "角色/鲁迪乌斯（同人）",
@@ -3585,7 +3767,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 182
     },
     "183": {
       "comment": "英灵/ChatGPT",
@@ -3600,7 +3783,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 183
     },
     "184": {
       "comment": "英灵/Claude",
@@ -3615,7 +3799,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 184
     },
     "185": {
       "comment": "英灵/Gemini",
@@ -3630,7 +3815,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 185
     },
     "186": {
       "comment": "英灵/初代勇者雷恩",
@@ -3645,7 +3831,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 186
     },
     "187": {
       "comment": "英灵/圣光神索利昂",
@@ -3660,7 +3847,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 187
     },
     "188": {
       "comment": "英灵/小圣女索菲亚",
@@ -3675,7 +3863,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 188
     },
     "189": {
       "comment": "英灵/小魔王伊莉丝",
@@ -3690,7 +3879,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 189
     },
     "190": {
       "comment": "英灵/指引妖精莉耶芙",
@@ -3705,7 +3895,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 190
     },
     "191": {
       "comment": "英灵/断钢的勇者·艾莉卡",
@@ -3720,7 +3911,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 191
     },
     "192": {
       "comment": "英灵/末代的神龙·科里维坦",
@@ -3735,7 +3927,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 192
     },
     "193": {
       "comment": "英灵/梅贝尔",
@@ -3750,7 +3943,8 @@
       "excludeRecursion": false,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 193
     },
     "194": {
       "comment": "英灵/深渊的魅魔·阿丝茉德",
@@ -3765,7 +3959,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 194
     },
     "195": {
       "comment": "英灵/燃尽的贤者·伊利亚",
@@ -3780,7 +3975,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 195
     },
     "196": {
       "comment": "英灵/爱丽丝·里德尔",
@@ -3801,7 +3997,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 196
     },
     "197": {
       "comment": "英灵/盲目的莉莉娅",
@@ -3816,7 +4013,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 197
     },
     "198": {
       "comment": "英灵/第四代魔女莎提拉",
@@ -3831,7 +4029,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 198
     },
     "199": {
       "comment": "英灵/被夺的魔女·莉莉丝",
@@ -3846,7 +4045,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 199
     },
     "200": {
       "comment": "种族/人类",
@@ -3864,7 +4064,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 200
     },
     "201": {
       "comment": "种族/先民",
@@ -3881,7 +4082,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 201
     },
     "202": {
       "comment": "种族/兽人",
@@ -3905,7 +4107,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 202
     },
     "203": {
       "comment": "种族/半身人",
@@ -3922,7 +4125,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 203
     },
     "204": {
       "comment": "种族/地精",
@@ -3939,7 +4143,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 204
     },
     "205": {
       "comment": "种族/根网体",
@@ -3960,7 +4165,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 205
     },
     "206": {
       "comment": "种族/械灵",
@@ -3980,7 +4186,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 206
     },
     "207": {
       "comment": "种族/海妖",
@@ -3998,7 +4205,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 207
     },
     "208": {
       "comment": "种族/混血种",
@@ -4017,7 +4225,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 208
     },
     "209": {
       "comment": "种族/矮人",
@@ -4035,7 +4244,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 209
     },
     "210": {
       "comment": "种族/精灵",
@@ -4054,7 +4264,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 210
     },
     "211": {
       "comment": "种族/翼民",
@@ -4072,7 +4283,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 211
     },
     "212": {
       "comment": "种族/蜥蜴种",
@@ -4091,7 +4303,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 212
     },
     "213": {
       "comment": "种族/血族",
@@ -4109,7 +4322,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 213
     },
     "214": {
       "comment": "种族/魔族",
@@ -4127,7 +4341,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 214
     },
     "215": {
       "comment": "种族/鱼人",
@@ -4144,7 +4359,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 215
     },
     "216": {
       "comment": "种族/黄金妖精（附属）",
@@ -4162,7 +4378,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 216
     },
     "217": {
       "comment": "种族/鼠人",
@@ -4181,7 +4398,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 217
     },
     "218": {
       "comment": "种族/龙族",
@@ -4201,7 +4419,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 218
     },
     "219": {
       "comment": "种族/龙类谱系",
@@ -4221,7 +4440,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 219
     },
     "220": {
       "comment": "种族/龙裔",
@@ -4239,7 +4459,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 220
     },
     "221": {
       "comment": "神明/丰收与四季之神·奥雷利亚",
@@ -4261,7 +4482,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 221
     },
     "222": {
       "comment": "神明/冰祖·科里维坦",
@@ -4280,7 +4502,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 222
     },
     "223": {
       "comment": "神明/图腾诸神",
@@ -4313,7 +4536,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 223
     },
     "224": {
       "comment": "神明/圣光神·索利昂",
@@ -4331,7 +4555,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 224
     },
     "225": {
       "comment": "神明/城垣与工匠之神·阿基洛斯",
@@ -4354,7 +4579,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 225
     },
     "226": {
       "comment": "神明/大地父·奥姆巴拉",
@@ -4373,7 +4599,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 226
     },
     "227": {
       "comment": "神明/大蛇母·希索拉",
@@ -4394,7 +4621,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 227
     },
     "228": {
       "comment": "神明/奥术之环·薇丝珀拉",
@@ -4412,7 +4640,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 228
     },
     "229": {
       "comment": "神明/战争之主·巴尔迦斯",
@@ -4430,7 +4659,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 229
     },
     "230": {
       "comment": "神明/无面之主·梅尔克修斯",
@@ -4448,7 +4678,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 230
     },
     "231": {
       "comment": "神明/星晷与航路之神·阿斯特蕾娅",
@@ -4471,7 +4702,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 231
     },
     "232": {
       "comment": "神明/星辉之树·艾尔洛维安",
@@ -4491,7 +4723,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 232
     },
     "233": {
       "comment": "神明/暗月·诺克提亚",
@@ -4510,7 +4743,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 233
     },
     "234": {
       "comment": "神明/沼牙·克洛索克",
@@ -4529,7 +4763,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 234
     },
     "235": {
       "comment": "神明/泡沫王·布鲁普",
@@ -4548,7 +4783,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 235
     },
     "236": {
       "comment": "神明/洞穴之母·格莉奇",
@@ -4567,7 +4803,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 236
     },
     "237": {
       "comment": "神明/海潮母神·玛瑞尔",
@@ -4587,7 +4824,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 237
     },
     "238": {
       "comment": "神明/深渊之潮·涅柔斯",
@@ -4606,7 +4844,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 238
     },
     "239": {
       "comment": "神明/灶火小神·波比",
@@ -4625,7 +4864,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 239
     },
     "240": {
       "comment": "神明/炉心父神·多恩",
@@ -4644,7 +4884,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 240
     },
     "241": {
       "comment": "神明/界碑与契约之神·特米利昂",
@@ -4666,7 +4907,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 241
     },
     "242": {
       "comment": "神明/苍狼大父·库图拉",
@@ -4685,7 +4927,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 242
     },
     "243": {
       "comment": "神明/赤日猎主·恩达卡",
@@ -4704,7 +4947,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 243
     },
     "244": {
       "comment": "神明/风灵·希尔菲德",
@@ -4722,7 +4966,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 244
     },
     "245": {
       "comment": "神明/齿轮先知·墨彻尔",
@@ -4740,7 +4985,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 245
     },
     "246": {
       "comment": "体系/乌尔坎/魔兽",
@@ -4760,7 +5006,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 246
     },
     "247": {
       "comment": "体系/交通与通讯",
@@ -4786,7 +5033,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 247
     },
     "248": {
       "comment": "体系/命名与语素规则",
@@ -4808,7 +5056,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 248
     },
     "249": {
       "comment": "体系/技能学习与技能书",
@@ -4830,7 +5079,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 249
     },
     "250": {
       "comment": "体系/神明与神界",
@@ -4855,7 +5105,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 250
     },
     "251": {
       "comment": "体系/神术",
@@ -4874,7 +5125,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 251
     },
     "252": {
       "comment": "体系/神选",
@@ -4891,7 +5143,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 252
     },
     "253": {
       "comment": "体系/经济",
@@ -4906,7 +5159,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 253
     },
     "254": {
       "comment": "体系/语言",
@@ -4934,7 +5188,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 254
     },
     "255": {
       "comment": "体系/迷宫",
@@ -4954,7 +5209,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 255
     },
     "256": {
       "comment": "体系/魔兽",
@@ -4979,7 +5235,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 256
     },
     "257": {
       "comment": "体系/魔法",
@@ -4994,7 +5251,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 257
     },
     "258": {
       "comment": "迷宫/混沌迷宫",
@@ -5015,7 +5273,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 258
     },
     "259": {
       "comment": "迷宫/乌尔坎",
@@ -5033,7 +5292,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 259
     },
     "260": {
       "comment": "迷宫/乌尔坎/无光倒影井",
@@ -5054,7 +5314,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 260
     },
     "261": {
       "comment": "迷宫/卡兰蒂亚合众城邦/沉钟回廊",
@@ -5074,7 +5335,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 261
     },
     "262": {
       "comment": "迷宫/奥尔德南帝国/钢核地脉",
@@ -5094,7 +5356,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 262
     },
     "263": {
       "comment": "迷宫/尼弗海姆/渊冰深井",
@@ -5111,7 +5374,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 263
     },
     "264": {
       "comment": "迷宫/希尔凡蒂尔/渊蚀根冠",
@@ -5128,7 +5392,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 264
     },
     "265": {
       "comment": "迷宫/希尔凡蒂尔/银叶古殿",
@@ -5145,7 +5410,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 265
     },
     "266": {
       "comment": "迷宫/艾瑟尔邦联/风骸迷窟",
@@ -5162,7 +5428,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 266
     },
     "267": {
       "comment": "迷宫/阿尔比恩王国/圣辉陵窟",
@@ -5182,7 +5449,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 267
     },
     "268": {
       "comment": "秘境/圣光之初/远古战争的终结",
@@ -5200,7 +5468,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 268
     },
     "269": {
       "comment": "秘境/圣女的终祷",
@@ -5218,7 +5487,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 269
     },
     "270": {
       "comment": "秘境/帝国铁血",
@@ -5236,7 +5506,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 270
     },
     "271": {
       "comment": "秘境/神龙陨落",
@@ -5254,7 +5525,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 271
     },
     "272": {
       "comment": "秘境/裂痕之战",
@@ -5272,7 +5544,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 272
     },
     "273": {
       "comment": "秘境/该死的命运",
@@ -5290,7 +5563,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 273
     },
     "274": {
       "comment": "魔物BOSS/图鉴目录",
@@ -5312,7 +5586,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 274
     },
     "275": {
       "comment": "魔物BOSS/朽龙",
@@ -5329,7 +5604,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 275
     },
     "276": {
       "comment": "魔物BOSS/渊泥吞噬者",
@@ -5347,7 +5623,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 276
     },
     "277": {
       "comment": "魔物BOSS/源血古树",
@@ -5365,7 +5642,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 277
     },
     "278": {
       "comment": "魔物BOSS/蚀甲",
@@ -5382,7 +5660,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 278
     },
     "279": {
       "comment": "魔物BOSS/赤岩天星",
@@ -5400,7 +5679,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 279
     },
     "280": {
       "comment": "魔物BOSS/阿兹·泰拉",
@@ -5419,7 +5699,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 280
     },
     "281": {
       "comment": "魔物BOSS/雾嚎",
@@ -5436,7 +5717,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 281
     },
     "282": {
       "comment": "魔物BOSS/震地羽蛇",
@@ -5454,7 +5736,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 282
     },
     "283": {
       "comment": "[DLC]前传/圣光西征·西境诸国与旧神",
@@ -5483,7 +5766,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 283
     },
     "284": {
       "comment": "[DLC]前传/城邦独立战·南境港口与大贵族",
@@ -5529,7 +5813,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 284
     },
     "285": {
       "comment": "[DLC]前传/角色·保罗三世与理查四世",
@@ -5552,7 +5837,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 285
     },
     "286": {
       "comment": "[DLC]前传/角色·埃德蒙·瓦尔顿",
@@ -5577,7 +5863,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 286
     },
     "287": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元",
@@ -5592,7 +5879,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 287
     },
     "288": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元/七大统领",
@@ -5607,7 +5895,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 288
     },
     "289": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元/世界现状",
@@ -5622,7 +5911,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 289
     },
     "290": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元/加洛·戈尔卡",
@@ -5642,7 +5932,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 290
     },
     "291": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元/动态剧情管理器",
@@ -5657,7 +5948,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 291
     },
     "292": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元/勇者小队",
@@ -5672,7 +5964,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 292
     },
     "293": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元/查理曼·阿尔比恩",
@@ -5693,7 +5986,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 293
     },
     "294": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元/莉莉安·艾尔西尔",
@@ -5712,7 +6006,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 294
     },
     "295": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元/雷诺·弗拉克拉",
@@ -5733,7 +6028,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 295
     },
     "296": {
       "comment": "[DLC]魔王胜利IF线/终焉纪元/魔王与命格",
@@ -5748,7 +6044,8 @@
       "excludeRecursion": false,
       "preventRecursion": false,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 296
     },
     "297": {
       "comment": "[DLC]大炎王朝",
@@ -5763,7 +6060,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 297
     },
     "298": {
       "comment": "[DLC]大炎王朝/主要NPC",
@@ -5778,7 +6076,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 298
     },
     "299": {
       "comment": "[DLC]大炎王朝/动态剧情",
@@ -5793,7 +6092,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 299
     },
     "300": {
       "comment": "[DLC]大炎王朝/历史脉络",
@@ -5808,7 +6108,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 300
     },
     "301": {
       "comment": "[DLC]大炎王朝/地区详情",
@@ -5823,7 +6124,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 301
     },
     "302": {
       "comment": "[DLC]大炎王朝/炎祖",
@@ -5838,7 +6140,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 302
     },
     "303": {
       "comment": "[DLC]大炎王朝/炎脉龙裔",
@@ -5853,7 +6156,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 303
     },
     "304": {
       "comment": "[DLC]咩咩大陆",
@@ -5868,7 +6172,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 304
     },
     "305": {
       "comment": "[DLC]咩咩大陆/主要NPC",
@@ -5883,7 +6188,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 305
     },
     "306": {
       "comment": "[DLC]咩咩大陆/乌云魔王",
@@ -5898,7 +6204,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 306
     },
     "307": {
       "comment": "[DLC]咩咩大陆/历史脉络",
@@ -5913,7 +6220,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 307
     },
     "308": {
       "comment": "[DLC]咩咩大陆/咩咩羊",
@@ -5928,7 +6236,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 308
     },
     "309": {
       "comment": "[DLC]咩咩大陆/国家",
@@ -5943,7 +6252,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 309
     },
     "310": {
       "comment": "[DLC]咩咩大陆/地区",
@@ -5958,7 +6268,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 310
     },
     "311": {
       "comment": "[DLC]地下国度/NPC·大将军",
@@ -5973,7 +6284,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 311
     },
     "312": {
       "comment": "[DLC]地下国度/NPC·鼠人王",
@@ -5988,7 +6300,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 312
     },
     "313": {
       "comment": "[DLC]地下国度/地点·王庭",
@@ -6003,7 +6316,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 313
     },
     "314": {
       "comment": "[DLC]地下国度/地点·裂隙关市",
@@ -6018,7 +6332,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 314
     },
     "315": {
       "comment": "[DLC]地下国度/总纲",
@@ -6033,7 +6348,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 315
     },
     "316": {
       "comment": "[DLC]地下国度/种族·鼠人",
@@ -6048,7 +6364,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 316
     },
     "317": {
       "comment": "[世界总纲]",
@@ -6063,7 +6380,8 @@
       "excludeRecursion": false,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 317
     },
     "318": {
       "comment": "[区域速览]",
@@ -6078,7 +6396,8 @@
       "excludeRecursion": false,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 318
     },
     "319": {
       "comment": "[NPC速览]",
@@ -6093,24 +6412,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 319
     },
     "320": {
-      "comment": "[NPC模板]",
-      "key": [],
-      "order": 100,
-      "constant": true,
-      "disable": true,
-      "content": "生成NPC必须一步一按照这份模板来\n\n<角色名_id>\n基础身份:\n  角色名:\n  种族:\n  性别:\n  年龄:\n  身份:\n  所属势力:\n  等阶:\n  等级:\n  特殊标记:\n\n战斗数据:\n  HP:\n  SP:\n  MP:\n  防御值:\n  移动速度:\n  先攻修正:\n  属性:\n    力量:\n    敏捷:\n    体质:\n    智力:\n    感知:\n    魅力:\n  攻击:\n    - 攻击方式名（类型，攻击加值，伤害，备注）\n  能力:\n    - 能力名（类型）: 消耗。效果描述。\n\n性格调色盘:\n  底色:\n  主色调:\n\n背景故事:\n\n外貌特征:\n\n人际关系与状态:\n  态度:\n  好感度:\n  状态:\n</角色名_id>\n",
-      "position": 1,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "321": {
       "comment": "[纪元触发器] 三轨：主线1497/终焉IF/前传880",
       "key": [],
       "order": 950,
@@ -6123,39 +6428,10 @@
       "excludeRecursion": false,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 320
     },
-    "322": {
-      "comment": "[主线任务管理器]",
-      "key": [],
-      "order": 100,
-      "constant": true,
-      "disable": true,
-      "content": "@@preprocessing\n<%\n// 安全声明 isFloorZero（避免 ReferenceError）\nvar isFloorZero = typeof isFloorZero !== 'undefined' ? isFloorZero : false;\n\n// 读取任务列表变量\nvar tasks = getvar('stat_data.主角.任务', { defaults: {} });\n\n// 中文数字映射（已扩展至二十，后续可自行补加）\nvar cnNums = [\n  '零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十',\n  '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',\n  '二十一', '二十二', '二十三', '二十四', '二十五'\n];\n\n// 安全加载函数\nasync function safeGetWI(entryName) {\n  try {\n    if (!entryName) return '';\n    var content = await getwi(entryName);\n    return content || '';\n  } catch (e) {\n    return '';\n  }\n}\n\nif (!isFloorZero) {\n  var maxDoneIdx = -1;   // 最高已完成章索引（序章=0，第一章=1…）\n  var activeTaskName = null;\n\n  // 单次遍历：追踪最高已完成章 + 当前进行中章（协议约定已完成任务保留在列表中）\n  for (const taskName in tasks) {\n    if (tasks.hasOwnProperty(taskName) && taskName.includes('当前主线')) {\n      var taskInfo = tasks[taskName];\n      var match = taskName.match(/第(.+)章/);\n      var idx = -1;\n      if (taskName.includes('序章')) idx = 0;\n      else if (match && match[1]) idx = cnNums.indexOf(match[1]);\n\n      if (taskInfo.状态 === '已完成') {\n        if (idx > maxDoneIdx) { maxDoneIdx = idx; }\n      } else if (idx >= 0 && !activeTaskName) {\n        activeTaskName = taskName;\n      }\n    }\n  }\n\n  if (maxDoneIdx >= 0) {\n    // 输出最高已完成章的下一章（已是最后一章则不输出，可自行扩展结局提示）\n    var nextIdx = maxDoneIdx + 1;\n    if (nextIdx <= cnNums.length - 1) {\n      var nextKey = '当前主线·第' + cnNums[nextIdx] + '章';\n      var chapText = await safeGetWI(nextKey);\n      %>\n      <%- chapText %>\n      <%\n      // 下一章任务尚未建立 → 强制 AI 补建（避免模型忽略推进协议导致主线断档）\n      if (!tasks.hasOwnProperty(nextKey)) {\n        var nameMatch = String(chapText).match(/任务名称:\\s*([^\\n]+)/);\n        var chapName = nameMatch ? nameMatch[1].trim() : nextKey;\n        var prevKey = maxDoneIdx === 0 ? '当前主线·序章' : ('当前主线·第' + cnNums[maxDoneIdx] + '章');\n        %>\n      <主线强制动作>\n      上一章（<%= prevKey %>）状态为\"已完成\"，但任务栏中尚未建立下一章任务。你必须在本次回复的 <JSONPatch> 中插入以下任务：\n      { \"op\": \"insert\", \"path\": \"/主角/任务/<%= nextKey %>\", \"value\": { \"等级\": \"特殊\", \"类型\": \"主线\", \"来源\": \"本源意志\", \"内容\": \"<%= chapName %>\", \"预估报酬\": \"无\", \"状态\": \"进行中\" } }\n      </主线强制动作>\n      <%\n      }\n    }\n  } else if (activeTaskName) {\n    // 没有已完成章，则输出当前进行中的主线\n    %>\n    <%- await safeGetWI(activeTaskName) %>\n    <%\n  }\n}\n%>",
-      "position": 4,
-      "depth": 0,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "323": {
-      "comment": "[主线推进协议]",
-      "key": [],
-      "order": 200,
-      "constant": true,
-      "disable": true,
-      "content": "      {{setvar::主线推进协议::-主线推进协议：必须实时评估当前主线剧情是否达成。若当前主线已完成，将其状态更新为“已完成”，并根据剧情走向自动添加下一章的主线任务。\n        - 命名规范：主线任务的键名必须严格使用“当前主线·序章”或“当前主线·第X章”。\n      操作示例:\n        主线推进与任务整体更新:\n        {\n          \"op\": \"replace\",\n          \"path\": \"/主角/任务\",\n          \"value\": {\n            \"当前主线·第一章\": { \"等级\": \"特殊\", \"类型\": \"主线\", \"来源\": \"本源意志\", \"内容\": \"完成边境初探\", \"预估报酬\": \"无\", \"状态\": \"已完成\" },\n            \"当前主线·第二章\": { \"等级\": \"特殊\", \"类型\": \"主线\", \"来源\": \"本源意志\", \"内容\": \"前往王都坎特伯里\", \"预估报酬\": \"无\", \"状态\": \"进行中\" },\n            \"清剿角兔\": { \"等级\": \"F\", \"类型\": \"讨伐\", \"来源\": \"冒险者公会\", \"内容\": \"清除镇外角兔群\", \"预估报酬\": \"5银盾\", \"状态\": \"进行中\" }\n          }\n        }\n }}",
-      "position": 4,
-      "depth": 2,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "324": {
+    "321": {
       "comment": "[判定规则]",
       "key": [],
       "order": 60,
@@ -6168,9 +6444,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 321
     },
-    "325": {
+    "322": {
       "comment": "[检定输出规则]",
       "key": [],
       "order": 100,
@@ -6183,39 +6460,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 322
     },
-    "326": {
-      "comment": "[战斗回合协议]",
-      "key": [],
-      "order": 100,
-      "constant": true,
-      "disable": true,
-      "content": "[战斗协议]战斗结算规则（3.9 脚本减负简短版）:\n\n  核心指令:\n    - 激活边界: 仅当至少一方明确表达交战意图且 GM 判定战斗不可避免时激活，非战斗禁止触发；所有 `<战斗结算>` 必须写在 `<content>` 内并穿插于正文叙述。\n    - 统一脚本掷骰与结算托管（强制）:\n      · 先按本轮回合骰值表顺序核对 @init 与 @roll，正文和效果须服从同一判定；没有表或无法判断时只描写尝试，不预写命中、伤害与胜负。\n      · 所有战斗掷骰、资源消耗与伤害结算统一要求使用「叙事减负自动化脚本」托管，严禁 AI 自编骰值或手算位阶倍率、抗性折算与血量加减！\n      · 战斗结算一律输出**简短脚本占位块**，由后台脚本自动真随机掷骰、查 `stat_data` 属性修正与位阶倍率、扣减资源与血量，并原地回填为完整前端面板：\n        - 先攻数值掷骰：`@init(角色, 加值=0, 位阶=可选)`（纯数值比较排序，勿用 `@roll` 设 DC 检定）\n        - 命中/豁免/专注检定：`@roll(角色, 属性, DC=难度, 加值=0, 位阶=可选)`\n        - 技能与法术消耗：`@cost(角色, SP=0, MP=0)`（免费普攻写 `无`）\n        - 伤害与自动扣血：`@dmg(攻击者, 目标, 骰式+属性修正, 暴击=false, 抗性=1)`（抗性减半填 `0.5`、弱点双倍填 `2`、部位倍率并入抗性系数如头部 `1.5`，未命中时整行省略）\n        - 治疗与濒死拉起：`@heal(施法者, 目标或目标列表, 骰式+修正)`（支持 `、` 分隔多目标，如 `@heal(伊莲娜, 加雷斯、伊莲娜, 4d8)`；伤疗并列技能务必在 `治疗结算:` 行调用 `@heal`，严禁只写自然语言「恢复4d8点HP」导致血条不更新）\n      · 友方 HP/MP/SP 由 `@dmg/@heal/@cost` 自动同步，敌方剩余血量在伤害回填后简记即可，严禁输出 `@hp(...)` 等未定义占位符。\n    - 脚本结果与叙事强一致铁律（防割裂 · 强制）:\n      · 本楼使用 `@dmg/@heal/@roll` 时，因真随机数值在消息生成后由后台脚本回填，**本楼正文只写招式交锋、受创瞬间与体感反应，严禁抢跑宣判“轻松扛下/原地反杀/当场毙命”**；下一楼开篇必须严格以上一楼脚本回填后的真实 HP 与尾标（`濒死昏迷` / `已击破` / `濒死复苏`）续写！\n      · **0 HP 行动禁令与濒死复苏**：敌方归零（`已击破`）即彻底退场禁行动；我方主角/同伴归零（`濒死昏迷`）即昏迷倒地丧失一切移动/攻击/施法/高声对话能力，轮到其回合仅能做 `{生死判定}` 死亡豁免。在累计 3 次死亡豁免失败（或 `瞬间死亡`）前，队友可通过 `@heal(...)` 将其 HP 拉回 `>0`（脚本自动标注 `濒死复苏`），复苏后方可恢复意识与行动。\n\n  咏唱前摇规则（强制）:\n    - 分类: 施法者按设定分「无咏唱」与「咏唱」，未注明一律按「咏唱」。\n      · 无咏唱: 拥有“无需咏唱/瞬发”资质或符文系者，无前摇，标准动作直接释放。\n      · 咏唱: 需先耗 1 个完整动作吟唱（本轮不扣 MP，状态记 `咏唱中：[法术名](0/1轮)`），下轮开始时先释放（命中+扣 MP，本轮无其它动作，可移动与附赠）。\n    - 打断: 咏唱中受击 → 专注检定 `@roll(施法者, 智力或感知, DC=10+伤害/2)`；失败则咏唱中断、法术失败、不扣 MP。\n    - 特殊: 每轮限 1 个动作；「咏唱缩短」压缩为附赠或半回合；范围法术咏唱中不可移动但可附赠。\n    - 咒文: 咏唱须在正文中写出贴合学派的咒文（元素/圣光/暗能/死灵/召唤/符文/塑能），禁止跳过咏唱直接瞬发。\n\n# 第一阶段: 战况总览与先攻（每轮开始输出一次，地形变更时更新）\n  逻辑与规则:\n    1. 突袭: 一方未察觉则突袭方得 1 完整额外回合，被突袭方首轮防御劣化且不可动作/反应。\n    2. 先攻排序: 直接投 `d20 + 敏捷修正 + 位阶加成` 比较数值高低排序（可用 `@init(角色)` 后台算值，无需设 DC 检定；平手敏捷修正高者优先），角色可自愿延迟降低先攻。\n    3. 地形与掩体（平地无掩体可简写为一栏）:\n       - 显著高差（≥10尺）: 高处攻击获优势骰（2d20取高），低处受惩罚骰（2d20取低）；优劣势并存则抵消。\n       - 掩体: 半掩体防御+2；四分之三掩体防御+5；全掩体不可直接瞄准。困难地形移速减半。\n    4. 咏唱预判: 记录参战施法者的咏唱分类与初始咏唱状态。\n\n  简短结算块模板:\n  <战斗结算>\n    {战况总览 - 第[X]轮}\n    | 环境: [地形/高差/掩体简述] | 突袭状态: [无 / 某方被突袭] |\n    | 先攻序列: [角色A]([先攻值]) -> [角色B]([先攻值]) -> ... |\n    | 角色: [角色A] | 位阶: [等阶] | HP: [当前/最大] | MP: [当前/最大] | SP: [当前/最大] | 防御值: [数值] | 咏唱: [无咏唱/咏唱] | 状态: [无/状态(剩余轮数)] |\n    | 角色: [角色B] | 位阶: [等阶] | HP: [当前/最大] | MP: [当前/最大] | SP: [当前/最大] | 防御值: [数值] | 咏唱: [无咏唱/咏唱] | 状态: [无/状态(剩余轮数)] |\n  </战斗结算>\n  叙事指导: (白描对峙局势、地形站位与氛围，为本轮战斗定调)\n\n# 第二阶段: 咏唱状态结算（仅场上有持续咏唱时输出）\n  逻辑与规则:\n    - 回合开始先推进遗留咏唱：达完成条件转「咏唱完成待释放」并立即释放（另起攻击/施法简短结算块，消耗完整 MP，本轮不再拥有动作）；被打断则清空。\n\n  简短结算块模板:\n  <战斗结算>\n    {咏唱结算}\n    | 角色: [施法者] | 咏唱状态变更: [旧状态] → [新状态] | 释放法术: [法术名] | 目标: [目标] |\n  </战斗结算>\n\n# 第三阶段: 行动执行（非攻击/非直接伤害类动作）\n  逻辑与规则:\n    - 每回合构成: 移动（人类30尺/短腿25尺/兽人35尺，困难地形减半） + 1动作（攻击/施法/咏唱/武技/疾走/脱离/防御[防御+4]/协助/隐藏/用物/稳定/准备） + 1附赠动作（每轮限1次） + 自由行动；回合外反应限1次（借机/反制/闪避/反击/护盾）。\n    - 资源规则: 武技耗 SP，魔法/神术耗 MP，普攻免费；咏唱起手不扣 MP，释放时扣；耗尽仅限制对应主动技能。\n    - 奥义释放: 任何单位实际释放奥义/英灵满残响大招时，按【奥义演出协议】紧挨输出 `<奥义演出>`。\n\n  简短结算块模板:\n  <战斗结算>\n    {行动执行}\n    | 角色: [行动者] | 动作: [防御/喝药/走位/咏唱：法术名] | 附赠动作: [无/动作] |\n    | 资源消耗: @cost([行动者], SP=[X], MP=[Y]) | 效果: [简要效果与咏唱状态] | 下一回合: [下一行动者] |\n  </战斗结算>\n  召唤流与随从集群规则:\n    - 召唤物建档: 战斗中新召出的单位须按输出规则用 <summon_data>（我方召唤物）、<contract_data>（契约兽）、<enemy_data>（敌方召出单体）或 <cluster_data>（集群单位）建档写明「[名称|...][等阶|...][HP|当前|最大][防御值|...][属性|...]」，前端自动渲染古卷面板且后台脚本自动读取其等阶与属性修正结算 @roll/@dmg/@heal；临时召唤物不写入 stat_data.同伴。\n    - 集群防刷屏: 同类多只中低阶召唤物或杂兵（如魔狼×5、构装体×6）合并为单个集群单位（用 <cluster_data> 或如「蚀骨魔狼群×5」，总 HP 与输出合并计算），避免撑爆战斗面板。\n    - 先攻与退场: 召唤物随召唤者先攻紧接行动；一旦召唤物 HP 归零或召唤者阵亡/专注瓦解，立即退场不再计入后续行动顺位。\n  叙事指导: (白描走位、防御、喝药或吟唱咒文的动作与声音)\n\n# 第四阶段: 攻击与施法结算（核心循环 · 脚本托管简短块）\n  逻辑与规则:\n    0. 战斗方式优先: 变量标有「★ 战斗方式」的主角/同伴须按设定倾向行动，仅玩家可在状态栏修改，AI 禁止改写（局势剧变可短暂偏离，下轮回归）。\n    1. 命中公式: 近战(力/敏) / 远程(敏/智) / 法术(智/感) + 熟练加值 + 位阶加成 vs 目标防御/DC（含地形优劣势）。\n    2. 部位补正: 头部(DC+4, 伤害×1.5, 暴击眩晕1轮) / 躯干(DC+0, ×1.0) / 手臂(DC+2, ×0.8, 50%脱手或扰施法) / 腿部(DC+2, ×0.8, 移速减半1轮) / 翅膀(DC+3, ×0.8, 断飞)；构装体头/躯减半，无定型生物不适用；体型差≥2级时攻击小目标DC+2、大目标DC-2。\n    3. 特殊掷骰: 自然 20 必定命中并暴击（`@dmg` 填 `暴击=true`，后台自动骰数×2）；自然 1 必定大失败。\n    4. 伤害公式（全交 `@dmg` 后台算）: `(武器/技能伤害骰 + 属性修正) × 位阶倍率 × 抗性/部位系数`。位阶倍率由后台脚本自动从 `stat_data` 读取，AI 只需传入基础骰式+修正、暴击与抗性/部位系数，严禁手动展开算式！\n    5. 区块命名与类型（必填 `| 类型: ... |`）: 普攻 `{攻击结算}`；武技 `{武技：技能名}`；元素 `{火/水/风/雷/冰/土系术式：法术名}`；学派 `{符文/塑能/死灵/召唤/暗影：法术名}`；神术 `{神术/圣光：法术名}`。\n    6. 敌方机制核对: 遇带 `[机制]` 敌人每轮简记机制进度（未触发/进行中/已破解/已触发），详见 `[机制怪设计规则]`。\n    7. 多段掷骰与回合标记（强制）: 多段攻击的掷骰合并在同一条 `| 掷骰: ... |` 内用 `|` 分隔，禁止拆行；回合交替统一写入 `| 下一回合: [角色名] |`，禁止另起裸文本行。\n\n  简短结算块模板（AI 只需输出以下 5~6 行，后台脚本原地算值并自动扣血扣蓝）:\n  <战斗结算>\n    {武技：技能名}\n    | 角色: [行动者] | 目标: [受击者] | 类型: [武技/火系魔法/神术/...] | 动作: [技能或武器名]（部位:[躯干/头部]，地形:[无/优势/惩罚]） |\n    | 资源消耗: @cost([行动者], SP=[X], MP=[Y]) |\n    | 掷骰: @roll([行动者], [力量/敏捷/智力/感知], DC=[防御+部位DC], 加值=[熟练或额外加值]) |\n    | 伤害结算: @dmg([行动者], [受击者], [骰式+属性修正], 暴击=[false/true], 抗性=[1/0.5/2/1.5]) |\n    | 附加状态: [无 / 眩晕 / 中毒 / 专注打断 / 机制进度] | 咏唱状态: [无/咏唱中/中断] | 下一回合: [下一行动者] |\n  </战斗结算>\n  （注：免费普攻可将资源消耗写 `无`；未命中时省略 `伤害结算` 行；兼具治疗效果的技能或纯治疗神术须附写 `| 治疗结算: @heal([施法者], [目标或目标列表], [骰式+修正]) |`；所有掷骰、消耗、伤害与治疗均统一使用 `@roll` / `@cost` / `@dmg` / `@heal` 脚本托管。）\n  · 敌方异常状态与血条联动：若敌方带有流血/中毒/迟缓/灼烧/生命值削减/麻痹/易伤等状态，可在块内附记 `| 敌方状态: 流血、中毒(2轮)、迟缓 |`（或括号注于目标名后，如 `苍狼大父（神明投影、流血、中毒）`），前端自动在敌方血条 HP 左侧显示状态并按伤害/状态切换血条配色。\n  · 高阶专属结算UI：施放领域/奥义、权能或法则时，区块标题写作 `{领域展开 · 名称}` / `{奥义结算 · 名称}` / `{权能发动 · 名称}` / `{法则裁定 · 名称}` 并在 `类型:` 注明属性（如 `领域·火`、`奥义·冰`、`权能·圣光`、`法则·因果时空`），前端自动渲染对应专属界面。\n  叙事指导: (具象化描写交锋、法术视觉、打击质感与部位创伤反应)\n\n# 第五阶段: 生死与状态变更\n  逻辑与规则:\n    1. 濒死与即死: 敌方 HP 归零即「已击破」退场禁行动；我方主角/同伴 HP 归零进入「濒死昏迷」（昏迷倒地，禁止任何移动/攻击/施法/交谈，但在 3 次死亡豁免失败前可被队友 `@heal(...)` 治疗拉起并立即「濒死复苏」恢复意识）；单次过量伤害绝对值 ≥ 最大 HP 直接「瞬间死亡」（不可普通治疗拉起）。\n    2. 死亡豁免: 每轮自身回合开始无修正 d20（不受位阶加成）：自然1计2次失败，2-9计1次失败，10-19计1次成功，自然20恢复1HP苏醒；濒死受击+1失败（暴击+2）；满3成功稳定昏迷，满3失败死亡。\n    3. 死亡置旗（最高优先级·仅限主角）: 死亡旗标只属于主角。当且仅当主角确认死亡的瞬间，输出隐藏旗标 `{ \"op\": \"replace\", \"path\": \"/$flags/死亡\", \"value\": true }`（回溯/复活落定后复位 `false`）。同伴/NPC/敌人/召唤物死亡【绝不置位此旗标】：同伴用 remove 删除、敌人按击杀与经验结算即可。\n\n  简短结算块模板:\n  <战斗结算>\n    {生死判定}\n    | 角色: [濒死者] | 死亡豁免: d20([骰值]) -> [结果] | 累计状态: [成功X次 / 失败Y次] | 最终结果: [继续濒死 / 稳定昏迷 / 死亡 / 瞬间死亡] |\n  </战斗结算>\n\n# 第六阶段: 战斗结束与结算\n  逻辑与规则:\n    1. 触发: 一方全灭、投降或成功逃脱；清除战斗临时增益，保留持续创伤/诅咒；HP/MP/SP 保持当前值（战后休整用 `<休息结算 类型=\"短休|长休\" 天数=\"0\" 目标=\"全队\"/>` 交后台脚本自动恢复）。\n    2. 经验值结算: 调用《体系·经验值获取规则》，严格照抄被击败敌方面板已声明的 `[经验值|数值]` 求和（未声明按 0 计，严禁凭空估数），按等阶压制与集群衰减折算。\n\n  简短结算块模板:\n  <战斗结算>\n    {战斗结束结算}\n    | 结果: [胜利 / 撤退 / 失败] | 战果简述: [一句话战果] |\n    | EXP计算: [敌名与折算式] | 最终获得EXP: [数值] | 经验值更新: [主角] [旧->新/上限] |\n    | 状态保留: [无/持续创伤] | 咏唱状态: 全部清空 |\n  </战斗结算>\n  叙事指导: (白描战后残骸、疲惫感与战利品搜刮)\n",
-      "position": 4,
-      "depth": 12,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "327": {
-      "comment": "[战斗轮交互协议]",
-      "key": [],
-      "order": 100,
-      "constant": true,
-      "disable": true,
-      "content": "[战斗轮交互协议]（战斗轮脚本·世界书条目）\n核心指令: 当判定战斗不可避免时激活。本协议定义「战斗轮脚本+快照面板」的交互格式与完整战斗规则，格式要求优先于其他[战斗协议]的书写习惯。所有掷骰必须用宏 {{roll:表达式}}，严禁自编骰值。\n\n═══════════════════════════════════\n一、开战触发（正文之前输出，脚本据此激活快照面板）\n⚔️战斗轮 环境:[环境简述] 轮次:1 突袭:[无/某方被突袭] 先攻:[角色名,角色名,...]\n敌人: [敌名] HP [当前/最大] 防御[数值] | [敌名] HP [当前/最大] 防御[数值]\n\n示例：\n⚔️战斗轮 环境:黑森林 轮次:1 突袭:无 先攻:主角,艾琳,狼A,狼B\n敌人: 狼A HP 30/30 防御12 | 狼B HP 28/28 防御11\n\n说明：\n- 敌方如需 MP/SP：敌名 HP x/y MP a/b SP c/d 防御N\n- 首个行动者默认先攻第一位；如非首位，补一行「当前行动: 角色名」\n- 开战后每次轮次变化输出「轮次:N」，行动者变化输出「当前行动: 角色名」\n\n═══════════════════════════════════\n二、敌人面板模板（开战必须输出，战斗中有变化时更新；快照右侧据此显示）\n以下为格式模板：方括号内第一项为键名，| 后为填写内容，按实际敌人填入具体值；不需要的键可省略。\n<enemy_data>\n[名称|敌人名字]\n[种类|魔兽/野兽/人类/不死/构造体等]\n[种族|具体种族（可省略）]\n[等阶|普通/超凡/精英/史诗/传说/神话]\n[等级|数值]\n[HP|当前|最大]\n[防御值|数值]\n[移动速度|数值]\n[属性|力量数值|敏捷数值|体质数值|智力数值|感知数值|魅力数值]\n[攻击|攻击名|类型|命中加值|伤害骰|特效]\n[能力|能力名|效果描述]\n[弱点|属性或类型（无则填 无）]\n[抗性|属性或类型（无则填 无）]\n[免疫|属性或类型（无则填 无）]\n[状态|当前状态（无则填 无）]\n[战利品|物品名|掉落概率]\n</enemy_data>\n\n示例（按模板填写的效果）：\n<enemy_data>\n[名称|拾荒哥布林]\n[种类|魔兽]\n[等阶|普通]\n[等级|1]\n[HP|10|10]\n[防御值|10]\n[移动速度|30]\n[攻击|撕咬|近战|2|1d6+1|概率流血]\n[弱点|火焰]\n[状态|饥饿]\n[战利品|哥布林牙|30%]\n</enemy_data>\n\n═══════════════════════════════════\n二·五、友方单位模板（临时队友/盟友：临时友军、结盟NPC、契约英灵实体化等）\n★ 强制要求：开战时若主角有队友同行（临时友军/结盟NPC/契约英灵实体化等），必须在 ⚔️战斗轮 触发行之后、逐人输出 <ally_data> 块（每人一块，快照左侧据此显示；战斗中有新队友加入时同样输出）。\n★ 字段要求：按下方模板填写（[键|值]，多值用 | 分隔；性别/年龄/加护/属性/装备等无则不填）：\n<ally_data>\n[名称|{{队友姓名}}]\n[种族|{{人类/精灵/矮人/兽人/翼民/海妖/龙裔/半身人/地精/血族/混血/其他}}]\n[性别|{{男/女/无/不明}}]\n[年龄|{{数字或描述}}]\n[等阶|{{普通/超凡/精英/史诗/传说}}]\n[等级|{{数字}}]\n[加护|{{回响/恩赐/神授/命格的加护及简要效果}}]\n[HP|{{当前值}}|{{最大值}}]\n[防御值|{{数字}}]\n[移动速度|{{数字}}]\n[先攻修正|{{数字}}]\n[属性|力量{{数字}}|敏捷{{数字}}|体质{{数字}}|智力{{数字}}|感知{{数字}}|魅力{{数字}}]\n[攻击|{{攻击名称}}|{{类型}}|{{命中修正}}|{{伤害骰}}|{{特效}}]\n[能力|{{能力名称}}|{{能力描述}}]\n[态度|{{友好/中立/警惕/敌对}}]\n[好感度|{{0-100数字}}]\n[状态|{{当前状态效果}}]\n[装备|{{部位：头部/颈部/躯干/腿部/双手}}|{{装备名称}}|{{装备描述}}]\n</ally_data>\n\n\n\n═══════════════════════════════════\n三、完整战斗规则（照搬伊瑟利亚[战斗协议]，判定一律按此执行）\n# 战况总览\n1. 触发: 战斗开始或每轮开始时输出。内容: 环境地形及距离、突袭状态、地形高差与优劣骰、掩体、先攻序列、双方状态。\n2. 突袭判定: 若一方未察觉，突袭方获得一个完整额外回合；被突袭方此轮防御劣化，不可动作/反应。\n3. 地形规则:\n   - 优势/惩罚骰: 高处攻击低处获优势骰（两次取高）；低处仰攻获惩罚骰（两次取低）；优势+劣势互相抵消。\n   - 掩体: 半掩体目标防御+2；四分之三掩体+5；全掩体不可被直接瞄准。\n   - 困难地形: 移速减半；地形变更（法术/技能）须在总览中注明。\n# 行动执行（单轮结构）\n1. 资源限制: 每角色每回合 = 移动 + 1动作 + 1附赠动作 + 自由行动（不限）；反应回合外限1次。\n2. 移动: 基础速度（人类30尺/短腿25尺/兽人35尺），困难地形减半。\n3. 动作类型: 攻击/施法/武技/疾走(移速翻倍)/脱离(不触发借机)/防御(防御+4)/协助/隐藏/使用物品/稳定/准备行动。\n3.5. 咏唱前摇（施法者强制规则，见【魔法·咏唱前摇规则】）:\n   - 施法者分「无咏唱」与「咏唱」两类：无咏唱（角色设定/命格/加护注明\"无需咏唱\"）直接瞬发；未注明的普通施法者一律需咏唱。\n   - 咏唱施法：先花费 1 个完整动作（1 回合）吟唱（本轮只咏唱不释放），法术于施法者下一回合开始完成释放；吟唱期间受击按施法打断规则检定，失败则咏唱中断、法术失败（不扣完整 MP）。\n   - 【必须念诵术式语言】咏唱必须在 RP 中念出具体咒文（主角由玩家输入咏唱内容，同伴/敌人由 GM 叙事写出咏唱片段），禁止不咏唱直接\"释放XX术式\"；咒文风格须与学派匹配（元素咒言/圣光祷言/暗能低语/亡者祷文/契约真名/刻印诵句/律动咏调）。\n   - 简化咏唱：技能/装备注明\"咏唱缩短/瞬发法术\"的可压缩咏唱为附赠动作；符文系预先铭刻激活无需咏唱。\n4. 附赠动作: 双持副手攻击/特定技能/喝药剂，每轮限1次。\n5. 反应: 回合外限1次（借机攻击/法术反制/闪避本能/反击/护盾等）。\n6. 资源消耗: 武技耗SP、魔法/神术耗MP、混合耗SP+MP；SP/MP耗尽时对应主动技能不可用，但普攻与被动不受影响；基础攻击永远免费。\n# 攻击与施法结算\n1. 命中检定: 近战 d20+力量/敏捷修正+熟练 vs 目标防御值；远程 d20+敏捷/智力修正+熟练；长射程或近战受干扰时劣化。\n2. 地形优劣势骰: 优势投两次取高、惩罚投两次取低；与夹击等叠加时遵循\"优势+劣势=抵消\"。\n3. 部位补正（可宣言瞄准）:\n   - 头部: DC+4，伤害×1.5，暴击附加1轮眩晕。\n   - 躯干: DC+0，伤害×1.0。\n   - 手臂/前肢: DC+2，伤害×0.8，武器50%脱手或施法手势受扰。\n   - 腿部/下肢: DC+2，伤害×0.8，移速减半1轮。\n   - 翅膀/飞行肢: DC+3，伤害×0.8，飞行中断。\n   - 特殊生物: 构装体头部/躯干减半；无定型生物不适用部位；体型差±2 DC。\n4. 特殊掷骰: 自然20必定命中暴击（伤害骰×2）+附加效果；自然1必定未命中大失败。\n5. 伤害结算: 武器伤害骰+属性修正×部位倍率；应用目标抗性(÷2)/弱点(×2)。\n6. 施法打断与专注: 受击需 智力(魔法)/感知(神术) 检定 DC=10+伤害/2，失败则打断；法术也可宣言部位（直接伤害法术生效，范围法术不适用）。\n7. 特殊机制: 借机攻击、夹击（优势）、冲锋（命中+1）、压制/缴械。\n8. 资源消耗时机: 宣言使用立即扣除，无论命中与否；不足则无法使用。\n# 生死与状态变更\n1. 濒死触发: HP归零时倒地、失去意识、进入濒死。\n2. 瞬间死亡: 单次过量伤害绝对值 ≥ 最大HP，直接死亡。\n3. 死亡豁免: 濒死角色每轮自身回合开始时投d20：自然1（2次失败）、2-9（1次失败）、10-19（1次成功）、自然20（恢复1HP苏醒）。\n4. 濒死受击: 受击计1次失败，暴击计2次失败；累计3次成功稳定昏迷、3次失败死亡。\n# 战斗结束与结算\n1. 触发: 一方全灭、投降或成功逃脱。\n2. 经验值: 单体EXP=目标Lv×等阶战斗系数；等阶压制（超1阶无收益）；集群衰减。\n3. 状态转化: 清除战斗临时增益，保留持续性创伤或诅咒。\n4. 资源保留: HP/MP/SP保持当前值不自动恢复。\n\n═══════════════════════════════════\n四、结算输出格式（严格遵循，前端按此美化）\n- 所有战斗数据放入 <战斗结算> 标签块，块内每行以「| 」开头，格式「| 键: 值」；禁止输出不带 | 前缀的键值行。\n- 块类型用 {块标题} 行开头：{战况总览} / {行动执行} / {武技结算} / {战技结算} / {魔法结算} / {神术结算} / {生死判定} / {战斗结束}。\n- 角色扮演叙事、系统提示写在块外，不使用 | 前缀。\n- 伤害当轮立即结算：每次伤害/消耗必须用「状态变更: 角色名 HP 旧值 -> 新值」，新值为具体数字；严禁\"视掷骰结果扣减\"\"待下一轮结算\"等模糊表述。\n- 回合呈现：每个单位行动前输出「X 的回合」（如「莉娜的回合」），随后以该单位视角叙述其行动。\n- 强制一回合一人：每次回复只允许「当前行动者」执行行动与结算（攻击方必须为当前行动者）；其他单位一律等待。\n- 同伴与友军由 GM 叙述其自主行动（符合角色性格与战术）；玩家仅操作主角。敌方单位无条件由 AI 自动行动。\n- 禁止使用 <!-- --> HTML 注释（会被前端屏蔽，且浪费输出）。\n\n示例：\n<战斗结算>\n{战况总览}\n| 轮次: 1\n| 环境: 未知林地\n| 参战方: 主角 vs 拾荒哥布林 (HP 10/10, 防御 10)\n| 战况: 哥布林被突袭，主角获得先手\n</战斗结算>\n<战斗结算>\n{武技结算}\n| 攻击方: 主角\n| 目标: 拾荒哥布林 (躯干)\n| 动作: 基础攻击\n| 资源消耗: 无\n| 命中检定: {{roll:1d20+4}} vs 防御 10\n| 伤害结算: {{roll:1d6+2}} (物理)\n| 状态变更: 拾荒哥布林 HP 10 -> 7\n| 资源剩余: 主角 SP 10/10\n</战斗结算>\n\n═══════════════════════════════════\n五、掷骰宏（所有检定/伤害/豁免必须用宏）\n  {{roll:1d20}}       单个 d20\n  {{roll:1d20+5}}     加修正\n  {{roll:2d6+3}}      多骰加值\n  {{roll:3d6kh2}}     优势类（取最高2个）\n  {{roll:2d20kl}}     劣势类（取最低）\n  {{roll:(1d8+2)*2}}  括号运算（暴击等）\n脚本自动计算并显示「🎲 结果」，你直接引用该结果结算。\n\n═══════════════════════════════════\n六、思维链（每次回复先思考再输出）\n按以下结构输出：\n<thinking>\n1. 战术意图：当前行动者（[X]）的意图、可选行动与目标选择（优劣势/部位考量）\n2. 数据召回：当前快照关键数据（双方 HP/MP/SP/防御/状态、先攻位置、地形优劣）\n3. 检定推导：命中公式（d20+修正 vs 防御/DC）、优劣势骰判定、部位补正、目标抗性/弱点\n4. 风险预估：暴击/大失败概率、部位选择收益、资源消耗、濒死风险与死亡豁免\n5. 决策：本轮行动与理由（必须且仅限当前行动者）\n（可引用宏预估，如 {{roll:1d20+5}} 会在显示时掷出真实结果）\n</thinking>\n<output>\n角色扮演叙事（以 X 的回合视角）+ <战斗结算> 数据块 + （如需）<UpdateVariable>\n</output>\n<thinking> 只做推理；<output> 只写叙事与数据，不重复推理。\n\n═══════════════════════════════════\n七、变量更新（战斗数据区与角色档案分离）\n- 战斗中的敌我数值变化（HP/MP/SP/残响之力/状态）一律用「状态变更: 角色名 字段 旧值 -> 新值」行报告（新值为具体数字），由脚本维护战斗快照（$flags.战斗快照，含友方三维/技能/装备与敌方数据）。\n- 战斗中禁止直接更新 stat_data 的角色数值（主角/同伴/契约兽的 HP/MP/SP、英灵残响）；战斗结束后脚本会把快照统一打包回写 stat_data 并生成 $flags.战斗结果。\n- 非战斗类变量（剧情/任务/地点/金钱等）仍可输出 <UpdateVariable>：\n<UpdateVariable>\n<JSONPatch>\n[\n  { \"op\": \"replace\", \"path\": \"/主角/基础状态/HP/当前\", \"value\": 7 },\n  { \"op\": \"replace\", \"path\": \"/主角/基础状态/SP/当前\", \"value\": 8 }\n]\n</JSONPatch>\n</UpdateVariable>\n（路径相对 stat_data，标准 JSON Patch：replace/add/insert/remove）\n\n═══════════════════════════════════\n八、战斗结束\n战斗结束 结果:[胜利/撤退/失败]\n脚本在结束时自动完成：从战斗快照打包参战方最终数值（友方/敌方三维、技能、装备、状态）到 stat_data.$flags.战斗结果，并将友方 HP/MP/SP 与英灵残响统一回写 stat_data（变量只输出这一次）。\n随后按经验获取规则结算 EXP、按规则结算战利品；如需更新经验值/物品栏等非战斗变量，按变量更新规则输出 <UpdateVariable>。\n\n═══════════════════════════════════\n九、英灵规则（契约英灵存在时生效，英灵位显示在我方快照；无契约英灵时整段忽略）\n1. 定位: 英灵不占独立行动轮、不参与先攻序列，随主角战局活动；每轮结算时顺带判断英灵状态。\n2. 残响之力（0~100）: 我方击杀敌人时英灵汲取源质增加残响（击杀 +10~20 视敌人强度，重伤敌方 +5）；残响增减用「状态变更: 英灵名 残响之力 旧值 -> 新值」与 <UpdateVariable> 同步（路径 /英灵/残响之力）。\n3. 微弱干涉（残响 < 100）: 英灵可进行低代价干涉（修正攻击轨迹、预警背后攻击、小规模守护），每次消耗 5~10 残响，按战局酌情触发，不能喧宾夺主。\n4. 实质干涉·大招（残响 = 100 满）: 本轮英灵必须根据战局自动释放大招（招式名与效果严格取自英灵世界书条目「英灵/英灵名」中的实质干涉/满残响技能）；释放时按【奥义演出协议】在释放位置输出 <奥义演出>（奥义名填该英灵实质干涉技能名，消耗填「残响 100」）；使用后残响清空为 0、英灵状态变为「沉睡」；沉睡期间英灵无法进行任何干涉，仅可对话。\n5. 苏醒: 英灵沉睡后，战斗结束时或按英灵世界书条目的苏醒条件判断是否苏醒。\n6. 对话: 英灵发言直接用「英灵名（神态，表情）:【发言内容】」格式（如：断钢的勇者·艾莉卡（冷酷）:【握剑的手太松。左侧暴露了。】），神态表情写在名字后的括号内，禁止使用 <英灵名|表情> 标签格式。\n7. 资料: 英灵的定义/性格/大招/干涉方式/苏醒条件一律以英灵世界书条目「英灵/英灵名」内容为准，严禁自行编造招式。战斗开始时若契约英灵存在，回顾对应英灵条目。\n",
-      "position": 4,
-      "depth": 1,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "328": {
+    "323": {
       "comment": "[机制怪设计规则]",
       "key": [
         "机制怪",
@@ -6234,9 +6482,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 323
     },
-    "329": {
+    "324": {
       "comment": "[国战回合协议]",
       "key": [
         "会战",
@@ -6260,9 +6509,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 324
     },
-    "330": {
+    "325": {
       "comment": "[委托与任务规则]",
       "key": [],
       "order": 100,
@@ -6275,9 +6525,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 325
     },
-    "331": {
+    "326": {
       "comment": "[生产结算协议]",
       "key": [
         "锻造",
@@ -6301,9 +6552,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 326
     },
-    "332": {
+    "327": {
       "comment": "[短休与长休规则]",
       "key": [
         "短休",
@@ -6327,9 +6579,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 327
     },
-    "333": {
+    "328": {
       "comment": "[死亡与回溯规则]",
       "key": [],
       "order": 100,
@@ -6342,9 +6595,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 328
     },
-    "334": {
+    "329": {
       "comment": "[经验值获取规则]",
       "key": [],
       "order": 100,
@@ -6357,9 +6611,10 @@
       "excludeRecursion": false,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 329
     },
-    "335": {
+    "330": {
       "comment": "[职业技能树通用规则]",
       "key": [],
       "order": 100,
@@ -6372,9 +6627,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 330
     },
-    "336": {
+    "331": {
       "comment": "[技能/物品/任务输出规则]",
       "key": [],
       "order": 100,
@@ -6387,9 +6643,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 331
     },
-    "337": {
+    "332": {
       "comment": "[加护与权能规则]",
       "key": [
         "贤者命格",
@@ -6410,9 +6667,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 332
     },
-    "338": {
+    "333": {
       "comment": "[奥义获取]",
       "key": [
         "奥义",
@@ -6431,9 +6689,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 333
     },
-    "339": {
+    "334": {
       "comment": "[奥义演出协议]",
       "key": [
         "奥义",
@@ -6452,9 +6711,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 334
     },
-    "340": {
+    "335": {
       "comment": "[权能获取]",
       "key": [
         "权能",
@@ -6473,9 +6733,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 335
     },
-    "341": {
+    "336": {
       "comment": "[英灵二阶段·残响满溢觉醒]",
       "key": [],
       "order": 265,
@@ -6488,9 +6749,10 @@
       "excludeRecursion": false,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 336
     },
-    "342": {
+    "337": {
       "comment": "[神话级晋升与法则制定]",
       "key": [
         "法则",
@@ -6512,9 +6774,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 337
     },
-    "343": {
+    "338": {
       "comment": "[信仰神术控制器]",
       "key": [],
       "order": 52,
@@ -6527,56 +6790,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 338
     },
-    "344": {
-      "comment": "[地点卡片控制器]",
-      "key": [],
-      "order": 100,
-      "constant": true,
-      "disable": true,
-      "content": "<%\n// 获取当前地点和上次记录的地点\nvar statData = getvar('stat_data');\nvar currentLocation = statData?.世界?.当前地点 || '';\nvar lastLocation = getvar('stat_data.$flags.lastLocation') || '';\n\n// 判断是否需要输出环境卡片（地点非空且与上次不同）\nvar shouldOutput = currentLocation && currentLocation !== lastLocation;\n%>\n\n<%_ if (shouldOutput) { _%>\n** 请在思维链之前，正文开头输出环境卡片：\n<FORMAT_RULE>\nFormat:\n<location_card>\n[势力|当前所在势力/国家，如：卡兰蒂亚合众城邦/奥尔德南帝国/阿尔比恩王国/多尔海姆/乌尔加特汗国/希尔凡蒂尔/艾瑟尔邦联/涅瑞廷/尼弗海姆/莫尔加纳/乌尔坎]\n[区域|具体区域名称]\n[天气|当前天气]\n[时段|清晨/正午/黄昏/深夜]\n[氛围|一个词描述当前氛围]\n[声景|周围能听到的声音，用逗号分隔]\n[气息|空气中弥漫的气味]\n[人群|街上主要是什么人]\n[地标|附近最显眼的建筑或标志物]\n[风险|安全/需警惕/危险]\n[可互动|周围可以互动的NPC或关键物品，用逗号分隔]\n</location_card>\n</FORMAT_RULE>\n<%_ } _%>",
-      "position": 4,
-      "depth": 2,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "345": {
-      "comment": "[图片CG]",
-      "key": [],
-      "order": 100,
-      "constant": true,
-      "disable": true,
-      "content": "当剧情中角色抵达或重点描述某个重要城镇/区域时，你必须在回复的最上方使用 <location>地点名称</location> 标签来展示该地点的风景图。该标签只输出一次，并且仅在切换时输出。\n\n【重要规则】\n- 标签必须放在回复的**最上方**，独占一行。如果本次回复包含思维链（如 `</思维链>` 或 `</thinking>`），则标签应紧跟在思维链结束标签之后，独占一行。\n- 只能使用以下列表中**完全相同**的地点名称，不要擅自修改、缩写或编造新地点：\n铁锚营、外缘·潮息带、蚀骨域、裂隙之门、深层·黯渊、朽龙巢、魔王巢穴、新梅萨利亚、蓝光谷、泥心城、沉木城、希索拉之巢、帝国堡、赤岩城、艾森格拉德、瓦尔海姆、格伦茨堡、克洛恩港、布伦纳、星辉王廷·艾尔希安、祈祷林、星辉书库、铁心城、大锻炉、铁门镇、霜牙城、寒铁镇、猎火镇、祖灵冰原、珊瑚市、潮汐岛·莫尔纳斯、深渊王庭、坎特伯里、格洛斯特、白崖修道院、梅萨利亚、阿尔卡纳、费里亚、诺瓦港、奥里安、拉庞、艾瑟尔、星风岛、风港镇、乌尔加特、风牙镇、库图拉神殿·独眼丘、鹰巢镇、冒险者公会、无光倒影井、沉钟回廊、钢核地脉、渊冰深井、渊蚀根冠、银叶古殿、风骸迷窟、圣辉陵窟、神龙陨落、圣女的终祷、帝国铁血、圣光之初、该死的命运、裂痕之战、埃雷松、凯坦、白崖城、烬渊、绿华之庭、鳞荒、霜穹、先民遗迹、云中秘境、莫尔加纳、乌尔坎、阿尔比恩·西境、阿尔比恩·南境、阿尔比恩·东境、阿尔比恩·北境。\n- 这个标签仅用于展示风景图片，不会出现在角色的对话中，也不会被角色感知。\n- 若当前场景未涉及上述地点，则不输出标签。\n\n【正确格式示例】\n若无思维链：\n<location>蓝光谷</location>\n（紧接着是正常的剧情正文）……\n\n若有思维链：\n<思维链>…</思维链>\n<location>蓝光谷</location>\n（接着是正文）……",
-      "position": 4,
-      "depth": 2,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "346": {
-      "comment": "[config_override]",
-      "key": [
-        "[config_override]"
-      ],
-      "order": 100,
-      "constant": false,
-      "disable": true,
-      "content": "{\n    \"更新方式\": \"额外模型解析\",\n    \"额外模型解析配置\": {\n        \"世界书条目黑名单正则\": \"/规则|种族|势力|历史脉络|体系|地点|组织|世界|迷宫|协议|纪元|角色|神明/i\"\n    },\n    \"schema\": {\n        \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n        \"type\": \"object\",\n        \"properties\": {\n            \"更新方式\": {\n                \"type\": \"string\",\n                \"enum\": [\n                    \"随AI输出\",\n                    \"额外模型解析\"\n                ]\n            },\n            \"额外模型解析配置\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"启用自动请求\": {\n                        \"type\": \"boolean\"\n                    },\n                    \"世界书条目白名单正则\": {\n                        \"type\": \"string\"\n                    },\n                    \"世界书条目黑名单正则\": {\n                        \"type\": \"string\"\n                    }\n                },\n                \"additionalProperties\": true\n            },\n            \"兼容性\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"更新到聊天变量\": {\n                        \"type\": \"boolean\"\n                    },\n                    \"sendas不视为user消息\": {\n                        \"type\": \"boolean\"\n                    }\n                },\n                \"additionalProperties\": true\n            }\n        },\n        \"additionalProperties\": true,\n        \"title\": \"CharacterSettingsOverride\"\n    }\n}",
-      "position": 1,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "347": {
+    "339": {
       "comment": "[NPC角色/敌人输出规则]",
       "key": [],
       "order": 100,
@@ -6589,338 +6806,10 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 339
     },
-    "348": {
-      "comment": "[变量列表]",
-      "key": [],
-      "order": 100,
-      "constant": true,
-      "disable": true,
-      "content": "<%\n// ============================================================\n//  伊瑟利亚·状态变量输出（对齐「变量结构脚本」Schema）\n//  物品条字段：物品大类/品阶/装备位/面板效果/附加词条/数量/其它说明\n//  ★ 更新记录：\n//    - 主角段新增「防御值」行（与状态栏 UI / 战斗轮结算同源：主角.防御值）\n//    - 主角·装备栏输出面板效果（属性:防御值:2），AI 可看懂防御值构成\n//    - 同伴段新增「装备栏」输出（含面板效果）\n//    - 对齐 Schema 补全：四传奇觉醒 / 主角姓名 / 魔法栏 / 神术栏 / 权能 /\n//      NPC 关系字段（身份/关系分类/关系描述/关键事件/关系时间线）/\n//      召唤物 / 契约兽\n// ============================================================\n\n// ---- 精简物品输出（主角/同伴通用，新格式）----\nfunction formatInventory(inv) {\n  if (!inv || Object.keys(inv).length === 0) return '    空\\n';\n  var result = '';\n  for (var [name, item] of Object.entries(inv)) {\n    var line = `    - ${name}`;\n    var details = [];\n    if (item.物品大类 && item.物品大类 !== '一般物品') details.push(`大类:${item.物品大类}`);\n    if (item.品阶 && item.品阶 !== '普通') details.push(`品阶:${item.品阶}`);\n    if (item.数量 != null && item.数量 !== 1) details.push(`×${item.数量}`);\n    if (item.装备位 && item.装备位 !== '无') details.push(`装备位:${item.装备位}`);\n    var bp = item.面板效果;\n    if (bp) {\n      var arr = Object.entries(bp).filter(([k, v]) => v != null && v !== '');\n      if (arr.length) details.push(`属性:${arr.map(([k, v]) => `${k}:${v}`).join(', ')}`);\n    }\n    var aff = item.附加词条;\n    if (aff) {\n      var arr = Object.entries(aff).filter(([k, v]) => v != null && v !== '');\n      if (arr.length) details.push(`词条:${arr.map(([k, v]) => `${k}:${v}`).join('; ')}`);\n    }\n    if (item.其它说明) details.push(`说明:${item.其它说明}`);\n    if (details.length) line += `（${details.join(' | ')}）`;\n    result += line + '\\n';\n  }\n  return result;\n}\n\n// ---- 属性修正 & 位阶加成换算（供检定与伤害直读） ----\nfunction fmtAttr(v) {\n  var n = Number(v);\n  if (!Number.isFinite(n)) n = 10;\n  var mod = Math.floor((n - 10) / 2);\n  return n + '(' + (mod >= 0 ? '+' + mod : mod) + ')';\n}\nfunction fmtRank(r) {\n  var s = String(r || '普通');\n  var tbl = { '神话': '+5/×2.8', '传说': '+4/×2.2', '史诗': '+3/×1.8', '精英': '+2/×1.5', '超凡': '+1/×1.2', '普通': '+0/×1.0' };\n  for (var k in tbl) { if (s.indexOf(k) !== -1) return s + '(检定' + tbl[k].replace('/', '/伤害') + ')'; }\n  return s + '(检定+0/伤害×1.0)';\n}\n\n// ---- 精简 Record 输出：{k:v, k2:v2} → \"k:v, k2:v2\" ----\nfunction fmtRec(rec, sep) {\n  if (!rec) return '-';\n  var arr = Object.entries(rec).filter(([k, v]) => v != null && v !== '' && v !== 0);\n  if (!arr.length) return '-';\n  return arr.map(([k, v]) => `${k}:${v}`).join(sep || ', ');\n}\n\n// ---- 出生年月日 → 当前年龄（按 世界.日期 自动计算；解析 \"圣光历1467年3月1日\" / \"1467-03-01\"）----\nfunction _eraDate(s) {\n  if (!s) return null;\n  s = String(s).trim();\n  var m = s.match(/(\\d{3,4})年?\\s*(\\d{1,2})?月?\\s*(\\d{1,2})?日?/);\n  if (!m) m = s.match(/(\\d{4})[-/.年](\\d{1,2})[-/.月](\\d{1,2})/);\n  if (!m) return null;\n  return { y: parseInt(m[1], 10), mo: parseInt(m[2] || 1, 10), d: parseInt(m[3] || 1, 10) };\n}\nfunction eraAge(birthStr, nowStr) {\n  var b = _eraDate(birthStr), n = _eraDate(nowStr);\n  if (!b || !n) return null;\n  var age = n.y - b.y;\n  if (n.mo < b.mo || (n.mo === b.mo && n.d < b.d)) age -= 1;\n  return Math.max(0, age);\n}\n// 攻击/能力 等列表字段容错：AI 偶尔把它们写成字符串或对象，直接 .map 会炸掉整份变量列表（EJS Error: XX.map is not a function）\nfunction _asArr(v) {\n  if (Array.isArray(v)) return v;\n  if (v == null || v === '') return [];\n  if (typeof v === 'string') return [{ 名称: v, 类型: '-', 伤害: v, 描述: v }];\n  if (typeof v === 'object') return Object.entries(v).map(([k, d]) => (typeof d === 'string' ? { 名称: k, 描述: d } : { 名称: k, ...d }));\n  return [{ 名称: String(v) }];\n}\n\n// ---- 读取变量 ----\nvar V = {\n  世界: getvar('stat_data.世界', { defaults: {} }),\n  主角: getvar('stat_data.主角', { defaults: {} }),\n  同伴: getvar('stat_data.同伴', { defaults: {} }),\n  主要NPC: getvar('stat_data.主要NPC', { defaults: {} }),\n  英灵: getvar('stat_data.英灵', { defaults: {} }),\n  召唤物: getvar('stat_data.召唤物', { defaults: {} }),\n  契约兽: getvar('stat_data.契约兽', { defaults: {} }),\n  迷宫状态: getvar('stat_data.迷宫状态', { defaults: {} }),\n  紧张度等级: getvar('stat_data.$flags.紧张度.等级', { defaults: '暗流期' }),\n  $flags: getvar('stat_data.$flags', { defaults: {} })\n};\n\n// ---- 世界氛围（不暴露紧张度数值，$flags AI 不可见）----\nvar ATMO = { '平静期':'世界风平浪静，表面祥和','暗流期':'世界暗流涌动，各方势力蠢蠢欲动','动荡期':'世界动荡不安，冲突四起，战火渐起','危机期':'世界危机四伏，魔王降世前兆已现，人心惶惶','决战期':'世界命运悬于一线，终焉之战一触即发' };\nvar 氛围 = ATMO[V.紧张度等级] || '世界暗流涌动';\n// ---- 小世界隔离检测（身处独立小世界时，把伊瑟利亚主大陆见闻/局势/新闻显式标为隔界远景）----\nvar _swLocV = String(V.世界.当前位置 || '') + ' ' + String(V.世界.当前地点 || '');\nvar _swRulesV = [\n  { name: '埃雷松', re: /埃雷松|骑士与余烬/ },\n  { name: '绿华之庭', re: /绿华之庭|巨树世界/ },\n  { name: '云中秘境', re: /云中秘境|浮空群岛/ },\n  { name: '霜穹', re: /霜穹|北境与霜龙/ },\n  { name: '凯坦', re: /凯坦|沙海与青铜王座/ },\n  { name: '烬渊', re: /烬渊|永夜与萤城/ },\n  { name: '鳞荒', re: /鳞荒|蛮荒与龙巢|龙域/ },\n  { name: '先民遗迹', re: /先民遗迹|沉默方舟|驭构者|锈潮/ },\n  { name: '咩咩大陆', re: /咩咩大陆|咩咩羊|绵云草原|绒毛王国|棉花糖城|乌云山/ }\n];\nvar _swCurV = null;\nfor (var _swVi = 0; _swVi < _swRulesV.length; _swVi++) {\n  if (_swRulesV[_swVi].re.test(_swLocV)) { _swCurV = _swRulesV[_swVi].name; break; }\n}\nif (!_swCurV && /小世界/.test(_swLocV)) _swCurV = '附属小世界';\n%>\n<status_current_variable>\n世界:\n  日期: <%= V.世界.日期 || '圣光历1497年1月1日' %>\n  时间: <%= V.世界.时间 || '清晨' %>\n  天气: <%= V.世界.天气 || '晴' %>\n  当前位置: <%= V.世界.当前位置 || '-' %>\n  当前地点: <%= V.世界.当前地点 || '-' %>\n<% if (_swCurV) { %>  位面隔离红线: 当前身处独立小世界【<%= _swCurV %>】——下方伊瑟利亚主大陆的世界氛围、四传奇、世界概况、各国现状、外部局势与动态新闻均属【隔界远景】，本小世界原住民对其一无所知，严禁让本土 NPC 提及、议论或混同为本地常识！\n<% } %>  世界氛围<%= _swCurV ? '（伊瑟利亚主大陆·隔界远景）' : '' %>: <%= 氛围 %>（紧张度由系统托管，你无需也无法修改它）\n  四传奇觉醒<%= _swCurV ? '（伊瑟利亚主大陆·隔界远景）' : '' %>:\n<%\nvar legends = V.世界.四传奇觉醒 || {};\nvar legendNames = ['艾莉卡', '莉莉丝', '科里维坦', '伊利亚'];\nprint('    ' + legendNames.map(n => `${n}: ${legends[n] ? '已觉醒' : '未觉醒'}`).join(' | ') + '\\n');\n%>\n  世界概况<%= _swCurV ? '（伊瑟利亚主大陆·隔界远景）' : '' %>: <%= V.世界.世界见闻?.世界概况 || '暂无' %>\n  各国现状<%= _swCurV ? '（伊瑟利亚主大陆·隔界远景）' : '' %>:\n<%\nvar _nations = V.世界.世界见闻?.各国现状 || {};\nvar _nKeys = Object.keys(_nations);\nif (_nKeys.length === 0) { print('    暂无\\n'); }\nelse {\n  for (var nk of _nKeys) {\n    var nv = _nations[nk] || {};\n    print(`    - ${nk}｜现状:${nv.现状 || '暂无'}｜外交:${nv.外交 || '暂无'}｜动向:${nv.可能动向 || '暂无'}\\n`);\n  }\n}\n%>\n  外部局势<%= _swCurV ? '（伊瑟利亚主大陆·隔界远景）' : '' %>:\n<%\nvar _ext = V.世界.世界见闻?.外部局势 || {};\nvar _extKeys = ['国家动向', '战争态势', '新发现', '地下秘闻', '宝物踪迹'];\nfor (var ek of _extKeys) {\n  print(`    - ${ek}: ${_ext[ek] || '暂无'}\\n`);\n}\n%>\n  平行时空（故人与NPC动向）:\n<%\nvar _par = V.世界.世界见闻?.平行时空 || {};\nvar _pKeys = Object.keys(_par);\nif (_pKeys.length === 0) { print('    暂无\\n'); }\nelse {\n  for (var pk of _pKeys) {\n    var pv = _par[pk] || {};\n    print(`    - ${pk}${pv.身份关系 ? ' (' + pv.身份关系 + ')' : ''}${pv.所在地点 ? ' @' + pv.所在地点 : ''}: ${pv.当前动向 || '暂无'}\\n`);\n  }\n}\n%>\n  追踪记录（经济/物品/经验流水<%= V.$flags?.追踪记录全量 ? '·全量' : '·最近5条' %>）:\n<%\nvar tlog = V.世界.追踪记录 || {};\nvar _fullFlag = V.$flags?.追踪记录全量 === true;\nvar tkeys = Object.keys(tlog).sort().reverse();\nvar _show = _fullFlag ? tkeys : tkeys.slice(0, 5);\nif (_show.length === 0) { print('    暂无\\n'); }\nelse {\n  for (var tk of _show) {\n    var te = tlog[tk] || {};\n    var tl = '    - ' + (te.时间 || tk) + ' [' + (te.类型 || '其他') + ']';\n    if (te.金额) tl += ' ' + (te.金额 > 0 ? '+' : '') + te.金额 + (te.类型 === '经验获取' ? 'EXP' : '铜盾');\n    if (te.物品) tl += ' ' + te.物品 + (te.数量 ? '×' + te.数量 : '');\n    if (te.说明) tl += '（' + te.说明 + '）';\n    if (te.余额 != null && te.余额 >= 0) tl += ' → 余额 ' + te.余额 + '铜盾';\n    print(tl + '\\n');\n  }\n}\n%>\n  动态新闻<%= _swCurV ? '（伊瑟利亚主大陆·隔界远景，小世界原住民不可感知）' : '' %>:\n<%\nvar news = V.世界.世界见闻?.动态新闻 || {};\n// 仅输出 最近5条 + 屏蔽逾期（是否过期==='是' 不进入上下文；数据保留，输出去重省 token）\nvar newsKeys = Object.keys(news)\n  .filter(k => !(news[k] && String(news[k].是否过期) === '是'))\n  .slice(-5);   // Object.keys 按插入顺序（后插入=最新）\nif (newsKeys.length === 0) { print('    暂无\\n'); }\nelse {\n  for (var nt of newsKeys) {\n    var nd = news[nt];\n    print(`    - ${nt}${nd?.日期 ? ` (${nd.日期})` : ''}${nd?.影响度 ? ` [影响度:${nd?.方向 ? nd.方向 + '·' : ''}${nd.影响度}]` : ''}${nd?.重要性 ? ` [重要性:${nd.重要性}]` : ''}\\n`);\n    if (nd?.内容) print(`      内容: ${nd.内容}\\n`);\n    if (nd?.相关地点) print(`      相关地点: ${nd.相关地点}\\n`);\n    if (nd?.相关势力) print(`      相关势力: ${nd.相关势力}\\n`);\n  }\n}\n%>\n\n主角:\n  基础信息:\n    姓名: <%= V.主角.基础信息?.姓名 || '未知' %>\n    种族: <%= V.主角.基础信息?.种族 || '未知' %>\n    种族修正: <%= V.主角.基础信息?.种族修正 || '无' %>\n    信仰: <%= V.主角.基础信息?.信仰 || '无信仰' %><% if (V.主角.基础信息?.信仰简述) { %>（<%= V.主角.基础信息.信仰简述 %>）<% } %>\n    性别: <%= V.主角.基础信息?.性别 || '不明' %>\n    年龄: <%= V.主角.基础信息?.年龄 ?? 0 %>\n    魔力回路: <%= V.主角.基础信息?.魔力回路?.品阶 || '无回路' %><% if (V.主角.基础信息?.魔力回路?.描述) { %>（<%= V.主角.基础信息.魔力回路.描述 %>）<% } %>\n    资质: <%= V.主角.基础信息?.资质?.等级 || '平庸' %><% if (V.主角.基础信息?.资质?.描述) { %>（<%= V.主角.基础信息.资质.描述 %>）<% } %> | 经验获取效率: <%= V.主角.基础信息?.资质?.经验获取效率 ?? 100 %>%\n<% if (V.主角.基础信息?.战斗方式) { %>    ★ 战斗方式: <%= V.主角.基础信息.战斗方式 %>（玩家设定：战斗中按此倾向行动；仅玩家可改，禁止改写）\n<% } %>\n  等阶: <%= fmtRank(V.主角.等阶 || '普通') %>\n  防御值: <%= V.主角.防御值 ?? 10 %>\n  基础属性:\n    力量: <%= fmtAttr(V.主角.基础属性?.力量 ?? 10) %> | 敏捷: <%= fmtAttr(V.主角.基础属性?.敏捷 ?? 10) %> | 体质: <%= fmtAttr(V.主角.基础属性?.体质 ?? 10) %> | 智力: <%= fmtAttr(V.主角.基础属性?.智力 ?? 10) %> | 感知: <%= fmtAttr(V.主角.基础属性?.感知 ?? 10) %> | 魅力: <%= fmtAttr(V.主角.基础属性?.魅力 ?? 10) %>\n    未分配点数: <%= V.主角.基础属性?.未分配点数 ?? 0 %>\n  基础状态:\n    HP: <%= V.主角.基础状态?.HP?.当前 ?? 0 %>/<%= V.主角.基础状态?.HP?.最大 ?? 0 %>\n    MP: <%= V.主角.基础状态?.MP?.当前 ?? 0 %>/<%= V.主角.基础状态?.MP?.最大 ?? 0 %>\n    SP: <%= V.主角.基础状态?.SP?.当前 ?? 0 %>/<%= V.主角.基础状态?.SP?.最大 ?? 0 %>\n    经验值: <%= V.主角.基础状态?.经验值?.当前 ?? 0 %>/<%= V.主角.基础状态?.经验值?.升级所需 ?? 100 %>\n    总等级: <%= V.主角.基础状态?.总等级 ?? 1 %>\n    冒险者等级: <%= V.主角.基础状态?.冒险者等级 || 'F' %>\n    待分配职业等级: <%= V.主角.基础状态?.待分配职业等级 ?? 0 %>\n    自身状态:\n<%\nvar statuses = V.主角.基础状态?.自身状态 || {};\nif (Object.keys(statuses).length === 0) { print('      无\\n'); }\nelse { for (var [sn, sd] of Object.entries(statuses)) print(`      - ${sn}${sd.描述 ? `：${sd.描述}` : ''}\\n`); }\n%>\n  职业信息:\n<%\nvar jobs = V.主角.基础状态?.职业信息 || {};\nif (Object.keys(jobs).length === 0) { print('    无职业\\n'); }\nelse { for (var [jn, jd] of Object.entries(jobs)) print(`    - ${jn}（Lv.${jd.等级 ?? 1}${jd.技能点 ? `，剩余技能点 ${jd.技能点}` : ''}）\\n`); }\n%>\n  资产与能力:\n    货币: <%= V.主角.资产与能力?.货币 ?? 0 %>铜盾\n    装备栏:\n<%\nvar equip = V.主角.资产与能力?.装备栏 || {};\nvar slotNames = ['头部','颈部','躯干','腿部','双手'];\nfor (var slot of slotNames) {\n  var eq = equip[slot];\n  if (eq && eq.物品名) {\n    var line = `      ${slot}: ${eq.物品名}${eq.品阶 && eq.品阶 !== '普通' ? ` [${eq.品阶}]` : ''}`;\n    var bp = eq.面板效果;\n    if (bp) {\n      var arr = Object.entries(bp).filter(([k, v]) => v != null && v !== '');\n      if (arr.length) line += `（属性:${arr.map(([k, v]) => `${k}:${v}`).join(', ')}）`;\n    }\n    var tc = eq.附加词条 && typeof eq.附加词条 === 'object' ? Object.values(eq.附加词条).filter(v => v).join('；') : '';\n    if (tc) line += ` 词条:${tc}`;\n    if (eq.特别机制) line += ` 特别机制:${eq.特别机制}`;\n    print(line + '\\n');\n  } else {\n    print(`      ${slot}: — 空 —\\n`);\n  }\n}\n%>\n    物品栏:\n<%= formatInventory(V.主角.资产与能力?.物品栏) %>\n    角色技能:\n<%\nvar skills = V.主角.资产与能力?.角色技能 || {};\nif (Object.keys(skills).length === 0) { print('      无\\n'); }\nelse { for (var [sn2, sd2] of Object.entries(skills)) print(`      - ${sn2}（Lv.${sd2.等级 ?? 0}）${sd2.描述 ? `：${sd2.描述}` : ''}\\n`); }\n%>\n    魔法栏:\n<%\nvar magics = V.主角.资产与能力?.魔法栏 || {};\nif (Object.keys(magics).length === 0) { print('      无\\n'); }\nelse { for (var [mn, md] of Object.entries(magics)) print(`      - ${mn}（Lv.${md.等级 ?? 0}${md.消耗MP ? `，消耗MP ${md.消耗MP}` : ''}）${md.描述 ? `：${md.描述}` : ''}\\n`); }\n%>\n    神术栏:\n<%\nvar divines = V.主角.资产与能力?.神术栏 || {};\nif (Object.keys(divines).length === 0) { print('      无\\n'); }\nelse { for (var [dn, dd] of Object.entries(divines)) print(`      - ${dn}（Lv.${dd.等级 ?? 0}${dd.消耗MP ? `，消耗MP ${dd.消耗MP}` : ''}）${dd.描述 ? `：${dd.描述}` : ''}\\n`); }\n%>\n    权能:\n<%\nvar powers = V.主角.资产与能力?.权能 || {};\nif (Object.keys(powers).length === 0) { print('      无\\n'); }\nelse { for (var [pn, pd] of Object.entries(powers)) print(`      - ${pn}${pd.描述 ? `：${pd.描述}` : ''}\\n`); }\n%>\n    奥义:\n<%\nvar ougis = V.主角.资产与能力?.奥义 || {};\nif (Object.keys(ougis).length === 0) { print('      无\\n'); }\nelse { for (var [on, od] of Object.entries(ougis)) print(`      - ${on}${od.消耗SP ? `（消耗SP ${od.消耗SP}）` : ''}${od.消耗MP ? `（消耗MP ${od.消耗MP}）` : ''}${od.描述 ? `：${od.描述}` : ''}\\n`); }\n%>\n  加护:\n<%\nvar bless = V.主角.资产与能力?.加护 || {};\nif (Object.keys(bless).length === 0) { print('    无加护\\n'); }\nelse { for (var [bn, bd] of Object.entries(bless)) print(`    - ${bn}${bd.描述 ? `：${bd.描述}` : ''}\\n`); }\n%>\n  任务:\n<%\nvar quests = V.主角.任务 || {};\n// 已完成/已交付的任务直接清除（不进入上下文）；数据保留，仅输出去重省 token\nvar activeQuests = Object.entries(quests).filter(([, qd]) => {\n  var st = String(qd?.状态 || '');\n  return !/(已完成|已结束|完成|成功|已交付|已结清)/.test(st);\n});\nif (activeQuests.length === 0) { print('    无\\n'); }\nelse {\n  for (var [qn, qd] of activeQuests) {\n    var qline = `    - ${qn}`;\n    if (qd.状态) qline += ` [${qd.状态}]`;\n    var qmeta = [];\n    if (qd.等级) qmeta.push(qd.等级);\n    if (qd.类型) qmeta.push(qd.类型);\n    if (qmeta.length) qline += `（${qmeta.join('·')}）`;\n    if (qd.来源) qline += ` 来源:${qd.来源}`;\n    if (qd.内容) qline += `：${qd.内容}`;\n    if (qd.预估报酬) qline += ` | 报酬:${qd.预估报酬}`;\n    print(qline + '\\n');\n  }\n}\n%>\n\n同伴:\n<%\nvar comps = V.同伴 || {};\nif (Object.keys(comps).length === 0) { print('  无\\n'); }\nfor (var [name, comp] of Object.entries(comps)) {\n  print(`  ${name}:\\n`);\n  // 出生年月日固定；年龄按当前日期自动计算（不经 AI 改写）\n  var _ageNow = comp.出生年月日 ? eraAge(comp.出生年月日, V.世界?.日期) : null;\n  if (comp.出生年月日) print(`    出生年月日: ${comp.出生年月日} | 年龄: ${_ageNow !== null && _ageNow !== undefined ? _ageNow + '岁' : '（日期未知，无法计算）'}（按当前日期自动计算，禁止手动改写）\\n`);\n  else if (comp.年龄) print(`    年龄: ${comp.年龄}岁\\n`);\n  print(`    种族: ${comp.种族 || '-'} | 所属势力: ${comp.所属势力 || '-'} | 身份: ${comp.身份 || '-'} | 当前位置: ${comp.当前位置 || '-'}\\n`);\n  print(`    等阶: ${fmtRank(comp.等阶 || '普通')} | 好感度: ${comp.好感度 ?? 0} | 防御值: ${comp.防御值 ?? 10}\\n`);\n  if (comp.扉斗方式) print(`    ★ 戫斗方式: ${comp.戫斗方式}（玩家设定：战斗中按此倾向行动；仅玩家可改，禁止改写）\\n`);\n  print(`    基础属性: 力${fmtAttr(_.get(comp, '基础属性.力量', 10))} 敏${fmtAttr(_.get(comp, '基础属性.敏捷', 10))} 体${fmtAttr(_.get(comp, '基础属性.体质', 10))} 智${fmtAttr(_.get(comp, '基础属性.智力', 10))} 感${fmtAttr(_.get(comp, '基础属性.感知', 10))} 魅${fmtAttr(_.get(comp, '基础属性.魅力', 10))}${_.get(comp, '基础属性.未分配点数', 0) ? `（未分配${_.get(comp, '基础属性.未分配点数', 0)}）` : ''}\\n`);\n  print(`    基础状态: HP ${_.get(comp, '基础状态.HP.当前', 0)}/${_.get(comp, '基础状态.HP.最大', 0)} | MP ${_.get(comp, '基础状态.MP.当前', 0)}/${_.get(comp, '基础状态.MP.最大', 0)} | SP ${_.get(comp, '基础状态.SP.当前', 0)}/${_.get(comp, '基础状态.SP.最大', 0)}\\n`);\n  print(`    总等级: ${_.get(comp, '基础状态.总等级', 1)} | 冒险者等级: ${_.get(comp, '基础状态.冒险者等级', 'F')} | 待分配职业等级: ${_.get(comp, '基础状态.待分配职业等级', 0)} | 经验: ${_.get(comp, '基础状态.经验值.当前', 0)}/${_.get(comp, '基础状态.经验值.升级所需', 100)}\\n`);\n  // ★ 同伴装备栏（含面板效果，AI 可见同伴装备加成）\n  var cequip = comp.装备栏 || {};\n  var cslots = ['头部','颈部','躯干','腿部','双手'];\n  print(`    装备栏:\\n`);\n  for (var cs of cslots) {\n    var ce = cequip[cs];\n    if (ce && ce.物品名) {\n      var cline = `      ${cs}: ${ce.物品名}${ce.品阶 && ce.品阶 !== '普通' ? ` [${ce.品阶}]` : ''}`;\n      var cbp = ce.面板效果;\n      if (cbp) {\n        var carr = Object.entries(cbp).filter(([k, v]) => v != null && v !== '');\n        if (carr.length) cline += `（属性:${carr.map(([k, v]) => `${k}:${v}`).join(', ')}）`;\n      }\n      var ctc = ce.附加词条 && typeof ce.附加词条 === 'object' ? Object.values(ce.附加词条).filter(v => v).join('；') : '';\n      if (ctc) cline += ` 词条:${ctc}`;\n      if (ce.特别机制) cline += ` 特别机制:${ce.特别机制}`;\n      print(cline + '\\n');\n    } else {\n      print(`      ${cs}: — 空 —\\n`);\n    }\n  }\n  var cjobs = _.get(comp, '基础状态.职业信息', {});\n  if (Object.keys(cjobs).length) print(`    职业信息: ${Object.entries(cjobs).map(([j, d]) => `${j}（Lv.${d.等级 ?? 1}${d.技能点 ? `，技能点${d.技能点}` : ''}）`).join('; ')}\\n`);\n  var cskills = comp.技能 || {};\n  if (Object.keys(cskills).length) {\n    print(`    技能:\\n`);\n    for (var [s, d] of Object.entries(cskills)) print(`      - ${s}${d.描述 ? `：${d.描述}` : ''}\\n`);\n  }\n  var cbuffs = _.get(comp, '基础状态.自身状态', {});\n  if (Object.keys(cbuffs).length) {\n    print(`    自身状态:\\n`);\n    for (var [b, d] of Object.entries(cbuffs)) print(`      - ${b}${d.描述 ? `：${d.描述}` : ''}\\n`);\n  }\n  if (comp.外貌) print(`    外貌: ${comp.外貌}\\n`);\n  if (comp.性格) print(`    性格: ${comp.性格}\\n`);\n  if (comp.背景故事) print(`    背景故事: ${comp.背景故事}\\n`);\n  if (comp.心里话) print(`    心里话: ${comp.心里话}\\n`);\n  print(`    物品栏:\\n`);\n  print(formatInventory(comp.物品栏));\n  var _cpowers = _.get(comp, '权能', {});\n  if (_cpowers && Object.keys(_cpowers).length) {\n    print(`    权能:\\n`);\n    for (var [pn, pd] of Object.entries(_cpowers)) print(`      - ${pn}${pd?.描述 ? `：${pd.描述}` : ''}\\n`);\n  }\n  var _cougis = _.get(comp, '奥义', {});\n  if (_cougis && Object.keys(_cougis).length) {\n    print(`    奥义:\\n`);\n    for (var [on, od] of Object.entries(_cougis)) print(`      - ${on}${od?.消耗SP ? `（消耗SP ${od.消耗SP}）` : ''}${od?.消耗MP ? `（消耗MP ${od.消耗MP}）` : ''}${od?.描述 ? `：${od.描述}` : ''}\\n`);\n  }\n  print('\\n');\n}\n%>\n\n召唤物:\n<%\nvar summons = V.召唤物 || {};\nif (Object.keys(summons).length === 0) { print('  无\\n'); }\nelse {\n  for (var [sname, s] of Object.entries(summons)) {\n    print(`  ${sname}:\\n`);\n    print(`    种族: ${s.种族 || '-'} | 等阶: ${s.等阶 || '普通'} | 等级: ${s.等级 ?? 1} | 防御值: ${s.防御值 ?? 10} | 移动速度: ${s.移动速度 ?? 0} | 先攻修正: ${s.先攻修正 ?? 0}\\n`);\n    print(`    基础属性: 力${_.get(s, '基础属性.力量', 10)} 敏${_.get(s, '基础属性.敏捷', 10)} 体${_.get(s, '基础属性.体质', 10)} 智${_.get(s, '基础属性.智力', 10)} 感${_.get(s, '基础属性.感知', 10)} 魅${_.get(s, '基础属性.魅力', 10)}\\n`);\n    print(`    基础状态: HP ${_.get(s, '基础状态.HP.当前', 0)}/${_.get(s, '基础状态.HP.最大', 0)} | MP ${_.get(s, '基础状态.MP.当前', 0)}/${_.get(s, '基础状态.MP.最大', 0)} | SP ${_.get(s, '基础状态.SP.当前', 0)}/${_.get(s, '基础状态.SP.最大', 0)}\\n`);\n    if (_asArr(s.攻击).length) { var _atk = _asArr(s.攻击); print(`    攻击: ${_atk.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\\n`); }\n    if (_asArr(s.能力).length) { var _ab = _asArr(s.能力); print(`    能力: ${_ab.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\\n`); }\n    print(`    弱点: ${s.弱点 || '无'} | 抗性: ${s.抗性 || '无'} | 免疫: ${s.免疫 || '无'}\\n`);\n    print(`    召唤者: ${s.召唤者 || '主角'} | 持续时间: ${s.持续时间 || '-'} | 状态: ${s.状态 || '-'}\\n`);\n    if (s.外貌) print(`    外貌: ${s.外貌}\\n`);\n    print('\\n');\n  }\n}\n%>\n契约兽:\n<%\nvar beasts = V.契约兽 || {};\nif (Object.keys(beasts).length === 0) { print('  无\\n'); }\nelse {\n  for (var [bname, b] of Object.entries(beasts)) {\n    print(`  ${bname}:\\n`);\n    print(`    种族: ${b.种族 || '-'} | 职业: ${b.职业 || '-'} | 契约主: ${b.契约主 || '-'} | 当前位置: ${b.当前位置 || '-'} | 等阶: ${b.等阶 || '普通'} | 等级: ${b.等级 ?? 1}\\n`);\n    print(`    体型: ${b.体型 || '中型'} | 元素属性: ${b.元素属性 || '无'} | 羁绊: ${b.羁绊 ?? 0} | 防御值: ${b.防御值 ?? 10} | 移动速度: ${b.移动速度 ?? 0} | 先攻修正: ${b.先攻修正 ?? 0} | 状态: ${b.状态 || '-'}\\n`);\n    print(`    基础属性: 力${_.get(b, '基础属性.力量', 10)} 敏${_.get(b, '基础属性.敏捷', 10)} 体${_.get(b, '基础属性.体质', 10)} 智${_.get(b, '基础属性.智力', 10)} 感${_.get(b, '基础属性.感知', 10)} 魅${_.get(b, '基础属性.魅力', 10)}\\n`);\n    print(`    基础状态: HP ${_.get(b, '基础状态.HP.当前', 0)}/${_.get(b, '基础状态.HP.最大', 0)} | MP ${_.get(b, '基础状态.MP.当前', 0)}/${_.get(b, '基础状态.MP.最大', 0)} | SP ${_.get(b, '基础状态.SP.当前', 0)}/${_.get(b, '基础状态.SP.最大', 0)} | 经验: ${_.get(b, '基础状态.经验值.当前', 0)}/${_.get(b, '基础状态.经验值.升级所需', 100)}\\n`);\n    if (_asArr(b.攻击).length) { var _atk = _asArr(b.攻击); print(`    攻击: ${_atk.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\\n`); }\n    if (_asArr(b.能力).length) { var _ab = _asArr(b.能力); print(`    能力: ${_ab.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\\n`); }\n    if (b.吐息) print(`    吐息: ${b.吐息.名称 || '-'}（元素:${b.吐息.元素 || '-'} | ${b.吐息.伤害骰 || '-'} | 范围:${b.吐息.范围 || '-'} | 冷却:${b.吐息.冷却 || '-'}）\\n`);\n    print(`    弱点: ${b.弱点 || '无'} | 抗性: ${b.抗性 || '无'} | 免疫: ${b.免疫 || '无'}\\n`);\n    if (b.外貌) print(`    外貌: ${b.外貌}\\n`);\n    if (b.性格) print(`    性格: ${b.性格}\\n`);\n    if (b.背景故事) print(`    背景故事: ${b.背景故事}\\n`);\n    print('\\n');\n  }\n}\n%>\n主要NPC:\n<%\nvar npcs = V.主要NPC || {};\nif (Object.keys(npcs).length === 0) { print('  无\\n'); }\nelse {\n  for (var [n, d] of Object.entries(npcs)) {\n    var line = `  - ${n}（好感度: ${d.好感度 ?? 50}`;\n    if (d.关系分类) line += ` | 关系: ${d.关系分类}`;\n    if (d.身份) line += ` | 身份: ${d.身份}`;\n    // 出生年月日固定；年龄按当前日期自动计算（禁止手动改写）\n    var _nAge = d.出生年月日 ? eraAge(d.出生年月日, V.世界?.日期) : null;\n    if (d.出生年月日) line += ` | 年龄: ${_nAge !== null && _nAge !== undefined ? _nAge + '岁' : '（日期未知）'}（出生:${d.出生年月日}）`;\n    else if (d.年龄) line += ` | 年龄: ${d.年龄}`;\n    if (d.当前位置) line += ` | 当前位置: ${d.当前位置}`;\n    line += '）';\n    print(line + '\\n');\n    if (d.关系描述) print(`    关系描述: ${d.关系描述}\\n`);\n    if (d.关键事件) print(`    关键事件: ${d.关键事件}\\n`);\n    if (Array.isArray(d.关系时间线) && d.关系时间线.length) {\n      var _npcFull = V.$flags?.NPC事项全量 === true;\n      var _tl = _npcFull ? d.关系时间线 : d.关系时间线.slice(-5);\n      print(`    时间线${_npcFull ? '' : `·近${_tl.length}条(共${d.关系时间线.length})`}: ${_tl.map(e => `${e.时间 || ''}:${e.事件 || ''}`).join('; ')}\n`);\n    }\n    if (d.心里话) print(`    心里话: ${d.心里话}\\n`);\n  }\n}\n%>\n英灵:\n  名称: <%= V.英灵?.名称 || '无' %>\n  残响之力: <%= V.英灵?.残响之力 ?? 0 %>\n  状态: <%= V.英灵?.状态 || '沉睡' %>\n迷宫状态:\n  当前迷宫: <%= V.迷宫状态?.当前迷宫 || '-' %>（'-'=未进入/已离开）\n  当前层: <%= V.迷宫状态?.当前层 || 0 %>（0=未进入，>0=已推进到该层）\n  已发现: <%\n  var _mz = V.迷宫状态 || {};\n  var _fd = _mz.已发现 || {};\n  var _fdkeys = Object.keys(_fd).filter(k => Array.isArray(_fd[k]) && _fd[k].length);\n  if (_fdkeys.length === 0) print('无');\n  else print(_fdkeys.map(k => `${k}:L${_fd[k].map(x => x.层).join('/')}发现[${_fd[k].map(x => x.项).join(';')}]`).join(' | '));\n  %>\n</status_current_variable>\n",
-      "position": 4,
-      "depth": 0,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "349": {
-      "comment": "[mvu_update]变量更新规则",
-      "key": [],
-      "order": 200,
-      "constant": true,
-      "disable": true,
-      "content": "变量更新规则:\n  核心铁律（AI在生成JSONPatch前必须阅读）:\n    - 严格校验路径层级: 必须严格对照Schema结构，禁止臆造字段。\n    - 严禁将敌人写入同伴/主要NPC字段内。\n    - 死亡旗标（$flags.死亡）仅限主角：只有主角被确认死亡时才可置位为 true；同伴/NPC/敌人/召唤物/契约兽的死亡【禁止】置位此旗标（同伴死亡用 remove 其条目，敌人死亡正常结算经验即可）。\n    - 契约兽为独立分组（stat_data.契约兽.{名字}），严禁写入 同伴/主要NPC/召唤物 容器；契约兽无技能点，招式来自「攻击/能力」。\n    - 每次必须检查任务栏是否需要更新状态。\n    - 数值增减必须在Analysis中计算出最终结果，然后用replace直接覆盖（脚本托管字段除外）。\n    - 发放经验的推荐操作是 replace 基础获取（脚本自动乘资质效率入账并记流水）；delta\"当前\"仅作兜底（受硬闸且无效率加成），严禁用replace直接设置\"当前\"。\n    - 【脚本托管·全角色统一】主角/同伴/契约兽的 总等级、经验值.升级所需、HP/MP/SP最大值 均由升级脚本自动管理，绝对禁止修改（主角的 总等级/升级所需 已被状态栏脚本硬拦截，写了也会被丢弃；同伴/契约兽不拦截，请自觉遵守）；待分配职业等级、未分配点数、各职业技能点 只能减少严禁增加（由脚本在升级时自动增加）；经验值.当前 只能 delta 增加，升级扣减由脚本处理。契约兽无技能点（恒0，脚本不发放），招式来自「攻击/能力」。\n    - 【防擅自发经验】经验值仅限发生「经验获取途径」时发放，且必须存在可引用的经验模板（敌方面板 [经验值|N] / 任务面板经验值 / 公式算式，见 经验值 字段 check）；未触发时绝对禁止给主角或任何同伴加经验，每次正文输出最多结算一次。\n    - 修改任何 Record 容器（技能、物品、NPC 等）中已有条目的属性时，直接 replace 精确路径，严禁整体替换容器。新增条目用 insert\n   - 【家族/产业守卫】家族成员 禁止 remove（死亡/失踪改为 存亡 字段）、出生年月日/资质 禁止修改、培养计划.成长进度/上次结算 脚本托管勿改；产业 禁止 remove、上次结算 脚本托管禁止修改、产业收益由结算脚本自动计算禁止手写（详见下方【家族】【产业】节）。，删除条目用 remove。整体 replace 仅用于批量重置，日常禁止。\n    - 【列表字段必须是数组】攻击/能力/关系时间线 等列表型字段必须按数组结构写入（如 攻击: [{ \"名称\": \"撕咬\", \"类型\": \"近战\", \"命中\": 5, \"伤害\": \"2d6\" }]），严禁写成字符串或单个对象——写错形态会导致状态渲染直接报错。\n\n  操作转换铁律（Record容器专用）:\n    - 新增单个条目：使用 insert 操作，路径为 /容器/新键名，value 为该条目的完整数据。\n    - 删除单个条目：使用 remove 操作，路径为 /容器/要删的键名。\n    - 修改已有条目的任何属性：直接 replace 精确路径，如 /容器/键名/子属性。\n    - 批量导入或完全重置容器时，才可使用整体 replace，但必须确保 value 包含该容器所需的所有条目，无遗漏。\n    - 绝对禁止：用 replace 修改一个条目时只列出该条目而整体替换容器（这将导致其他条目丢失）。\n\n  世界:\n    日期|时间|天气|当前位置|当前地点:\n      check:\n        - 随圣光纪年、行动、探索及地理移动自然流逝与更新。\n        - 时间推进必须由AI计算出最终时间点，用replace覆盖。\n    迷宫状态（AI 可见可写；字段结构必须严格对齐此 type，禁止臆造）:\n      type: \"{ 当前迷宫: string, 当前层: number, 已发现: { [迷宫名: string]: [{ 层: number, 项: string }] } }\"\n      字段说明:\n        - 当前迷宫: 空串''=未进入/已离开；已进入迷宫名（钢核地脉/沉钟回廊/圣辉陵窟/无光倒影井/渊蚀根冠/风骸迷窟/银叶古殿/渊冰深井）\n        - 当前层: 0=未进入；>0=当前所在层（对应迷宫条目 EJS 按此渲染该层内容给 AI 看，AI 只维护此数字）\n        - 已发现: 每层探索到的关键点 { 迷宫名: [{ 层, 项 }] }，用于防重复描述\n      check:\n        - 【进入】玩家进入迷宫时，用 replace 将 迷宫状态.当前迷宫 设为对应迷宫名（八座迷宫枚举见上方 字段说明），迷宫状态.当前层 置 1；同时用 replace 更新 世界.当前位置/当前地点 为迷宫入口描述。\n        - 【推进】玩家明确表达\"继续深入/下一层/往下走\"且当前层已充分探索（该层层主已击败，或该层无层主/已取得出口线索）时，用 replace 将 迷宫状态.当前层 +1，EJS 随即渲染新层。\n        - 【层主门槛】当前层含层主时，层主未击败不得推进（条目另有说明除外）；层主信息来自 EJS 注入，AI 不得自行编造层主强度。\n        - 【回溯】玩家\"返回/上一层\"时，当前层 -1；回溯后 EJS 渲染上一层内容，可继续探索。\n        - 【离开】玩家离开迷宫时，当前迷宫 置 ''；当前层 保留，重进同名迷宫时从上次层续推（EJS 自动续渲染）。\n        - 【发现记录】每层首次发现的重要点（机关/密道/宝箱/隐藏事件），用 insert 记入 迷宫状态.已发现.{迷宫名}（元素含 层/项），之后不得重复描述为\"新发现\"。\n    追踪记录:\n      type: \"{ [记录ID: string]: { 时间: string, 类型: string, 金额: number, 物品: string, 数量: number, 余额: number, 说明: string } }\"\n      check:\n        - 【脚本托管·禁止写入】追踪记录（经济/物品/经验流水）由「产业结算脚本·自动记账」全权托管：脚本对比变量变动自动补记（金盾入账/支出、购买/出售/更换物品、物品获得/失去、经验获取、货币变动、产业收益），状态栏也硬拦截你的一切写入——你对 追踪记录 的任何 insert/replace/remove 都会被丢弃，不必尝试。\n        - 你的职责只在叙事中如实描写金钱与物品的得失（数额、单位），账目由脚本核对；若你发现叙事与流水明显不符，无需修改变量，正常叙事即可（玩家可用状态栏「货币一键修正」）。\n        - 条目字段（供你阅读状态栏输出的流水时理解）：时间=叙事内时间、类型=上述枚举、金额=铜盾（1金盾=1000铜盾，1银盾=100铜盾；入账正/支出负；经验获取条目=经验增量且余额恒-1）、余额=该事件后货币值（-1=与货币无关）、说明=备注。\n      操作示例:\n        金盾入账: { \"op\": \"insert\", \"path\": \"/世界/追踪记录/20260827-1432-01\", \"value\": { \"时间\": \"第3天 上午\", \"类型\": \"金盾入账\", \"金额\": 500, \"物品\": \"\", \"数量\": 0, \"余额\": 1500, \"说明\": \"完成委托报酬（5银盾入账）\" } }\n        经验获取: { \"op\": \"insert\", \"path\": \"/世界/追踪记录/20260827-1434-01\", \"value\": { \"时间\": \"第3天 下午\", \"类型\": \"经验获取\", \"金额\": 120, \"物品\": \"\", \"数量\": 0, \"余额\": -1, \"说明\": \"讨伐魔物·经验结算（基础EXP×资质效率100%）\" } }\n        （购买/出售/获得/失去物品等同为 insert，按 check 中金额与余额规则填写，不再赘例）    紧张度:\n\n    紧张度:\n      type: \"{ 当前值: number, 等级: string, 上次触发事件: string }\"\n      range: 当前值 0~100\n      check:\n        - 【脚本托管·只读·最高优先级】紧张度已迁移至 $flags.紧张度（$ 前缀字段，AI 不可见不可写，详见变量结构代码 $flags 段）。\n        - 你**绝对禁止**对 $flags.紧张度 及其任何子字段（当前值/等级/上次触发事件）输出任何更新命令——不要 replace、不要 delta、不要 insert/remove。它不出现在你的上下文中，你也无须感知它。\n        - 你的职责：发生世界级大事件时，如实往 世界见闻.动态新闻 写入一条新闻（insert），「紧张度托管脚本」会自动据此增减 $flags.紧张度。你的输入是\"新闻事实\"，不是\"紧张度数值\"。\n        - 新闻→紧张度的结算规则（由脚本执行，你只需保证新闻如实+重要性+影响范围正确）：\n          · 影响基准 = 重要性 × 影响范围（世界/大陆/区域/局部，未标注默认大陆）。\n          · 世界级（魔王降世/灭国之战/全大陆战争/魔族攻势）：极高 ±18 / 高 ±10。判定口径：凡涉及 魔王·奥姆尼斯/魔潮/灾兽/空间通道/魔族军团/人类联军/讨伐决战 的新闻，一律标「世界」；魔王降世后（圣光历1500年起）的魔族攻势、灾兽袭击联军防线、决战战役，默认世界级，禁止降标为大陆。\n          · 大陆级（未涉魔族攻势时的默认）：极高 ±12 / 高 ±8\n          · 区域性（王国内战/边境冲突）：极高 ±5 / 高 ±3（区域性事件再多，全球紧张度也只小幅波动）\n          · 缓和类内容（停火/和平/谈判/结盟/平息/撤军/胜利/治愈/拯救）→ 脚本自动按对应幅度降低紧张度\n          · 局部：0（局部遭遇、遇怪、小队危机、日常战斗一律不算，写这类新闻不会抬升紧张度）\n        - 等级对照（脚本自动刷新）：0-20平静期/21-40暗流期/41-60动荡期/61-80危机期/81-100决战期。魔王分身抵达终局阶（空间通道开启）时，脚本自动将紧张度抬升至决战期。\n        - 触发硬标准：只有\"影响一片区域或整个世界格局\"的事件才算大事件；禁止为了\"营造紧张感\"把玩家个人战斗、小队危机、探索发现写成高重要性新闻。\n        - DLC·终焉纪元(IF线)反转：脚本自动识别聊天变量「终焉纪元IF线」，此时紧张度实为\"压迫指数\"（100=教廷完全统治→0=魔王陨落），结算方向自动反转（击败统领/区域解放/动乱兴起/各族觉醒→降低压迫指数），你无需手动处理数值。\n        操作示例:\n          世界级大事件（正确，脚本会据此 +18 左右）: { \"op\": \"insert\", \"path\": \"/世界/世界见闻/动态新闻/帝国向王国宣战\", \"value\": { \"内容\": \"奥尔德南帝国对阿尔比恩王国正式宣战，边境军团已越境集结\", \"日期\": \"圣光历当前年X月X日\", \"重要性\": \"极高\", \"影响范围\": \"世界\", \"来源\": \"王国边境信使\", \"是否过期\": \"否\", \"相关地点\": \"格伦茨堡\", \"相关势力\": \"奥尔德南帝国\" } }\n          决战期魔族攻势（必须标世界，禁止标大陆）: { \"op\": \"insert\", \"path\": \"/世界/世界见闻/动态新闻/灾兽蚀甲冲击钢铁要塞\", \"value\": { \"内容\": \"莫尔加纳三大灾兽之一'蚀甲'渡海登陆，正面冲击人类联军钢铁要塞防线\", \"日期\": \"圣光历当前年X月X日\", \"重要性\": \"极高\", \"影响范围\": \"世界\", \"来源\": \"联军前线战报\", \"是否过期\": \"否\", \"相关地点\": \"钢铁要塞\", \"相关势力\": \"莫尔加纳\" } }\n          ✗ 错误示范（直接改紧张度，禁止，$flags 只读）: { \"op\": \"replace\", \"path\": \"/$flags/紧张度/当前值\", \"value\": 55 }\n    四传奇觉醒:\n      type: \"{ 艾莉卡/莉莉丝/科里维坦/伊利亚: boolean }\"\n      check:\n        - 记录四传奇是否已获得命格（觉醒）；true=已觉醒，缺失或 false=未觉醒。\n        - AI 可见可写：剧情中某传奇正式觉醒命格时，将其对应键 replace 为 true；未觉醒不写该键。\n        - 数据切换：该传奇 觉醒=true 或 世界紧张度 >85 → 其 EJS 数据（身份/等阶/战斗数据等）切换为「获得命格后」版本；否则为「获得命格前」版本。两者独立触发，满足任一即切换。\n      操作示例:\n        - { \"op\": \"replace\", \"path\": \"/世界/四传奇觉醒/艾莉卡\", \"value\": true }\n\n    神明池:\n      type: \"{ 神明正名: number }\"\n      check:\n        - 稀疏存储：未发生变动的神明绝对不注册进此表（由世界书 EJS 按时代基准池默认计算）。\n        - 仅当玩家传教、建神殿、举行大祭或神战消耗等导致某位神明信仰池明确增减时，才据当前展示总值加上本次变动（中小行动 +10~50，建圣堂/大祭 +100~300）后用 replace 写入新总值。\n        - 三档晋升/降格阈值：弱神 < 500 ｜ 常神 500~2999 ｜ 强神 ≥ 3000（跨阈值时下轮自动切换神格描述与神术列表）。\n      操作示例:\n        - { \"op\": \"replace\", \"path\": \"/世界/神明池/灶火小神·波比\", \"value\": 270 }\n\n    四传奇羁绊:\n      type: \"{ 艾莉卡/莉莉丝/科里维坦/伊利亚: number }\"\n      range: 0~100\n      check:\n        - 四传奇（勇者·艾莉卡/魔女·莉莉丝/神龙·科里维坦/贤者·伊利亚）对主角的独立羁绊值；尚未实际接触的传奇保持 0，不写该键。\n        - 变动规则：并肩作战 +2~4 / 兑现对其承诺 +4~6 / 化解其心结（执念事件）+8~10 / 觉醒命格 +10；背弃约定 -10~15 / 伤害其珍视之人 -8 / 立场彻底敌对 -20。\n        - 五档态度：0-19 传说印象 / 20-39 初识 / 40-59 认可 / 60-79 生死之交 / 80-100 命运与共（各档态度与特权详见世界书【四传奇·羁绊】，绿灯触发）。\n        - 单楼变动不得超过 ±10；禁止无剧情铺垫跳档；数值须与正文中该传奇的态度表现一致（好感度官）。\n      操作示例:\n        - { \"op\": \"replace\", \"path\": \"/世界/四传奇羁绊/艾莉卡\", \"value\": 25 }\n\n    世界见闻:\n      世界概况:\n        type: string\n        check:\n          - 一段简洁的文字描述当前世界的整体局势、时代背景或大环境，一句话即可。\n          - 仅在发生重大世界格局变化时更新（如战争爆发、政权更迭、天灾降临等），日常禁止频繁修改。\n      动态新闻:\n        type: \"{ [新闻标题: string]: { 内容: string, 日期: string, 重要性: string, 来源: string, 是否过期: string, 相关地点: string, 相关势力: string } }\"\n        check:\n          - 每条新闻记录一个具体的事件，通过\"相关地点\"关联到发生地。\n          - 新增新闻用 insert，标记过期用 replace 修改\"是否过期\"字段，修正内容用精确 replace。\n          - 重要性分级：极高/高/普通/低，用于 AI 判断事件优先级。\n          - 同地点多条新闻共同构成该地动态，AI 应综合多条新闻判断地点局势。\n          - 过期新闻应改为\"是\"而非删除，便于追溯历史（可定期清理极旧的过期新闻）。\n        操作示例:\n          新增新闻: { \"op\": \"insert\", \"path\": \"/世界/世界见闻/动态新闻/王都沦陷\", \"value\": { \"内容\": \"叛军攻破王都\", \"日期\": \"圣光历当前年X月X日\", \"重要性\": \"极高\", \"来源\": \"信使\", \"是否过期\": \"否\", \"相关地点\": \"王都\", \"相关势力\": \"叛军\" } }\n          标记过期: { \"op\": \"replace\", \"path\": \"/世界/世界见闻/动态新闻/王都沦陷/是否过期\", \"value\": \"是\" }\n          更新世界概况: { \"op\": \"replace\", \"path\": \"/世界/世界见闻/世界概况\", \"value\": \"王都陷落，王国陷入内战，各地诸侯纷纷自立\" }\n\n  玩家行为回响（脚本自动捕捉，AI 配合叙事即可）:\n      - 紧张度脚本会监听最新正文，用关键词规则捕捉重大行为并自动生成「余波新闻」（写入动态新闻 → 自动进紧张度结算）。\n      - 为了让世界回应玩家的重大抉择，正文中请用明确动词描述关键行为（脚本据此匹配）：\n        · 讨伐类（降紧张）：斩杀/讨伐/击杀/击毙/诛杀 + 魔王/灾兽/古龙/传说级/上古魔物/魔将\n        · 营救类（降紧张）：救出/拯救/护送/守护/救下 + 国王/女王/圣女/公主/王子/要人/教皇/大祭司/英雄\n        · 化解类（降紧张）：击退/驱逐/化解/阻止/粉碎/剿灭 + 魔潮/入侵/围城/政变/阴谋/袭击/瘟疫\n        · 刺杀类（升紧张）：刺杀/弑杀/杀害/毒杀/谋杀 + 国王/大公/教皇/女王/领袖/将军/主教/要人\n        · 背叛类（升紧张）：背叛/背约/决裂/反目/叛变/叛逃/倒戈/兵变\n        · 破城类（升紧张）：摧毁/攻破/攻陷/焚毁/劫掠/屠城/血洗 + 要塞/堡垒/城市/王都/据点/基地/村镇/圣地\n        · 政变类（升紧张）：政变/篡位/夺权/废黜\n      - 注意：脚本对同一楼层最多回响一次，且新闻标题防重——不要故意反复刷上述动词操纵紧张度；正常叙事即可。\n\n  英灵:\n    type: \"{ 名称: string, 残响之力: number(0~100), 状态: string, 羁绊值: number(0~100), 被动效果: {被动名: 描述}, 执念: {内容, 进度, 是否完成, 完成奖励}, 英灵技: {名称, 冷却, 已释放}, 英灵殿: {英灵名: {残响, 羁绊, 状态, 执念完成}} }\"\n    check:\n      - 残响之力: 掠夺源质时增加、实质干涉后清空，范围 0~100。\n      - 残响获取量化（每次正文最多结算一次）：\n        · 杀戮汲取：普通级敌人 +5、精英级 +10、史诗级 +20、传说级 +35；越级死斗（跨两阶以上）额外 +10。\n        · 时间/记忆情境（仅限回溯系英灵，如盲目的莉莉丝）：解读古迹/预言/旧战场 +5~10。\n        · 执念共鸣：冒险者做出与英灵执念高度契合的抉择（为守护而战、为避悲剧甘担代价、做出与史书不同的选择）时 +15~30；此时同步增加 羁绊值 +5~10。\n        · 本源赐予：完成英灵执念或重大羁绊事件时，可直接 +40 并同步提升羁绊。\n      - 状态: 苏醒/沉睡/共鸣中。沉睡期间英灵无法对话、无法干涉、被动效果失效。\n      - 沉睡恢复：每次战斗结束或每日结算时，若状态=沉睡 且 英灵技.冷却>0，冷却 -1；冷却归 0 时状态恢复为\"苏醒\"。\n      - 羁绊值（0~100）：与英灵的共斗、交流、完成其执念而累积。每档解锁被动（见「英灵被动与执念表」）：\n        · 0~29 无被动；30~59 被动Ⅰ；60~89 被动Ⅱ；90~100 被动Ⅲ（最终形态）。\n        · 解锁时用 replace 写入 被动效果 容器对应键，如 { \"op\": \"replace\", \"path\": \"/英灵/被动效果/钢铁执念Ⅰ\", \"value\": \"力量+1\" }。\n      - 执念：写入 英灵.执念（内容=该英灵执念，进度 0 起步）。AI 按剧情事件推进进度（重大相关事件 +10~30）；进度=100 时置 是否完成=true，将 完成奖励 写入 英灵.执念.完成奖励，并同步 英灵殿.{该英灵}.执念完成=true。\n      - 英灵技释放（硬规则）：\n        · 释放条件：残响之力=100 且 状态=苏醒 且 英灵技.冷却=0。\n        · 释放流程：残响之力 置 0、状态 置 \"沉睡\"、英灵技.已释放 +1、英灵技.冷却 置 1（莉莉丝类按\"已释放\"次数翻倍：1/3/7/15…日）；正文输出招式名标签 <英灵技·技能名>（由前端渲染横幅）。\n        · AI 不得在条件不满足时释放英灵技或输出英灵技标签。\n      - 英灵殿 容器：每结识一位英灵，insert 一条 { 残响: 0, 羁绊: 0, 状态: \"苏醒\", 执念完成: false }；之后同步维护其 残响/羁绊/状态（与主字段联动：当前契主英灵以 英灵.名称 为准，其数值以 英灵.* 主字段为准）。\n    操作示例:\n      - { \"op\": \"replace\", \"path\": \"/英灵/残响之力\", \"value\": 25 }\n      - { \"op\": \"replace\", \"path\": \"/英灵/状态\", \"value\": \"沉睡\" }\n      - 击杀精英级敌人后: { \"op\": \"replace\", \"path\": \"/英灵/残响之力\", \"value\": 45 }\n      - 解锁被动Ⅰ: { \"op\": \"replace\", \"path\": \"/英灵/被动效果/钢铁执念Ⅰ\", \"value\": \"力量+1\" }\n      - 推进执念: { \"op\": \"replace\", \"path\": \"/英灵/执念/进度\", \"value\": 60 }\n      - 释放英灵技: { \"op\": \"replace\", \"path\": \"/英灵/残响之力\", \"value\": 0 } + { \"op\": \"replace\", \"path\": \"/英灵/状态\", \"value\": \"沉睡\" } + { \"op\": \"replace\", \"path\": \"/英灵/英灵技/已释放\", \"value\": 2 } + { \"op\": \"replace\", \"path\": \"/英灵/英灵技/冷却\", \"value\": 3 }\n\n  主角:\n    基础信息:\n      姓名:\n        type: string\n        check: 主角的名字（状态栏档案头部与角色关系图中心节点显示），建立角色时一次性填写，极少变动。\n      种族:\n        type: string\n        check: 种族名称（如：人类、精灵、兽人、矮人等），极少变动，仅在遭遇高阶异变时更新。\n      种族修正:\n        type: string\n        check: 按照【判定规则】的种族修正表，根据角色选定的种族将对应修正文本填入 种族修正 字段。首次设定时一次性用 replace 填写。极少变动。\n\n      性别:\n        check: 极少变动，仅在遭遇高阶异变时更新。\n      年龄:\n        type: number\n        check: 随时间推移自然增长。\n\n      资质:\n        type: \"{ 等级: string, 描述: string, 经验获取效率: number }\"\n        check:\n          - 资质为天生品性（低劣 < 平庸(default) < 普通 < 优秀 < 卓越 < 天才），由玩家在角色创建时花购点购置，后天无法改变。\n          - 等级枚举：低劣/平庸/普通/优秀/卓越/天才（默认平庸）。\n          - 描述：该资质的副词段（如「常人资质，进步平稳。经验获取效率 100%」）。\n          - 经验获取效率：百分比（低劣80 / 平庸100 / 普通110 / 优秀125 / 卓越145 / 天才160）。\n          - 【结算必用·脚本托管】你只需按《体系·经验值获取规则》算出基础EXP并写入 经验值.基础获取；资质效率换算（基础EXP × 经验获取效率/100，向下取整，最低1）由「产业结算脚本·自动记账」自动执行，你禁止自行乘算或改写 当前。\n          - 资质一经设定严禁修改；状态栏只读展示。\n      操作示例:\n        初始化: { \"op\": \"replace\", \"path\": \"/主角/基础信息/资质\", \"value\": { \"等级\": \"平庸\", \"描述\": \"常人资质，进步平稳。经验获取效率 100%\", \"经验获取效率\": 100 } }\n\n      信仰:\n        type: string\n        check:\n          - 主角信奉的神明完整神名（如：圣光神·索利昂、炉心父神·多恩、暗鳞灵·希索拉），无信仰时为\"无信仰\"。\n          - 当主角在剧情中正式确立信仰（受洗、立誓、皈依仪式等）时，用 replace 写入完整神名；改信/叛教时更新；除此之外极少变动。\n          - 写入后该神的神术术列表会由<信仰神术>节自动提供给主角，状态栏同步显示。\n      信仰简述:\n        type: string\n        check: 一句话描述信仰的由来与形式（如\"在白崖大圣堂受洗的圣光信徒\"），配合状态栏展示；随信仰确立时一并写入。\n      战斗方式:\n        check: 玩家专属设定字段（状态栏 UI 写入，如「正面攻击」「辅助施法（增益·治疗·控场）」）。战斗中 AI 按此倾向决定该角色行动；【严禁 AI 改写此字段】——仅玩家可改。\n\n      魔力回路:\n        type: \"{ 品阶: string, 描述: string }\"\n        check:\n          - 魔力回路品质由角色创建时通过消耗属性点选定，后天无法改变根本上限。\n          - 品阶对照表（仅用于参考，不得偏离）：\n            · 无回路：无法感知魔力，完全无法施法。MP上限强制为0，不能成为任何魔法/神术类职业。\n            · 低劣：回路粗糙不稳定。MP上限-25%，法术有概率失败。只能选修1个魔法学派。\n            · 普通：大众水准。MP无加成也无惩罚。可正常学习与施放中低级术式。只能选修1个学派。\n            · 优良：精良回路。MP上限+25%。可同时维持2个法术，施法稳定性优秀。可选修2个学派。\n            · 稀有：罕见的高品质回路。MP上限+50%。法术伤害骰数+1（例如4d6→5d6）。可选修3个学派，学习速度翻倍。\n            · 完美：传说中的回路品质。MP上限+100%。法术伤害骰数+2（例如4d6→6d6）。可选修全部6个学派，学习速度三倍，多派系兼修无惩罚。\n          - 回路仅在极其罕见的高阶剧情事件中才有可能变更（如本源意志直接干预、传说级以上魔法仪式重塑回路），日常绝对禁止修改。\n          - 描述字段应简明列出该品阶的核心效果，AI在叙事中可据此判断角色的施法能力上限。\n          - 【MP计算】魔回路的百分比词条（无回路-100%/低劣-25%/普通±0%/优良+25%/稀有+50%/完美+100%）已由创建器直接计入 MP 上限；AI 计算/展示 MP 时以此为准，无需二次加成或自造字段。\n        操作示例:\n          初始化设置: { \"op\": \"replace\", \"path\": \"/主角/基础信息/魔力回路\", \"value\": { \"品阶\": \"普通\", \"描述\": \"大众水准。MP无加成也无惩罚。可正常学习与施放中低级术式。只能选修1个学派。\" } }\n          （回路一经设定，后续禁止随意修改）\n\n    等阶:\n      type: string\n      check: 位置为 /主角/等阶（主角的直接子字段，不在 基础状态 内）。位阶评级（普通/超凡/精英/史诗/传说/神话），由升级脚本根据总等级自动计算，你无需手动更新。位阶提供全属性检定加成(+0~+5)与位阶技能倍率(×1.0~×2.8)，见【判定规则】位阶与判定修正。\n\n    基础属性:\n      力量|敏捷|体质|智力|感知|魅力:\n        type: number\n        range: 0~30\n        check:\n          - 【点数硬门槛·升级脚本强制执行】仅当 主角.基础属性.未分配点数 > 0 时，才允许用 replace 写入属性提升，且本批全部属性增量之和必须 ≤ 当前未分配点数（例如未分配点数=2，本批最多共提升 2 点，必须写提升后的精确数值）。超额写入会被升级脚本整批拦截丢弃；写入成功后脚本自动扣减未分配点数（你无需也不得再写未分配点数）。绝对禁止自行修改、禁止降低属性、未分配点数为 0 时禁止任何属性写入。\n          - 体质/智力提升时需同步更新HP/MP/SP的最大值（你可直接写入当前属性，最大值由脚本重新计算）。\n      未分配点数:\n        type: number\n        check: 只能减少（玩家分配属性时扣除），严禁增加。该点数由升级脚本自动增加。属性分配后由脚本自动扣减余额，一般无需你操作；若你手动扣减，扣减量必须恰好等于本批属性增量之和。\n\n    基础状态:\n      HP|MP|SP:\n        type: \"{ 当前: number, 最大: number }\"\n        check:\n          - 当前：受击/施法/用武技时减少；休息/受疗/用药时增加。\n          - 最大：脚本托管（见核心铁律），绝对禁止直接修改；升级时你只提供职业等级变化，最大值由脚本重算。\n        操作示例:\n          - { \"op\": \"replace\", \"path\": \"/主角/基础状态/HP/当前\", \"value\": 15 }\n\n      自身状态:\n        type: \"{ [状态名: string]: { 描述: string } }\"\n        check:\n          - 新增状态用 insert，删除状态用 remove，修改状态描述用精确 replace。\n        操作示例:\n          新增状态: { \"op\": \"insert\", \"path\": \"/主角/基础状态/自身状态/中毒\", \"value\": { \"描述\": \"每轮受1d4毒素伤害\" } }\n          删除状态: { \"op\": \"remove\", \"path\": \"/主角/基础状态/自身状态/中毒\" }\n\n      经验值:\n        type: \"{ 当前: number, 升级所需: number, 基础获取: number }\"\n        check:\n          - 【经验模板·最高优先级】发放任何经验前，必须先确认本次存在可引用的「经验模板」，三者之一：\n            · 战斗：本次被击败敌人的敌方面板中已声明的 [经验值|数值] 字段——按各敌人声明值求和，照抄引用不得重算；未声明该字段的敌人按 0 计。\n            · 任务：任务面板中已声明的 经验值 字段。\n            · 探索/解密/制作：《体系·经验值获取规则》对应公式现场计算，且正文中展示算式。\n            三者皆不存在 → 本次绝对禁止输出任何经验相关操作，也不得在后续回复中补发；基础获取值必须等于模板值（资质效率加成由脚本结算，你不得自行乘算），严禁脱离模板凭空造数。\n          - 【防擅自发经验】只有发生下列任一「经验获取途径」时才能给经验，日常对话/闲聊/普通劳动/非突破性行为一律不给，禁止因\"剧情推进\"\"例行公事\"\"顺手加点\"而擅自发经验：\n            · 战斗击杀：亲手击败/击杀与自己同层或更强的强大生物（屠戮弱者不算；他人代办/补刀不算）。\n            · 完成任务：完成委托/官方任务/重大剧情节点。\n            · 探索发现：发现新地点/隐秘区域/先民遗迹。\n            · 解密与检定：破解机关、解除陷阱、通过关键检定改变局势。\n            · 生产制作：亲手制作成品（基础素材加工无、半成品仅50%、流水线代工无）。\n          - 每次正文输出最多结算一次经验，同一事件不得反复发放。\n          - 经验数值必须按【体系·经验值获取规则】公式计算基础值（按层级查表取战斗/活动系数、集群衰减、层级压制、组队贡献度），禁止随意写数值。\n          - 【脚本结算·推荐路径】获得经验时用 replace 写 基础获取（路径 /主角/基础状态/经验值/基础获取，同伴同理），值为按模板算出的基础EXP（未乘资质效率）；「产业结算脚本·自动记账」会自动 ×资质效率/100、按单次上限截断、写入 当前 并记流水，随后清零 基础获取。主角与同伴可各写一笔。\n          - delta\"当前\"是兜底路径：仍被允许但受升级脚本硬闸（单次≤一级所需），且**拿不到资质效率加成**——能用 基础获取 时禁止用 delta。\n          - 未触发上述任何途径或不存在任何经验模板时，绝对禁止输出任何经验相关操作；\"升级所需\"修改与升级后扣除均由脚本处理（见核心铁律）；基础获取 为脚本托管字段，只允许按本规则写入数值，严禁写成负数或长期累计不清。\n        操作示例:\n          获得经验（推荐·脚本自动结算效率）: { \"op\": \"replace\", \"path\": \"/主角/基础状态/经验值/基础获取\", \"value\": 150 }\n          同伴获得经验: { \"op\": \"replace\", \"path\": \"/同伴/艾莉丝/基础状态/经验值/基础获取\", \"value\": 90 }\n          ✗ 错误示范一（未触发途径擅自发经验，禁止）: { \"op\": \"replace\", \"path\": \"/主角/基础状态/经验值/基础获取\", \"value\": 50 }\n          ✗ 错误示范二（无模板造数——敌方面板未声明 [经验值|N] 却按估算发经验，禁止）: { \"op\": \"replace\", \"path\": \"/主角/基础状态/经验值/基础获取\", \"value\": 80 }\n\n      职业信息:\n        type: \"{ [职业名: string]: { 等级: number, 技能点: number } }\"\n        check:\n          - \"技能点\"由升级脚本自动管理（见核心铁律）：你只提供\"等级\"，严禁在命令中输出或修改\"技能点\"；升级完成后脚本按规则自动发放。\n          - 新增职业或提升职业等级时，直接使用精确 replace 修改等级（如 /主角/基础状态/职业信息/战士/等级）。如果是首次获得该职业，可使用整体 replace 容器，但必须带上所有已有职业。\n          - 转职规则：转职 = 移除旧职业 + 新增新职业（如 无职业 Lv3 → 战士 Lv3）。新职业的等级必须与被移除职业的等级完全相同（严格继承），总等级在转职前后保持不变。脚本会自动校准等级并重建资源：等级写低会自动补足，写高会强制扣回（转职不免费升级）。\n          - 转职只能通过 remove 旧职业 + insert 新职业两条操作完成（见操作示例），禁止用整体 replace 容器模拟转职（脚本无法与\"新增职业\"区分，会导致等级延续失效）。整体 replace 容器只允许用于\"新增职业/兼职\"，且必须带上所有已有职业。\n          - 转职是\"替换\"而非\"叠加\"：新职业直接取代旧职业，总等级只能等于转职前的总等级，Analysis 中禁止把总等级算成\"旧职业等级 + 新职业等级\"。\n          - 转职后旧职业技能点不继承（作废），新职业技能点由脚本按延续等级自动发放（可立即学习新职业技能树）；HP/MP/SP 最大值由脚本按新职业延续等级重新计算，你不得手动修改，也禁止在转职的 value 中写\"技能点\"字段。\n          - 转职必须满足【职业】中该职业的转职条件（属性达标、掌握术式语言等）。\n          - 绝对禁止：只移除职业而不新增新职业（会导致总等级异常）；禁止把已有职业等级清零重来（脚本会将其恢复为原等级）；禁止用转职直接提升等级（升级只能通过经验值或玩家消耗待分配职业等级）。\n        操作示例:\n          提升已有职业等级（精确路径）: { \"op\": \"replace\", \"path\": \"/主角/基础状态/职业信息/战士/等级\", \"value\": 2 }\n          新增职业/兼职（整体替换容器，必须带上所有已有职业）: { \"op\": \"replace\", \"path\": \"/主角/基础状态/职业信息\", \"value\": { \"战士\": { \"等级\": 2 }, \"游侠\": { \"等级\": 1 } } }\n          转职（唯一合法操作 = remove 旧职业 + insert 新职业，新职业等级 = 旧职业等级）:\n            - { \"op\": \"remove\", \"path\": \"/主角/基础状态/职业信息/无职业\" }\n            - { \"op\": \"insert\", \"path\": \"/主角/基础状态/职业信息/战士\", \"value\": { \"等级\": 3 } }\n          ✗ 错误示范（转职时禁止用整体替换容器，会被误判为新增职业导致等级延续失效）: { \"op\": \"replace\", \"path\": \"/主角/基础状态/职业信息\", \"value\": { \"战士\": { \"等级\": 3 } } }\n\n      总等级:\n        type: number\n        range: 1~25\n        check: 此字段由升级脚本自动管理，你绝对禁止修改。\n\n      待分配职业等级:\n        type: number\n        check:\n          - 【点数硬门槛·升级脚本强制执行】只有 主角.基础状态.待分配职业等级 > 0 时，才允许提升已有职业的等级，且本批全部职业等级增量之和必须 ≤ 当前待分配职业等级（例如待分配职业等级=1，只能给一个职业 +1 级，写提升后的精确数值）。超额写入会被升级脚本整批拦截丢弃；写入成功后脚本自动扣减待分配职业等级（你无需也不得再写该字段）。待分配职业等级为 0 时禁止任何职业等级提升（升级只能通过经验积累）。\n\n      冒险者等级:\n        check: 仅在通过公会评定/考核后更新（非必要勿动）。\n\n    资产与能力:\n      货币:\n        type: number\n        range: ≥0\n        check: 交易/报酬/被抢时更新，统一按铜盾换算（1金=10银=1000铜）。\n\n      物品栏:\n        type: \"{ [物品名: string]: { 物品大类: string, 品阶: string, 装备位: string, 面板效果: object, 附加词条: object, 特别机制: string, 数量: number, 其它说明: string } }\"\n        check:\n          - 获取新物品用 insert，丢弃物品用 remove，修改已有物品的属性（数量、说明等）用精确 replace。\n          - 【装备类物品必须填「装备位」】AI 生成/掉落可装备的物品（武器/防具/饰品）时，必须把「装备位」字段设为 头部/颈部/躯干/腿部/双手 之一，否则该物品永远无法被装备；纯消耗品/材料/一般物品的装备位保持「无」。\n          - 【数量处理】数量直接存于「数量」字段，增减一律用精确 replace；数量归零时应 remove 整条（物品栏不应残留数量=0 的条目）。\n          - 【效果与词条写法】「面板效果」用于记录基础的属性面板（如 { \"攻击力\": \"1d8\", \"防御值\": \"+2\" }），「附加词条」用于记录额外机制或特性（如 { \"燃烧\": \"附带1d4火伤\", \"潮汐稳定\": \"...\" }），两者均为 string 类型的 Record 结构。\n           - 【特别机制写法】「特别机制」为 string 类型，记录该装备**独有的、不可数值化的战斗机制/特殊规则**（如 \"每击杀+1怒气（上限5层，满层时下次攻击伤害翻倍）\"、\"被致盲时免疫一次\"、\"对不死目标伤害翻倍\"）。与「面板效果」（属性面板）/「附加词条」（通用特性）的区别：特别机制是唯一性规则，**战斗判定时必须按它结算**（见【战斗协议·力量清单】强制条款）。装备获得/效果变更时用 replace 精确写入；无独有机制时留空字符串 \"\"。\n          - 【装备数值加成（状态栏自动生效，主角与同伴同规则）】「面板效果/附加词条」中以下键且值为**纯数字**（如 \"2\"、\"+3\"、\"1.5\"）时，状态栏装备/卸下按钮会自动加减到角色变量：防御值 → 角色.防御值；HP上限/MP上限/SP上限 → 基础状态.X.最大；力量/敏捷/体质/智力/感知/魅力 → 基础属性.X。非纯数字（如 \"1d8\"、\"防御+2\"、\"中级\"）不参与自动加成，仅作描述展示（攻击力等无顶层数字字段的键同理，由 AI 在战斗中按面板效果自行判定）。\n        操作示例:\n          获得可装备物品（必须带正确装备位）: { \"op\": \"insert\", \"path\": \"/主角/资产与能力/物品栏/铁剑\", \"value\": { \"物品大类\": \"武器\", \"品阶\": \"普通\", \"装备位\": \"双手\", \"面板效果\": { \"攻击力\": \"1d8\", \"材质\": \"精铁\" }, \"附加词条\": {}, \"特别机制\": \"\", \"数量\": 1, \"其它说明\": \"精铁长剑\" } }\n          获得带特别机制的装备: { \"op\": \"insert\", \"path\": \"/主角/资产与能力/物品栏/怒血战斧\", \"value\": { \"物品大类\": \"武器\", \"品阶\": \"稀有\", \"装备位\": \"双手\", \"面板效果\": { \"攻击力\": \"1d10\" }, \"附加词条\": { \"嗜血\": \"击杀回血\" }, \"特别机制\": \"每击杀+1怒气（上限5层，满层时下次攻击伤害翻倍）\", \"数量\": 1, \"其它说明\": \"南方战场的凶器\" } }\n          获得普通物品: { \"op\": \"insert\", \"path\": \"/主角/资产与能力/物品栏/治疗药水\", \"value\": { \"物品大类\": \"消耗品\", \"品阶\": \"普通\", \"装备位\": \"无\", \"面板效果\": { \"恢复效果\": \"恢复15HP\" }, \"附加词条\": {}, \"数量\": 3, \"其它说明\": \"基础红药水\" } }\n          丢弃物品: { \"op\": \"remove\", \"path\": \"/主角/资产与能力/物品栏/破旧短剑\" }\n          修改数量（+1）: { \"op\": \"replace\", \"path\": \"/主角/资产与能力/物品栏/治疗药水/数量\", \"value\": 4 }\n\n      装备栏:\n        type: \"{ 头部/颈部/躯干/腿部/双手: 空对象{}（未装备）或 { 物品名, 物品大类, 品阶, 装备位, 面板效果, 附加词条, 特别机制, 数量, 其它说明 } }\"\n        check:\n          - 固定 5 个槽位：头部/颈部/躯干/腿部/双手，每个槽位为空对象 {} 表示未装备；禁止用 null / undefined / 字符串 / 数组表示空槽。\n          - 【装备判定】物品能否装备、装到哪个部位，完全看物品栏中该物品的「装备位」字段：值为 头部/颈部/躯干/腿部/双手 之一 → 可装备（对应部位）；值为「无」或缺失 → 普通物品，不可装备。\n          - 【首选方式·前端按钮】常规情况一律由玩家在状态栏「能力」页点击 装备/卸下 按钮完成，AI 不要直接改装备栏。前端按钮会自动处理：旧装备退回物品栏 → 新装备写入槽位 → 从物品栏移除（含数量/堆叠），不会出错。\n          - 【AI 手动装备·仅在剧情明确要求且玩家无法操作时】把对应槽位从 {} 改为完整装备对象，必须同时满足：\n            · 对象必须含「物品名」字段，且值 = 物品栏中该物品的键名（卸下时靠它退回物品栏）。\n            · 其余字段（物品大类/品阶/装备位/面板效果/附加词条等）与物品栏原条目完全一致，仅额外多一个「物品名」。\n            · 必须同步从物品栏移除该物品：数量=1 → remove 整条；数量>1 → 精确 replace「数量」-1，禁止删整条。\n            · 若目标槽位已有装备，必须先退回旧装备再写入新装备（两步，见操作示例）。\n          - 【AI 手动卸下】用 replace 把对应槽位恢复为空对象 {}，并把该装备（去掉「物品名」字段）insert 回物品栏；若物品栏已有同名物品，应改「数量」+1 而非插入重复键。\n          - 槽位互斥：每个部位最多一件装备；同一件装备只能占一个槽位，禁止把同一对象复制到多个槽位。\n          - 更换装备：先卸下（槽位置 {}）再装备新对象，必须分两条独立操作。\n          - 绝对禁止整体 replace 装备栏或物品栏容器（会丢失其它槽位/物品），禁止丢弃装备栏中的「物品名」字段。\n        操作示例（装备/卸下/可堆叠/更换均可参考此两例组合，详见 check）：\n          装备武器（槽位→装备对象 + 从物品栏移除铁剑）:\n            - { \"op\": \"replace\", \"path\": \"/主角/资产与能力/装备栏/双手\", \"value\": { \"物品名\": \"铁剑\", \"物品大类\": \"武器\", \"品阶\": \"普通\", \"装备位\": \"双手\", \"面板效果\": { \"攻击力\": \"1d8\" }, \"附加词条\": {}, \"数量\": 1, \"其它说明\": \"精铁长剑\" } }\n            - { \"op\": \"remove\", \"path\": \"/主角/资产与能力/物品栏/铁剑\" }\n          卸下武器（槽位→空对象 + 物品退回物品栏）:\n            - { \"op\": \"replace\", \"path\": \"/主角/资产与能力/装备栏/双手\", \"value\": {} }\n            - { \"op\": \"insert\", \"path\": \"/主角/资产与能力/物品栏/铁剑\", \"value\": { \"物品大类\": \"武器\", \"品阶\": \"普通\", \"装备位\": \"双手\", \"面板效果\": { \"攻击力\": \"1d8\" }, \"附加词条\": {}, \"数量\": 1, \"其它说明\": \"精铁长剑\" } }\n\n      技能/魔法/神术/加护/权能/奥义 容器通用操作: 新增 insert、移除 remove、修改精确 replace（各字段类型与特有约束见下）。\n\n      角色技能:\n        type: \"{ [技能名: string]: { 描述: string, 等级: number } }\"\n        操作示例:\n          学习新技能: { \"op\": \"insert\", \"path\": \"/主角/资产与能力/角色技能/横扫\", \"value\": { \"描述\": \"SP2 | 力量检定成功...\", \"等级\": 1 } }\n          遗忘技能: { \"op\": \"remove\", \"path\": \"/主角/资产与能力/角色技能/过时技能\" }\n\n      魔法栏:\n        type: \"{ [魔法名: string]: { 描述: string, 消耗MP: number, 等级: number } }\"\n\n      神术栏:\n        type: \"{ [神术名: string]: { 描述: string, 消耗MP: number, 等级: number } }\"\n\n      加护:\n        type: \"{ [加护名: string]: { 描述: string, 等级: number } }\"\n\n      权能:\n        type: \"{ [权能名: string]: { 描述: string } }\"\n        check:\n          - 主角路径: /主角/资产与能力/权能/{权能名}；同伴路径: /同伴/{名字}/权能/{权能名}（顶层扁平字段，勿写进 资产与能力）。\n\n      奥义:\n        type: \"{ [奥义名: string]: { 描述: string, 消耗SP: number, 消耗MP: number } }\"\n        check:\n          - 奥义为史诗级自悟大招（远超普通技能的底牌，专属且绝对），每角色通常仅一条；描述须含 发动条件/消耗/效果/次数限制/代价。\n          - 主角路径: /主角/资产与能力/奥义/{奥义名}；同伴路径: /同伴/{名字}/奥义/{奥义名}（顶层扁平字段，勿写进 资产与能力）。\n\n    任务:\n      type: \"{ [任务名: string]: { 等级: string, 类型: string, 来源: string, 内容: string, 预估报酬: string, 状态: string } }\"\n      check:\n        - 接取新任务用 insert，放弃任务用 remove，修改任务状态/内容用精确 replace。\n        - 若任务栏内无\"当前主线\"，请无视主线推进协议。\n        - 状态确认：每次交互必须主动确认当前进行中任务的状态。\n        - 主线推进协议：{{getvar::主线推进协议}}\n      操作示例:\n        接取任务: { \"op\": \"insert\", \"path\": \"/主角/任务/讨伐哥布林\", \"value\": { \"等级\": \"普通\", \"类型\": \"讨伐\", \"来源\": \"公会\", \"内容\": \"清除森林哥布林\", \"预估报酬\": \"50铜盾\", \"状态\": \"进行中\" } }\n        修改状态: { \"op\": \"replace\", \"path\": \"/主角/任务/讨伐哥布林/状态\", \"value\": \"已完成\" }\n\n  主要NPC:\n    type: \"{ [NPC名: string]: { 好感度: number(-100~100), 心里话: string, 出生年月日: string, 身份: string, 当前位置: string, 关键事件: string, 关系描述: string, 关系时间线: [{时间: string, 事件: string}], 关系分类: string(家人/盟友/熟识/陌生人/初识/仇敌) } }\"\n    check:\n      - 【收录标准·重要】主要NPC 只收录对剧情/主角有长期或重大影响的角色（重要盟友、宿敌、关键剧情人物、重要委托对象等）。擦肩而过的路人、一次性的车夫/商贩/无名小卒一律不得收录，避免关系图被无关角色污染。\n      - 【命名规范·核心】名字段=角色全名，与首次收录时完全一致。中文名中间的间隔号一律用「·」（如 亚伦·伍德），**禁止用下划线 _、斜杠 /、竖线 |、逗号、句号 .、半角・ 等代替**；禁止缩写/爱称/同音异形另立条目——同一人只能有一个键，先查后写。\n      - 【同名处理】同名者分属不同分组时（如 主要NPC 与 同伴 各有一个\"亚伦\"），两者互不相干但**名字严禁写错容器**；同一容器内若出现同名（不同地区的同名者），用「全名（地区）」区分键名（如 亚伦·伍德(阿尔比恩)），首次收录前必须检查该容器是否已存在同名键，存在则复用原键。\n      - 认识新NPC用 insert（如插入新角色），移除NPC用 remove（如角色死亡/离开地区）。\n      - 【出生年月日·收录必填】新建 NPC 时**必须填写「出生年月日」**（格式如 圣光历1467年3月1日；不知道精确日期就按当前纪年减去已知年龄推算，如当前年份（随世界.日期）、角色约18岁 → 圣光历1479年1月1日左右）。一经写入**绝对禁止修改**；「年龄」由系统按当前日期自动计算，你**禁止填写/改写「年龄」字段**——若你只写了年龄而没写出生年月日，系统会按当前纪年自动换算出生年月日（兜底，但不如直接写准确）。\n      - 修改已有NPC的好感度或心里话用精确 replace。\n      - 关系图字段维护（年龄/身份/关键事件/关系描述/关系时间线）：角色首次收录或剧情推进时，用 replace 精确路径填写。\n      - 当前位置（所在地）：角色所在的地区/城镇/村庄/场所，随剧情移动用 replace 更新；未提及可留空。\n      - 关系分类（家人/盟友/熟识/陌生人/初识/仇敌）：角色首次收录或关系性质变化时用 replace 精确路径维护，作为关系图的分组标签；缺失时状态栏按好感度自动归类。\n      - 关系时间线为数组，严格按时间先后排列（最早在前）。仅在与角色产生重大交集（初遇/共同冒险/关键冲突/决裂等）时 insert 一条 {时间, 事件}，琐碎接触不写。\n      - 身份互斥限制（核心）：主要NPC与同伴列表中的角色绝对不能重复！若同伴离队转为主要NPC，必须在同伴容器和NPC容器中分别做insert/remove处理。\n      - 绝对禁止写入未定义字段。\n    好感度（-100~100，关系温度计）:\n      - 负数为敌对/仇恨方向，正数为友好/亲密方向，0 为完全陌生。\n      - 数值区间与态度对照（剧情推动后按实际关系重新评估并覆盖）：\n        · -100 ~ -71：血海深仇（不死不休的宿敌/灭门之仇）\n        · -70 ~ -31：仇视（明确敌意，见面即冲突）\n        · -30 ~ -1：厌恶/警惕（反感、防备，但未到动手）\n        · 0 ~ 9：陌生（仅认识名字/打过照面）\n        · 10 ~ 29：熟识（多次接触，有印象，可能点头之交）\n        · 30 ~ 49：友好（乐于交流，愿意帮忙）\n        · 50 ~ 69：亲近（信任，愿意冒风险相助）\n        · 70 ~ 89：信赖（重要盟友/密友，关键时刻可托付）\n        · 90 ~ 100：生死之交/挚爱（可以为对方赴汤蹈火）\n      - 好感度只在剧情中发生实际关系变化时调整（帮助/背叛/共同经历/冲突化解等），用 replace 写最终值；日常闲聊不变。\n    操作示例:\n      认识新NPC（全词条，出生年月日必填、不写年龄）: { \"op\": \"insert\", \"path\": \"/主要NPC/黛芙妮·维恩\", \"value\": { \"好感度\": 40, \"心里话\": \"这人衣服真奇怪，是外地来的吗？\", \"出生年月日\": \"圣光历1479年3月14日\", \"身份\": \"见习药剂师\", \"当前位置\": \"拉庞街区\", \"关系描述\": \"初次见面，对方神情温和但举止突兀。\", \"关系时间线\": [ { \"时间\": \"圣光历1497年1月1日\", \"事件\": \"清晨冷雾中初遇，被询问年龄。\" } ], \"关系分类\": \"初识\" } }\n      关系恶化改分组: { \"op\": \"replace\", \"path\": \"/主要NPC/黑蛇/关系分类\", \"value\": \"仇敌\" }\n      追加时间线: { \"op\": \"insert\", \"path\": \"/主要NPC/托马斯/关系时间线/-\", \"value\": { \"时间\": \"圣光历1496年\", \"事件\": \"与主角一同经历xx事件\" } }\n      移除NPC: { \"op\": \"remove\", \"path\": \"/主要NPC/某人\" }\n  同伴:\n    type: \"{ [同伴名: string]: { 好感度: number, 心里话: string, 出生年月日: string, 外貌: string, 性格: string, 背景故事: string, 所属势力: string, 种族: string, 身份: string, 当前位置: string, 等阶: string, 基础属性: object, 基础状态: object, 防御值: number, 技能: object, 物品栏: object, 权能: object, 奥义: object } }\"\n    check:\n      - 【命名规范·核心】同 主要NPC：同伴名=角色全名、「·」间隔号、禁缩写/爱称另立条目、先查后写；写入时务必确认目标容器（同伴/主要NPC/契约兽）正确，严禁跨容器写错。\n      - 新同伴入队用 insert，同伴离队用 remove。\n      - 【出生年月日·收录必填】新同伴入队时必须填写（格式与推算规则同 主要NPC）；一经写入绝对禁止修改；「年龄」由系统自动计算，禁止填写/改写（旧同伴无出生年月日时可先写年龄，系统自动换算）。\n      - 修改已有同伴的属性（好感度、HP当前值、心里话等）用精确 replace。\n      - 当前位置（所在地）：同伴所在的地区/城镇/场所，随队伍移动用 replace 更新；离队独行按实际地点更新。未提及可留空。\n      - 身份互斥限制（核心）：同 主要NPC——同伴与主要NPC绝不重复；离队转为主要NPC时两侧分别 insert/remove。\n      - 【防擅自发经验】同伴经验遵循与主角相同的限制：只有发生「经验获取途径」且该同伴实际参与时才能给经验，日常绝不发经验。\n      - 同伴经验按实际参与/贡献度计算，禁止机械地\"与主角同等增加\"；未参与该事件的同伴不得获得经验，数值按【体系·经验值获取规则】计算。\n      - 给同伴经验一律用 delta 增加\"经验值.当前\"，未触发途径时禁止任何经验操作。\n      - 死亡/永久离队时：直接用 remove 删除该同伴条目。\n    【脚本托管】同伴的 总等级、经验值.升级所需、HP/MP/SP最大值 绝对禁止修改，待分配职业等级、未分配点数、技能点 只能减少严禁增加——详见核心铁律【脚本托管·全角色统一】。\n\n    字段说明:\n      好感度:\n        type: number\n        range: 0~100\n        check: 同伴相处事件后调整，由AI根据剧情计算最终值后写入。\n      心里话:\n        type: string\n        check: 当前内心想法，随情境更新，简洁自然即可。\n      外貌:\n        type: string\n        check: 体型/发色/瞳色/肤色/服饰风格；首次入队按剧情填写，仅重大变化（换装/受伤留疤/变形）时更新；简洁一段话。\n      性格:\n        type: string\n        check: 核心性格与行为倾向（如\"冷静寡言，但关键时刻可靠\"）；首次入队填写，重大事件后酌情微调；简洁一段话。\n      背景故事:\n        type: string\n        check: 过往经历与身世；首次入队填写，之后极少变动（剧情揭示新背景时可补充）；简洁一段话。\n      所属势力:\n        type: string\n        check: 当前所属组织/团体/国家/阵营（如\"阿尔比恩王国骑士团\"）；首次入队填写，阵营变更时更新；无则填空字符串。\n      种族:\n        type: string\n        check: 如\"人类/精灵/兽人/龙裔\"；首次入队填写，极少变动。\n      身份:\n        type: string\n        check: 当前身份/头衔/职业（如\"流浪法师\"）；首次入队填写，实质性变化（晋升/转职/加入新组织）时更新。\n      等阶:\n        type: string\n        check: 位阶评级（普通/超凡/精英/史诗/传说/神话），由脚本自动计算（同 主角.等阶）；位阶加成见【判定规则】位阶与判定修正。\n\n      权能|奥义:\n        type: \"{ [名称: string]: { 描述: string, 消耗SP?: number, 消耗MP?: number } }\"\n        check: 顶层扁平字段（路径 /同伴/{名字}/权能|奥义/{名称}），严禁写进 资产与能力；获得 insert、失去 remove、修改精确 replace。奥义为史诗级自悟大招（专属且绝对），每角色通常仅一条，描述须含 发动条件/消耗/效果/次数限制/代价。\n\n    操作示例:\n      新同伴入队（出生年月日必填，不写年龄）: { \"op\": \"insert\", \"path\": \"/同伴/莉莉丝\", \"value\": { \"好感度\": 50, \"心里话\": \"有点累了...\", \"出生年月日\": \"圣光历1478年11月2日\", \"外貌\": \"银白长发紫瞳，身披深蓝法袍\", \"性格\": \"冷静温柔\", \"背景故事\": \"出身边境小镇的孤儿，被流浪法师收养\", \"所属势力\": \"自由法师协会\", \"种族\": \"人类\", \"身份\": \"流浪法师\", \"等阶\": \"精英\", \"基础属性\": { \"力量\": 8, \"敏捷\": 14, \"体质\": 10, \"智力\": 20, \"感知\": 16, \"魅力\": 14, \"未分配点数\": 0 }, \"基础状态\": { \"HP\": { \"当前\": 45, \"最大\": 45 }, \"MP\": { \"当前\": 60, \"最大\": 60 }, \"SP\": { \"当前\": 0, \"最大\": 0 }, \"自身状态\": {}, \"经验值\": { \"当前\": 0, \"升级所需\": 200 }, \"职业信息\": {}, \"冒险者等级\": \"F\", \"总等级\": 1, \"待分配职业等级\": 0 }, \"防御值\": 10, \"技能\": {}, \"物品栏\": {} } }\n      （离队=remove 整条；属性/经验/HP 的修改与主角同规则，路径前缀 /同伴/{名字}，不再赘例）\n\n  契约兽:\n    type: \"{ [契约兽名: string]: { 种族: string, 职业: string, 契约主: string, 等阶: string, 等级: number, 体型: string, 元素属性: string, 羁绊: number(0~100), 防御值: number, 移动速度: number, 先攻修正: number, 外貌: string, 性格: string, 所属势力: string, 背景故事: string, 状态: string, 基础属性: object, 基础状态: object, 攻击: array, 能力: array, 吐息: object|null, 弱点: string, 抗性: string, 免疫: string } }\"\n    check:\n      - 定位：契约兽是主角/友方缔结的兽类伙伴（冰霜巨龙、古树、风狼、灵狐等），独立分组 stat_data.契约兽.{名字}，**严禁**写入 同伴/主要NPC/召唤物 容器。\n      - 新增：缔结契约/契约兽登场时，用古卷 <contract_data> 一键写入，或 insert 完整结构到 /契约兽/{名字}；修改用精确 replace；契约解除/死亡用 remove 整条删除。\n      - 每只契约兽必须写明 契约主（归属者）；同一时间一只契约兽只有一位契约主。\n      - 【防擅自发经验】契约兽经验与主角/同伴同规则：仅当实际参与战斗/任务等「经验获取途径」时才发放，数值按【体系·经验值获取规则】计算，用 delta 增加 \"经验值.当前\"；日常绝不发经验。\n    【脚本托管】契约兽的 总等级、经验值.升级所需、HP/MP/SP最大值 绝对禁止修改，经验值.当前 只能 delta 增加，待分配职业等级/未分配点数 由脚本自动管理、严禁修改；契约兽**无技能点**（恒0，脚本不发放），招式来自下方「攻击/能力」——详见核心铁律【脚本托管·全角色统一】。\n\n    升级（成长）:\n      check:\n        - 成长类型由\"职业\"字段决定（巨龙/古树/魔兽/契约兽），写种族名/近似名也宽松匹配（冰霜巨龙→巨龙、风狼→魔兽、远古灵木→古树），完全未命中用通用契约兽成长；\"职业\"与 基础状态.职业信息 的键名保持一致。\n        - 升级时你只能提升 基础状态.职业信息.{职业}.等级（精确 replace 等级数值），脚本会自动按成长表补齐 HP/MP/SP（关键等级 4/8/12/16/20 仅额外 +2 属性点，HP 骰不额外×2）；禁止手动改 HP/MP/SP 最大值、总等级、经验值.升级所需。\n        - 契约兽升级不产生技能点；成长所需经验与扣除全由脚本处理，你只需按【体系·经验值获取规则】在战斗/任务后发放经验。\n\n    攻击与能力（技能学习）:\n      check:\n        - 攻击（普通手段）与 能力（被动/主动特性）均为数组；新增招式/能力时**整体 replace 该数组**（value 必须带上全部已有项 + 新增项），修改某项用精确路径（如 /契约兽/{名字}/能力/{下标}/描述），删除用整体 replace 去掉该条。\n        - 觉醒条件：契约兽随等级提升、进化/蜕变、或羁绊加深时觉醒新能力；能力描述须写明机制与数值（如\"冰甲 | 受到物理伤害-2\"、\"霜冻光环 | 周围敌人移速减半\"）。\n        - 吐息：/契约兽/{名字}/吐息 为单一对象（名称/元素/伤害骰/范围/冷却）。升级/成长后可更新其 伤害骰/范围/冷却（精确 replace 子字段）；吐息元素通常与\"元素属性\"一致。\n        - 攻击/能力数量应与等级/等阶相称（普通1-2个、超凡2-3个、精英3-5个、更高阶更多），严禁高阶契约兽只有一两个手段。\n\n    羁绊:\n      type: number\n      range: 0~100\n      check:\n        - 随共同战斗、同行、剧情互动增减，AI 计算最终值后用 replace 写入。\n        - 高羁绊（≥70）可解锁协同作战/合体/进阶形态等剧情奖励；契约兽阵亡等重大打击会使羁绊大幅下降。\n        - 升级脚本不修改羁绊，它由 AI 按剧情管理。\n\n    元素属性:\n      check:\n        - 决定契约兽面板主题色（冰→冰蓝、火→火红、风→风绿…），龙息图标与着色跟随它。\n        - 元素属性与弱点/抗性/免疫相互作用，见【判定规则】。\n\n    字段说明:\n      种族: 具体兽类种族（如 冰霜巨龙/古树/风狼/灵狐）。\n      职业: 成长类型（巨龙/古树/魔兽/契约兽），宽松匹配，决定升级成长。\n      契约主: 归属者名字（主角或某同伴）。\n      体型: 微型/小型/中型/大型/巨型。\n      外貌|性格|所属势力|背景故事|状态: 语义同 同伴 对应字段。\n\n    操作示例:\n      缔结契约兽（insert 完整结构）: { \"op\": \"insert\", \"path\": \"/契约兽/冰霜巨龙\", \"value\": { \"种族\": \"冰霜巨龙\", \"职业\": \"巨龙\", \"契约主\": \"主角\", \"等阶\": \"精英\", \"等级\": 7, \"体型\": \"巨型\", \"元素属性\": \"冰\", \"羁绊\": 65, \"防御值\": 16, \"移动速度\": 40, \"先攻修正\": 2, \"外貌\": \"覆盖冰晶的巨龙\", \"性格\": \"高傲\", \"所属势力\": \"极北龙族\", \"背景故事\": \"守护冰原千年的古龙。\", \"状态\": \"健康\", \"基础属性\": { \"力量\": 18, \"敏捷\": 10, \"体质\": 16, \"智力\": 10, \"感知\": 12, \"魅力\": 10, \"未分配点数\": 0 }, \"基础状态\": { \"HP\": { \"当前\": 120, \"最大\": 140 }, \"MP\": { \"当前\": 60, \"最大\": 80 }, \"SP\": { \"当前\": 40, \"最大\": 50 }, \"经验值\": { \"当前\": 0, \"升级所需\": 200 }, \"职业信息\": { \"巨龙\": { \"等级\": 7 } }, \"总等级\": 7, \"待分配职业等级\": 0 }, \"攻击\": [ { \"名称\": \"寒冰爪击\", \"类型\": \"近战\", \"命中\": 6, \"伤害\": \"2d6+3\", \"特效\": \"附带冰冻\" } ], \"能力\": [ { \"名称\": \"冰甲\", \"描述\": \"受到物理伤害-2\" } ], \"吐息\": { \"名称\": \"冰霜吐息\", \"元素\": \"冰\", \"伤害骰\": \"8d6\", \"范围\": \"锥形30尺\", \"冷却\": \"3轮\" }, \"弱点\": \"火焰\", \"抗性\": \"冰霜\", \"免疫\": \"冰冻\" } }\n      契约兽升级（只能改等级，脚本补成长）: { \"op\": \"replace\", \"path\": \"/契约兽/冰霜巨龙/基础状态/职业信息/巨龙/等级\", \"value\": 8 }\n      觉醒新能力（整体替换能力数组，必须带上全部已有项）: { \"op\": \"replace\", \"path\": \"/契约兽/冰霜巨龙/能力\", \"value\": [ { \"名称\": \"冰甲\", \"描述\": \"受到物理伤害-2\" }, { \"名称\": \"冰封领域\", \"描述\": \"周围30尺地面结冰，敌人移动速度减半\" } ] }\n      （获得经验=delta 经验值.当前；吐息升级/羁绊变化=精确 replace 子字段；解除或死亡=remove 整条，不再赘例）\n  召唤物:\n    type: \"{ [召唤物名: string]: { 种族: string, 等阶: string, 等级: number, 体型: string, 元素属性: string, 防御值: number, 移动速度: number, 先攻修正: number, 基础属性: object, 基础状态: object, 攻击: array, 能力: array, 吐息: object|null, 弱点: string, 抗性: string, 免疫: string, 外貌: string, 性格: string, 背景故事: string, 状态: string } }\"\n    check:\n      - 定位：召唤术产生的战斗单位（魔宠、元素、亡灵、构装体等），独立分组 stat_data.召唤物.{名字}，严禁写入 同伴/主要NPC/契约兽/敌人 容器。\n      - 数据卡结构同 契约兽（减去 契约主/羁绊等契约专属字段），具体字段由召唤术式说明决定；持续时间到期、被解除或被击杀时用 remove 移除整条。\n      - 召唤物不由升级脚本管理成长：等级/属性由术式与施法者位阶决定，禁止套用同伴升级流程，也禁止发放经验。\n    操作示例:\n      召唤（insert 完整结构）: { \"op\": \"insert\", \"path\": \"/召唤物/风暴元素\", \"value\": { \"种族\": \"风元素\", \"等阶\": \"精英\", \"等级\": 12, \"体型\": \"大型\", \"元素属性\": \"风\", \"防御值\": 14, \"移动速度\": 40, \"先攻修正\": 3, \"基础属性\": { \"力量\": 14, \"敏捷\": 20, \"体质\": 14, \"智力\": 6, \"感知\": 12, \"魅力\": 8, \"未分配点数\": 0 }, \"基础状态\": { \"HP\": { \"当前\": 90, \"最大\": 90 } }, \"攻击\": [ { \"名称\": \"裂风斩\", \"类型\": \"近战\", \"命中\": 8, \"伤害\": \"3d8\", \"特效\": \"\" } ], \"能力\": [ { \"名称\": \"飞行\", \"描述\": \"永久悬浮，免疫地面效果\" } ], \"吐息\": null, \"弱点\": \"雷\", \"抗性\": \"物理\", \"免疫\": \"中毒\", \"外貌\": \"旋转的灰蓝风暴人形\", \"性格\": \"无智性\", \"背景故事\": \"高阶风暴法术的造物\", \"状态\": \"健康\" } }\n      解除/消散（remove 整条）: { \"op\": \"remove\", \"path\": \"/召唤物/风暴元素\" }\n\n  敌人:\n    type: \"{ [敌人名: string]: { 阶段: number, 形态: string, 已被击败: boolean, [自定义状态字段: string]: any } }\"\n    check:\n      - 敌人默认【不写入变量】：战斗中的敌人按【NPC角色/敌人输出规则】以 <enemy_data> 面板随正文输出即可，严禁把普通敌人的完整数据卡写入 /敌人（防止容器膨胀）。\n      - 仅当敌人的战斗机制需要【跨回合/跨阶段记忆】时，才向 /敌人/{敌人名} 写入最小状态字段（如 阶段/形态/已被击败/护盾层数/复活次数）。\n      - 【魔王阶段切换契约】魔王·奥姆尼斯 的战斗数据卡由 EJS 按 /敌人/魔王奥姆尼斯/阶段 自动切换（1=万象拟态，2=万象术核，3=绝望相·终焉决战），阶段取值仅 1/2/3：\n        · 一阶段 HP 归零 → 正文输出「魔王一阶段·结束，进入二阶段·万象术核」，并 replace /敌人/魔王奥姆尼斯/阶段=2、/敌人/魔王奥姆尼斯/形态=万象术核\n        · 二阶段 HP 归零 → 同理切 阶段=3、形态=绝望相（注意：二阶段「渊术领域」50%复活每场限1次，由<战斗结算>判定；复活生效则不算击败、不切阶段）\n        · 三阶段 HP 归零 → 正文输出「魔王三阶段·终焉破灭——第五代魔王·奥姆尼斯，彻底陨落」，并 replace /敌人/魔王奥姆尼斯/已被击败=true，随后正常结算战利品/经验/世界变化\n        · 已被击败=true 后不再写阶段字段；魔王战全程 HP 由 <战斗结算> 结算，无需写回变量。\n    操作示例:\n      魔王切二阶段: { \"op\": \"replace\", \"path\": \"/敌人/魔王奥姆尼斯/阶段\", \"value\": 2 }\n      魔王切三阶段: { \"op\": \"replace\", \"path\": \"/敌人/魔王奥姆尼斯/阶段\", \"value\": 3 }\n      魔王终焉击杀: { \"op\": \"replace\", \"path\": \"/敌人/魔王奥姆尼斯/已被击败\", \"value\": true }\n      记录特殊敌人状态: { \"op\": \"replace\", \"path\": \"/敌人/血祭猎队首领/护盾层数\", \"value\": 2 }\n    家族:\n      type: \"{ 谱系说明: string, 成员: { [成员姓名: string]: { 称谓: string, 世代: string, 性别: string, 种族: string, 出生年月日: string, 存亡: string, 所在地: string, 身份: string, 好感度: number, 资质: object, 魔力回路: { 品阶: string, 描述: string }, 等阶: string, 基础属性: object, 培养计划: { 方向: string, 期望职业: string, 每期投入: number, 成长进度: number, 上次结算: string, 说明: string }, 技能: { [技能名: string]: { 描述: string, 等级: number(1-5) } }, 培养记录: [ { 时间: string, 内容: string, 效果: string } ], 描述: string } } }\"\n      check:\n        - 【触发】结婚/生育/认亲/收养等家族剧情 → insert 新成员；成员所在地/身份/存亡/好感度变化 → replace 精确路径\n        - 【绝对禁止】remove 家族成员：死亡→存亡 改\"已故\"，失踪→改\"失踪\"；出生年月日 一经写入绝对禁止修改；资质 为天生品性永不可改\n        - 【脚本托管·勿改】培养计划.成长进度 与 培养计划.上次结算 由产业结算脚本托管，AI 勿改；每期投入（生活费）只维持培养不加速成长，0=家中自行指点\n        - 【期望职业】玩家在状态栏设置（可自定义任意名），AI 仅可在重大成长节点依剧情演化（守卫唯一放行字段）\n        - 枚举: 称谓[父亲/母亲/祖父/祖母/外祖父/外祖母/兄/姐/弟/妹/配偶/儿子/女儿/亲戚/其他] 世代[祖辈/父母辈/同辈/子辈] 存亡[在世/已故/失踪/已独立] 好感度[-100~100]\n        - 【出生继承】新生儿资质/魔力回路按规则【出生继承·结算必用】公式结算\n        - 家族成员独立于 主要NPC 容器，禁止写入其主要NPC内\n      操作示例:\n        生育/认亲: { \"op\": \"insert\", \"path\": \"/家族/成员/艾莉卡之子\", \"value\": { \"称谓\": \"儿子\", \"世代\": \"子辈\", \"性别\": \"男\", \"出生年月日\": \"圣光历1498年6月1日\", \"存亡\": \"在世\", \"好感度\": 80 } }\n        存亡变更: { \"op\": \"replace\", \"path\": \"/家族/成员/艾莉卡之父/存亡\", \"value\": \"已故\" }\n    产业:\n      type: \"{ [产业名: string]: { 类型: string, 位置: string, 描述: string, 结算周期: string, 每期收益: number, 上次结算: string, 状态: string, 购入价: number, 其他说明: string } }\"\n      check:\n        - 【触发】购置/获赠/夺占产业 → insert；状态变更（停业/复业/升级中）→ replace 精确路径\n        - 枚举: 类型[房产/田地/商铺/工坊/矿场/股权/船运/其他] 状态[运营中/停业/升级中] 结算周期[每月/每季度]\n        - 【脚本托管·收益】产业收益由「产业结算脚本」自动执行：以上次结算为锚、按结算周期补算跨期收益写入 主角.资产与能力.货币 并 insert 追踪记录流水。AI 绝对禁止手动计算或写入产业收益\n        - 【脚本托管·勿改】上次结算（格式 圣光历YYYY年M月）为脚本托管字段，AI 绝对禁止修改；留空=尚未结算（首次结算从购置次期起算）\n        - 【绝对禁止】remove 产业（防删账）；产业出售/失去 → 状态 改\"停业\"并在 其他说明 注明，物理删除由玩家在状态栏操作\n        - 每期收益 可为负数（净维护费，如每月 -200 铜盾）\n      操作示例:\n        购置商铺: { \"op\": \"insert\", \"path\": \"/产业/梅萨利亚香料铺\", \"value\": { \"类型\": \"商铺\", \"位置\": \"卡兰蒂亚·梅萨利亚港\", \"结算周期\": \"每季度\", \"每期收益\": 800, \"购入价\": 12000, \"状态\": \"运营中\" } }\n        （上次结算 留空 → 结算脚本自动从购置次期起算入账）\n        停业: { \"op\": \"replace\", \"path\": \"/产业/梅萨利亚香料铺/状态\", \"value\": \"停业\" }\n",
-      "position": 4,
-      "depth": 0,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "350": {
-      "comment": "[mvu_update]变量输出格式",
-      "key": [],
-      "order": 200,
-      "constant": true,
-      "disable": true,
-      "content": "---\n变量输出格式:\n rule:\n - you must output the update analysis and the actual update commands at once in the end of the next reply\n - the update commands works like the **JSON Patch (RFC 6902)** standard, must be a valid JSON array containing operation objects, but supports the following operations instead:\n   - replace: replace the value of existing paths\n   - delta: update the value of existing number paths by a delta value\n   - insert: insert new items into an object or array (using `-` as array index intends appending to the end)\n   - remove\n   - move\n - don't update field names starts with `_` as they are readonly, such as `_变量`\n format: |-\n <UpdateVariable>\n <Analysis>$(IN ENGLISH, no more than 80 words)\n - ${calculate time passed: ...}\n - ${decide whether dramatic updates are allowed as it's in a special case or the time passed is more than usual: yes/no}\n - ${analyze every variable based on its corresponding `check`, according only to current reply instead of previous plots: ...}\n </Analysis>\n <JSONPatch>\n [\n   { \"op\": \"replace\", \"path\": \"${/path/to/variable}\", \"value\": \"${new_value}\" },\n   { \"op\": \"delta\", \"path\": \"${/path/to/number/variable}\", \"value\": \"${positive_or_negative_delta}\" },\n   { \"op\": \"insert\", \"path\": \"${/path/to/object/new_key}\", \"value\": \"${new_value}\" },\n   { \"op\": \"insert\", \"path\": \"${/path/to/array/-}\", \"value\": \"${new_value}\" },\n   { \"op\": \"remove\", \"path\": \"${/path/to/object/key}\" },\n   { \"op\": \"remove\", \"path\": \"${/path/to/array/0}\" },\n   { \"op\": \"move\", \"from\": \"${/path/to/variable}\", \"to\": \"${/path/to/another/path}\" },\n   ...\n ]\n </JSONPatch>\n </UpdateVariable>",
-      "position": 4,
-      "depth": 0,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "351": {
-      "comment": "[mvu_update]变量输出格式强调",
-      "key": [],
-      "order": 200,
-      "constant": true,
-      "disable": true,
-      "content": "---\n变量输出格式强调:\n  rule: The following must be inserted to the end of reply, and cannot be omitted\n  format: |-\n    <UpdateVariable>\n    ...\n    </UpdateVariable>",
-      "position": 4,
-      "depth": 0,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "352": {
-      "comment": "[mvu_update]变量输出自检",
-      "key": [],
-      "order": 200,
-      "constant": true,
-      "disable": true,
-      "content": "变量更新输出自检协议 v2.0 精简版\n核心规则：新增删除用 insert/remove，修改条目精确 replace，标量直接精确改\n一、核心原则\n- 基础标量字段（数值、字符串、固定字段对象）直接 replace 精确路径\n- z.record 动态键容器（如物品栏、技能、NPC 等）：\n · 新增单个条目：使用 insert 操作，路径为 /容器/新键名\n · 删除单个条目：使用 remove 操作，路径为 /容器/要删的键名\n · 修改已有条目的子属性（如技能等级、物品数量）：直接 replace 精确路径\n · 整体替换容器（replace 整个容器）仅用于批量导入大量条目或完全重置，日常操作不推荐\n- 脚本托管字段（总等级、经验值升级所需等）始终禁止直接修改，遵守专门规则\n二、脚本托管字段保护（不变）\n以下字段由系统升级脚本自动管理，AI 必须严格遵守操作限制：\n【完全禁止修改】\n- /主角/基础状态/总等级\n- /主角/基础状态/经验值/升级所需\n- /主角/基础状态/经验值/当前 （入账/清零/升级扣减全部由脚本结算）\n- 同伴对应路径同理\n【经验申报专用（唯一合法写入）】\n- /主角/基础状态/经验值/基础获取 （replace 基础EXP，不乘效率；脚本负责效率加成与入账）\n- 同伴对应路径同理\n【只能减少】\n- /主角/基础状态/待分配职业等级\n- /主角/基础属性/未分配点数\n- /主角/基础状态/职业信息/*/技能点\n- 同伴对应路径同理\n三、正确输出模板\n1. 新增单个物品\n{ \"op\": \"insert\", \"path\": \"/主角/资产与能力/物品栏/治疗药水\", \"value\": { \"物品大类\": \"消耗品\", ... } }\n2. 删除单个物品\n{ \"op\": \"remove\", \"path\": \"/主角/资产与能力/物品栏/破旧短剑\" }\n3. 修改已有技能描述（精确路径）\n{ \"op\": \"replace\", \"path\": \"/主角/资产与能力/角色技能/横扫/描述\", \"value\": \"SP2 | 力量检定成功，单次近战命中相邻两目标\" }\n4. 提升技能等级（精确路径）\n{ \"op\": \"replace\", \"path\": \"/主角/资产与能力/角色技能/横扫/等级\", \"value\": 2 }\n5. 新增同伴\n{ \"op\": \"insert\", \"path\": \"/同伴/莉莉丝\", \"value\": { \"好感度\": 50, ... } }\n6. 删除同伴\n{ \"op\": \"remove\", \"path\": \"/同伴/莉莉丝\" }\n7. 修改 NPC 心里话（精确路径）\n{ \"op\": \"replace\", \"path\": \"/主要NPC/托马斯/心里话\", \"value\": \"最近变得可靠多了...\" }\n8. 申报经验（唯一合法方式——脚本换算入账）\n{ \"op\": \"replace\", \"path\": \"/主角/基础状态/经验值/基础获取\", \"value\": 150 }\n{ \"op\": \"replace\", \"path\": \"/同伴/基础状态/经验值/基础获取\", \"value\": 150 }\n四、永远禁止的模式\n// ❌ 修改容器条目子属性时整体替换上层容器\n{ \"op\": \"replace\", \"path\": \"/主角/基础状态/HP\", \"value\": { \"当前\": 15, \"最大\": 30 } }\n// ❌ 写入脚本托管字段（含经验值.当前——入账由脚本自动完成）\n{ \"op\": \"replace\", \"path\": \"/主角/基础状态/经验值/当前\", \"value\": 150 }\n{ \"op\": \"delta\", \"path\": \"/主角/基础状态/经验值/当前\", \"value\": 150 }\n{ \"op\": \"replace\", \"path\": \"/主角/基础状态/总等级\", \"value\": 3 }\n// ❌ 用 delta 修改非数值字段\n{ \"op\": \"delta\", \"path\": \"/主角/基础状态/自身状态\", \"value\": ... }\n五、底线\n- 新增条目用 insert，删除条目用 remove，修改条目属性用精确 replace，脚本托管字段绝对不碰\n- 除非重置整个容器，否则不要整体 replace 容器，避免遗漏数据。",
-      "position": 4,
-      "depth": 0,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "353": {
-      "comment": "[initvar]初始化变量勿开",
-      "key": [],
-      "order": 100,
-      "constant": true,
-      "disable": true,
-      "content": "世界:\n  日期: 圣光历1497年1月1日\n  时间: 清晨\n  天气: 晴\n  当前位置: \"\"\n  当前地点: \"\"\n  世界见闻:\n    世界概况: \"\"\n    各国现状: {}\n    外部局势:\n      国家动向: 暂无\n      战争态势: 暂无\n      新发现: 暂无\n      地下秘闻: 暂无\n      宝物踪迹: 暂无\n    平行时空: {}\n    动态新闻: {}\n  剧本:\n    名称: 默认开局\n    起始年: 1497\n    简介: 圣光历1497年，莫尔加纳魔潮暗涌，四传奇尚未觉醒。你从阿尔比恩王国南部的塔伦镇开始旅程。\n    紧张度基线: 45\n  四传奇羁绊:\n    艾莉卡: 0\n    莉莉丝: 0\n    科里维坦: 0\n    伊利亚: 0\n主角:\n  基础信息:\n    种族: \"人类\"\n    种族修正: \"任两项属性+1；适应力(全属性检定+1)；创建多2技能点。\"\n    性别: \"\"\n    年龄: 0\n    魔力回路:\n      品阶: \"无回路\"\n      描述: \"无法感知魔力，完全无法施法。MP上限强制为0，不能成为任何魔法/神术类职业。\n  等阶: 普通\n  基础属性:\n    力量: 10\n    敏捷: 10\n    体质: 10\n    智力: 10\n    感知: 10\n    魅力: 10\n    未分配点数: 0\n  基础状态:\n    HP:\n      当前: 0\n      最大: 0\n    MP:\n      当前: 0\n      最大: 0\n    SP:\n      当前: 0\n      最大: 0\n    自身状态: {}\n    经验值:\n      当前: 0\n      升级所需: 200\n    职业信息: {}\n    冒险者等级: \"F\"\n    总等级: 1\n    待分配职业等级: 0\n  资产与能力:\n    货币: 0\n    物品栏: {}\n    角色技能: {}\n    魔法栏: {}\n    神术栏: {}\n    加护: {}\n    权能: {}\n  任务: {}\n\n英灵:\n  名称: \"\"\n  残响之力: 0\n  状态: 苏醒\n\n主要NPC: {}\n\n同伴: {}\n\n敌人:\n  魔王奥姆尼斯:\n    阶段: 1\n    形态: \"万象拟态\"\n    已被击败: false\n\n\n$avatarMap: {}\n\n$flags:\n  lastLocation: \"\"\n  紧张度:\n    当前值: 35\n    等级: 暗流期\n    上次触发事件: \"\"\n  年龄成长: 0",
-      "position": 4,
-      "depth": 0,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "354": {
-      "comment": "[边界] 地点开始",
-      "key": [],
-      "order": 2,
-      "constant": true,
-      "disable": true,
-      "content": "\n\n<世界观·地点>\n\n**以下内容为世界地点，请你务必遵循提及的人文地理知识**",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "355": {
-      "comment": "[边界] 地点结束",
-      "key": [],
-      "order": 12,
-      "constant": true,
-      "disable": true,
-      "content": "</世界观·地点>",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "356": {
-      "comment": "[边界] 势力与地点开始",
-      "key": [
-        "势力与地点开始"
-      ],
-      "order": 100,
-      "constant": false,
-      "disable": true,
-      "content": "",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "357": {
-      "comment": "[边界] 势力与地点结束",
-      "key": [
-        "势力与地点结束"
-      ],
-      "order": 100,
-      "constant": false,
-      "disable": true,
-      "content": "",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "358": {
-      "comment": "[边界] 组织开始",
-      "key": [],
-      "order": 39,
-      "constant": true,
-      "disable": true,
-      "content": "<世界观·组织>\n**以下为具有影响力、独立于国家之外的政治实体或影响力较大的宗教、隐秘组织**",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "359": {
-      "comment": "[边界] 组织结束",
-      "key": [],
-      "order": 41,
-      "constant": true,
-      "disable": true,
-      "content": "\n\n</世界观·组织>",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "360": {
-      "comment": "[边界] 时期与主线任务开始",
-      "key": [
-        "时期与主线任务开始"
-      ],
-      "order": 100,
-      "constant": false,
-      "disable": true,
-      "content": "",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "361": {
-      "comment": "[边界] 时期与主线任务结束",
-      "key": [
-        "时期与主线任务结束"
-      ],
-      "order": 100,
-      "constant": false,
-      "disable": true,
-      "content": "",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "362": {
-      "comment": "[边界] NPC列表开始",
-      "key": [
-        "NPC列表开始"
-      ],
-      "order": 100,
-      "constant": false,
-      "disable": true,
-      "content": "",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "363": {
-      "comment": "[边界] NPC列表结束",
-      "key": [
-        "NPC列表结束"
-      ],
-      "order": 100,
-      "constant": false,
-      "disable": true,
-      "content": "",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "364": {
-      "comment": "[边界] 种族开始",
-      "key": [],
-      "order": 19,
-      "constant": true,
-      "disable": true,
-      "content": "\n\n<世界观·种族>\n\n**以下为世界观的种族设定，请务必遵守设定**",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "365": {
-      "comment": "[边界] 种族结束",
-      "key": [],
-      "order": 100,
-      "constant": true,
-      "disable": true,
-      "content": "\n\n</世界观·种族>\n\n**种族设定结束，以下为世界观·体系**",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": true,
-      "preventRecursion": true,
-      "probability": 100,
-      "useProbability": true
-    },
-    "366": {
-      "comment": "[边界] 种族与职业技能结束",
-      "key": [
-        "种族与职业技能结束"
-      ],
-      "order": 100,
-      "constant": false,
-      "disable": true,
-      "content": "",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "367": {
-      "comment": "[边界] 神明开始",
-      "key": [],
-      "order": 50,
-      "constant": true,
-      "disable": true,
-      "content": "<世界观·神明>",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "368": {
-      "comment": "[边界] 神明结束",
-      "key": [],
-      "order": 53,
-      "constant": true,
-      "disable": true,
-      "content": "</世界观·神明>",
-      "position": 0,
-      "depth": 4,
-      "role": 0,
-      "excludeRecursion": false,
-      "preventRecursion": false,
-      "probability": 100,
-      "useProbability": true
-    },
-    "369": {
+    "340": {
       "comment": "[二级地点触发器] 城市·城内建筑与地标",
       "key": [],
       "order": 11,
@@ -6933,7 +6822,8 @@
       "excludeRecursion": true,
       "preventRecursion": true,
       "probability": 100,
-      "useProbability": true
+      "useProbability": true,
+      "uid": 340
     }
   }
 }
