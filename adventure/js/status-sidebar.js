@@ -15,6 +15,27 @@
     });
   }
 
+  /** 将任意嵌套变量对象/数组格式化为干净可读的中文文本，杜绝 JSON 花括号与 {{user}} 占位符裸露 */
+  function readableText(val, userName) {
+    var uname = userName || "旅人";
+    if (val == null) return "";
+    if (typeof val === "string") return val.replace(/\{\{user\}\}/g, uname);
+    if (typeof val === "number" || typeof val === "boolean") return String(val);
+    if (Array.isArray(val)) return val.map(function (x) { return readableText(x, uname); }).filter(Boolean).join("、");
+    if (typeof val === "object") {
+      if (val.当前 != null && (val.最大 != null || val.升级所需 != null)) {
+        return val.当前 + "/" + (val.最大 != null ? val.最大 : val.升级所需);
+      }
+      var ks = Object.keys(val).filter(function (k) { return k && k.charAt(0) !== "_" && val[k] != null && val[k] !== ""; });
+      if (ks.length === 1 && /^(描述|说明|内容|效果|目标)$/.test(ks[0])) return readableText(val[ks[0]], uname);
+      return ks.map(function (k) {
+        var v = readableText(val[k], uname);
+        return v ? (k + "：" + v) : "";
+      }).filter(Boolean).join(" · ");
+    }
+    return "";
+  }
+
   var TABS = [
     { k: "status",    l: "状态", ico: "assets/codex/svg/nav/02-helm.svg" },
     { k: "ability",   l: "能力", ico: "assets/codex/svg/nav/03-bag.svg" },
@@ -553,8 +574,19 @@
       </div>`;
     }).join('');
     const conditions=b.自身状态,keys=cleanKeys(conditions);
+    const uname=(pc.基础信息&&pc.基础信息.姓名)||"旅人";
     const list=keys.map(k=>{
-      const d=conditions[k],desc=d&&typeof d==='object'?(d.效果||d.说明||JSON.stringify(d)):d;
+      const d=conditions[k];
+      let desc="";
+      if(d&&typeof d==='object'){
+        const main=d.描述||d.效果||d.说明||d.内容||"";
+        const extras=Object.keys(d).filter(sk=>sk&&sk.charAt(0)!=="_"&&!/^(描述|效果|说明|内容)$/.test(sk)&&d[sk]!=null&&d[sk]!=="")
+          .map(sk=>sk+"："+readableText(d[sk],uname));
+        desc=[main?readableText(main,uname):"",extras.join(" · ")].filter(Boolean).join("（")+(main&&extras.length?"）":"");
+        if(!desc)desc=readableText(d,uname);
+      }else{
+        desc=readableText(d,uname);
+      }
       return `<div><b>${esc(k)}</b>${desc?' · '+esc(desc):''}${sbState.editMode?`<button type="button" class="micro-btn" data-del-cond="${esc(k)}">移除</button>`:''}</div>`;
     }).join('');
     const edit=sbState.editMode?'<button type="button" class="micro-btn" id="sb-add-cond">添加状态</button>':'';
@@ -633,7 +665,7 @@
     const rows = keys.map(name => {
       const val=obj[name], icon=V ? V.resolveSkillIcon(name) : "assets/codex/svg/skills/sun-orb.svg";
       const fields=typeof val==="object" && val!==null ? Object.entries(val).filter(([k])=>!k.startsWith("_")) : [["描述",val]];
-      const words=v=>esc(typeof v==="object"?JSON.stringify(v):v);
+      const words=v=>esc(readableText(v));
       const meta=[], description=[];
       for(const [key,v] of fields){
         if(key==="描述" || key==="说明") description.push('<p>'+words(v)+'</p>');
@@ -683,7 +715,7 @@
                 var val = obj[k];
                 var body = typeof val === "object" && val !== null
                   ? Object.keys(val).filter(function (sk) { return sk.charAt(0) !== "_"; }).map(function (sk) {
-                      return '<span style="margin-right:8px;"><b>' + esc(sk) + '：</b>' + esc(typeof val[sk] === "object" ? JSON.stringify(val[sk]) : val[sk]) + '</span>';
+                      return '<span style="margin-right:8px;"><b>' + esc(sk) + '：</b>' + esc(readableText(val[sk])) + '</span>';
                     }).join("")
                   : esc(val);
                 return '<div style="padding:7px 10px;border-radius:7px;background:var(--vellum-0);border:1px solid var(--line);font-size:12px;">' +
@@ -853,7 +885,26 @@
             ? '<div style="font-size:12px;color:var(--ink-3);">当前暂无在案任务，随剧情触发后将自动记录于此。</div>'
             : qKeys.map(function (k) {
                 var q = qMap[k] || {};
-                var stTxt = q.状态 || "进行中";
+                var uname = (bi && bi.姓名) || "旅人";
+                var stTxt = (typeof q === "object" && q.状态) ? q.状态 : "进行中";
+                var metaBadges = typeof q === "object"
+                  ? [
+                      q.等级 ? ("等阶：" + readableText(q.等级, uname)) : "",
+                      q.类型 ? ("类型：" + readableText(q.类型, uname)) : "",
+                      q.来源 ? ("来源：" + readableText(q.来源, uname)) : "",
+                      q.期限 ? ("期限：" + readableText(q.期限, uname)) : ""
+                    ].filter(Boolean)
+                  : [];
+                var qBody = typeof q === "object"
+                  ? readableText(q.内容 || q.目标 || q.说明 || q.描述 || (function () {
+                      var rest = {};
+                      Object.keys(q).forEach(function (rk) {
+                        if (rk.charAt(0) !== "_" && !/^(等级|类型|来源|期限|预估报酬|奖励|报酬|状态)$/.test(rk)) rest[rk] = q[rk];
+                      });
+                      return rest;
+                    })(), uname)
+                  : readableText(q, uname);
+                var qReward = typeof q === "object" ? readableText(q.预估报酬 || q.奖励 || q.报酬 || "", uname) : "";
                 return '<div style="padding:9px 11px;border-radius:8px;background:var(--vellum-0);border:1px solid var(--line);margin-bottom:8px;">' +
                   '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
                     '<strong style="font-family:var(--serif);font-size:13.5px;">' + esc(k) + '</strong>' +
@@ -862,8 +913,13 @@
                       (sbState.editMode ? '<button class="micro-btn" data-q-toggle="' + esc(k) + '" type="button">切状态</button><button class="micro-btn" data-q-del="' + esc(k) + '" type="button">删</button>' : '') +
                     '</div>' +
                   '</div>' +
-                  '<div style="font-size:12px;color:var(--ink-1);line-height:1.6;">' + esc(q.目标 || q.说明 || q.描述 || JSON.stringify(q)) + '</div>' +
-                  (q.奖励 ? '<div style="font-size:11.5px;color:var(--bronze);margin-top:3px;">奖励：' + esc(q.奖励) + '</div>' : '') +
+                  (metaBadges.length
+                    ? '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px;">' +
+                        metaBadges.map(function (mb) { return '<span class="tag" style="font-size:11px;padding:1px 7px;">' + esc(mb) + '</span>'; }).join("") +
+                      '</div>'
+                    : '') +
+                  (qBody ? '<div style="font-size:12.5px;color:var(--ink-1);line-height:1.65;">' + esc(qBody) + '</div>' : '') +
+                  (qReward ? '<div style="font-size:11.5px;color:var(--bronze);margin-top:5px;padding-top:4px;border-top:1px dashed var(--line);"><b>预估报酬：</b>' + esc(qReward) + '</div>' : '') +
                 '</div>';
               }).join("")) +
         '</div>'
@@ -1374,7 +1430,7 @@
                   var r = recMap[k] || {};
                   return '<div style="padding:7px 9px;border-radius:7px;background:var(--vellum-0);border:1px solid var(--line);font-size:12px;">' +
                     '<div style="display:flex;justify-content:space-between;"><b>' + esc(r.类型 || k) + '</b><span style="color:var(--ink-3);font-size:11px;">' + esc(r.时间 || "") + '</span></div>' +
-                    '<div style="color:var(--ink-1);">' + esc(r.说明 || JSON.stringify(r)) + '</div>' +
+                    '<div style="color:var(--ink-1);">' + esc(readableText(r.说明 || r.内容 || r.描述 || r, (bi && bi.姓名) || "旅人")) + '</div>' +
                   '</div>';
                 }).join("") +
               '</div>') +

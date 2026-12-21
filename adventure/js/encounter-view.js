@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const text=x=>typeof x==='object'?JSON.stringify(x):String(x??'');
+const text=x=>{if(x==null)return '';if(typeof x!=='object')return String(x);if(Array.isArray(x))return x.map(text).filter(Boolean).join('、');return Object.entries(x).filter(([k,v])=>k&&!k.startsWith('_')&&v!=null&&v!=='').map(([k,v])=>k+'：'+text(v)).join(' · ');};
 const themes=[[/教堂|圣堂|神殿/,'chapel'],[/雪|冰川|冻土/,'snow'],[/沼泽|湿地/,'mire'],[/森林|密林|林地/,'forest'],[/遗迹|废墟|地下城|地牢/,'ruins'],[/城|镇|街道|酒馆|村庄/,'city'],[/平原|草原|荒野/,'plains']];
 function scene(body,w={}){
  const env=body.match(/环境\s*[:：]\s*\[?([^\]\n]*?)(?:\]|\s*轮次|\n|$)/)?.[1]?.trim();
