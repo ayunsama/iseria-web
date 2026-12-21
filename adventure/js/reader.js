@@ -58,6 +58,13 @@
  }
  function avatar(name,base,ctx){
    if(!chat||base&&!base.includes('/svg/'))return base
+   // 非人形/器物/低语/系统/无名声源：严禁回落到面包师/商贩等路人头像
+   const rawSpeaker=String(name||'').trim()
+   if(/门钥|界钥|秘钥|圣钥|钥匙/.test(rawSpeaker))return 'assets/codex/svg/items/37-key.svg'
+   if(/圆盘|罗盘|星盘|水晶|宝珠|核心|主控|系统|虚空|星穹/.test(rawSpeaker))return 'assets/codex/svg/gear/52-orb.svg'
+   if(/圣剑|古剑|魔剑|断剑|神兵|器灵/.test(rawSpeaker))return 'assets/codex/svg/gear/05-sword.svg'
+   if(/石碑|碑文|信笺|日记|手记|卷轴|书页|告示|残页|羊皮/.test(rawSpeaker))return 'assets/codex/svg/nav/09-scroll.svg'
+   if(/^(?:低语|回声|残响|耳语|幻音|声音|怪声|意志|旁白|深渊|迷雾|门扉|黑影|未知|[？?]+)$/.test(rawSpeaker)||/[·•・](?:低语|回声|残响|耳语|幻音|声音|意志)$/.test(rawSpeaker))return 'assets/codex/svg/nav/07-sun.svg'
    const actor=chat.variables?.同伴?.[name]||chat.variables?.主要NPC?.[name]||{}
    const info=actor.基础信息||actor
    const before=String(ctx?.before||'')
