@@ -5,7 +5,7 @@ const BattleRules=(()=>{
    if(u.dead||(!raise&&!u.h)||!Number.isFinite(amount)||amount<=0)return 0
    const old=u.h
    u.h=Math.min(u.max,old+amount)
-   if(!old&&u.h){u.saves=u.fails=0;chronicle(u.n+' 重新站起')}
+   if(!old&&u.h){if(cfg)Tactics.gain(15);u.saves=u.fails=0;chronicle(u.n+' 重新站起')}
    return u.h-old
  }
  function receive(u,raw,source,allowReflect=true){
@@ -22,6 +22,7 @@ const BattleRules=(()=>{
      }else if(w?.rescue(u))chronicle(u.n+' 触发不屈复活 · HP '+u.h)
      else{
        if(damage-lost>=u.max)u.dead=true
+       if(cfg)Tactics.gain(0,20)
        chronicle(u.n+(u.dead?' 阵亡':' 倒地'))
      }
    }
@@ -44,29 +45,31 @@ const BattleRules=(()=>{
  function strikeFoe(a,b,value,label,leech=0,execute=false){
    const list=a===hero?learned:a.skills||[]
    const raw=strike(a,Infinity,value,list,leech).damage
-   const lost=harm(b,execute?b.h:raw,label,a,execute)
+   const lost=harm(b,execute?b.h:Math.round(raw*Tactics.vulnerable(b)),label,a,execute)
    const gain=recover(a,strike(a,lost,lost,list,leech).heal)
    if(gain)chronicle(a.n+' 吸血回复 '+gain)
    return lost
  }
  const hostile=s=>s.atoms.some(e=>['damage','burn','poison','bleed'].includes(e.type))
- function skill(a,s,victim,patient=a){
+ function skill(a,s,victim,patient=a,timed=false){
    const atoms=s.atoms,sum=type=>atoms.filter(e=>e.type===type).reduce((n,e)=>n+e.value,0)
    const foes=hostile(s)?(s.aoe?enemies().map(i=>units[i]):[victim]):[]
    const entries=[],name=clean(s.name)
+   const resonance=Tactics.radiance(a,s)
    let totalLost=0,totalHeal=0,anyCrit=false
    for(const foe of foes){
      if(!foe?.h)continue
      const before=foe.h,execute=foe.h*100<=foe.max*Math.max(0,...atoms.filter(e=>e.type==='execute').map(e=>e.value))
-     const crit=sum('damage')>0&&die(20)===20
+     const crit=sum('damage')>0&&Tactics.crit(die(20))
      anyCrit||=crit
      let raw=Math.round(sum('damage')*(crit?1.5:1))
      if(raw&&s.dice){
        const [n,sides,flat=0]=s.dice
        raw=Array.from({length:n*(crit?2:1)},()=>die(sides)).reduce((a,b)=>a+b,flat)
      }
-     const lost=strikeFoe(a,foe,raw,a.n+' · '+name+(execute?'（斩杀）':crit?'（暴击）':''),sum('lifesteal'),execute)
+     const lost=strikeFoe(a,foe,Math.round(raw*Tactics.melee(a,s)*(timed?1.25:1)),a.n+' · '+name+(execute?'（斩杀）':crit?'（暴击）':''),sum('lifesteal'),execute)
      totalLost+=lost
+     if(lost)Tactics.impact(a,foe,{name,crit,skill:true,interrupt:s.interrupt,resonance,timed})
      for(const e of atoms)if(['burn','poison','bleed'].includes(e.type)&&foe.h){
        ;(foe.dots??={})[e.type]={value:e.value,turns:e.turns}
        chronicle(foe.n+' · '+ongoing[e.type]+' '+e.turns+' 轮')
@@ -86,13 +89,14 @@ const BattleRules=(()=>{
        entries.push({id:t.id,txt:gain?'+'+gain:'回春',hit:false})
      }
    }
+   if(resonance&&!foes.length)Tactics.assist(a,units[target])
    if(cfg)fieldParty.update()
    feedback=null
    notice=lastImpact=a.n+' · '+name+(anyCrit?'（暴击）':'')+(s.cost?' · '+clean(s.cost):'')+(totalLost?' 共造成 −'+totalLost+' HP':'')+(totalHeal?' 回复 +'+totalHeal:'')
    chronicle(notice)
    fxBatch(a.id,entries,s)
  }
- function volley(u,mv,targets,scale){
+ function volley(u,mv,targets,scale,protector){
    let total=0
    const entries=[],hits=[]
    const [n,sides,flat=0]=mv.dice||u.atkDice||[2,8,4+u.stage*2]
@@ -101,10 +105,15 @@ const BattleRules=(()=>{
      const dc=ac(t),plus=mv.hit??u.hit??6,hit=!!mv.auto||crit||(r!==1&&r+plus>=dc)
      const dice=hit?Array.from({length:n*(crit?2:1)},()=>die(sides)):[]
      let amount=hit?Math.max(1,Math.floor(dice.reduce((a,b)=>a+b,flat)*scale*(duel?1.5:1))):0
+     const parry=!!t.parry,cover=protector===id
+     if((mv.aoe||1)===1&&t.row==='rear')amount=Math.round(amount*.8)
+     if(parry)amount=Math.round(amount*.4)
      if(round<=until)amount=Math.min(4,amount)
      if(hit&&mv.breaks)t.weak=2
      const lost=receive(t,amount,u)
      total+=lost
+     if(lost&&mv.ultimate)Tactics.gain(0,3)
+     if(parry||cover){t.parry=false;Tactics.counter(t,u)}
      const txt=hit?(crit?'暴击 ':'')+'−'+lost:'闪避'
      hits.push(t.n+' '+txt)
      entries.push({id,txt,hit,info:{before,crit,move:mv.name}})

@@ -30,7 +30,7 @@
  .party.is-squad .footer{justify-content:space-around}
  .classic #field[data-count="1"] .unit{width:56%!important}
  .classic #field .unit .plate{font-size:12px}
- .classic #field .ribbon{max-width:96%;pointer-events:none}
+ .classic:not(.tactical) #field .ribbon{max-width:96%;pointer-events:none}
  .windows .cmd button{padding:2px;font-size:12px}
  header .row{min-width:0}
  header strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

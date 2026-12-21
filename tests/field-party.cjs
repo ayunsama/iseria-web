@@ -34,7 +34,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  assert.deepEqual(await f.evaluate(()=>[hero.def,preview().n,preview().sides,preview().plus,bonus]),[16,2,6,1,false])
  const attack=async()=>{await f.evaluate(()=>{choose(0);act()});await f.waitForFunction(()=>phase==='result'||!busy,null,{timeout:5000})}
  await attack()
- assert.deepEqual(await f.evaluate(()=>[activeCompanions().length,ally.mp,activeCompanions()[1].mp,hero.h>25,units[2].h<160]),[2,6,6,true,true])
+ assert.deepEqual(await f.evaluate(()=>[activeCompanions().length,ally.mp,activeCompanions()[1].mp,hero.h>25,units[2].h<160]),[2,7,7,true,true])
  await click('战术')
  await f.locator('.fp-mate-card').nth(1).getByText('集火').click()
  assert.deepEqual(await f.evaluate(()=>activeCompanions().map(u=>u.strategy)),['均衡','集火'])
@@ -56,7 +56,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  }
  assert.ok(seen.has(2)&&seen.has(3)&&seen.has('break'),JSON.stringify([...seen]))
  const mp=await f.evaluate(()=>activeCompanions().map(u=>u.mp))
- assert.ok(mp[0]<=mpBefore[0]&&mp[1]<mpBefore[1])
+ assert.ok(mp[0]>=0&&mp[0]<=8&&mp[1]<mpBefore[1],JSON.stringify(mp))
  await click(/返回正文/)
  await p.waitForFunction(()=>ST.store.activeChat().messages.at(-1).battleReport)
  assert.deepEqual(await p.evaluate(async()=>{

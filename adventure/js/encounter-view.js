@@ -91,7 +91,7 @@ function skills(actor,companion=false){
  for(const f of ['目标','范围','持续','冷却','伤害','条件'])if(obj[f]!=null)desc.push(f+' '+text(obj[f]));
  const icon=icons.find(([re])=>re.test(name+' '+type))?.[1]??15;
  rows.push({
-  fees,invalid,missingCost,target:obj.目标??obj.target,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,
+  fees,invalid,missingCost,interrupt:obj.打断===true||obj.interrupt===true,target:obj.目标??obj.target,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,
   atoms:atoms||[],dice,aoe,cooldown,isUltimate,synthesized,
   name,type,icon,passive,source:obj.来源||'角色档案',
   cost:costs.join(' + ')||(passive?'常驻':isUltimate?'每战/冷却':'无消耗'),
@@ -164,7 +164,7 @@ function parseEnemyBlock(name,block){
  const boss=/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王|传说|神话)\s*\]/i.test(block)||/BOSS|首领|领主|魔王/i.test(name);
  const atkDice=parseDiceSpec(atkMatch?.[1]||block);
  return {
-  boss,
+  boss,elite:/精英/.test(name+block),weakness:block.match(/\[弱点\|([^\]]+)\]/)?.[1],
   name:name.trim(),
   hp,
   def,

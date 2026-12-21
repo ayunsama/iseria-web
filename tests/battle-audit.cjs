@@ -78,4 +78,3 @@ if(require.main===module)run(async(p,load)=>{
  console.table(checks)
  assert.deepEqual(Object.keys(checks).filter(k=>!checks[k]),[])
 })
-

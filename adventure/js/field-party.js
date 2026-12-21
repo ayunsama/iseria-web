@@ -133,7 +133,7 @@ const fieldParty=(()=>{
      u.dmgReduce=Number(f.dmgReduce)||0
      u.lifesteal=Number(f.lifesteal)||0
      u.reflect=Number(f.reflect)||0
-     u.immuneStun=!!f.immuneStun
+     u.elite=!!f.elite;u.weakness=clean(f.weakness);u.immuneStun=!!f.immuneStun
      u.moveIdx=0
      if(f.boss){
        u.stage=1;u.next=3;u.limit=Number(f.breakLimit)||Math.max(1,Math.ceil(u.max*.25))
@@ -362,7 +362,7 @@ const fieldParty=(()=>{
  function move(actor){
    const me=actor||ally
    const {guard,s,u,label}=plan(me)
-   if(guard){me.guard=true;log(me.n+' · 固守');return fx(me.id,me.id,'固守',false)}
+   if(guard){Tactics.guard(me);log(me.n+' · 固守');return fx(me.id,me.id,'固守',false)}
    if(!s)return attack(me.id,u.id,'普攻',me.hitBonus??7,...(me.weapon||[1,6,2]))
    for(const [k,n] of (s.fees||[]))me[k]-=n
    if(s.cooldown>0)(me.cds??={})[s.name]=s.cooldown
@@ -374,17 +374,8 @@ const fieldParty=(()=>{
      const u=units[i]
      if(!u.stage)continue
      const stage=u.h*4<=u.max?3:u.h*2<=u.max?2:1
-     if(stage>u.stage){u.stage=stage;chronicle(u.n+' 狂化 · 进入第 '+stage+' 压迫阶')}
-     if(u.charging&&u.startHP-u.h>=u.limit){
-       u.charging=false
-       if(u.immuneStun){
-         u.weakenedUlt=true;u.next=round+3
-         chronicle(u.n+' 蓄力受阻（霸体免控 · 奥义威力削弱）')
-       }else{
-         u.stun=true;u.next=round+4
-         chronicle(u.n+' 破韧 · 蓄力中断并陷入眩晕')
-       }
-     }
+     if(stage>u.stage){u.stage=stage;Tactics.phaseChange(u);chronicle(u.n+' 狂化 · 进入第 '+stage+' 压迫阶')}
+     Tactics.interrupt(u)
    }
  }
 
@@ -418,60 +409,11 @@ const fieldParty=(()=>{
        const pool=livingAllies()
        for(const tid of pool){
          const t=units[tid]
-         BattleRules.receive(t,u.auraDmg,u,false)
+         BattleRules.receive(t,u.auraDmg*Tactics.state.pressure,u,false)
        }
-       chronicle(u.n+' 领域暗蚀 · 全队受到 '+u.auraDmg+' 点真实伤害')
+       chronicle(u.n+' 领域暗蚀 · 全队受到 '+u.auraDmg*Tactics.state.pressure+' 点基础伤害')
      }
    }
- }
-
- function intent(u){
-   if(u.charging)return (u.immuneStun?'削弱奥义需 ':'打断蓄力需 ')+Math.max(0,u.limit-u.startHP+u.h)+' 伤害'
-   if(round>=u.next)return '即将蓄力奥义'
-   if(u.moves&&u.moves.length){
-     const normals=u.moves.filter(m=>!m.ultimate)
-     const mv=normals.length?normals[u.moveIdx%normals.length]:u.moves[0]
-     return mv.name+(mv.aoe>1?' · 群体':'')
-   }
-   return '强力攻击'
- }
-
- function pickTargets(aoe){
-   const pool=livingAllies().slice()
-   for(let k=pool.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[pool[k],pool[r]]=[pool[r],pool[k]]}
-   return pool.slice(0,Math.max(1,Math.min(aoe||1,pool.length)))
- }
-
- function bossMove(u,mv,scale=1){
-   const targets=pickTargets(mv.aoe||1)
-   BattleRules.volley(u,mv,targets,scale)
- }
- function boss(u){
-   if(u.weakenedUlt){
-     u.weakenedUlt=false
-     const ult=(u.moves||[]).find(m=>m.ultimate)||{name:'受阻奥义',dice:[4,8,8],aoe:4,auto:true}
-     return bossMove(u,{...ult,name:ult.name+'（削弱）'},0.55)
-   }
-   if(!u.charging&&round>=u.next){
-     u.charging=true;u.startHP=u.h
-     chronicle(u.n+' 开始蓄力！下次行动前造成 '+u.limit+' 伤害可'+(u.immuneStun?'削弱奥义威力':'破韧打断'))
-     return fx(u.id,u.id,'蓄力奥义',false)
-   }
-   if(u.charging){
-     u.charging=false;u.next=round+3
-     const ult=(u.moves||[]).find(m=>m.ultimate)||{name:'蓄力重击',dice:u.atkDice||[3,10,8],aoe:2,auto:false}
-     return bossMove(u,ult,1)
-   }
-   const normals=(u.moves||[]).filter(m=>!m.ultimate)
-   if(normals.length){
-     const mv=normals[u.moveIdx%normals.length]
-     u.moveIdx++
-     return bossMove(u,mv,1)
-   }
-   const pool=livingAllies()
-   const tgt=pool.length?pool[Math.floor(Math.random()*pool.length)]:1
-   const [n,sides,flat]=u.atkDice||[1,8,2*u.stage]
-   attack(u.id,tgt,'强袭',u.hit??(6+u.stage*2),n,sides,flat)
  }
 
  function finish(r){
@@ -480,5 +422,5 @@ const fieldParty=(()=>{
    r.companion=roster.map(u=>u.n).join('、')||null
  }
 
- return {init,gearMenu,equip,itemMenu,useConsumable,reserves,squadPanel,setStrategy,swap,plan,move,update,onRoundStart,intent,boss,finish,roll:()=>dice(eq?.主手)}
+ return {init,gearMenu,equip,itemMenu,useConsumable,reserves,squadPanel,setStrategy,swap,plan,move,update,onRoundStart,finish,roll:()=>dice(eq?.主手)}
 })()
