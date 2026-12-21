@@ -170,7 +170,7 @@
       if (pq) pq.onclick = quickTestStart;
       var pb = body.querySelector("#pending-browse");
       if (pb) pb.onclick = closeCreationGate;
-    }else body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=53" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
+    }else body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=54" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
     if(!pending) window.bindContract(body.querySelector("iframe"));
     gate.hidden = false;
   }
