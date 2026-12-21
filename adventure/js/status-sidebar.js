@@ -55,6 +55,7 @@
     editMode: false,
     bagSearch: "",
     expandedPeople: {},
+    expandedItems: {},
     lastMount: null
   };
 
@@ -885,6 +886,162 @@
       var slots = (window.ISERIA && window.ISERIA.EQUIP_SLOTS) || ["主手", "副手", "头部", "颈部", "躯干", "手部", "足部", "腰部", "戒指"];
       var eqs = ac.装备栏 || {};
       var inv = ac.物品栏 || {};
+  function collectAffixEntries(raw) {
+    var out = [];
+    if (!raw) return out;
+    if (typeof raw === "string") {
+      if (raw.trim()) out.push(["词条", raw.trim()]);
+      return out;
+    }
+    if (Array.isArray(raw)) {
+      raw.forEach(function (x, i) {
+        if (x && typeof x === "object") {
+          collectAffixEntries(x).forEach(function (pair) { out.push(pair); });
+        } else if (x != null && String(x).trim()) {
+          out.push(["词条 " + (i + 1), String(x).trim()]);
+        }
+      });
+      return out;
+    }
+    if (typeof raw === "object") {
+      Object.keys(raw).forEach(function (k) {
+        if (!k || k.charAt(0) === "_") return;
+        var v = raw[k];
+        if (v == null || v === "") return;
+        if (typeof v === "object" && !Array.isArray(v)) {
+          // 嵌套如 { 词条效果: { 锈蚀: "..." } } 直接展平
+          var inner = collectAffixEntries(v);
+          if (inner.length) inner.forEach(function (pair) { out.push(pair); });
+        } else {
+          out.push([k, readableText(v)]);
+        }
+      });
+    }
+    return out;
+  }
+
+  function mergeItemRecord(primary, fallback) {
+    var a = (primary && typeof primary === "object") ? primary : {};
+    var b = (fallback && typeof fallback === "object") ? fallback : {};
+    var out = Object.assign({}, b, a);
+    if ((!a.面板效果 || !Object.keys(a.面板效果).length) && b.面板效果) out.面板效果 = b.面板效果;
+    if ((!a.附加词条 || !Object.keys(a.附加词条).length) && b.附加词条) out.附加词条 = b.附加词条;
+    if (!a.其它说明 && !a.描述 && (b.其它说明 || b.描述)) {
+      if (b.其它说明) out.其它说明 = b.其它说明;
+      if (b.描述) out.描述 = b.描述;
+    }
+    return out;
+  }
+
+  function itemPreviewChips(it) {
+    var chips = [];
+    var cat = it && it.物品大类 ? String(it.物品大类).trim() : "";
+    var slot = it && it.装备位 && it.装备位 !== "无" ? String(it.装备位).trim() : "";
+    if (cat && cat !== "一般物品") chips.push({ label: cat, cls: "is-meta" });
+    if (slot) chips.push({ label: slot, cls: "is-slot" });
+    var stats = (it && it.面板效果 && typeof it.面板效果 === "object") ? it.面板效果 : null;
+    if (stats) {
+      Object.keys(stats).forEach(function (k) {
+        if (!k || k.charAt(0) === "_") return;
+        var val = readableText(stats[k]);
+        if (!val) return;
+        if (val.length <= 12 && chips.length < 4) {
+          chips.push({ label: k.replace(/值$/, "") + " " + val, cls: "is-stat" });
+        }
+      });
+    }
+    var affixes = collectAffixEntries(it && it.附加词条);
+    if (affixes.length) {
+      chips.push({ label: affixes.length + " 词条", cls: "is-affix" });
+    }
+    return chips;
+  }
+
+  function renderItemDossier(it, fallbackSlot) {
+    var obj = (it && typeof it === "object") ? it : {};
+    var cat = obj.物品大类 ? String(obj.物品大类).trim() : "";
+    var slot = obj.装备位 && obj.装备位 !== "无" ? String(obj.装备位).trim() : (fallbackSlot || "");
+    var statObj = (obj.面板效果 && typeof obj.面板效果 === "object" && !Array.isArray(obj.面板效果)) ? obj.面板效果 : null;
+    var shortStats = [], longEffects = [];
+    if (statObj) {
+      Object.keys(statObj).forEach(function (k) {
+        if (!k || k.charAt(0) === "_") return;
+        var v = readableText(statObj[k]);
+        if (!v) return;
+        if (v.length <= 16 && !/[。；\n]/.test(v)) shortStats.push([k, v]);
+        else longEffects.push([k, v]);
+      });
+    } else if (obj.面板效果 != null && String(obj.面板效果).trim()) {
+      longEffects.push(["面板效果", readableText(obj.面板效果)]);
+    }
+
+    var affixes = collectAffixEntries(obj.附加词条);
+    var used = /^(物品名|名称|物品大类|品阶|装备位|面板效果|附加词条|数量|其它说明|描述|说明|_.*)$/;
+    var extras = [];
+    Object.keys(obj).forEach(function (k) {
+      if (used.test(k)) return;
+      var v = readableText(obj[k]);
+      if (v) extras.push([k, v]);
+    });
+    var lore = String(obj.其它说明 || obj.描述 || obj.说明 || "").trim();
+
+    var parts = [];
+    // 顶部属性标识条
+    var metaTags = [];
+    if (cat) metaTags.push('<span><small>类别</small>' + esc(cat) + '</span>');
+    if (slot) metaTags.push('<span><small>部位</small>' + esc(slot) + '</span>');
+    if (obj.数量 != null && Number(obj.数量) > 0) metaTags.push('<span><small>数量</small>×' + esc(obj.数量) + '</span>');
+    if (metaTags.length) parts.push('<div class="sf-id-meta">' + metaTags.join("") + '</div>');
+
+    // ① 数值面板（短数值 2 列网格）
+    if (shortStats.length || longEffects.length) {
+      var statBody = "";
+      if (shortStats.length) {
+        statBody += '<div class="sf-id-stat-grid">' + shortStats.map(function (pair) {
+          return '<div class="sf-id-stat"><em>' + esc(pair[0]) + '</em><b>' + esc(pair[1]) + '</b></div>';
+        }).join("") + '</div>';
+      }
+      if (longEffects.length) {
+        statBody += '<div class="sf-id-effect-list">' + longEffects.map(function (pair) {
+          return '<div class="sf-id-effect"><strong>' + esc(pair[0]) + '</strong><p>' + esc(pair[1]) + '</p></div>';
+        }).join("") + '</div>';
+      }
+      parts.push('<div class="sf-id-sec"><div class="sf-id-h">◆ 面板数值与效果</div>' + statBody + '</div>');
+    }
+
+    // ② 附加词条与特殊机制
+    if (affixes.length) {
+      parts.push(
+        '<div class="sf-id-sec"><div class="sf-id-h">✦ 附加词条与特殊机制</div>' +
+          '<div class="sf-id-affix-list">' + affixes.map(function (pair) {
+            return '<div class="sf-id-affix"><strong>' + esc(pair[0]) + '</strong><p>' + esc(pair[1]) + '</p></div>';
+          }).join("") + '</div>' +
+        '</div>'
+      );
+    }
+
+    // ③ 其他额外属性
+    if (extras.length) {
+      parts.push(
+        '<div class="sf-id-sec"><div class="sf-id-h">◇ 额外信息</div>' +
+          '<div class="sf-id-stat-grid">' + extras.map(function (pair) {
+            return '<div class="sf-id-stat"><em>' + esc(pair[0]) + '</em><b>' + esc(pair[1]) + '</b></div>';
+          }).join("") + '</div>' +
+        '</div>'
+      );
+    }
+
+    // ④ 器物志 / 描述与来历
+    if (lore) {
+      parts.push('<div class="sf-id-lore">' + esc(lore) + '</div>');
+    }
+
+    if (!parts.length) {
+      parts.push('<div class="sf-id-lore">暂无详细数值记录。</div>');
+    }
+    return '<div class="sf-item-dossier">' + parts.join("") + '</div>';
+  }
+
       var bagKeys = cleanKeys(inv).filter(function (nm) {
         if (!sbState.bagSearch.trim()) return true;
         return nm.toLowerCase().indexOf(sbState.bagSearch.trim().toLowerCase()) >= 0;
@@ -898,14 +1055,23 @@
           '<div class="card-head"><span class="card-title">九槽装备栏</span><span class="tag">' + cleanKeys(eqs).length + ' 已着装</span><button type="button" class="sf-to-skills">技能 '+glyph('down')+'</button></div>' +
           '<div class="sf-equipment-grid">' +
             slots.map(function (sl) {
-              var it = eqs[sl];
-              var nm = typeof it === "object" && it ? (it.物品名 || it.名称 || "") : (it || "");
-              var rnk = (typeof it === "object" && it && it.品阶) || (nm ? "普通" : "粗制");
+              var rawIt = eqs[sl];
+              var nm = typeof rawIt === "object" && rawIt ? (rawIt.物品名 || rawIt.名称 || "") : (rawIt || "");
+              var merged = nm ? mergeItemRecord(rawIt, inv[nm]) : {};
+              var rnk = (merged && merged.品阶) || (nm ? "普通" : "粗制");
               var rm = rarityInfo(rnk);
-              return '<div class="sf-slot ' + (nm ? rm.cls : 'sf-vacant') + '">' +
-                equipSlotBadge(nm || sl, sl, rnk) +
-                '<div class="sf-slot-text"><span>' + esc(sl) + (nm && rm.tier >= 2 ? ' <i class="sf-rank-pill ' + rm.cls + '">' + (rm.glyph ? rm.glyph + ' ' : '') + esc(rm.label) + '</i>' : '') + '</span><b>' + esc(nm || '空') + '</b></div>' +
-                (nm ? '<button class="micro-btn" aria-label="卸下' + esc(nm) + '" data-unequip="' + esc(sl) + '" type="button">卸下</button>' : '') +
+              var eqKey = "eq:" + sl;
+              var isOpen = !!(nm && sbState.expandedItems[eqKey]);
+              var eqChips = nm ? itemPreviewChips(merged).filter(function (c) { return c.cls === "is-stat" || c.cls === "is-affix"; }).slice(0, 2) : [];
+              return '<div class="sf-slot ' + (nm ? rm.cls + ' is-clickable' + (isOpen ? ' is-open' : '') : 'sf-vacant') + '"' + (nm ? ' data-item-toggle="' + esc(eqKey) + '" role="button" tabindex="0" aria-expanded="' + (isOpen ? 'true' : 'false') + '"' : '') + '>' +
+                '<div class="sf-slot-main">' +
+                  equipSlotBadge(nm || sl, sl, rnk) +
+                  '<div class="sf-slot-text"><span>' + esc(sl) + (nm && rm.tier >= 2 ? ' <i class="sf-rank-pill ' + rm.cls + '">' + (rm.glyph ? rm.glyph + ' ' : '') + esc(rm.label) + '</i>' : '') + '</span><b>' + esc(nm || '空') + '</b>' +
+                    (eqChips.length ? '<div class="sf-slot-chips">' + eqChips.map(function (c) { return '<span class="sf-mini-chip ' + c.cls + '">' + esc(c.label) + '</span>'; }).join("") + '</div>' : '') +
+                  '</div>' +
+                  (nm ? '<div class="sf-slot-actions"><span class="sf-item-caret">' + (isOpen ? '收起' : '详情') + glyph('down') + '</span><button class="micro-btn" aria-label="卸下' + esc(nm) + '" data-unequip="' + esc(sl) + '" type="button">卸下</button></div>' : '') +
+                '</div>' +
+                (isOpen ? renderItemDossier(merged, sl) : '') +
               '</div>';
             }).join("") +
           '</div>' +
@@ -925,15 +1091,27 @@
                 var slot = (it && it.装备位 && it.装备位 !== "无") ? it.装备位 : "";
                 var rnk = (it && it.品阶) || "普通";
                 var rm = rarityInfo(rnk);
-                return '<div class="bag-edit-row ' + rm.cls + '">' +
-                  equipSlotBadge(nm, (it && (it.装备位 || it.物品大类)) || nm, rnk) +
-                  '<div class="sf-item-body"><div class="sf-item-head"><strong class="sf-item-name">' + esc(nm) + '</strong><span class="sf-rank-pill ' + rm.cls + '">' + (rm.glyph ? rm.glyph + ' ' : '') + esc(rm.label) + '</span><span class="sf-item-qty">×' + qty + '</span></div>' +
-                    '<div class="sf-item-note">' + esc((it && (it.其它说明 || it.描述)) || "") + '</div>' +
+                var bagKey = "bag:" + nm;
+                var isOpen = !!sbState.expandedItems[bagKey];
+                var chips = itemPreviewChips(it);
+                var shortDesc = String((it && (it.其它说明 || it.描述)) || "").trim();
+                return '<div class="bag-edit-row ' + rm.cls + ' is-clickable' + (isOpen ? ' is-open' : '') + '">' +
+                  '<div class="sf-item-summary" data-item-toggle="' + esc(bagKey) + '" role="button" tabindex="0" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+                    equipSlotBadge(nm, (it && (it.装备位 || it.物品大类)) || nm, rnk) +
+                    '<div class="sf-item-body">' +
+                      '<div class="sf-item-head"><strong class="sf-item-name">' + esc(nm) + '</strong><span class="sf-rank-pill ' + rm.cls + '">' + (rm.glyph ? rm.glyph + ' ' : '') + esc(rm.label) + '</span><span class="sf-item-qty">×' + qty + '</span></div>' +
+                      (chips.length ? '<div class="sf-chip-row">' + chips.map(function (c) { return '<span class="sf-mini-chip ' + c.cls + '">' + esc(c.label) + '</span>'; }).join("") + '</div>' : '') +
+                      (!isOpen && shortDesc ? '<div class="sf-item-note is-clamp">' + esc(shortDesc) + '</div>' : '') +
+                    '</div>' +
+                    '<div class="sf-item-side">' +
+                      '<span class="sf-item-caret">' + (isOpen ? '收起' : '数值') + glyph('down') + '</span>' +
+                      '<div class="sf-item-buttons">' +
+                        (slot ? '<button class="micro-btn" data-equip-nm="' + esc(nm) + '" type="button">装备</button>' : '') +
+                        (sbState.editMode ? '<button class="micro-btn" data-bag-op="inc" data-bag-nm="' + esc(nm) + '" type="button">+</button><button class="micro-btn" data-bag-op="dec" data-bag-nm="' + esc(nm) + '" type="button">-</button><button class="micro-btn" data-bag-op="del" data-bag-nm="' + esc(nm) + '" type="button" style="color:var(--wax);">删</button>' : '') +
+                      '</div>' +
+                    '</div>' +
                   '</div>' +
-                  '<div class="sf-item-buttons">' +
-                    (slot ? '<button class="micro-btn" data-equip-nm="' + esc(nm) + '" type="button">装备</button>' : '') +
-                    (sbState.editMode ? '<button class="micro-btn" data-bag-op="inc" data-bag-nm="' + esc(nm) + '" type="button">+</button><button class="micro-btn" data-bag-op="dec" data-bag-nm="' + esc(nm) + '" type="button">-</button><button class="micro-btn" data-bag-op="del" data-bag-nm="' + esc(nm) + '" type="button" style="color:var(--wax);">删</button>' : '') +
-                  '</div>' +
+                  (isOpen ? renderItemDossier(it, slot) : '') +
                 '</div>';
               }).join("")) +
         '</div>' +
@@ -1718,24 +1896,49 @@
       const next=container.querySelector("#sb-bag-q");
       next.focus({preventScroll:true});next.setSelectionRange(start,start); });
 
+    container.querySelectorAll("[data-item-toggle]").forEach(function (el) {
+      function toggle(e) {
+        if (e.target && e.target.closest("button")) return;
+        var k = el.getAttribute("data-item-toggle");
+        if (!k) return;
+        sbState.expandedItems[k] = !sbState.expandedItems[k];
+        render(container);
+      }
+      el.addEventListener("click", toggle);
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle(e);
+        }
+      });
+    });
+
     container.querySelectorAll("[data-unequip]").forEach(function (b) {
-      b.addEventListener("click", function () {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
         var sl = b.getAttribute("data-unequip");
+        delete sbState.expandedItems["eq:" + sl];
         mutateVars(function (v) { delete v.主角.资产与能力.装备栏[sl]; }, "已卸下[" + sl + "]");
       });
     });
     container.querySelectorAll("[data-equip-nm]").forEach(function (b) {
-      b.addEventListener("click", function () {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
         var nm = b.getAttribute("data-equip-nm");
         mutateVars(function (v) {
           var it = v.主角.资产与能力.物品栏[nm];
           var sl = (it && it.装备位 && it.装备位 !== "无") ? it.装备位 : "主手";
-          v.主角.资产与能力.装备栏[sl] = { 物品名: nm, 品阶: (it && it.品阶) || "普通", 面板效果: (it && it.面板效果) || {} };
+          v.主角.资产与能力.装备栏[sl] = Object.assign({}, (it && typeof it === "object") ? window.ST.clone(it) : {}, {
+            物品名: nm,
+            品阶: (it && it.品阶) || "普通",
+            面板效果: (it && it.面板效果) || {}
+          });
         }, "已装备「" + nm + "」");
       });
     });
     container.querySelectorAll("[data-bag-op]").forEach(function (b) {
-      b.addEventListener("click", function () {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
         var op = b.getAttribute("data-bag-op"), nm = b.getAttribute("data-bag-nm");
         mutateVars(function (v) {
           var map = v.主角.资产与能力.物品栏;
