@@ -24,8 +24,12 @@ run(async(p,load)=>{
  })
  await f.waitForSelector('main canvas')
  await f.waitForFunction(()=>!document.querySelector('main canvas'))
- await f.evaluate(()=>{music();for(const key of ['clock','heart','break_shatter','shield_hex','slash_cross'])BattleScene.voice(key);music()})
- assert.equal(await f.evaluate(()=>sound),false)
+ await f.click('#sound')
+ await f.waitForFunction(()=>$('sound').getAttribute('aria-pressed')==='true')
+ await f.evaluate(()=>{for(const key of ['clock','heart','break_shatter','shield_hex','slash_cross'])BattleScene.voice(key)})
+ await f.click('#sound')
+ assert.equal(await f.locator('#sound').textContent(),'音效 关')
+ assert.equal(await f.locator('#sound').getAttribute('aria-pressed'),'false')
  const mark=await f.evaluate(()=>{
    const b=units[2]
    b.poise=1;Tactics.impact(hero,b,{name:'重斩',crit:true});paint()

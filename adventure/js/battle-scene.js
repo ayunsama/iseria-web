@@ -1,7 +1,7 @@
 // Presentation has no authority over battle timers or settlement.
 const BattleScene=(()=>{
  const base='assets/battle/vfx/'
- let manifest={},beat,latest=0
+ let manifest={},latest=0
  const cache=new Map()
  function init(){
    if(quiet.matches)return
@@ -81,48 +81,9 @@ const BattleScene=(()=>{
      setTimeout(()=>layer.remove(),ms+90)
    }catch{layer?.remove();fallback()}
  }
- function voice(type){
-   if(!sound||!window.AudioContext||document.hidden)return
-   try{
-     const ctx=audio??=new AudioContext()
-     if(ctx.state==='suspended')ctx.resume().catch(()=>{})
-     const now=ctx.currentTime
-     function note(hz,end,duration,vol,kind='sine',after=0){
-       const t=now+after,node=ctx.createOscillator(),g=ctx.createGain()
-       node.type=kind;node.frequency.setValueAtTime(hz,t);node.frequency.exponentialRampToValueAtTime(end,t+duration)
-       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration)
-       node.connect(g).connect(ctx.destination);node.start(t);node.stop(t+duration+.01)
-     }
-     function air(freq,end,duration,vol){
-       const buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate)
-       const v=buf.getChannelData(0)
-       // Noise has its own deterministic sequence. Playing sound never consumes combat dice.
-       for(let i=0,seed=71;i<v.length;i++){seed=seed*16807%2147483647;v[i]=seed/1073741824-1}
-       const n=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain()
-       n.buffer=buf;filter.type='bandpass';filter.Q.value=.7
-       filter.frequency.setValueAtTime(freq,now);filter.frequency.exponentialRampToValueAtTime(end,now+duration)
-       g.gain.setValueAtTime(vol,now);g.gain.exponentialRampToValueAtTime(.0001,now+duration)
-       n.connect(filter).connect(g).connect(ctx.destination);n.start()
-     }
-     if(type==='heart'){note(82,40,.26,.095);note(65,39,.25,.06,'sine',.19);return}
-     if(type==='clock'){for(const m of [1,1.51,2.02,2.73,4.19])note(103*m,102*m,2.3/m,.075/m);return}
-     if(type==='break_shatter'){
-       air(6200,800,.6,.33);note(155,34,.6,.15)
-       for(let i=0;i<9;i++)note(740+i*315,690+i*296,.32,.025,'sine',i*.021)
-     }else if(type==='shield_hex'||type==='counter'){
-       for(const hz of [635,1066,1850])note(hz,hz*.97,.58,.038)
-       air(4200,1300,.12,.2)
-     }else if(type==='holy_pillar'||type==='chime'){
-       for(const [i,hz] of [392,588,784].entries())note(hz,hz,.48,.033,'sine',i*.045)
-     }else if(type==='slash_steel'||type==='slash_cross'){
-       air(1300,6000,.16,.22);note(690,120,.13,.035,'triangle');note(152,47,.28,.1,'sine',.065)
-     }else{note(156,34,.52,.15);air(1300,120,.52,.34)}
-   }catch{}
- }
+ const voice=BattleAudio.play
  function pressure(){
-   const danger=phase==='fight'&&$('view').classList.contains('danger')
-   if(!sound||!danger){clearInterval(beat);beat=null}
-   else if(!beat){voice('heart');beat=setInterval(()=>voice('heart'),1250)}
+   BattleAudio.pressure(phase==='fight'&&$('view').classList.contains('danger'))
  }
  function freeze(to,duration){
    if(quiet.matches||!to||rate>8)return
@@ -177,7 +138,7 @@ const BattleScene=(()=>{
    const key=slot(s,crit),ultimate=key==='ultimate_slash'
    if(ultimate)cutin(units[id],clean(s.name),'ultimate')
    const targets=entries.filter(e=>e.hit||!e.info)
-   if(!targets.length)return
+   if(!targets.length)return voice(entries.some(e=>e.txt==='闪避')?'miss':key)
    for(const [k,e] of targets.entries()){
      const to=$('u'+e.id)
      if(!to)continue
@@ -199,7 +160,7 @@ const BattleScene=(()=>{
    voice(key)
  }
  function close(){
-   clearInterval(beat);beat=null
+   BattleAudio.pressure(false)
    document.querySelectorAll('.vfx-film,.battle-mark,.battle-slice').forEach(e=>e.remove())
  }
  window.addEventListener('pagehide',close)
