@@ -747,7 +747,8 @@
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;flex-wrap:wrap;">' +
         '<div style="display:flex;gap:7px;flex-wrap:wrap">' +
           '<button class="btn btn-sm ' + (shellState.atlasTab === "map" ? "btn-wax" : "") + '" data-atab="map" type="button">✦ 世界地图</button>' +
-          '<button class="btn btn-sm ' + (shellState.atlasTab === "codex" ? "btn-wax" : "") + '" data-atab="codex" type="button">◈ 大陆图鉴志</button><button type="button" class="btn btn-sm" data-atab="journal">✦ 旅者手卷</button>' +
+          '<button class="btn btn-sm ' + (shellState.atlasTab === "codex" ? "btn-wax" : "") + '" data-atab="codex" type="button">◈ 大陆图鉴志</button>' +
+          '<button type="button" class="btn btn-sm ' + (shellState.atlasTab === "journal" ? "btn-wax" : "") + '" data-atab="journal">✦ 旅者手卷</button>' +
         '</div>' +
         (shellState.atlasTab === "map"
           ? (shellState.atlasRegion !== "world"
