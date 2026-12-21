@@ -350,12 +350,14 @@ const fieldParty=(()=>{
    const me=actor||ally
    const st=me.strategy||strategy
    const friendlyList=[hero,...roster].filter(u=>!u.absent&&!u.dead&&u.h<u.max).sort((a,b)=>a.h/a.max-b.h/b.max)
-   const patient=friendlyList[0]
    const usable=(me.skills||[]).filter(s=>!s.passive&&validAtoms(s)&&!(me.cds?.[s.name]>0)&&!Omnis.lock(me,s)&&Omnis.fees(me,s).every(([k,n])=>Number.isSafeInteger(n)&&n>=0&&me[k]>=n))
-   const heal=usable.find(s=>!BattleRules.hostile(s)&&s.atoms.some(e=>e.type==='heal'||e.type==='regen')&&(canShare(s)?patient:me.h<me.max))
-   const recipient=heal&&canShare(heal)?patient:me
-   const dmgList=usable.filter(k=>BattleRules.hostile(k)&&!(Omnis.phase===2&&Omnis.magic(k)&&Omnis.immune(k)))
-   const dmg=dmgList.length?dmgList[(me.skillCursor||0)%dmgList.length]:null
+   // Regeneration needs a living target. Prefer a direct rescue for a downed ally.
+   let heal,recipient
+   for(const candidate of friendlyList){
+     heal=usable.find(k=>!BattleRules.hostile(k)&&(canShare(k)||candidate===me)&&
+       k.atoms.some(e=>e.type==='heal'||(candidate.h>0&&e.type==='regen')))
+     if(heal){recipient=candidate;break}
+   }
    if(st==='固守'&&hero.h)return {guard:true,label:'防御'}
    if(st!=='集火'&&recipient&&(st==='优先治疗'||recipient.h*2<recipient.max)){
      if(heal)return {s:heal,u:recipient,label:clean(heal.name)+' → '+(heal.aoe?'全队':recipient.n)}
@@ -363,7 +365,9 @@ const fieldParty=(()=>{
    const tid=st==='集火'&&living(target)?target:Omnis.locked?Omnis.boss.id:(enemies().sort((a,b)=>units[a].h-units[b].h)[0]??target)
    const u=units[tid]
    if(!u)return {guard:true,label:'待命'}
-   if(u.shade===4&&dmg&&Omnis.magic(dmg))return {u,label:'普攻 → '+u.n}
+   const dmgList=usable.filter(k=>BattleRules.hostile(k)&&!(Omnis.magic(k)&&
+     (u.shade===4||u===Omnis.boss&&Omnis.phase===2&&Omnis.immune(k))))
+   const dmg=dmgList.length?dmgList[(me.skillCursor||0)%dmgList.length]:null
    return {s:dmg,u,label:(dmg?clean(dmg.name)+(dmg.aoe&&enemies().length>1?'（群体）':''):'普攻')+' → '+(dmg?.aoe&&enemies().length>1?'全体敌人':u.n)}
  }
 

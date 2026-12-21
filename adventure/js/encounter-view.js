@@ -64,7 +64,8 @@ function skills(actor,companion=false){
  if(seen.has(name))continue;
  seen.add(name);
  const desc=[obj.描述,obj.效果,obj.特殊效果,obj.说明,typeof v==='string'&&name!==v?v:null].filter(x=>x!=null).map(text);
- const type=obj.类型==='法则'?'规则':String(obj.类型||kind), passive=!!obj.被动||/被动/.test(type)||/^\s*[【\[]被动/.test(name)||/^\s*[【\[]被动/.test(desc.join(''));
+ const stand=/^勇者权能[·・：:]?不屈$/.test(name);
+ const type=obj.类型==='法则'?'规则':String(obj.类型||kind), passive=stand||!!obj.被动||/被动/.test(type)||/^\s*[【\[]被动/.test(name)||/^\s*[【\[]被动/.test(desc.join(''));
  const fees=[],costs=[];let malformed=false;
  const primary=kind==='神术'||type==='神术'?'信仰':kind==='魔法'||type==='魔法'?'MP':'SP';
  for(const [stat,statKey] of [['SP','sp'],['MP','mp'],['信仰','faith']]){
@@ -78,7 +79,7 @@ function skills(actor,companion=false){
  let dice=Array.isArray(obj.dice)?obj.dice:parseDiceSpec(obj.伤害)?.dice||null;
  let aoe=!!obj.aoe||/全体|群体|全敌|所有敌|范围|横扫/.test(String(obj.目标||obj.范围||'')+' '+desc.join(' '));
  let synthesized=false;
- if(!atoms&&obj.effects==null){
+ if(!stand&&!atoms&&obj.effects==null){
   const syn=synthesizeAtoms(name,type,passive,desc.join(' '),obj);
   if(syn.atoms.length){atoms=syn.atoms;dice=dice||syn.dice;aoe=aoe||syn.aoe;synthesized=true;}
  }
@@ -90,7 +91,7 @@ function skills(actor,companion=false){
  const missingCost=!invalid&&!passive&&!fees.length&&!synthesized&&!isUltimate;
  for(const f of ['目标','范围','持续','冷却','伤害','条件'])if(obj[f]!=null)desc.push(f+' '+text(obj[f]));
  // The named authority prevents a lethal hit. Ordinary resurrection keeps its percentage.
- if(passive&&/^勇者权能[·・：:]?不屈$/.test(name)&&!invalid){
+ if(stand&&!invalid){
    atoms=(atoms||[]).filter(e=>e?.type!=='revive'&&e?.type!=='last_stand')
    atoms.push({type:'last_stand',value:1})
    desc.splice(0,desc.length,'致命伤害时保留 1 HP，每场一次')
@@ -330,7 +331,7 @@ window.ISERIA_BATTLE={
   st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
   }
  };
- frame.src='impact.html?v=41';host.append(bar,frame);
+ frame.src='impact.html?v=42';host.append(bar,frame);
  try{window.EncounterView&&typeof window.EncounterView==='object'&&(window.EncounterView._setFrame?.(frame));}catch{}
  return {updateContext(){},unmount(){if(window.EncounterView.liveFrame()===frame.contentWindow)window.EncounterView._setFrame(null);frame.remove()}};
  }

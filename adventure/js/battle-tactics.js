@@ -172,7 +172,10 @@ const Tactics=(()=>{
      const {turns,value}=dots.poison
      delete dots.poison;label='渊毒腐爆'
      let dealt=0
-     for(const id of enemies())dealt+=harm(units[id],value*turns,label,null,true)
+     for(const id of enemies()){
+       if(units[id].shade===4){chronicle('绝对晶壁 · 免疫渊毒腐爆');continue}
+       dealt+=harm(units[id],value*turns,label,null,true)
+     }
      const pool=livingAllies()
      for(const id of pool)BattleRules.recover(units[id],Math.ceil(dealt/pool.length))
    }
@@ -193,7 +196,7 @@ const Tactics=(()=>{
  }
  function assist(a,u){
    if(a!==hero||!hero.h||!u?.h||state.assist===round)return
-   const mate=activeCompanions().find(m=>m.h&&!m.stun&&m.strategy!=='固守')
+   const mate=activeCompanions().find(m=>m.h&&!m.stun&&!m.buried&&!m.confused&&m.strategy!=='固守')
    if(!mate)return
    state.assist=round
    const value=die(8)+(mate.hitBonus||5)

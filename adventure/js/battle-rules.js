@@ -36,7 +36,7 @@ const BattleRules=(()=>{
        chronicle(u.n+(u.dead?' 阵亡':' 倒地'))
      }
    }
-   if(allowReflect&&reflected&&source?.h)harm(source,held?Math.floor(reflected*lost/(lost+1)):reflected,'反伤')
+   if(allowReflect&&reflected&&source?.h)harm(source,reflected,'反伤')
    return lost
  }
  function damage(u,amount,label,attacker,pierce=false,k){
@@ -71,6 +71,7 @@ const BattleRules=(()=>{
    const foes=hostile(s)?(s.aoe?enemies().map(i=>units[i]):[victim]):[]
    const entries=[],name=clean(s.name)
    if(!Omnis.cast(a,s)||Omnis.record(a,s,foes.length?foes.map(f=>f.id):[patient.id]))return
+   const paid=Omnis.fees(a,s).map(([key,n])=>(key==='faith'?'信仰':key.toUpperCase())+' '+n).join(' + ')||s.cost
    const resonance=Tactics.radiance(a,s)
    let totalLost=0,totalHeal=0,anyCrit=false
    for(const foe of foes){
@@ -85,11 +86,13 @@ const BattleRules=(()=>{
      }
      if(crit&&Omnis.locked&&a.h*10<a.max*3)raw=Math.ceil(raw*1.25)
      const immune=Omnis.magic(s)&&(foe.shade===4||foe.omnis===2&&Omnis.immune(s))
+     // A pure DoT never goes through damage(). Resolve its school once on application.
+     const dotScale=!raw&&!execute?Omnis.incoming(a,foe,s):1
      const lost=strikeFoe(a,foe,Math.round(raw*Tactics.melee(a,s)*(timed?1.25:1)),a.n+' · '+name+(execute?'（斩杀）':crit?'（暴击）':''),sum('lifesteal'),execute,s)
      totalLost+=lost
      if(lost)Tactics.impact(a,foe,{name,crit,skill:true,interrupt:s.interrupt,resonance,timed})
-     if(!immune)for(const e of atoms)if(!(e.type==='burn'&&Omnis.active(0))&&['burn','poison','bleed'].includes(e.type)&&foe.h){
-       ;(foe.dots??={})[e.type]={value:e.value,turns:e.turns}
+     if(!immune&&dotScale)for(const e of atoms)if(!(e.type==='burn'&&Omnis.active(0))&&['burn','poison','bleed'].includes(e.type)&&foe.h){
+       ;(foe.dots??={})[e.type]={value:Math.max(1,Math.round(e.value*dotScale)),turns:e.turns}
        chronicle(foe.n+' · '+ongoing[e.type]+' '+e.turns+' 轮')
      }
      entries.push({id:foe.id,txt:immune?'免疫':(crit?'暴击 ':'')+'−'+lost,hit:lost>0,info:{before,crit,move:name}})
@@ -110,7 +113,7 @@ const BattleRules=(()=>{
    if(resonance&&!foes.length)Tactics.assist(a,units[target])
    if(cfg)fieldParty.update()
    feedback=null
-   notice=lastImpact=a.n+' · '+name+(anyCrit?'（暴击）':'')+(s.cost?' · '+clean(s.cost):'')+(totalLost?' 共造成 −'+totalLost+' HP':'')+(totalHeal?' 回复 +'+totalHeal:'')
+   notice=lastImpact=a.n+' · '+name+(anyCrit?'（暴击）':'')+(paid?' · '+clean(paid):'')+(totalLost?' 共造成 −'+totalLost+' HP':'')+(totalHeal?' 回复 +'+totalHeal:'')
    chronicle(notice)
    fxBatch(a.id,entries,s)
  }
