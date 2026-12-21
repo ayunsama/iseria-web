@@ -61,7 +61,7 @@ header{padding:4px}header strong{font-size:12px;letter-spacing:0}header button{f
 .windows{height:276px;grid-template-columns:31% 1fr;padding:2px}.cmd{display:flex;flex-direction:column;justify-content:center}.cmd button{padding:8px 3px}.party{padding:5px}
 .member{grid-template-columns:48px 1fr;padding:6px 0}.member img{grid-row:1/4}.member .meter{line-height:1.7;margin-bottom:6px}.footer{margin:0;font-size:12px}.footer button{padding:6px 3px}
 .classic .field{height:calc(100vh - 331px);min-height:365px}
-.classic #field #u2{left:26%!important;width:43%;height:51%}.classic #field #u3{left:73%!important;width:46%;height:56%}.classic .plate{width:38vw}.classic .intent{bottom:97%}
+.classic .plate{width:38vw}.classic .intent{bottom:97%}
 .cards .unit img{object-position:center top}.cards .plate{font-size:11px}.cards .plate small{font-size:9px}.cards .intent{font-size:9px}
 }
 .classic .field{height:calc(100vh - 314px);min-height:405px}
@@ -124,7 +124,7 @@ header{padding:4px}header strong{font-size:12px;letter-spacing:0}header button{f
 @media(max-width:850px){.windows{grid-template-columns:33% 1fr}.cmd button{font-size:13px}.cmd,.party{padding:9px}.member .meter,.footer,.plan{font-size:12px}.msg{font-size:13px}.msg span{padding:2px 6px}}
 @media(max-width:600px){.windows{height:270px}.classic .field{height:calc(100vh - 325px)}.member{grid-template-columns:42px 1fr;padding:2px 0}.member img{width:37px}.plan{font-size:10px}.member .meter{font-size:12px}.footer{font-size:11px}.cmd button{font-size:12px;letter-spacing:0}.msg{font-size:12px}.strike b{font-size:33px}.friendly b{font-size:22px}.strike strong{font-size:12px}.splash em{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.field,.unit,.unit img,.strike i{animation:none!important}}
-body:has(.strike) .intent{visibility:hidden}.classic .field{overflow:hidden}
+.classic .field{overflow:hidden}
 dialog:has(.tray){position:fixed;inset:0;margin:auto;width:min(820px,94vw);max-width:94vw;padding:24px 28px;max-height:92dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:#8b7650 #121b29;border:1px solid #dabc81;background:radial-gradient(ellipse at 0 0,#233848,transparent 65%),linear-gradient(125deg,#101d2c,#0b101c);box-shadow:0 28px 90px #000b,inset 0 0 0 5px #0a111cd9,inset 0 0 0 6px #b1905544}
 dialog:has(.tray) h2{font:700 24px Georgia,"Noto Serif CJK SC",serif;letter-spacing:.15em;margin:0;color:#ffe4b4}
 .caption{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#b3c5d5;font-size:13px;padding:10px 0 14px;border-bottom:1px solid #d9b67955;margin-bottom:15px}
@@ -293,9 +293,11 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 .help-card p{margin:0;font:12.5px/1.65 system-ui;color:#c2d0de}
 @media(max-width:740px){.fp-gorders{grid-template-columns:repeat(2,1fr)}.help-grid{grid-template-columns:1fr}.party.is-squad .party-list{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="css/battle-layout.css?v=1">
 <div id=game><header><div class=row><img id=flag alt=""><div><strong id=title>伊瑟利亚</strong><small>ISERIA　 /　断钟之夜</small></div></div><nav><button id=sound onclick="music()">音效 关</button><button id=fast onclick="speed()">1×</button><button onclick="help()">规则</button><button onclick="reset()">重来</button></nav></header><main id=view></main></div>
 <dialog id=dlg></dialog>
-<script src="js/field-party.js?v=6"></script>
+<script src="js/battle-rules.js"></script>
+<script src="js/field-party.js?v=7"></script>
 <script>
 const art={"0":"assets/battle/demo/0.webp","1":"assets/battle/demo/1.webp","2":"assets/battle/demo/2.webp","3":"assets/battle/demo/3.webp","axe":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5oiY5panPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKC0zNCkgc2NhbGUoMC45MSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNMTAgMzBMNDAgMThMNjUgMjZMODYgMTZROTkgNDAgODMgNjJMNjEgNDRMMzkgMzlMMTkgNDdaIiBmaWxsPSIjZjE3YzY4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTQ2IDlINTdMNTMgOTNINDNaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTgwIDI1TDc3IDQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","bg":"assets/battle/demo/bg.webp","boot":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5oiY5peXPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTI0IDE1UTQ2IDQgNjggMThMOTEgMTVMNzkgMzVMOTEgNThRNjQgNjYgNTAgNTRMMjQgNTdaIiBmaWxsPSIjZjE3YzY4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTE2IDhIMjZWOTJIMTZaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTM4IDI1TDU3IDMzTDcyIDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","face0":"assets/battle/demo/face0.webp","face1":"assets/battle/demo/face1.webp","face2":"assets/battle/demo/face2.webp","face3":"assets/battle/demo/face3.webp","flag":"assets/battle/demo/flag.webp","mana":"assets/battle/demo/mana.webp","potion":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+55aX5Lyk6I2vPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NCA0NSkgcm90YXRlKDApIHNjYWxlKDAuODcpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTM2IDEwSDY0VjQyQTI5IDI3IDAgMSAxIDM2IDQyWiIgZmlsbD0iIzgwYzY5MiIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIvPjxwYXRoIGQ9Ik0zMSAxOEg2OVYzMEgzMVpNMjQgNjFRNDQgNTEgNzYgNjFRNzggOTAgNTAgODlRMjIgOTAgMjQgNjFaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTM0IDYzVjcwIiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwIDY5KSByb3RhdGUoMCkgc2NhbGUoMC40OCkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgODhDLTI4IDM0IDI1IC02IDUwIDI4Qzc1IC02IDEyOCAzNCA1MCA4OFoiIGZpbGw9IiM4MGM2OTIiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48cGF0aCBkPSJNMzkgNTBMNTAgMzRMNjEgNTBMNTAgNzBaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTIyIDM5UTIyIDI4IDMxIDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","r0":"assets/battle/glyph/r0.webp","r1":"assets/battle/glyph/r1.webp","r10":"assets/battle/glyph/r10.webp","r11":"assets/battle/glyph/r11.webp","r12":"assets/battle/glyph/r12.webp","r13":"assets/battle/glyph/r13.webp","r14":"assets/battle/glyph/r14.webp","r15":"assets/battle/glyph/r15.webp","r16":"assets/battle/glyph/r16.webp","r17":"assets/battle/glyph/r17.webp","r18":"assets/battle/glyph/r18.webp","r19":"assets/battle/glyph/r19.webp","r2":"assets/battle/glyph/r2.webp","r20":"assets/battle/glyph/r20.webp","r21":"assets/battle/glyph/r21.webp","r22":"assets/battle/glyph/r22.webp","r23":"assets/battle/glyph/r23.webp","r24":"assets/battle/glyph/r24.webp","r25":"assets/battle/glyph/r25.webp","r26":"assets/battle/glyph/r26.webp","r27":"assets/battle/glyph/r27.webp","r28":"assets/battle/glyph/r28.webp","r29":"assets/battle/glyph/r29.webp","r3":"assets/battle/glyph/r3.webp","r30":"assets/battle/glyph/r30.webp","r31":"assets/battle/glyph/r31.webp","r4":"assets/battle/glyph/r4.webp","r5":"assets/battle/glyph/r5.webp","r6":"assets/battle/glyph/r6.webp","r7":"assets/battle/glyph/r7.webp","r8":"assets/battle/glyph/r8.webp","r9":"assets/battle/glyph/r9.webp","shield":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5ZyG55u+PC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNDAiIGZpbGw9IiM3OWJmZWIiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSIzMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTFhYzU1IiBzdHJva2Utd2lkdGg9IjQuNSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwIDUwKSByb3RhdGUoMCkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgMTlsMi44IDQgLTIuOCA0IC0yLjggLTRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwIDUwKSByb3RhdGUoNDUpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTUwIDE5bDIuOCA0IC0yLjggNCAtMi44IC00WiIgZmlsbD0iI2ZmZTU5OCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDkwKSBzY2FsZSgxKSB0cmFuc2xhdGUoLTUwIC01MCkiPjxwYXRoIGQ9Ik01MCAxOWwyLjggNCAtMi44IDQgLTIuOCAtNFoiIGZpbGw9IiNmZmU1OTgiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSIxLjciLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAgNTApIHJvdGF0ZSgxMzUpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTUwIDE5bDIuOCA0IC0yLjggNCAtMi44IC00WiIgZmlsbD0iI2ZmZTU5OCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDE4MCkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgMTlsMi44IDQgLTIuOCA0IC0yLjggLTRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwIDUwKSByb3RhdGUoMjI1KSBzY2FsZSgxKSB0cmFuc2xhdGUoLTUwIC01MCkiPjxwYXRoIGQ9Ik01MCAxOWwyLjggNCAtMi44IDQgLTIuOCAtNFoiIGZpbGw9IiNmZmU1OTgiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSIxLjciLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAgNTApIHJvdGF0ZSgyNzApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTUwIDE5bDIuOCA0IC0yLjggNCAtMi44IC00WiIgZmlsbD0iI2ZmZTU5OCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDMxNSkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgMTlsMi44IDQgLTIuOCA0IC0yLjggLTRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9nPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjE1IiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","sun":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5Zyj54mpPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTM4IDlINjJWMzhIOTFWNjJINjJWOTFIMzhWNjJIOVYzOEgzOFoiIGZpbGw9IiM4MGM2OTIiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48cGF0aCBkPSJNNTAgMjdMNTYgNDRMNzMgNTBMNTYgNTZMNTAgNzNMNDQgNTZMMjcgNTBMNDQgNDRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","sword":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+6ZW/5YmRPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKC0zNCkgc2NhbGUoMC45MSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgNkw1OSAyNEw1NSA2N0g0NUw0MSAyNFoiIGZpbGw9IiNmMTdjNjgiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48cGF0aCBkPSJNMjUgNjBMNTAgNjVMNzUgNjBMNzEgNzNMNTUgNzBMNTQgOTJINDZMNDUgNzBMMjkgNzNaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTUwIDE3VjU3TTQ2IDc4SDU0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo="},$=s=>document.getElementById(s),view=$('view'),dlg=$('dlg'),pic=i=>'<img class="icoimg" src="'+art[i]+'" alt="">';
 document.body.style.setProperty('--bg','url('+art.bg+')');$('flag').src=art.flag;
@@ -410,7 +412,8 @@ function pickRelic(mode,id){
    if(!o||o.reason)return;
    const isOff=learned[id-100].atoms.some(e=>['damage','burn','bleed','poison'].includes(e.type));
    const isAoE=!!learned[id-100].aoe;
-   const tgtName=isOff?(isAoE?'全体存活敌人':(units[target]?.n||'敌方目标')):(isAoE?'全队成员':hero.n);
+   const choosePatient=!isOff&&!isAoE&&/(友方单体|队友|ally)/.test(learned[id-100].target)
+   const tgtName=choosePatient?'<select id="patient" aria-label="治疗目标">'+allies().filter(i=>!units[i].dead).map(i=>'<option value="'+i+'" '+(i===1?'selected':'')+'>'+units[i].n+' '+units[i].h+'/'+units[i].max+'</option>').join('')+'</select>':isOff?(isAoE?'全体存活敌人':(units[target]?.n||'敌方目标')):(isAoE?'全队成员':hero.n);
    modal('确认施放技艺',
      '<div class="dlg-cast">'+
        '<div class="dlg-cast-card">'+glyph(o.icon)+
@@ -441,7 +444,7 @@ function pickRelic(mode,id){
 
 let notice='',lastImpact=''
 function nextRound(){
- idx=0;round++;ticks();if(cfg)fieldParty.onRoundStart();if(hero.h&&passiveStats.true_dmg_aura)for(const id of enemies())harm(units[id],passiveStats.true_dmg_aura,"领域真伤");if(round<=until)for(const id of enemies())harm(units[id],6,'静默圣域');ward.refresh();if(hero.h)hero.h=Math.min(hero.max,hero.h+(passiveStats.self_regen||0));for(let a of units)if(a.weak)a.weak--
+ idx=0;round++;ticks();if(cfg)fieldParty.onRoundStart();if(hero.h&&passiveStats.true_dmg_aura)for(const id of enemies())harm(units[id],passiveStats.true_dmg_aura,"领域真伤",null,true);if(round<=until)for(const id of enemies())harm(units[id],6,'静默圣域',null,true);ward.refresh();if(hero.h)hero.h=Math.min(hero.max,hero.h+(passiveStats.self_regen||0));for(let a of units)if(a.weak)a.weak--
  feedback=null;notice='';log('第 '+round+' 轮');paint();tone(294)
  splash('✦　第 '+round+' 轮　✦',!cfg&&round%3===0&&living(3)?'守钟者即将发动重击':queue.filter(living).map(i=>units[i].n).join('　›　'))
 }
@@ -463,12 +466,12 @@ function menu(p,desc,u){
  const squad=[hero,...mates].filter(a=>!a.absent)
  const isSquad=squad.length>=3
  const btn=(s,f,d=false,icon='')=>'<button '+(busy||d?'disabled':'')+' onclick="'+f+'">'+(icon?pic(icon):'')+s+'</button>'
- let commands=page===3?btn('破甲斩　5 SP','choose(1)',!legal(1),'axe')+btn('圣光矢　6 MP','choose(2)',!legal(2),'sun')+btn('返回','page=0;paint()'):page!==2?btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('极境','arcMenu()',false,'r24')+btn('物品',cfg?'fieldParty.itemMenu()':'bag(true)',false,'r7')+btn('装备',cfg?'fieldParty.gearMenu()':'bag(false)',false,'r0')+btn('战术','tactics()',!mates.length,'r3')+btn('交涉','parley()',!!cfg,'r15')+btn('逃跑','choose(4)',false,'r14'):btn('确认'+moves[action],'act()',!legal(action))+(offensive()?btn(aim?'瞄准头部':'瞄准躯干','aim=1-aim;paint()')+btn('切换目标','target=enemies().find(i=>i!==target)??target;paint()',enemies().length<2):'')+btn('返回','page=0;action=aim=0;paint()')
+ let commands=page===3?btn('破甲斩　5 SP','choose(1)',!legal(1),'axe')+btn('圣光矢　6 MP','choose(2)',!legal(2),'sun')+btn('返回','page=0;paint()'):page!==2?btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('极境','arcMenu()',false,'r24')+btn('物品',cfg?'fieldParty.itemMenu()':'bag(true)',false,'r7')+btn('装备',cfg?'fieldParty.gearMenu()':'bag(false)',false,'r0')+btn('战术','tactics()',!mates.length,'r3')+btn('交涉','parley()',!!cfg,'r15')+btn('逃跑','choose(4)',false,'r14'):btn('确认'+moves[action],'act()',!legal(action))+(offensive()?btn(aim?'瞄准头部':'瞄准躯干','aim=1-aim;paint()')+btn('切换目标','target=enemies()[(enemies().indexOf(target)+1)%enemies().length]??target;paint()',enemies().length<2):'')+btn('返回','page=0;action=aim=0;paint()')
  const memberCards=squad.map(a=>'<div class="member '+(u===a?'now':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b>'+a.n+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(a===hero&&ward.shield?'盾 '+ward.shield+' · ':'')+(tags(a)?tags(a)+' ':'')+(a!==hero?'自动 · '+(a.strategy||strategy):auto?'托管':'手动')+'</small></b>'+meters(a)+'</div>').join('')
  const planText=!mates.length?'独自作战':mates.length===1?(mates[0].n+' · '+forecast(mates[0])):(mates.length+' 名同伴同场参战 · 点击「战术」下达独立指令')
  return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class="party'+(isSquad?' is-squad':'')+'"><div class="party-list">'+memberCards+'</div><div class=footer><span>'+weapons[weapon][0]+' · '+off()+'</span><button onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ '+planText+(cfg?'':bonus?' · 可换装或用药':' · 已用附赠动作')+'</div></div></div>'
 }
-function paint(){if(cfg&&phase==='fight')fieldParty.update();renderBattle();aura(document.querySelector('.edict canvas'))}
+function paint(){if(cfg&&phase==='fight'){fieldParty.update();cfg.onState?.(units)}renderBattle();aura(document.querySelector('.edict canvas'))}
 function renderBattle(){if(phase!=='fight')return;if(!living(target))target=enemies()[0]??2;
 let p=preview(),u=units[queue[idx]],lock=busy?'disabled':'',desc=action===9?'圣盾祷言 · 全队防御 +4，旅人恢复 8 HP':action===5?'晨祷 · 全队恢复 12 HP':action===6?'英灵护阵 · 每战一次　全队防御 +4 至各自行动，恢复 6 SP':offensive()?moves[action]+' · '+(aim?'头部':'躯干')+'　命中率 '+p.chance+'%'+(action===1?' · 破甲':action===2||action!==8&&weapon===1?' · 克制':''):action===3?'防御 +4　回复 4 SP':'脱离概率 65% · 失败消耗本回合';
 $('title').textContent=cfg?cfg.scene.name+' · '+cfg.scene.weather:'废弃教堂 · '+mode+(rewind?'　◈ 回溯':'')+(until>=round?'　◈ 圣域 '+(until-round+1):'');
@@ -481,7 +484,7 @@ const foePos=u=>{
  const span=74,x=13+Math.round(span*k/(n-1));
  return {x,h:46,w:Math.max(16,Math.round(92/n))};
 };
-view.className=classic?'classic':'cards';view.innerHTML='<section class=field id=field>'+decree()+'<div class=order><em>第 '+round+' 轮</em>'+queue.map(i=>'<img class="'+(isFoe(i)?'foe ':'')+(u.id===i?'active':'')+'" style="opacity:'+(living(i)?1:.35)+'" src="'+art['face'+i]+'" title="'+units[i].n+'">').join('')+'<span>'+u.n+'行动</span></div>'+
+view.className=classic?'classic':'cards';view.innerHTML='<section class=field id=field data-count="'+activeFoes.length+'">'+decree()+'<div class=order><em>第 '+round+' 轮</em>'+queue.map(i=>'<img class="'+(isFoe(i)?'foe ':'')+(u.id===i?'active':'')+'" style="opacity:'+(living(i)?1:.35)+'" src="'+art['face'+i]+'" title="'+units[i].n+'">').join('')+'<span>'+u.n+'行动</span></div>'+
 units.map((a,i)=>{if(a.absent||(classic&&isAlly(i)))return '';const fp=isFoe(i)?foePos(a):{x:[14,35][i]??24,h:[48,59][i]??50,w:20};return '<button data-job="'+(cfg?(isFoe(i)?'敌方':i===1?'主角':'同伴'):['星术师','剑士','不死族','首领'][i]||'同伴')+'" id=u'+i+' class="unit '+(u===a?'turn ':'')+(i===target&&offensive()?'picked ':'')+(a.h?'':'dead')+'" style="--x:'+fp.x+'%;--h:'+fp.h+'%;--w:'+fp.w+'%;--dx:'+(isAlly(i)?34:-34)+'%" onclick="focusUnit('+i+')">'+(i===target&&a.h&&offensive()?'<span class=pointer>◆</span>':'')+(isFoe(i)&&a.h&&!busy?'<span class=intent>'+(a.stun?'眩晕':a.stage?fieldParty.intent(a):cfg?'攻击 · '+(units[livingAllies()[0]??1]?.n||hero.n):i===2?'突刺 · '+(ally.h?ally.n:hero.n)+'':round%3===0?'重击 · 旅人':round%3===2?'蓄力 · 下轮重击':'盾击 · 旅人')+'</span>':'')+pic(i)+'<div class=plate>'+(a.stage?'首领 '+a.stage+' · ':'')+a.n+(a.guard?' ⛨':'')+(' '+tags(a))+(a.weak?' 破甲':'')+bar(a.h,a.max,isAlly(i)?'#60d3b8':'#e16d60')+'<small>'+(a.h?a.h+' / '+a.max+'　防 '+ac(a):a.dead?'死亡':isFoe(i)?'已击败':a.saves>=3?'稳定':'倒地')+'</small></div></button>'}).join('')+(classic?banner(u,desc):'')+'</section>'+
 (classic?menu(p,desc,u):'<div class=dock><div class=profile><div><h2>旅人 <small>Lv. 6</small></h2><span class=dim>'+weapons[weapon][0]+' · '+off()+'</span></div><div>'+gauge('HP',hero.h,54,'#d55757')+gauge('MP',hero.mp,16,'#60a5ee')+gauge('SP',hero.sp,12,'#e2b85b')+'</div><div class=tools><button '+(busy||!bonus?'disabled':'')+' onclick="bag()">装备 / 药水</button><button '+lock+' onclick="tactics()">战术</button><button '+lock+' onclick="yieldFight()">投降</button></div><small>'+(bonus?'◆ 附赠动作可用':'◇ 附赠动作已用')+'</small></div>'+
 '<div class=center><div class="row spread"><select aria-label="敌方目标" '+lock+' onchange="target=+this.value;paint()">'+enemies().map(i=>'<option value="'+i+'" '+(target===i?'selected':'')+'>'+units[i].n+' · 防 '+ac(units[i])+'</option>').join('')+'</select><select aria-label="瞄准部位" '+(busy||!offensive()?'disabled':'')+' onchange="aim=+this.value;paint()"><option value=0>躯干 · 稳定</option><option value=1 '+(aim?'selected':'')+'>头部 · ×1.5</option></select></div><div class=actions>'+moves.map((m,i)=>'<button '+(busy||!legal(i)?'disabled':'')+' class="'+(i===action?'sel':'')+'" onclick="action='+i+';paint()"><sup>'+(i+1)+'</sup>'+pic(icons[i])+'<b>'+m+'</b><small>'+['无消耗','5 SP','6 MP','回复 SP','敏捷判定'][i]+'</small></button>').join('')+'</div><div class="row spread"><div><div class=hint>'+(busy?u.n+' 正在行动…':desc)+'</div><small>'+(offensive()?'D20 '+num(p.bonusHit)+' 对抗 '+p.dc:'本轮主动作')+'</small></div><button class=gold '+(busy||!legal(action)?'disabled':'')+' onclick="act()">'+(busy?'结算中':'确认'+moves[action])+'</button></div></div>'+
@@ -617,7 +620,7 @@ const arts=[
 let used,rewind,until
 function feeIssue(s){
  if(hero.cds?.[s.name]>0)return '冷却中 · 剩 '+hero.cds[s.name]+' 轮'
- if(!s.fees?.length)return ''
+ if(!s.fees?.length)return s.missingCost&&arcIndex(s)<0?'消耗未注明':''
  for(const [key,n] of s.fees){
  if(!Number.isSafeInteger(n)||n<0)return '消耗未适配'
  if(hero[key]==null)return '资源未记录'
@@ -654,27 +657,15 @@ function arcMenu(){
  modal('极境 · 神秘技艺','<p class=dim>每招每战一次 · 占用主行动 · 新规则替换旧规则</p>'+arts.map(([k,n,g,c,d],i)=>`<button class="arc" style="--ink:${c}" onclick="invoke(${i})" ${used[i]?'disabled':''}>${glyph(g)}<span><b>${k}　${n}</b><small>${d}</small></span><em>${used[i]?'已用':'施放'}</em></button>`).join('')+'<button style="width:100%" onclick="dlg.close();choose(6)" '+(!spirit?'disabled':'')+'>英灵护阵 · 全队防御 +4　体力 +6</button>')
 }
 function chronicle(m){log(m);events.push(m)}
-function harm(u,n,label,attacker){
- let amt=n
- if(isFoe(u.id)&&u.dmgReduce>0)amt=Math.max(1,Math.round(amt*(1-Math.min(75,u.dmgReduce)/100)))
- const lost=Math.min(u.h,amt);u.h-=lost;if(!u.h)u.dead=true;
- chronicle(label+' · '+u.n+' −'+lost+' HP'+(isFoe(u.id)&&u.dmgReduce?'（减伤）':'')+(!u.h?' · 击败':''))
- if(lost>0&&isFoe(u.id)&&u.reflect>0&&attacker&&attacker.h>0){
-   let ref=Math.max(1,Math.floor(lost*u.reflect/100))
-   if(attacker===hero){const r=ward.receive(attacker,ref);ref=r.damage}
-   attacker.h=Math.max(0,attacker.h-ref)
-   chronicle(u.n+' 概念反伤 → '+attacker.n+' −'+ref+' HP')
-   if(!attacker.h&&attacker===hero&&ward.rescue(attacker))chronicle(attacker.n+' 勇者权能·不屈复活 · HP '+attacker.h)
- }
-}
+function harm(...args){return BattleRules.damage(...args)}
 async function invoke(i){
  if(busy||used[i]||phase!=='fight'||!dlg.open||!arts[i])return
  if(cfg){const skill=arcSkill(i);if(arcIssue(skill))return;pay(skill.fees)}
  const s=session,[k,n,g,c]=arts[i];busy=true;used[i]=true;dlg.close();feedback=null;notice=k+' · '+n;paint();chronicle(notice)
  try{await theatre(i,s)}catch{document.querySelector(".cine")?.remove()}if(s!==session)return
  if(i===0){
- for(const id of enemies()){const a=units[id],execute=a.h*4<=a.max;harm(a,execute?a.h:18,execute?'斩杀':n)}
- notice='千星坠落 · '+units.slice(2).filter(a=>!a.absent).map(a=>a.n+' '+a.h+' HP').join('　')
+ for(const id of enemies()){const a=units[id],execute=a.h*4<=a.max;harm(a,execute?a.h:18,execute?'斩杀':n,hero,execute)}
+ notice='千星坠落 · '+units.filter(a=>!a.absent&&isFoe(a.id)).map(a=>a.n+' '+a.h+' HP').join('　')
  }else if(i===1){
  rewind=true;for(const id of allies()){const u=units[id];if(!u||u.absent)continue;u.dead=false;u.saves=u.fails=0;u.h=Math.min(u.max,u.h+12)}
  notice='月冕回溯 · 全队恢复　致死回溯已就绪'
@@ -731,22 +722,16 @@ function fxBatch(from,entries,skillObj){
 function attack(i,j,name,plus,n,sides,flat,multi=1,head=0,breaks=false){
  const a=units[i],b=units[j],r=die(20),dc=ac(b)+head*4,hit=r===20||r!==1&&r+plus>=dc,crit=r===20;
  let dice=[],dmg=0,before=b.h;
- if(hit){dice=Array.from({length:n*(crit?2:1)},()=>die(sides));dmg=Math.floor((dice.reduce((x,y)=>x+y,0)+flat)*multi);if(duel){const bonus=Math.floor(dmg/2);dmg+=bonus;chronicle("死斗 · "+a.n+" 伤害 +"+bonus)}if(a===hero||a.skills?.length){
- const out=strike(a,b.h,dmg,a===hero?learned:a.skills);dmg=out.damage;a.h+=out.heal
- if(out.heal)log(a.n+' 吸血回复 '+out.heal)
- }if(isFoe(i)&&round<=until&&dmg>4){chronicle("静默圣域 · 拦截 "+(dmg-4)+" 点伤害");dmg=4}const bw=b===hero?ward:b.ward;if(isAlly(j)&&bw){const hitInfo=bw.receive(b,dmg);dmg=hitInfo.damage;if(hitInfo.absorbed)log(b.n+' 护盾吸收 '+hitInfo.absorbed);const ref=hitInfo.reflected;if(ref){harm(a,ref,'反伤',b)}}
- if(isFoe(j)&&b.dmgReduce>0)dmg=Math.max(1,Math.round(dmg*(1-Math.min(75,b.dmgReduce)/100)))
- b.h=Math.max(0,b.h-dmg);
- if(dmg>0&&isFoe(j)&&b.reflect>0&&a.h>0){
-   let ref=Math.max(1,Math.floor(dmg*b.reflect/100))
-   const aw=a===hero?ward:a.ward
-   if(aw){const hr=aw.receive(a,ref);ref=hr.damage}
-   a.h=Math.max(0,a.h-ref)
-   chronicle(b.n+' 概念反伤 → '+a.n+' −'+ref+' HP')
-   if(!a.h&&aw&&aw.rescue(a))chronicle(a.n+' 触发不屈复活 · HP '+a.h)
+ if(hit){dice=Array.from({length:n*(crit?2:1)},()=>die(sides));dmg=Math.floor((dice.reduce((x,y)=>x+y,0)+flat)*multi);if(duel){const bonus=Math.floor(dmg/2);dmg+=bonus;chronicle("死斗 · "+a.n+" 伤害 +"+bonus)}
+   if(isFoe(j)){
+     dmg=BattleRules.strikeFoe(a,b,dmg,name)
+     if(crit&&head&&!b.immuneStun)b.stun=true
+   }else{
+     if(round<=until)dmg=Math.min(dmg,4)
+     dmg=BattleRules.receive(b,dmg,a)
+   }
+   if(breaks)b.weak=2
  }
- if(crit&&head)b.stun=true;if(breaks)b.weak=2;
- if(b===hero&&!b.h&&rewind){rewind=false;b.h=Math.ceil(b.max/2);b.stun=false;b.weak=0;chronicle("月冕回溯 · HP "+b.h)}else if(!b.h&&bw&&bw.rescue(b)){log(b.n+' 复活 · HP '+b.h);events.push(logs[0])}else if(!b.h){if(dmg-before>=b.max||isFoe(j))b.dead=true;events.push(b.n+(b.dead?'被击败':'倒地'))}}
  const msg=a.n+' · '+name+' → '+b.n+'　D20['+r+']+'+plus+' / 防 '+dc+'　'+(hit?(crit?'暴击 ':'')+'('+dice.join('+')+'+'+flat+')×'+multi+' = '+dmg+'　HP '+before+'→'+b.h:r===1?'大失败':'未命中');
  let part=head?'头部':'躯干',move=name.split(' · ')[0]
  notice=hit?a.n+'的'+move+'击中'+b.n+'的'+part+'，造成 '+dmg+' 点伤害'+(!b.h?(b.dead?' · 击败':' · 倒地'):breaks?' · 破甲':b.stun?' · 眩晕':''):b.n+'避开了'+a.n+'的'+move
@@ -782,7 +767,7 @@ if(i===1){page=0;busy=false;bonus=true;action=aim=0;log('轮到你行动');paint
 notice=(isAlly(i)&&i!==1)?a.n+' · '+forecast(a):cfg?a.n+' 准备行动':i===2?'亡灵守卫举剑突刺':round%3===2?'守钟者举盾蓄力':round%3===0?'守钟者挥下重击':'守钟者发动盾击';paint();await delay(610);if(s!==session)return;ai(i);return advance(s)}
 function finish(result){if(phase!=='fight')return;duel=rewind=false;until=0;session++;busy=true;auto=false;phase='result';dlg.close();log(outcome[result]);tone(result==='victory'?784:120);
 report={companion:{name:'艾琳',control:'auto',strategy},spiritUsed:!spirit,battleId,result,rounds:round,location:'废弃教堂',difficulty:mode,initiative:queue.map(i=>[units[i].n,units[i].init]),participants:units.map(u=>({id:u.id,name:u.n,absent:u.absent,hpBefore:u.before??u.max,hpAfter:u.h,mpAfter:u.mp,spAfter:u.sp,faithAfter:u.faith,status:u.dead?'dead':u.h?'alive':u.saves>=3?'stable':'down'})),weapon:weapons[weapon][0],offhand:off(),itemsConsumed:{疗伤药:2-inventory[0],星露:1-inventory[1]},keyEvents:events,attacks:historyLog,log:logs.slice().reverse(),settled:true,specials:arts.filter((_,i)=>used[i]).map(a=>a[1]),scope:'offline',skills:learned.map(s=>clean(s.name)),instruction:'仅续写后果，不重复结算或更改战果。'};
-if(cfg){report.scope="story";report.spiritUsed=false;report.weapon=report.offhand=report.difficulty=null;report.location=cfg.scene.name;report.itemsConsumed={};fieldParty.finish(report)}summary()}
+if(cfg){report.scope="story";report.spiritUsed=events.some(s=>/^✦ (英灵|羁绊)/.test(s));report.weapon=report.offhand=report.difficulty=null;report.location=cfg.scene.name;report.itemsConsumed={};fieldParty.finish(report)}summary()}
 function summary(){labelView();view.className='';view.innerHTML='<section class=story><article><label>遭遇结算　 /　 '+round+' 轮</label><h1>'+outcome[report.result]+'</h1>'+units.filter(a=>!a.absent).map(a=>'<div class="row spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+a.n+'</b><span>'+(a.before??a.max)+' → '+a.h+' HP　'+(a.h?'存活':a.dead?'阵亡':'倒地')+'</span></div>').join('')+'<p>'+(cfg?meters(hero):report.weapon+' · '+off()+'<br><small>剩余 MP '+hero.mp+'　SP '+hero.sp+'　信仰 '+hero.faith+'　疗伤药 × '+inventory[0]+'　星露 × '+inventory[1]+'</small>')+'</p><div class="row wrap"><button class=gold onclick="back()">返回正文　›</button><button onclick="jsonReport()">结构化战报</button><button onclick="showLog()">回放记录</button></div></article></section>';cut()}
 function jsonReport(){modal('结构化战报','<p class=dim>离线战报 · 可下载保存</p><textarea readonly id=json></textarea><div class=row><button onclick="copyLog(this)">复制 JSON</button><button onclick="download()">下载战报</button></div>');$('json').value=JSON.stringify(report,null,2)}
 async function copyLog(b){$('json').select();try{await navigator.clipboard.writeText($('json').value);b.textContent='已复制'}catch{b.textContent=document.execCommand('copy')?'已复制':'请按 Ctrl+C'}}
@@ -792,7 +777,7 @@ let next=hero.dead?'旅人的名字从此留在了这座教堂。':!hero.h?'你�
 view.innerHTML='<section class=story><article><label>战后续写　 /　 本地模拟</label><h1>'+({victory:'钟声之后',escaped:'林间余响',surrender:'阶下囚',defeat:'长夜未尽'}[r])+'</h1><p>'+body+'</p><p>'+(ally.dead?'艾琳的法杖已失去光芒。':!ally.h?'艾琳倒下后再也没有站起来。':r==='victory'?'艾琳举起法杖，照亮一串新鲜的脚印。':'')+next+'</p><div class=enc><em>'+outcome[r]+' · '+round+' 轮　 /　 HP '+hero.h+'　MP '+hero.mp+'　SP '+hero.sp+'</em><br><small>已沿用本场结算，未重复扣除物品。</small></div><div class="row wrap"><button class=gold onclick="intro()">再次挑战</button><button onclick="jsonReport()">查看战报</button><button onclick="phase=\'result\';summary()">查看结算</button></div></article></section>'}
 document.addEventListener('keydown',e=>{if(dlg.open||phase!=='fight'||busy||e.target.tagName==='SELECT')return;let i=Number(e.key)-1;if(e.key==='Escape'){page=0;action=aim=0;paint()}else if(moves[i]&&legal(i)){choose(i)}});
 const cfg=window.frameElement?.config
-if(cfg)for(const skill of cfg.skills)if(Array.isArray(skill.atoms))skill.atoms=skill.atoms.map(e=>({...e,type:e?.type??e?.effectType}))
+if(cfg)for(const skill of cfg.skills||[])if(Array.isArray(skill.atoms))skill.atoms=skill.atoms.map(e=>({...e,type:e?.type??e?.effectType}))
 const clean=x=>String(x??'').replace(/[<>&"']/g,'').slice(0,90)
 const rules={execute:'斩杀线',true_dmg_aura:'每轮全敌真伤',burn:'灼烧',poison:'中毒',bleed:'流血',regen:'回春',stat_amp:'伤害提升',shield_regen:'每轮补盾至',dmg_cap_pct:'单次伤害上限 · 最大生命',revive:'复活次数',damage:'对目标造成伤害',heal:'自身恢复生命',lifesteal:'吸血',reflect:'反伤',self_regen:'每轮回血',dmg_reduce:'减伤'}
 // 3.9 演武台受击顺序。每场战斗独立计数。
@@ -883,7 +868,7 @@ function strike(h,remaining,raw,list,leech=0){
  return {damage,heal:Math.min(h.max-h.h,Math.floor(damage*Math.min(100,leech)/100))}
 }
 function validAtoms(s){
- if(s.invalid||!thresholdOK(s)||(!s.passive&&!['技能','战技','魔法','神术','奥义','权能','规则','极境'].includes(s.type)))return false
+ if(s.invalid||s.missingCost||!thresholdOK(s)||(!s.passive&&!['技能','战技','魔法','神术','奥义','权能','规则','极境'].includes(s.type)))return false
  if(s.target&&Array.isArray(s.atoms)){
  const enemy=s.atoms.some(e=>['damage','burn','bleed','poison'].includes(e?.type??e?.effectType))
  if((enemy&&['self','自身'].includes(s.target))||(!enemy&&['enemy','敌方单体','单体敌人'].includes(s.target)))return false
@@ -898,67 +883,18 @@ function customList(){
  const fees=s.fees
  const ok=validAtoms(s)
  const note=ok?(s.condition?'生命低于 '+s.condition.hp_percent_below+'% 时 · ':'')+(s.aoe?'[群体] ':'')+(s.cooldown?'[冷却 '+s.cooldown+' 轮] ':'')+s.atoms.map(e=>rules[e.type]+' '+e.value+(e.type in ongoing?' × '+e.turns+' 轮':'')+(e.type==='revive'?' · 回复 '+e.value2+'% HP':'')+(['execute','stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
- return {title:clean(s.name),type:s.type==='技能'?'战技':clean(s.type),icon:s.icon,cost:clean(s.cost),note,id:100+i,tint:s.isUltimate?'#ffd484':s.passive?'#98e3b8':'#9edcff',fees,reason:arcIndex(s)>=0?'请在极境中施放':!ok?'效果未适配':s.passive?(enabled(s,hero)?'生效中':'未触发'):feeIssue(s)}
+ return {title:clean(s.name),type:s.type==='技能'?'战技':clean(s.type),icon:s.icon,cost:clean(s.cost),note,id:100+i,tint:s.isUltimate?'#ffd484':s.passive?'#98e3b8':'#9edcff',fees,reason:arcIndex(s)>=0?'请在极境中施放':s.missingCost?'消耗未注明':!ok?'效果未适配':s.passive?(enabled(s,hero)?'生效中':'未触发'):feeIssue(s)}
  })
 }
 async function cast(id){
  const o=customList()[id-100],rawSkill=learned[id-100]
  if(!dlg.open||!o||o.reason||busy||phase!=='fight'||!living(target))return
  busy=true;dlg.close();pay(o.fees)
- if(rawSkill.cooldown>0)(hero.cds??={})[rawSkill.name]=rawSkill.cooldown
- const atoms=rawSkill.atoms
- const sum=t=>atoms.filter(e=>e.type===t).reduce((v,e)=>v+e.value,0)
- const offensive=atoms.some(e=>['damage','poison','burn','bleed'].includes(e.type))
- const foeList=offensive?(rawSkill.aoe?enemies().map(i=>units[i]):[units[target]]):[]
- const rollBase=()=>{
-  if(Array.isArray(rawSkill.dice)&&rawSkill.dice.length>=2){
-   const [n,sides,flat=0]=rawSkill.dice,r=die(20),crit=r===20
-   const rolls=Array.from({length:n*(crit?2:1)},()=>die(sides))
-   return {val:rolls.reduce((x,y)=>x+y,0)+flat,crit}
-  }
-  const r=die(20),crit=r===20
-  return {val:Math.round(sum('damage')*(crit?1.5:1)),crit}
- }
- const entries=[]
- let totalLost=0,totalHeal=0,anyCrit=false
- if(offensive){
-  for(const foe of foeList){
-   const before=foe.h
-   const execute=foe.h*100<=foe.max*Math.max(0,...atoms.filter(e=>e.type==='execute').map(e=>e.value))
-   if(execute)chronicle('斩杀 · '+foe.n)
-   const rb=rollBase();if(rb.crit)anyCrit=true
-   const out=strike(hero,foe.h,execute?foe.h:rb.val,learned,sum('lifesteal'))
-   if(out.damage>0)harm(foe,out.damage,o.title+(rb.crit?'（暴击）':''),hero)
-   if(out.heal>0){const gain=Math.min(hero.max-hero.h,out.heal);hero.h+=gain;totalHeal+=gain}
-   for(const e of atoms)if(e.type in ongoing&&e.type!=='regen'&&foe.h>0){
-    ;(foe.dots??={})[e.type]={value:e.value,turns:e.turns}
-    chronicle(foe.n+' · '+ongoing[e.type]+' '+e.turns+' 轮')
-   }
-   const lost=Math.max(0,before-foe.h)
-   totalLost+=lost
-   entries.push({id:foe.id,txt:(rb.crit?'暴击 ':'')+'−'+lost,hit:lost>0,info:{before,crit:rb.crit,move:o.title}})
-  }
- }
- const directHeal=sum('heal')
- if(directHeal>0){
-  const targets=rawSkill.aoe?livingAllies().map(i=>units[i]):[hero]
-  for(const t of targets){
-   const old=t.h;t.h=Math.min(t.max,t.h+directHeal);totalHeal+=(t.h-old)
-   if(!offensive)entries.push({id:t.id,txt:'+'+(t.h-old),hit:false})
-  }
- }
- for(const e of atoms)if(e.type==='regen'){
-  ;(hero.dots??={})[e.type]={value:e.value,turns:e.turns}
-  chronicle(hero.n+' · 回春 '+e.turns+' 轮')
- }
- if(cfg)fieldParty.update()
- notice=o.title+(anyCrit?'（暴击！）':'')+' · '+o.cost+(totalLost?'　共造成 −'+totalLost+' HP':'')+(totalHeal?' 回复 +'+totalHeal:'')
- log(notice);events.push(notice)
- try{
-  if(entries.length)fxBatch(1,entries,rawSkill)
-  else fx(1,1,o.title,false)
- }catch(error){console.warn('技能演出已跳过',error)}
- await advance(session)
+ if(rawSkill.cooldown>0)(hero.cds??=Object.create(null))[rawSkill.name]=rawSkill.cooldown
+ const s=session
+ const patient=/(友方单体|队友|ally)/.test(rawSkill.target)?units[Number($('patient')?.value)]||hero:hero
+ try{BattleRules.skill(hero,rawSkill,units[target],patient)}
+ finally{await advance(s)}
 }
 const ongoing={burn:'灼烧',poison:'中毒',bleed:'流血',regen:'回春'}
 const learned=cfg?.skills??[]
@@ -978,9 +914,9 @@ function ticks(){
 function tags(u){return Object.entries(u.dots||{}).map(([k,e])=>ongoing[k]+(e.turns??e.t??'')).join(' ')}
 
 // Live Hero Hall Echo bridge from parent EncounterView shell
-window.addEventListener('message',ev=>{
- const d=ev.data
- if(!d||d.type!=='iseria:hero-echo'||phase!=='fight')return
+window.echoReady=()=>!!cfg&&phase==='fight'&&!busy&&!dlg.open&&queue[idx]===1&&living(1)&&enemies().length>0
+window.applyEcho=d=>{
+ if(!window.echoReady())return false
  const name=clean(d.heroName||'同行英灵'),bond=Number(d.bond)||0
  if(d.kind==='resonate'){
   const gainHp=Math.min(hero.max-hero.h,Math.max(12,Math.round(hero.max*0.15)))
@@ -1005,9 +941,16 @@ window.addEventListener('message',ev=>{
   }
   if(cfg)fieldParty.update()
   fxBatch(1,entries,{name:'千星英灵奥义',type:'奥义',atoms:[{type:'damage'}]})
-  if(!enemies().length)setTimeout(()=>finish('victory'),1100)
+  if(!enemies().length)finish('victory')
  }
-})
+ return true
+}
 
+window.setBattleArt=(lead,mates)=>{
+ if(!cfg||!units)return
+ art[1]=art.face1=lead
+ for(const a of activeCompanions())if(mates[a.index])art[a.id]=art['face'+a.id]=a.avatar=mates[a.index]
+ if(phase==='fight')paint()
+}
 if(cfg){document.querySelector('header small').textContent='ISERIA　 /　遭遇战';$('fast').textContent='2×';document.querySelector('[onclick="reset()"]')?.remove();weapon=gear=0;weapons[0][0]="基础攻击";rate=2;start()}else intro()
 </script></html>

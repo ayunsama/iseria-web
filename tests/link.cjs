@@ -14,7 +14,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  await p.evaluate(async()=>{
  VELLUM.closeCreationGate();VELLUM.closeDrawer();
  const st=ST.store;let v=ST.initialStatData();
- v.世界.当前地点='白桦林';v.主角.基础状态.SP={当前:9,最大:12};v.主角.基础状态.HP={当前:30,最大:40};const acquired={'霜刃回响':{来源:'剧情 · 守桥人',vfx:{element:'ice',form:'slash',environment:'snow',color:'#84FAFF',intensity:4},effects:[{type:'damage',value:20},{type:'lifesteal',value:20}],消耗SP:3},绝境之怒:{类型:'被动',trigger:'on_hp_change',condition:{hp_percent_below:30},effects:[{effectType:'stat_amp',value:50},{type:'lifesteal',value:25}]}};
+ v.主角.init=20;v.世界.当前地点='白桦林';v.主角.基础状态.SP={当前:9,最大:12};v.主角.基础状态.HP={当前:30,最大:40};const acquired={'霜刃回响':{来源:'剧情 · 守桥人',vfx:{element:'ice',form:'slash',environment:'snow',color:'#84FAFF',intensity:4},effects:[{type:'damage',value:20},{type:'lifesteal',value:20}],消耗SP:3},绝境之怒:{类型:'被动',trigger:'on_hp_change',condition:{hp_percent_below:30},effects:[{effectType:'stat_amp',value:50},{type:'lifesteal',value:25}]}};
  const ops=Object.entries(acquired).map(([name,value])=>({op:'insert',path:'/主角/资产与能力/角色技能/'+name,value}))
  const previous={variables:v,messages:[{role:'user',content:'向守桥人学习'}]}
  const text='你学会了霜刃回响和绝境之怒。'
@@ -33,7 +33,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  await p.screenshot({path:'/tmp/new.jpg'})
  assert.match(await f.locator("dialog").innerText(),/未触发/);assert.deepEqual(await f.evaluate(()=>{const old=hero.h;try{hero.h=10;return [customList()[1].reason,strike(hero,100,20,cfg.skills)]}finally{hero.h=old}}),["生效中",{damage:30,heal:7}])
  await f.locator('.folio').first().click({timeout:2500})
- await f.getByText('确认施放').click({timeout:2500})
+ await f.getByRole('button',{name:/确认施放/}).click({timeout:2500})
  await f.waitForFunction(()=>document.querySelector('main>div>canvas'),null,{timeout:2000})
  assert.equal(await f.evaluate(()=>BattleFX.resolve(learned[0]).form),'slash')
  await f.getByText(/返回正文/).click({timeout:5000})
@@ -67,7 +67,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
    await p.evaluate(({hp,enemyHP})=>{
      const st=ST.store,c=st.activeChat(),v=c.variables
      v.同伴={离队者:{在队:false,基础状态:{HP:{当前:10,最大:10}}}}
-     const h=v.主角
+     const h=v.主角;h.init=20
      Object.assign(h.基础状态,{HP:{当前:hp,最大:100},MP:{当前:4,最大:4},信仰之池:{当前:2,最大:6}})
      const hit={type:'damage',value:1}
      h.资产与能力.角色技能={

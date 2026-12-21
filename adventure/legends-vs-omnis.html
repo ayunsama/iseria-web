@@ -85,6 +85,16 @@
   .banner-card p{margin:0 0 18px;font-size:14px;line-height:1.75;color:#e5dcc8}
   .banner-art{width:160px;height:160px;object-fit:contain;margin:0 auto 10px;display:block;filter:drop-shadow(0 8px 24px rgba(217,83,79,.45))}
   .banner-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .banner{overflow:auto}
+  @media(max-width:1000px){
+    .topbar{padding:7px 10px;gap:6px}
+    .brand,.roster-strip{display:none}
+    .phases,.actions{flex:1 0 auto;justify-content:center}
+    .pbtn,.cbtn{font-size:12px;padding:6px}
+    .pbtn em{display:none}
+    .banner-card{padding:12px}
+    .banner-art{height:90px}
+  }
 </style>
 </head>
 <body>
@@ -125,7 +135,7 @@
 </div>
 
 <script src="js/visual-assets.js"></script>
-<script src="js/encounter-view.js"></script>
+<script src="js/encounter-view.js?v=37"></script>
 <script>
 (function () {
   "use strict";
@@ -416,6 +426,10 @@
         if (b.SP && Number.isFinite(u.spAfter)) b.SP.当前 = Math.max(0, u.spAfter);
       });
     }
+    for(const [name,count] of Object.entries(r.itemsConsumed||{})){
+      const item=state.erika.资产与能力.物品栏[name]
+      if(item)item.数量=Math.max(0,item.数量-count)
+    }
     renderStrip();
   }
 
@@ -436,7 +450,18 @@
     const frame = document.createElement("iframe");
     frame.id = "battle-frame";
     frame.title = "伊瑟利亚战斗面板";
+    let committed=false;
     frame.config = {
+      phaseNum,
+      onState(units){
+        if(!frame.isConnected)return
+        for(const u of units.filter(u=>u.side!=='foe'&&!u.absent)){
+          const el=document.querySelectorAll('#roster-strip .chip span')[u.id===1?0:u.index+1]
+          if(!el)continue
+          el.textContent='HP '+u.h+'/'+u.max+(u.mp!=null?' · MP '+u.mp:u.sp!=null?' · SP '+u.sp:'')
+          el.parentElement.classList.toggle('is-down',!u.h)
+        }
+      },
       scene: ph.scene,
       foes: [{
         name: ph.enemyName,
@@ -461,6 +486,8 @@
       skills: window.EncounterView.skills(state.erika, false),
       consumables: window.EncounterView.extractConsumables(state.erika),
       commit(r) {
+        if(committed||!frame.isConnected)return;
+        committed=true;
         applyReport(r);
         if (r && r.result === "victory") {
           cleared.add(phaseNum);
@@ -504,7 +531,7 @@
       }
     };
     oldFrame.replaceWith(frame);
-    frame.src = "impact.html?v=36&p=" + phaseNum + "&t=" + Date.now();
+    frame.src = "impact.html?v=37&p=" + phaseNum + "&t=" + Date.now();
   }
 
   document.getElementById("phase-tabs").addEventListener("click", e => {
@@ -517,7 +544,8 @@
   document.getElementById("btn-awake").addEventListener("click", function () {
     awakened = !awakened;
     this.textContent = awakened ? "立绘：命格觉醒" : "立绘：觉醒前常态";
-    mountPhase(currentPhase);
+    renderStrip();
+    document.getElementById("battle-frame").contentWindow?.setBattleArt?.(artOf('erika'),state.allies.map(a=>artOf(a.key)));
   });
 
   document.getElementById("btn-heal").addEventListener("click", function () {

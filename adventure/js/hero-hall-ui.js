@@ -471,6 +471,11 @@
       return false;
     }
 
+    const field=window.EncounterView?.liveFrame?.();
+    if(field&&!field.echoReady?.()){
+      window.VELLUM?.toast?.('英灵介入','请在主角行动时关闭菜单后使用。','info');
+      return false;
+    }
     var sigSkill = (hero.skills && hero.skills[0]) || spec.label;
     var nextRes = 0, nextBond = 0;
     var bonusVal = 2 + hero.tier.level;
@@ -501,6 +506,12 @@
 
     if (!ok) return false;
 
+    if(field){
+      field.applyEcho({kind,heroName:hero.name,bond:hero.bond});
+      setBubble(spec.label+"已生效 · 消耗 "+spec.cost+" 残响","战斗介入","combat");
+      refreshAll();
+      return true;
+    }
     var actionText = kind === "ultimate"
       ? "使用【英灵奥义】(" + hero.name + "·" + sigSkill + "，耗残响" + spec.cost + "，羁绊" + nextBond + ")"
       : (kind === "guard"

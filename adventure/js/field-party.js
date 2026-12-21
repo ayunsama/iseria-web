@@ -71,7 +71,7 @@ const fieldParty=(()=>{
  }
 
  function init(){
-   eq=equipped(cfg.hero);changes={};options=[];consumedMap={}
+   eq=equipped(cfg.hero);changes={};options=[];consumedMap=Object.create(null)
    consumables=(cfg.consumables||[]).map(c=>({...c}))
    for(const [name,item] of Object.entries(cfg.hero.资产与能力?.物品栏||{})){
      const slot=slotOf(item?.装备位)
@@ -80,7 +80,7 @@ const fieldParty=(()=>{
    }
    hero.mod=initModOf(cfg.hero)
    hero.init=hero.r+hero.mod
-   hero.cds={}
+   hero.cds=Object.create(null)
    refresh()
 
    // Init all allies simultaneously
@@ -96,10 +96,10 @@ const fieldParty=(()=>{
        units.push(u)
      }
      u.h=u.before=b.HP.当前;u.max=b.HP.最大;u.def=defense(actor,aEq);u.avatar=avatar||''
-     if(u.avatar)art[u.id]=art['face'+u.id]=u.avatar
+     art[u.id]=art['face'+u.id]=u.avatar||art.face0
      u.skills=(skills||[]).map(s=>({...s,atoms:Array.isArray(s.atoms)?s.atoms.map(e=>({...e,type:e?.type??e?.effectType})):[]}))
      u.index=i;u.joined=true;u.weapon=dice(aEq.主手);u.hitBonus=hitBonusOf(actor,aEq)
-     u.strategy=strategy;u.cds={};u.skillCursor=0
+     u.strategy=strategy;u.cds=Object.create(null);u.skillCursor=0
      const pw=buildUnitWard(u.skills)
      u.passiveStats=pw.stats;u.ward=pw.ward
      for(const [k,key] of [['SP','sp'],['MP','mp'],[b.信仰之池?'信仰之池':'信仰','faith']]){
@@ -121,7 +121,7 @@ const fieldParty=(()=>{
        u=unit(id,clean(f.name),+f.hp[1],f.def,1,'foe')
        u.max=+f.hp[2];u.before=u.h
        const img=parent.ISERIA_VISUALS?.resolveEnemyImage(u.n)
-       if(img)art[id]=art['face'+id]=img
+       art[id]=art['face'+id]=img||art.face2
        units.push(u)
      }
      if(!u||u.absent)continue
@@ -248,12 +248,13 @@ const fieldParty=(()=>{
    eq[o.slot]=o.item;changes[o.slot]=o.name;bonus=false;refresh()
    chronicle(hero.n+' 换装 · '+clean(o.name));dlg.close();paint()
  }
+ const useful=c=>[['hp','h','max'],['mp','mp','mpMax'],['sp','sp','spMax'],['faith','faith','faithMax']].some(([key,v,m])=>c[key]>0&&hero[v]!=null&&hero[v]<hero[m])
  function itemMenu(){
    if(busy||phase!=='fight')return
    const sub='<div class="dlg-subbar"><span>使用药剂消耗本轮附赠动作 · 战后同步扣除存档数量</span><b>'+(bonus?'附赠动作可用':'本轮附赠已用')+'</b></div>'
    const tiles=consumables.map((c,i)=>{
      const out=c.qty<=0
-     const full=(c.hp>0&&hero.h>=hero.max)&&!(c.mp>0&&hero.mp!=null&&hero.mp<hero.mpMax)&&!(c.sp>0&&hero.sp!=null&&hero.sp<hero.spMax)&&!(c.faith>0&&hero.faith!=null&&hero.faith<hero.faithMax)
+     const full=!useful(c)
      const reason=out?'已用尽':!bonus?'本轮附赠已用':full?'状态已满':''
      const icon=c.mp>0&&!c.hp?6:c.faith>0&&!c.hp?27:5
      const tone=c.hp>0?'#ff9580':c.mp>0?'#7ec8ff':'#ffd580'
@@ -269,7 +270,7 @@ const fieldParty=(()=>{
  }
  function useConsumable(i){
    const c=consumables[i]
-   if(!c||c.qty<=0||!bonus||busy||phase!=='fight')return
+   if(!c||!useful(c)||c.qty<=0||!bonus||busy||phase!=='fight')return
    c.qty--;consumedMap[c.name]=(consumedMap[c.name]||0)+1;bonus=false
    const gains=[]
    if(c.hp>0){const old=hero.h;hero.h=Math.min(hero.max,hero.h+c.hp);if(hero.h>old)gains.push('HP +'+(hero.h-old))}
@@ -341,12 +342,12 @@ const fieldParty=(()=>{
  function plan(actor){
    const me=actor||ally
    const st=me.strategy||strategy
-   const friendlyList=[hero,...roster].filter(u=>!u.absent&&u.h>0&&u.h<u.max).sort((a,b)=>a.h/a.max-b.h/b.max)
+   const friendlyList=[hero,...roster].filter(u=>!u.absent&&!u.dead&&u.h<u.max).sort((a,b)=>a.h/a.max-b.h/b.max)
    const patient=friendlyList[0]
    const usable=(me.skills||[]).filter(s=>!s.passive&&validAtoms(s)&&!(me.cds?.[s.name]>0)&&(s.fees||[]).every(([k,n])=>Number.isSafeInteger(n)&&n>=0&&me[k]>=n))
-   const heal=usable.find(s=>s.atoms.some(e=>e.type==='heal')&&(canShare(s)?patient:me.h<me.max))
+   const heal=usable.find(s=>!BattleRules.hostile(s)&&s.atoms.some(e=>e.type==='heal'||e.type==='regen')&&(canShare(s)?patient:me.h<me.max))
    const recipient=heal&&canShare(heal)?patient:me
-   const dmgList=usable.filter(s=>s.atoms.some(e=>e.type==='damage'))
+   const dmgList=usable.filter(BattleRules.hostile)
    const dmg=dmgList.length?dmgList[(me.skillCursor||0)%dmgList.length]:null
    if(st==='固守'&&hero.h)return {guard:true,label:'防御'}
    if(st!=='集火'&&recipient&&(st==='优先治疗'||recipient.h*2<recipient.max)){
@@ -366,40 +367,8 @@ const fieldParty=(()=>{
    for(const [k,n] of (s.fees||[]))me[k]-=n
    if(s.cooldown>0)(me.cds??={})[s.name]=s.cooldown
    me.skillCursor=((me.skillCursor||0)+1)
-   const healAtom=s.atoms.find(e=>e.type==='heal')
-   const dmgAtom=s.atoms.find(e=>e.type==='damage')
-   if(healAtom&&isAlly(u.id)){
-     const targets=s.aoe?livingAllies().map(id=>units[id]):[u]
-     const entries=[]
-     for(const t of targets){
-       const before=t.h
-       t.h=Math.min(t.max,t.h+healAtom.value)
-       entries.push({id:t.id,txt:'+'+(t.h-before),hit:false})
-     }
-     chronicle(me.n+' · '+label+' +'+(healAtom.value))
-     return fxBatch(me.id,entries,s)
-   }
-   const foeTargets=s.aoe?enemies().map(id=>units[id]):[u]
-   const entries=[]
-   for(const foe of foeTargets){
-     const before=foe.h
-     const rawDmg=dmgAtom?dmgAtom.value:0
-     const out=strike(me,foe.h,rawDmg,me.skills||[],s.atoms.filter(e=>e.type==='lifesteal').reduce((a,e)=>a+e.value,0))
-     if(out.damage>0)harm(foe,out.damage,me.n+' · '+clean(s.name),me)
-     if(out.heal>0){me.h=Math.min(me.max,me.h+out.heal);log(me.n+' 汲取生命 +'+out.heal)}
-     for(const e of s.atoms){
-       if(['burn','poison','bleed'].includes(e.type)&&foe.h>0){
-         (foe.dots??={})[e.type]={value:e.value,turns:e.turns}
-         chronicle(foe.n+' · '+ongoing[e.type]+' '+e.turns+' 轮')
-       }
-     }
-     const lost=Math.max(0,before-foe.h)
-     entries.push({id:foe.id,txt:'−'+lost,hit:lost>0,info:{before,move:clean(s.name)}})
-   }
-   update()
-   fxBatch(me.id,entries,s)
+   BattleRules.skill(me,s,u,isAlly(u.id)?u:me)
  }
-
  function update(){
    for(const i of enemies()){
      const u=units[i]
@@ -432,7 +401,7 @@ const fieldParty=(()=>{
          if(u.h>old)log(u.n+' 自愈 +'+(u.h-old)+' HP')
        }
        if(u.passiveStats?.true_dmg_aura>0){
-         for(const fid of enemies())harm(units[fid],u.passiveStats.true_dmg_aura,u.n+' 领域真伤',u)
+         for(const fid of enemies())harm(units[fid],u.passiveStats.true_dmg_aura,u.n+' 领域真伤',null,true)
        }
      }
    }
@@ -449,11 +418,7 @@ const fieldParty=(()=>{
        const pool=livingAllies()
        for(const tid of pool){
          const t=units[tid]
-         let dmg=u.auraDmg
-         const w=t===hero?ward:t.ward
-         if(w){const r=w.receive(t,dmg);dmg=r.damage}
-         t.h=Math.max(0,t.h-dmg)
-         if(!t.h&&w&&w.rescue(t))chronicle(t.n+' 触发不屈复活 · HP '+t.h)
+         BattleRules.receive(t,u.auraDmg,u,false)
        }
        chronicle(u.n+' 领域暗蚀 · 全队受到 '+u.auraDmg+' 点真实伤害')
      }
@@ -479,56 +444,8 @@ const fieldParty=(()=>{
 
  function bossMove(u,mv,scale=1){
    const targets=pickTargets(mv.aoe||1)
-   const plus=mv.auto?99:(mv.hit??u.hit??(8+u.stage*2))
-   const [n,sides,flat]=mv.dice||u.atkDice||[2,8,4+u.stage*2]
-   if(targets.length===1){
-     const tid=targets[0],before=units[tid].h
-     attack(u.id,tid,mv.name,plus,n,sides,flat,scale,0,!!mv.breaks)
-     const dealt=Math.max(0,before-units[tid].h)
-     if(dealt>0&&u.lifesteal>0&&u.h>0){
-       const heal=Math.min(u.max-u.h,Math.floor(dealt*u.lifesteal/100))
-       if(heal>0){u.h+=heal;log(u.n+' 汲取生命 +'+heal)}
-     }
-     return
-   }
-   let totalDealt=0,hitsLog=[],entries=[]
-   for(const tid of targets){
-     const b=units[tid],r=die(20),dc=ac(b),hit=mv.auto||r===20||r!==1&&r+plus>=dc,crit=!mv.auto&&r===20
-     let dmg=0,before=b.h
-     if(hit){
-       const rolls=Array.from({length:n*(crit?2:1)},()=>die(sides))
-       dmg=Math.max(1,Math.floor((rolls.reduce((x,y)=>x+y,0)+flat)*scale))
-       if(round<=until&&dmg>4)dmg=4
-       const w=b===hero?ward:b.ward
-       if(w){
-         const hitInfo=w.receive(b,dmg);dmg=hitInfo.damage
-         if(hitInfo.reflected)harm(u,hitInfo.reflected,'反伤',b)
-       }
-       b.h=Math.max(0,b.h-dmg)
-       if(mv.breaks)b.weak=2
-       if(b===hero&&!b.h&&rewind){rewind=false;b.h=Math.ceil(b.max/2);chronicle('月冕回溯 · HP '+b.h)}
-       else if(!b.h&&w&&w.rescue(b)){chronicle(b.n+' 触发不屈复活 · HP '+b.h)}
-       else if(!b.h)events.push(b.n+'倒地')
-       const lost=Math.max(0,before-b.h)
-       totalDealt+=lost
-       hitsLog.push(b.n+' −'+lost)
-       entries.push({id:tid,txt:(crit?'暴击 ':'')+'−'+lost,hit:true,info:{before,crit,move:mv.name}})
-     }else{
-       hitsLog.push(b.n+' 闪避')
-       entries.push({id:tid,txt:'闪避',hit:false})
-     }
-   }
-   if(totalDealt>0&&u.lifesteal>0&&u.h>0){
-     const heal=Math.min(u.max-u.h,Math.floor(totalDealt*u.lifesteal/100))
-     if(heal>0){u.h+=heal;log(u.n+' 渊术吸血 +'+heal)}
-   }
-   const summary=u.n+' 施放【'+mv.name+'】→ '+hitsLog.join(' / ')
-   notice=lastImpact=summary
-   feedback={actor:u.n,move:mv.name,target:'全队',crit:false,hit:totalDealt>0,dmg:totalDealt,icon:23,state:''}
-   chronicle(summary)
-   fxBatch(u.id,entries,{name:mv.name,type:mv.ultimate?'奥义':'魔法',atoms:[{type:'damage'}]})
+   BattleRules.volley(u,mv,targets,scale)
  }
-
  function boss(u){
    if(u.weakenedUlt){
      u.weakenedUlt=false

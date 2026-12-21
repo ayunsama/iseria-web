@@ -65,29 +65,33 @@ function skills(actor,companion=false){
  seen.add(name);
  const desc=[obj.描述,obj.效果,obj.特殊效果,obj.说明,typeof v==='string'&&name!==v?v:null].filter(x=>x!=null).map(text);
  const type=String(obj.类型||kind), passive=!!obj.被动||/被动/.test(type)||/^\s*[【\[]被动/.test(name)||/^\s*[【\[]被动/.test(desc.join(''));
- const fees=[],costs=[];
+ const fees=[],costs=[];let malformed=false;
  const primary=kind==='神术'||type==='神术'?'信仰':kind==='魔法'||type==='魔法'?'MP':'SP';
  for(const [stat,statKey] of [['SP','sp'],['MP','mp'],['信仰','faith']]){
  const n=(stat==='信仰'?obj.消耗信仰之池:undefined)??obj['消耗'+stat]??obj[stat+'消耗']??(primary===stat?obj.消耗:undefined);
  if(n==null)continue;
- const amount=typeof n==='string'&&/^\d+$/.test(n)?Number(n):n;
- if(Number.isSafeInteger(amount)&&amount>=0){fees.push([statKey,amount]);costs.push(stat+' '+amount);}
+ const input=typeof n==='string'?n.trim():n;
+ const amount=typeof input==='string'&&/^\d+$/.test(input)?Number(input):input;
+ if(Number.isSafeInteger(amount)&&amount>=0){fees.push([statKey,amount]);costs.push(stat+' '+amount);}else malformed=true;
  }
  let atoms=Array.isArray(obj.effects)&&obj.effects.length?obj.effects.map(e=>({...e,type:e?.type??e?.effectType})):null;
  let dice=Array.isArray(obj.dice)?obj.dice:parseDiceSpec(obj.伤害)?.dice||null;
  let aoe=!!obj.aoe||/全体|群体|全敌|所有敌|范围|横扫/.test(String(obj.目标||obj.范围||'')+' '+desc.join(' '));
  let synthesized=false;
- if(!atoms){
+ if(!atoms&&obj.effects==null){
   const syn=synthesizeAtoms(name,type,passive,desc.join(' '),obj);
   if(syn.atoms.length){atoms=syn.atoms;dice=dice||syn.dice;aoe=aoe||syn.aoe;synthesized=true;}
  }
  const isUltimate=!!obj.isUltimate||['奥义','权能','规则','极境'].includes(type)||['奥义','权能','规则'].includes(kind);
  const cooldown=Number.isInteger(obj.冷却)&&obj.冷却>0?obj.冷却:(isUltimate&&!passive?3:0);
- const invalid=passive&&fees.length>0;
+ const invalid=malformed||passive&&fees.some(([,n])=>n>0)||
+   obj.effects!=null&&(!Array.isArray(obj.effects)||!obj.effects.length)||
+   !!dice&&(![2,3].includes(dice.length)||!dice.every(Number.isSafeInteger)||dice[0]<1||dice[0]>12||dice[1]<2||dice[1]>100||(dice[2]??0)<0||(dice[2]??0)>999);
+ const missingCost=!invalid&&!passive&&!fees.length&&!synthesized&&!isUltimate;
  for(const f of ['目标','范围','持续','冷却','伤害','条件'])if(obj[f]!=null)desc.push(f+' '+text(obj[f]));
  const icon=icons.find(([re])=>re.test(name+' '+type))?.[1]??15;
  rows.push({
-  fees,invalid,target:obj.目标??obj.target,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,
+  fees,invalid,missingCost,target:obj.目标??obj.target,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,
   atoms:atoms||[],dice,aoe,cooldown,isUltimate,synthesized,
   name,type,icon,passive,source:obj.来源||'角色档案',
   cost:costs.join(' + ')||(passive?'常驻':isUltimate?'每战/冷却':'无消耗'),
@@ -105,20 +109,11 @@ let activeBattleFrame=null;
 function dispatchHeroEcho(kind){
  const ui=root.HERO_HALL_UI,h=ui?.getActiveHero?.();
  if(!ui||!h)return;
- const ok=ui.triggerCombatEcho(kind);
- if(ok!==false&&activeBattleFrame?.contentWindow){
-  try{
-   activeBattleFrame.contentWindow.postMessage({
-    type:'iseria:hero-echo',
-    kind,
-    heroName:h.name||'同行英灵',
-    bond:Number(h.bond)||0,
-    tier:h.tier?.label||'初鸣'
-   },'*');
-  }catch{}
- }
+ return ui.triggerCombatEcho(kind);
 }
-
+function liveFrame(){
+ return activeBattleFrame?.isConnected?activeBattleFrame.contentWindow:null
+}
 function mount(host,chat,body){
  const v=chat.variables||{}, w=v.世界||{},bg=scene(body,w);
  const shell=document.createElement('section');
@@ -183,7 +178,7 @@ function extractConsumables(hero){
  for(const [name,raw] of Object.entries(bag)){
   if(!raw||name.startsWith('$')||name.startsWith('_'))continue;
   const qty=typeof raw==='number'?raw:(raw.数量??0);
-  if(!(qty>0))continue;
+  if(!Number.isSafeInteger(qty)||qty<=0)continue;
   const desc=typeof raw==='object'?[raw.效果,raw.描述,raw.说明,text(raw.面板效果)].filter(Boolean).join(' · '):'';
   const kind=typeof raw==='object'?String(raw.类型||raw.类别||''):'';
   const str=name+' '+kind+' '+desc;
@@ -193,12 +188,13 @@ function extractConsumables(hero){
   const mp=Number(raw.面板效果?.MP||raw.面板效果?.恢复MP)||(/MP|魔力|星露|蓝药|法力/.test(str)?18:0);
   const sp=Number(raw.面板效果?.SP||raw.面板效果?.恢复SP)||(/SP|体力|星露|精力|干粮/.test(str)?12:0);
   const faith=Number(raw.面板效果?.信仰||raw.面板效果?.信仰之池)||(/圣水|信仰/.test(str)?10:0);
-  list.push({name,qty,hp,mp,sp,faith,desc:desc||('恢复'+[hp?' HP '+hp:'',mp?' MP '+mp:'',sp?' SP '+sp:'',faith?' 信仰 '+faith:''].filter(Boolean).join(' / '))});
+  if(![hp,mp,sp,faith].every(n=>Number.isSafeInteger(n)&&n>=0))continue;
+ list.push({name,qty,hp,mp,sp,faith,desc:desc||('恢复'+[hp?' HP '+hp:'',mp?' MP '+mp:'',sp?' SP '+sp:'',faith?' 信仰 '+faith:''].filter(Boolean).join(' / '))});
  }
  return list;
 }
 
-root.EncounterView={skills,scene,sheet,mount,result,extractConsumables,_setFrame(f){activeBattleFrame=f;}};
+root.EncounterView={liveFrame,parseEnemyBlock,skills,scene,sheet,mount,result,extractConsumables,_setFrame(f){activeBattleFrame=f;}};
 })(window);
 
 window.ISERIA_BATTLE={
@@ -206,18 +202,11 @@ window.ISERIA_BATTLE={
  mount(host){
  const st=ST.store,ch=st.activeChat(),floor=ch.messages.at(-1),v=ch.variables;
  const body=Expedition.encounter(floor).body,scene=EncounterView.scene(body,v.世界);
- let foes=Array.from(body.matchAll(/\[名称\|([^\]]+)\]([\s\S]*?)(?=\[名称\||<\/enemy_data>|$)/g),m=>{
-  const block=m[2];
-  const hp=block.match(/\[HP\|(\d+)\s*[\/|]\s*(\d+)/);
-  const def=+block.match(/防御值?\|(\d+)/)?.[1]||10;
-  const atkMatch=block.match(/\[(?:攻击力?|伤害|武器)\|\s*([^\]]+)\]/);
-  const hitMatch=block.match(/\[命中\|[+＋]?(\d+)\]/);
-  const dm=String(atkMatch?.[1]||block).match(/(\d{1,2})\s*[dD]\s*(\d{1,3})(?:\s*[+＋]\s*(\d{1,3}))?/);
-  const boss=/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王|传说|神话)\s*\]/i.test(block)||/BOSS|首领|领主|魔王/i.test(m[1]);
-  return {boss,name:m[1].trim(),hp,def,atk:dm?(dm[1]+'d'+dm[2]+(dm[3]?'+'+dm[3]:'')):undefined,hit:hitMatch?+hitMatch[1]:undefined};
- });
+ const blocks=Array.from(body.matchAll(/<enemy_data[^>]*>([\s\S]*?)<\/enemy_data\s*>/gi),m=>m[1])
+ const data=(blocks.length?blocks.join('\n'):body).replace(/\[\s*([^|\]\n]+?)\s*\|\s*/g,'[$1|')
+ let foes=Array.from(data.matchAll(/\[名称\|([^\]]+)\]([\s\S]*?)(?=\[名称\||$)/g),m=>EncounterView.parseEnemyBlock(m[1],m[2]));
  if(!foes.length)for(const m of body.matchAll(/敌人[:：]\s*\[?([^\]|\n]+?)\]?\s*HP\s*\[?(\d+)\s*[\/|]\s*(\d+)\]?\s*防御值?\s*\[?(\d+)/g))foes.push({name:m[1].trim(),hp:[0,m[2],m[3]],def:+m[4]});
- foes=foes.filter(f=>f.hp&&+f.hp[1]>0&&+f.hp[1]<=+f.hp[2]&&Number.isSafeInteger(+f.hp[2])&&Number.isSafeInteger(f.def)).slice(0,6);
+ foes=foes.filter(f=>f.name&&f.hp&&+f.hp[1]>0&&+f.hp[1]<=+f.hp[2]&&Number.isSafeInteger(+f.hp[2])&&Number.isSafeInteger(f.def)).slice(0,6);
  const frame=document.createElement('iframe'),bar=document.createElement('div'),tag=document.createElement('span'),btn=document.createElement('button');
  bar.className='battle-bar';
  tag.className='battle-bar-tag';tag.textContent='⚔ 遭遇战 · '+(scene.name||'即时战场')+(foes.length>1?'（'+foes.length+' 名敌人）':'');
@@ -233,6 +222,16 @@ window.ISERIA_BATTLE={
   return [k,a,EncounterView.skills(a,true),av];
  });
  const mate=party[0];
+ if(rootHero()){
+   for(const [kind,title] of [['resonate','共鸣 −20'],['guard','援护 −30'],['ultimate','英灵奥义 −60']]){
+     const btn=document.createElement('button')
+     btn.type='button';btn.className='battle-ally-btn';btn.textContent=title
+     btn.onclick=()=>window.HERO_HALL_UI.triggerCombatEcho(kind)
+     bar.append(btn)
+   }
+   bar.style.flexWrap='wrap'
+ }
+ function rootHero(){return window.HERO_HALL_UI?.getActiveHero?.()}
  if(!foes.length){
  host.textContent='未解析到有效敌人数据，请检查敌人名称、HP 与防御值。';return {updateContext(){},unmount(){}}
  }
@@ -271,12 +270,12 @@ window.ISERIA_BATTLE={
    for(const [key,n] of Object.entries({HP:p.hpAfter,SP:p.spAfter,MP:p.mpAfter,[a.信仰之池!=null?'信仰之池':'信仰']:p.faithAfter}))
     if(Number.isFinite(n)&&typeof a[key]?.当前==='number')a[key].当前=Math.max(0,Math.min(a[key].最大??n,n));
   }
-  (lv.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,关键事件:r.keyEvents.slice(-12).map(x=>String(x).slice(0,160)),摘要:r.log.slice(-8).join('\n'),主手:r.weapon,参战方:[...r.participants.filter(p=>p.id!==0&&!p.absent),...(r.party||[])]};
+  (lv.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,关键事件:r.keyEvents.slice(-12).map(x=>String(x).slice(0,160)),摘要:r.log.slice(-8).join('\n'),主手:r.weapon,参战方:[...r.participants.filter(p=>!p.absent)]};
   st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
   }
  };
- frame.src='impact.html?v=36';host.append(bar,frame);
+ frame.src='impact.html?v=37';host.append(bar,frame);
  try{window.EncounterView&&typeof window.EncounterView==='object'&&(window.EncounterView._setFrame?.(frame));}catch{}
- return {updateContext(){},unmount(){frame.remove()}};
+ return {updateContext(){},unmount(){if(window.EncounterView.liveFrame()===frame.contentWindow)window.EncounterView._setFrame(null);frame.remove()}};
  }
 };
