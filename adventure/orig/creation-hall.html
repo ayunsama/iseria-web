@@ -3010,58 +3010,34 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                 </div>
 
                 <!-- ===== 🏆 传奇装备·AI 定制 ===== -->
-                <div class="jrpg-custom-skilltree-box" id="legendary-equip-panel" style="border-color:#8a3a32; background:linear-gradient(135deg, rgba(192,57,43,0.06), rgba(142,68,173,0.06));">
-                    <div class="section-header" onclick="toggleLegendaryPanel()">
-                        <span>
-                            <span class="arrow" id="leg-arrow">▶</span>
-                            <span class="section-title" style="color:#8a3a32;">🏆 传奇装备</span>
-                            <span class="section-subtitle">（按职业与等级铸造，可单件重铸）</span>
-                        </span>
+                <section id="legendary-equip-panel">
+                  <button type="button" class="section-header" aria-controls="leg-body" aria-expanded="false" onclick="toggleLegendaryPanel()">
+                    <span class="lf-anvil"></span><span>传奇锻造工坊</span><i id="leg-arrow"></i>
+                  </button>
+                  <div id="leg-body">
+                    <div class="lf-row">铸造风格 <small id="leg-theme">随角色而定</small></div>
+                    <div id="leg-presets"></div>
+                    <div class="lf-row">装备部位 <small id="leg-total"></small></div>
+                    <div id="leg-slots"></div>
+                    <div class="lf-tools">
+                      <details><summary>铭文卷轴</summary>
+                        <textarea aria-label="定制方向" id="leg-direction" placeholder="补充外观、故事或偏好，例如带有王室蔷薇纹章的白银武装。"></textarea>
+                      </details>
+                      <details><summary>手写奇物</summary>
+                        <textarea aria-label="手写传奇奇物" id="cc-legendary-gear" placeholder="名称：旧王的信物&#10;描述：可用它拜访守门人。"></textarea>
+                        <small>独立保存，仅用于剧情，不占铸造部位。</small>
+                      </details>
                     </div>
-                    <div class="jrpg-custom-skilltree-body" id="leg-body">
-                        <div style="margin-bottom:10px;">
-                            <label class="jrpg-cc-label">武器风格快速选择</label>
-                            <div class="jrpg-variant-presets" id="leg-presets">
-                                <button class="jrpg-variant-preset-btn" onclick="applyLegendPreset('斩击爆发','放弃防御，专精高爆发单体斩击')">⚔ 斩击爆发</button>
-                                <button class="jrpg-variant-preset-btn" onclick="applyLegendPreset('元素掌控','法杖/魔导器，元素魔力增幅')">🔥 元素掌控</button>
-                                <button class="jrpg-variant-preset-btn" onclick="applyLegendPreset('守护壁垒','重盾重甲，绝对防御')">🛡 守护壁垒</button>
-                                <button class="jrpg-variant-preset-btn" onclick="applyLegendPreset('灵动刺杀','匕首双刃，高速机动')">💨 灵动刺杀</button>
-                                <button class="jrpg-variant-preset-btn" onclick="applyLegendPreset('神术圣印','圣光法器，净化治愈')">✝ 神术圣印</button>
-                                <button class="jrpg-variant-preset-btn" onclick="applyLegendPreset('命格共鸣','与命格深度共鸣的灵魂武装')">🌟 命格共鸣</button>
-                            </div>
-                        </div>
-                        <div id="leg-examples" class="jrpg-variant-examples" style="display:none;">
-                            风格影响名称与来历。攻击、命中和防御按职业与等级结算。
-                        </div>
-                        <div style="margin-bottom:8px;">
-                            <label class="jrpg-cc-label">定制方向描述 <span style="font-weight:normal;color:#6d5c44;">(AI将据此生成，可补充性格/偏好)</span></label>
-                            <textarea class="jrpg-cc-textarea" id="leg-direction" placeholder="例：王都近卫遗留的银白武装，刻有晨曦纹章。"></textarea>
-                            <small>每件附带一个传奇词条，可在卡面免费改选。优先铸造所选部位，其余按列表顺序补齐。格式有误时自动重试一次。</small>
-                        </div>
-                        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                            <button class="jrpg-btn-sm" style="width:auto;padding:6px 16px;font-size:12px;background:#8a3a32;color:#fff;border-color:#8a3a32;" id="leg-create" onclick="generateLegendaryWithAI()">🤖 AI 生成传奇装备</button>
-                            <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#6d5c44;line-height:28px;">
-                                数量
-                                <select id="leg-count" style="padding:3px 8px;font-size:12px;border:1px solid #8a3a32;border-radius:14px;background:#fff;color:#5a2a2a;cursor:pointer;line-height:normal;">
-                                    <option value="1">1 件</option>
-                                    <option value="2">2 件</option>
-                                    <option value="3" selected>3 件</option>
-                                    <option value="4">4 件</option>
-                                    <option value="5">5 件</option>
-                                    <option value="6">6 件</option>
-                                </select>
-                            </label>
-                            <label>优先部位 <select id="leg-slot" aria-label="优先部位"></select></label>
-                            <button class="jrpg-btn-sm" style="width:auto;padding:6px 16px;font-size:12px;background:#8a6a2f;color:#fff;border-color:#8a6a2f;" onclick="saveLegendaryGear()">💾 保存到变量</button>
-                            <span style="font-size:11px;color:#6d5c44;line-height:28px;">签约时自动写入行囊，需自行穿戴</span>
-                        </div>
-                        <div id="leg-generate-status" style="font-size:12px;color:#8a3a32;margin-top:6px;display:none;padding:6px 10px;background:rgba(192,57,43,0.06);border-radius:4px;"></div>
-                        <div id="leg-result"></div>
-                        <button type="button" class="jrpg-btn-sm" id="leg-clear" hidden>清空铸造结果</button>
-                        <label class="jrpg-cc-label" for="cc-legendary-gear">手写传奇奇物 · 可选，独立保留，仅供剧情使用</label>
-                        <textarea class="jrpg-cc-textarea" id="cc-legendary-gear" placeholder="名称：旧王的信物&#10;描述：可用它拜访守门人。"></textarea>
+                    <button type="button" id="leg-create" onclick="generateLegendaryWithAI()"><span class="lf-anvil"></span><span></span></button>
+                    <div id="leg-generate-status" role="status"></div>
+                    <div class="lf-row" id="leg-results-title" hidden>已铸成品 <small>可直接改选词条</small></div>
+                    <div id="leg-result"></div>
+                    <div class="lf-foot"><small>签约后放入行囊，穿戴后生效</small>
+                      <button type="button" onclick="saveLegendaryGear()">保存到变量</button>
+                      <button type="button" id="leg-clear" hidden>清空成品</button>
                     </div>
-                </div>
+                  </div>
+                </section>
 
                 <div class="jrpg-inv-display">
                     <strong>已装备物品：</strong><span id="disp-inventory">空无一物</span>
@@ -11736,16 +11712,13 @@ function applyUndyingPreset() {
             var arrow = document.getElementById('leg-arrow');
             if (body) body.classList.toggle('open', legOpen);
             if (arrow) arrow.classList.toggle('open', legOpen);
+            document.querySelector('#legendary-equip-panel .section-header').setAttribute('aria-expanded', String(legOpen));
+            if(legOpen) window.LegendForge.render();
         }
         window.toggleLegendaryPanel = toggleLegendaryPanel;
 
         function applyLegendPreset(style, desc) {
-            var descField = document.getElementById('leg-direction');
-            var mainClass = document.getElementById('cc-class').value || '该职业';
-            var examples = document.getElementById('leg-examples');
-            if (!descField) return;
-            descField.value = style + ' · ' + desc + '（' + mainClass + '）';
-            if (examples) examples.style.display = 'block';
+            window.LegendForge.preset(style, desc);
             if (!legOpen) toggleLegendaryPanel();
         }
         window.applyLegendPreset = applyLegendPreset;
@@ -11832,11 +11805,6 @@ function applyUndyingPreset() {
 
             var customDesc = document.getElementById('leg-direction').value.trim();
 
-            // 用户自定义生成数量（面板「数量」下拉，1~6，默认 3）
-            var legCount = parseInt((document.getElementById('leg-count') || {}).value, 10);
-            if (!(legCount >= 1)) legCount = 3;
-            legCount = Math.max(1, Math.min(6, legCount));
-
             var promptText = '【角色信息】\n';
             promptText += '姓名：' + charName + ' 性别：' + gender + ' 年龄：' + age + '\n';
             promptText += '种族：' + race + '\n';
@@ -11846,7 +11814,7 @@ function applyUndyingPreset() {
             promptText += '加护/命格：' + trait + '\n';
             if (customDesc) promptText += '【定制方向】\n' + customDesc + '\n';
 
-            return window.LegendForge.generate(promptText,legCount,one);
+            return window.LegendForge.generate(promptText,one);
         }
         window.generateLegendaryWithAI = generateLegendaryWithAI;
 
@@ -17408,24 +17376,8 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important;height:auto!impo
 <script src="../js/creation-hall/components/career-crests.js?v=47"></script>
 <script src="../js/creation-hall/components/emblem-ui.js?v=47"></script>
 <script src="../js/legend-affixes.js?v=1"></script>
-<script src="../js/creation-hall/components/legend-forge.js?v=2"></script>
-<style>
-#leg-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin-top:10px}
-.forge-card{display:grid;justify-items:center;align-content:start;grid-template-rows:68px auto auto auto 1fr auto minmax(54px,auto) auto;padding:14px 10px;color:#483121;background:linear-gradient(135deg,#f9edcf,#fffaf0 48%,#ecdbb5);border:3px double #ac8444;border-radius:6px;box-shadow:inset 0 0 16px #9862231f;overflow-wrap:anywhere;text-align:center}
-#leg-result .forge-card>.career-art{position:relative!important;inset:auto!important;transform:none!important;width:64px!important;height:64px!important;opacity:1}
-#leg-result .forge-card>.career-art svg{width:100%;height:100%}
-#leg-result .forge-card button,#leg-body #leg-clear{width:auto!important;min-width:100px!important;height:auto!important;min-height:34px;padding:6px 12px!important;white-space:nowrap;border-radius:5px!important;font-size:13px!important}
-#leg-body #leg-clear{margin:10px 0}
-#leg-body #leg-create,#leg-body button[onclick="saveLegendaryGear()"]{width:auto!important;height:auto!important;min-height:36px;white-space:nowrap;border-radius:5px!important}
-#leg-result .forge-card select{width:100%;font:600 14px serif;color:#633b17;border:1px solid #aa8647;background:#fff4d6;padding:6px;text-align:center}
-.forge-card>span{font-size:13px;color:#704422;line-height:1.5;padding:6px 0}
-.forge-card small{color:#82531c;letter-spacing:2px}
-.forge-card strong{font:700 18px/1.8 serif}
-.forge-card b{background:#483326;color:#ffe9b2;border:1px solid #bd9457;padding:3px 7px;font-size:12px}
-.forge-card p{font:14px/1.6 serif;margin:9px 0}
-#leg-clear[hidden]{display:none!important}
-</style>
-
+<link rel="stylesheet" href="../js/creation-hall/components/legend-forge.css?v=1">
+<script src="../js/creation-hall/components/legend-forge.js?v=3"></script>
 <script src="../js/creation-hall/components/folio.js?v=47"></script>
 <script src="../js/creation-hall/components/modern-pickers.js?v=43"></script>
 <style id="iseria-modern-pickers">.iz-modern-picker{margin:8px 0 18px}.iz-choice-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}.iz-choice-toolbar input{flex:1;padding:10px 12px;border:1px solid #b18a5b;border-radius:8px;background:#fff8e8;color:#4d311d}.iz-choice-count{font-size:11px;color:#9a641f;white-space:nowrap}.iz-choice-groups{display:grid;gap:13px}.iz-choice-groups section{border:1px solid #b18a5b;border-radius:9px;padding:10px;background:linear-gradient(145deg,#f8ecd3,#ead3a5)}.iz-choice-groups h4{margin:0 0 8px;color:#704617;font:700 13px Georgia}.iz-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.iz-choice-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:11px 36px 10px 11px;border:1px solid #c3a36d;border-radius:8px;background:#fff8e8;color:#4d311d;cursor:pointer;min-height:76px}.iz-choice-card:hover{border-color:#9a641f;transform:translateY(-1px)}.iz-choice-card.selected{border:2px solid #9a641f;background:#ffe7ab;box-shadow:0 0 0 2px #d4a54844}.iz-choice-card.selected em{display:block}.iz-choice-card strong{font:700 13px Georgia}.iz-choice-card small{font-size:11px;color:#77634c;line-height:1.45}.iz-choice-card em{display:none;position:absolute;right:9px;top:10px;font-style:normal;color:#9a641f;font-size:10px}.iz-modern-picker+*{margin-top:4px}@media(max-width:680px){.iz-choice-grid{grid-template-columns:1fr}.iz-choice-toolbar{position:sticky;top:0;z-index:2;background:#ead9b9;padding:5px 0}}
