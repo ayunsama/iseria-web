@@ -317,7 +317,7 @@
         <span>${a.title.split("·")[1]} · HP ${b.HP.当前}/${b.HP.最大}${b.MP ? " · MP " + b.MP.当前 : ""}</span>
       </div>`;
     }));
-    chips.push('<div class="tip">提示：战斗中点左下「战术」可随时切换登场同伴（神龙 / 贤者 / 魔女）</div>');
+    chips.push('<div class="tip">四传奇全员同场出战！点左下「战术」可给神龙 / 贤者 / 魔女单独下令</div>');
     document.getElementById("roster-strip").innerHTML = chips.join("");
 
     document.querySelectorAll("#phase-tabs .pbtn").forEach(btn => {
@@ -438,7 +438,7 @@
       }
     };
     oldFrame.replaceWith(frame);
-    frame.src = "impact.html?v=33&p=" + phaseNum + "&t=" + Date.now();
+    frame.src = "impact.html?v=34&p=" + phaseNum + "&t=" + Date.now();
   }
 
   document.getElementById("phase-tabs").addEventListener("click", e => {
