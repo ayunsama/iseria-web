@@ -10,7 +10,49 @@ function scene(body,w={}){
  return {name:env||place||'遭遇战',path:id?'assets/battle/'+id+'.webp':place&&root.ISERIA_VISUALS?.resolveScene(place)||'assets/battle/plains.webp',
  dark:/夜|凌晨/.test(w.时间||''),weather:w.天气||''};
 }
-const icons=[[/复活|复苏/,25],[/盾|屏障/,26],[/治疗|治愈|回复/,27],[/火|焰/,16],[/冰|霜/,17],[/雷|电/,18],[/风/,19],[/毒/,20],[/双斩|交叉/,21],[/弓|箭/,22],[/锤/,23],[/圣光|神术/,24],[/诅咒/,28],[/缠绕|藤/,29],[/兽魂|狼/,30],[/暗影|黑洞/,31],[/斩|剑/,12]];
+const icons=[[/复活|复苏|不屈/,25],[/盾|屏障|护佑|壁垒/,26],[/治疗|治愈|回复|愈合|圣光祷/,27],[/火|焰|熔|焚/,16],[/冰|霜|寒|冻/,17],[/雷|电|霆/,18],[/风|岚|飓/,19],[/毒|酸|蚀/,20],[/双斩|交叉|连斩/,21],[/弓|箭|射/,22],[/锤|震|重击/,23],[/圣光|神术|奥义|真理/,24],[/诅咒|湮灭|死/,28],[/缠绕|藤|棘/,29],[/兽魂|狼|龙/,30],[/暗影|黑洞|渊/,31],[/斩|剑|刃|枪/,12]];
+
+function parseDiceSpec(str){
+ const m=String(str||'').match(/(\d{1,2})\s*[dD]\s*(\d{1,3})(?:\s*[+＋]\s*(\d{1,3}))?/);
+ if(!m)return null;
+ const n=Math.max(1,Math.min(12,+m[1])),sides=Math.max(2,Math.min(100,+m[2])),flat=Math.min(200,+(m[3]||0));
+ return {dice:[n,sides,flat],avg:Math.max(4,Math.round(n*(sides+1)/2+flat))};
+}
+
+function synthesizeAtoms(name,type,passive,descText,obj){
+ const full=(name+' '+type+' '+descText+' '+text(obj.伤害)+' '+text(obj.范围)).trim();
+ const atoms=[];
+ const diceInfo=parseDiceSpec(obj.伤害)||parseDiceSpec(full);
+ const numAfter=(re,def)=>{const m=full.match(re);return m?Math.max(1,Math.min(999,+m[1])):def;};
+ if(passive){
+  if(/复活|不屈|归零.*恢复|免死/.test(full))atoms.push({type:'revive',value:1,value2:Math.min(100,numAfter(/(\d{1,3})\s*%/,50))});
+  if(/减伤|减免.*伤害|伤害减免|抗性/.test(full))atoms.push({type:'dmg_reduce',value:Math.min(75,numAfter(/(\d{1,2})\s*%/,20))});
+  if(/反伤|反弹/.test(full))atoms.push({type:'reflect',value:Math.min(50,numAfter(/(\d{1,2})\s*%/,15))});
+  if(/护盾|屏障/.test(full))atoms.push({type:'shield_regen',value:Math.min(120,numAfter(/(\d{1,3})\s*(?:点)?(?:护盾|屏障)/,14))});
+  if(/再生|自愈|每轮.*(?:回复|恢复)/.test(full))atoms.push({type:'self_regen',value:Math.min(120,numAfter(/(\d{1,3})\s*(?:点)?(?:HP|生命)/i,10))});
+  if(/吸血|汲取/.test(full))atoms.push({type:'lifesteal',value:Math.min(60,numAfter(/(\d{1,2})\s*%/,20))});
+  if(/领域.*真伤|暗蚀|光环.*伤害/.test(full))atoms.push({type:'true_dmg_aura',value:Math.min(80,numAfter(/(\d{1,2})\s*(?:点)?(?:真伤|伤害)/,8))});
+  if(!atoms.length&&/增伤|伤害提升|额外\+|力量|暴击|穿透|攻击/.test(full))atoms.push({type:'stat_amp',value:Math.min(60,numAfter(/(\d{1,2})\s*%/,18))});
+  return {atoms,dice:null,aoe:false};
+ }
+ const isAoE=/全体|群体|全敌|所有敌|范围|横扫|广域|锥形|AOE/i.test(full)||/全体|群体|范围/.test(String(obj.目标||obj.范围||''));
+ const isHeal=/治疗|治愈|回复|恢复|愈合|圣疗|祷言|回血|包扎|止血|急救|疗伤/.test(full)&&!/造成.*伤害/.test(full);
+ if(isHeal){
+  const hv=diceInfo?diceInfo.avg:numAfter(/(?:恢复|回复|治疗|愈合)\D{0,6}(\d{1,3})/,22);
+  atoms.push({type:'heal',value:Math.max(8,Math.min(500,hv))});
+  if(/持续|每轮|回春/.test(full))atoms.push({type:'regen',value:Math.max(4,Math.round(hv/3)),turns:3});
+  return {atoms,dice:diceInfo?.dice||null,aoe:isAoE};
+ }
+ const dmgVal=diceInfo?diceInfo.avg:numAfter(/(?:造成|伤害)\D{0,6}(\d{1,3})/,/奥义|权能|极境|绝技/.test(type+name)?52:20);
+ atoms.push({type:'damage',value:Math.max(6,Math.min(600,dmgVal))});
+ if(/灼烧|燃烧|烈焰|火焰|熔岩/.test(full))atoms.push({type:'burn',value:Math.max(4,Math.round(dmgVal*0.25)),turns:2});
+ if(/中毒|剧毒|酸蚀|毒/.test(full))atoms.push({type:'poison',value:Math.max(4,Math.round(dmgVal*0.25)),turns:3});
+ if(/流血|撕裂|断钢|割裂/.test(full))atoms.push({type:'bleed',value:Math.max(4,Math.round(dmgVal*0.25)),turns:2});
+ if(/吸血|汲取|生命偷取/.test(full))atoms.push({type:'lifesteal',value:Math.min(60,numAfter(/(\d{1,2})\s*%/,30))});
+ if(/斩杀|处决/.test(full))atoms.push({type:'execute',value:Math.min(40,numAfter(/(\d{1,2})\s*%/,20))});
+ return {atoms,dice:diceInfo?.dice||null,aoe:isAoE};
+}
+
 function skills(actor,companion=false){
  const a=actor?.资产与能力||{},rows=[],seen=new Set();
  for(const [key,kind] of [['角色技能','技能'],['魔法栏','魔法'],['神术栏','神术'],['奥义','奥义'],['权能','权能'],['规则','规则'],['技能','技能']]){
@@ -25,26 +67,58 @@ function skills(actor,companion=false){
  const type=String(obj.类型||kind), passive=!!obj.被动||/被动/.test(type)||/^\s*[【\[]被动/.test(name)||/^\s*[【\[]被动/.test(desc.join(''));
  const fees=[],costs=[];
  const primary=kind==='神术'||type==='神术'?'信仰':kind==='魔法'||type==='魔法'?'MP':'SP';
- for(const [stat,key] of [['SP','sp'],['MP','mp'],['信仰','faith']]){
+ for(const [stat,statKey] of [['SP','sp'],['MP','mp'],['信仰','faith']]){
  const n=(stat==='信仰'?obj.消耗信仰之池:undefined)??obj['消耗'+stat]??obj[stat+'消耗']??(primary===stat?obj.消耗:undefined);
  if(n==null)continue;
  const amount=typeof n==='string'&&/^\d+$/.test(n)?Number(n):n;
- fees.push([key,amount]);costs.push(stat+' '+text(n));
+ if(Number.isSafeInteger(amount)&&amount>=0){fees.push([statKey,amount]);costs.push(stat+' '+amount);}
  }
- const friendly=companion&&['友方单体','队友','ally'].includes(obj.目标??obj.target)&&obj.effects?.length===1&&(obj.effects[0]?.type??obj.effects[0]?.effectType)==='heal';
- const invalid=(passive&&fees.length>0)||(['战技','魔法','神术'].includes(type)&&!passive&&fees.length>0&&!costs.some(x=>x.startsWith(primary+' ')))||
- (!friendly&&obj.目标!=null&&!['自身','敌方单体','单体敌人','单体','self','enemy'].includes(obj.目标))||
- (!friendly&&obj.target!=null&&!['self','enemy'].includes(obj.target))||obj.条件!=null||obj.冷却>0;
+ let atoms=Array.isArray(obj.effects)&&obj.effects.length?obj.effects.map(e=>({...e,type:e?.type??e?.effectType})):null;
+ let dice=Array.isArray(obj.dice)?obj.dice:parseDiceSpec(obj.伤害)?.dice||null;
+ let aoe=!!obj.aoe||/全体|群体|全敌|所有敌|范围|横扫/.test(String(obj.目标||obj.范围||'')+' '+desc.join(' '));
+ let synthesized=false;
+ if(!atoms){
+  const syn=synthesizeAtoms(name,type,passive,desc.join(' '),obj);
+  if(syn.atoms.length){atoms=syn.atoms;dice=dice||syn.dice;aoe=aoe||syn.aoe;synthesized=true;}
+ }
+ const isUltimate=!!obj.isUltimate||['奥义','权能','规则','极境'].includes(type)||['奥义','权能','规则'].includes(kind);
+ const cooldown=Number.isInteger(obj.冷却)&&obj.冷却>0?obj.冷却:(isUltimate&&!passive?3:0);
+ const invalid=passive&&fees.length>0;
  for(const f of ['目标','范围','持续','冷却','伤害','条件'])if(obj[f]!=null)desc.push(f+' '+text(obj[f]));
  const icon=icons.find(([re])=>re.test(name+' '+type))?.[1]??15;
- rows.push({fees,invalid,target:obj.目标??obj.target,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,atoms:obj.effects,name,type,icon,passive,source:obj.来源||'未标注来源',cost:costs.join(' + ')||(passive?'常驻':'消耗未注明'),effect:[...new Set(desc)].join(' · ')||'效果未记录'});
+ rows.push({
+  fees,invalid,target:obj.目标??obj.target,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,
+  atoms:atoms||[],dice,aoe,cooldown,isUltimate,synthesized,
+  name,type,icon,passive,source:obj.来源||'角色档案',
+  cost:costs.join(' + ')||(passive?'常驻':isUltimate?'每战/冷却':'无消耗'),
+  effect:[...new Set(desc)].join(' · ')||'已自动解析基础数值'
+ });
  }
  }
  return rows;
 }
 function sheet(actor,canUse=false){
- return skills(actor).map((s,i)=>'<div class="evskill"><img alt="" src="assets/battle/glyph/r'+s.icon+'.webp"><div><b>'+esc(s.name)+'</b> · '+esc(s.type)+' · '+esc(s.cost)+'<br>'+esc(s.effect)+'<br><small>'+esc(s.source)+' · '+(s.passive?'被动，仅供查阅':'战斗主持人判定')+'</small></div>'+(canUse&&!s.passive?'<button type="button" data-tech="'+i+'">填入</button>':'')+'</div>').join('');
+ return skills(actor).map((s,i)=>'<div class="evskill"><img alt="" src="assets/battle/glyph/r'+s.icon+'.webp"><div><b>'+esc(s.name)+'</b> · '+esc(s.type)+' · '+esc(s.cost)+'<br>'+esc(s.effect)+'<br><small>'+esc(s.source)+' · '+(s.passive?'被动生效':'战斗可施放')+'</small></div>'+(canUse&&!s.passive?'<button type="button" data-tech="'+i+'">填入</button>':'')+'</div>').join('');
 }
+
+let activeBattleFrame=null;
+function dispatchHeroEcho(kind){
+ const ui=root.HERO_HALL_UI,h=ui?.getActiveHero?.();
+ if(!ui||!h)return;
+ const ok=ui.triggerCombatEcho(kind);
+ if(ok!==false&&activeBattleFrame?.contentWindow){
+  try{
+   activeBattleFrame.contentWindow.postMessage({
+    type:'iseria:hero-echo',
+    kind,
+    heroName:h.name||'同行英灵',
+    bond:Number(h.bond)||0,
+    tier:h.tier?.label||'初鸣'
+   },'*');
+  }catch{}
+ }
+}
+
 function mount(host,chat,body){
  const v=chat.variables||{}, w=v.世界||{},bg=scene(body,w);
  const shell=document.createElement('section');
@@ -57,17 +131,17 @@ function mount(host,chat,body){
   const ui=root.HERO_HALL_UI,h=ui?.getActiveHero?.();
   if(!heroSlot||!ui||!h){if(heroSlot)heroSlot.innerHTML='';return}
   heroSlot.innerHTML='<div class="ev-hero-echo"><div class="ev-hero-echo-av"><img alt="" src="'+esc(h.img)+'"></div>'+
-   '<div class="ev-hero-echo-meta"><b>'+esc(h.name)+' · '+esc(h.tier.label)+'档</b><small>羁绊 '+h.bond+'/100 · 残响 '+h.resonance+'/100</small></div>'+
+   '<div class="ev-hero-echo-meta"><b>'+esc(h.name)+' · '+esc(h.tier.label)+'档</b><small>羁绊 '+h.bond+'/100 · 残响 '+h.resonance+'/100 · 直连战场生效</small></div>'+
    '<div class="ev-hero-echo-btns">'+
    '<button type="button" class="hfp-btn" data-echo="resonate"'+(h.resonance<20?' disabled':'')+'>共鸣(-20)</button>'+
-   '<button type="button" class="hfp-btn" data-echo="guard"'+((h.bond<25||h.resonance<30)?' disabled':'')+'>援护(-30)</button>'+
-   '<button type="button" class="hfp-btn" data-echo="ultimate"'+((h.bond<60||h.resonance<60)?' disabled':'')+'>奥义(-60)</button>'+
+   '<button type="button" class="hfp-btn" data-echo="guard"'+(h.bond<25||h.resonance<30?' disabled':'')+'>援护(-30)</button>'+
+   '<button type="button" class="hfp-btn" data-echo="ultimate"'+(h.bond<60||h.resonance<60?' disabled':'')+'>奥义(-60)</button>'+
    '<button type="button" class="hfp-btn" data-echo-tip="1">指导</button></div></div>';
  };
  renderEcho();
  shell.addEventListener('click',e=>{
   const eb=e.target.closest('[data-echo]');
-  if(eb){root.HERO_HALL_UI?.triggerCombatEcho(eb.dataset.echo);renderEcho();return}
+  if(eb){dispatchHeroEcho(eb.dataset.echo);renderEcho();return}
   if(e.target.closest('[data-echo-tip]')){root.HERO_HALL_UI?.openPopup();return}
  });
  shell.querySelector('button').onclick=()=>root.STATUS_SIDEBAR.showAllies();
@@ -86,7 +160,45 @@ function result(chat,report){
  const summary={eventId:id,结果:report.结果,轮次:report.轮次,关键事件:report.关键事件,参战方:report.参战方,摘要:String(report.摘要||'').slice(0,1100)};
  return {id,role:'system',content:'以下为已结算战报数据。仅续写后果，勿重复扣血、扣资源或改判。仅按原规则处理未结算奖励。\n'+JSON.stringify(summary)};
 }
-root.EncounterView={skills,scene,sheet,mount,result};
+
+function parseEnemyBlock(name,block){
+ const hp=block.match(/\[HP\|(\d+)\s*[\/|]\s*(\d+)/);
+ const def=+block.match(/防御值?\|(\d+)/)?.[1]||10;
+ const atkMatch=block.match(/\[(?:攻击力?|伤害|武器)\|\s*([^\]]+)\]/);
+ const hitMatch=block.match(/\[命中\|[+＋]?(\d+)\]/);
+ const boss=/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王|传说|神话)\s*\]/i.test(block)||/BOSS|首领|领主|魔王/i.test(name);
+ const atkDice=parseDiceSpec(atkMatch?.[1]||block);
+ return {
+  boss,
+  name:name.trim(),
+  hp,
+  def,
+  atk:atkDice?(atkDice.dice[0]+'d'+atkDice.dice[1]+(atkDice.dice[2]?'+'+atkDice.dice[2]:'')):undefined,
+  hit:hitMatch?+hitMatch[1]:undefined
+ };
+}
+
+function extractConsumables(hero){
+ const bag=hero?.资产与能力?.物品栏||{},list=[];
+ for(const [name,raw] of Object.entries(bag)){
+  if(!raw||name.startsWith('$')||name.startsWith('_'))continue;
+  const qty=typeof raw==='number'?raw:(raw.数量??0);
+  if(!(qty>0))continue;
+  const desc=typeof raw==='object'?[raw.效果,raw.描述,raw.说明,text(raw.面板效果)].filter(Boolean).join(' · '):'';
+  const kind=typeof raw==='object'?String(raw.类型||raw.类别||''):'';
+  const str=name+' '+kind+' '+desc;
+  if(!/药|剂|露|圣水|卷轴|干粮|食物|恢复|回复|治疗|疗伤/.test(str))continue;
+  if(raw.装备位&&!/消耗|药|剂/.test(kind+name))continue;
+  const hp=Number(raw.面板效果?.HP||raw.面板效果?.恢复HP)||(/MP|魔力|蓝|SP|体力|信仰/.test(str)&&!/HP|生命|疗伤|治疗|红药/.test(str)?0:28);
+  const mp=Number(raw.面板效果?.MP||raw.面板效果?.恢复MP)||(/MP|魔力|星露|蓝药|法力/.test(str)?18:0);
+  const sp=Number(raw.面板效果?.SP||raw.面板效果?.恢复SP)||(/SP|体力|星露|精力|干粮/.test(str)?12:0);
+  const faith=Number(raw.面板效果?.信仰||raw.面板效果?.信仰之池)||(/圣水|信仰/.test(str)?10:0);
+  list.push({name,qty,hp,mp,sp,faith,desc:desc||('恢复'+[hp?' HP '+hp:'',mp?' MP '+mp:'',sp?' SP '+sp:'',faith?' 信仰 '+faith:''].filter(Boolean).join(' / '))});
+ }
+ return list;
+}
+
+root.EncounterView={skills,scene,sheet,mount,result,extractConsumables,_setFrame(f){activeBattleFrame=f;}};
 })(window);
 
 window.ISERIA_BATTLE={
@@ -94,16 +206,25 @@ window.ISERIA_BATTLE={
  mount(host){
  const st=ST.store,ch=st.activeChat(),floor=ch.messages.at(-1),v=ch.variables;
  const body=Expedition.encounter(floor).body,scene=EncounterView.scene(body,v.世界);
- const foes=Array.from(body.matchAll(/\[名称\|([^\]]+)\]([\s\S]*?)(?=\[名称\||<\/enemy_data>|$)/g),m=>({
- boss:/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王)\s*\]/i.test(m[2]),name:m[1].trim(),hp:m[2].match(/\[HP\|(\d+)[\/|](\d+)/),def:+m[2].match(/防御值?\|(\d+)/)?.[1]||10}));
- if(!foes.length)for(const m of body.matchAll(/敌人[:：]\s*\[?([^\]|\n]+?)\]?\s*HP\s*\[?(\d+)[\/|](\d+)\]?\s*防御值?\s*\[?(\d+)/g))foes.push({name:m[1].trim(),hp:[0,m[2],m[3]],def:+m[4]});
+ let foes=Array.from(body.matchAll(/\[名称\|([^\]]+)\]([\s\S]*?)(?=\[名称\||<\/enemy_data>|$)/g),m=>{
+  const block=m[2];
+  const hp=block.match(/\[HP\|(\d+)\s*[\/|]\s*(\d+)/);
+  const def=+block.match(/防御值?\|(\d+)/)?.[1]||10;
+  const atkMatch=block.match(/\[(?:攻击力?|伤害|武器)\|\s*([^\]]+)\]/);
+  const hitMatch=block.match(/\[命中\|[+＋]?(\d+)\]/);
+  const dm=String(atkMatch?.[1]||block).match(/(\d{1,2})\s*[dD]\s*(\d{1,3})(?:\s*[+＋]\s*(\d{1,3}))?/);
+  const boss=/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王|传说|神话)\s*\]/i.test(block)||/BOSS|首领|领主|魔王/i.test(m[1]);
+  return {boss,name:m[1].trim(),hp,def,atk:dm?(dm[1]+'d'+dm[2]+(dm[3]?'+'+dm[3]:'')):undefined,hit:hitMatch?+hitMatch[1]:undefined};
+ });
+ if(!foes.length)for(const m of body.matchAll(/敌人[:：]\s*\[?([^\]|\n]+?)\]?\s*HP\s*\[?(\d+)\s*[\/|]\s*(\d+)\]?\s*防御值?\s*\[?(\d+)/g))foes.push({name:m[1].trim(),hp:[0,m[2],m[3]],def:+m[4]});
+ foes=foes.filter(f=>f.hp&&+f.hp[1]>0&&+f.hp[1]<=+f.hp[2]&&Number.isSafeInteger(+f.hp[2])&&Number.isSafeInteger(f.def)).slice(0,6);
  const frame=document.createElement('iframe'),bar=document.createElement('div'),tag=document.createElement('span'),btn=document.createElement('button');
  bar.className='battle-bar';
- tag.className='battle-bar-tag';tag.textContent='⚔ 遭遇战 · '+(scene.name||'即时战场');
+ tag.className='battle-bar-tag';tag.textContent='⚔ 遭遇战 · '+(scene.name||'即时战场')+(foes.length>1?'（'+foes.length+' 名敌人）':'');
  btn.type='button';btn.className='battle-ally-btn';btn.textContent='同伴与 NPC';btn.onclick=()=>STATUS_SIDEBAR.showAllies();
  bar.append(tag,btn);
- frame.className='evstage';frame.style='display:block;border:0;width:100%;height:clamp(620px,74vh,740px)';
- frame.title='伊瑟利亚 · 战斗 2.4.1';
+ frame.className='evstage';frame.style='display:block;border:0;width:100%;height:clamp(620px,74vh,760px)';
+ frame.title='伊瑟利亚 · 战斗 3.0';
  const validHP=a=>{const h=a?.基础状态?.HP;return Number.isSafeInteger(h?.当前)&&Number.isSafeInteger(h?.最大)&&h.当前>0&&h.当前<=h.最大};
  if(!validHP(v.主角)){host.textContent="主角 HP 数据无效或已倒地。";return {updateContext(){},unmount(){}}}
  const heroAvatar=(window.STATUS_SIDEBAR?.resolveHeroPortrait?.(v))||'';
@@ -112,29 +233,50 @@ window.ISERIA_BATTLE={
   return [k,a,EncounterView.skills(a,true),av];
  });
  const mate=party[0];
- if(!foes.length||foes.length>2||foes.some(f=>!f.hp||+f.hp[1]<=0||+f.hp[1]>+f.hp[2]||!Number.isSafeInteger(+f.hp[2])||!Number.isSafeInteger(f.def))){
- host.textContent='当前战场支持 1–2 名敌人，请检查敌人名称和 HP 数据。';return {updateContext(){},unmount(){}}
+ if(!foes.length){
+ host.textContent='未解析到有效敌人数据，请检查敌人名称、HP 与防御值。';return {updateContext(){},unmount(){}}
  }
- frame.config={scene,foes,mate,party,hero:v.主角,heroAvatar,skills:EncounterView.skills(v.主角),commit(r){
- // World ticks replace the chat wrapper without changing the live encounter.
- const live=st.activeChat();
- if(!r?.settled||r.scope!=='story'||!frame.isConnected||live?.id!==ch.id||live?.variables!==v||live.messages.at(-1)!==floor||floor.battleReport)return;
- const assets=v.主角.资产与能力;
- for(const [slot,name] of Object.entries(r.changes||{})){
- const item=assets?.物品栏?.[name];
- if(!item||!(item.数量>0)||(item.装备位==='防具'?'躯干':item.装备位)!==slot)continue;
- const bar=assets.装备栏??={};
- if(slot==='躯干')delete bar.防具;
- bar[slot]={物品名:name,品阶:item.品阶||'普通',面板效果:item.面板效果||{}};
- }
- for(const [actor,p] of [[v.主角,r.participants[1]],...r.party.map(u=>[party[u.index]?.[1],u])]){
- const a=actor?.基础状态;if(!a)continue;
- for(const [key,n] of Object.entries({HP:p.hpAfter,SP:p.spAfter,MP:p.mpAfter,[a.信仰之池!=null?'信仰之池':'信仰']:p.faithAfter}))
- if(Number.isFinite(n)&&typeof a[key]?.当前==='number')a[key].当前=n;
- }
- (v.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,关键事件:r.keyEvents.slice(-12).map(x=>String(x).slice(0,160)),摘要:r.log.slice(-8).join('\n'),主手:r.weapon,参战方:[...r.participants.filter(p=>p.id!==0&&!p.absent),...r.party]};
- st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
- }};
- frame.src='impact.html?v=35';host.append(bar,frame);
+ frame.config={
+  scene,foes,mate,party,hero:v.主角,heroAvatar,
+  skills:EncounterView.skills(v.主角),
+  consumables:EncounterView.extractConsumables(v.主角),
+  commit(r){
+  const live=st.activeChat();
+  const liveFloor=live?.messages?.at(-1);
+  if(!r?.settled||r.scope!=='story'||!frame.isConnected||live?.id!==ch.id||liveFloor?.id!==floor.id||liveFloor.battleReport)return;
+  const lv=live.variables||v;
+  const assets=lv.主角?.资产与能力;
+  for(const [slot,name] of Object.entries(r.changes||{})){
+   const item=assets?.物品栏?.[name];
+   if(!item||!(item.数量>0)||(item.装备位==='防具'?'躯干':item.装备位)!==slot)continue;
+   const barEq=assets.装备栏??={};
+   if(slot==='躯干')delete barEq.防具;
+   barEq[slot]={物品名:name,品阶:item.品阶||'普通',面板效果:item.面板效果||{}};
+  }
+  for(const [itemName,usedQty] of Object.entries(r.itemsConsumed||{})){
+   const item=assets?.物品栏?.[itemName];
+   if(!item||!(usedQty>0))continue;
+   if(typeof item==='number')assets.物品栏[itemName]=Math.max(0,item-usedQty);
+   else if(typeof item.数量==='number')item.数量=Math.max(0,item.数量-usedQty);
+  }
+  const heroPart=r.participants.find(p=>p.id===1);
+  const updates=[[lv.主角,heroPart]];
+  for(const u of (r.party||[])){
+   const pEntry=party[u.index];
+   const liveAlly=pEntry&&lv.同伴?.[pEntry[0]];
+   if(liveAlly)updates.push([liveAlly,u]);
+  }
+  for(const [actor,p] of updates){
+   const a=actor?.基础状态;if(!a||!p)continue;
+   for(const [key,n] of Object.entries({HP:p.hpAfter,SP:p.spAfter,MP:p.mpAfter,[a.信仰之池!=null?'信仰之池':'信仰']:p.faithAfter}))
+    if(Number.isFinite(n)&&typeof a[key]?.当前==='number')a[key].当前=Math.max(0,Math.min(a[key].最大??n,n));
+  }
+  (lv.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,关键事件:r.keyEvents.slice(-12).map(x=>String(x).slice(0,160)),摘要:r.log.slice(-8).join('\n'),主手:r.weapon,参战方:[...r.participants.filter(p=>p.id!==0&&!p.absent),...(r.party||[])]};
+  st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
+  }
+ };
+ frame.src='impact.html?v=36';host.append(bar,frame);
+ try{window.EncounterView&&typeof window.EncounterView==='object'&&(window.EncounterView._setFrame?.(frame));}catch{}
  return {updateContext(){},unmount(){frame.remove()}};
- }};
+ }
+};
