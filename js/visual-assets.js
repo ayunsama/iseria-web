@@ -293,12 +293,12 @@
     { id: "lizard",    label: "蜥蜴种",   keys: ["蜥蜴"], habitat: "lizard" },
     { id: "mixblood",  label: "混血种",   keys: ["混血"], habitat: "mixblood" },
     { id: "bloodline", label: "血族",     keys: ["血族"], habitat: "bloodline" },
-    { id: "goblin",    label: "地精 · 鼠人 · 鱼人", keys: ["地精", "鼠人", "鱼人"], habitat: "goblin", subs: [
-      { id: "goblin", label: "地精" }, { id: "rat", label: "鼠人" }, { id: "fishman", label: "鱼人" }
-    ]},
-    { id: "elder",     label: "先民 · 械灵 · 根网体", keys: ["先民", "械灵", "根网体"], habitat: "elder", subs: [
-      { id: "elder", label: "先民" }, { id: "automaton", label: "械灵" }, { id: "mycelium", label: "根网体" }
-    ]},
+    { id: "goblin",    label: "地精",     keys: ["地精"], habitat: "goblin" },
+    { id: "rat",       label: "鼠人",     keys: ["鼠人"], habitat: "rat", crestId: "goblin" },
+    { id: "fishman",   label: "鱼人",     keys: ["鱼人"], habitat: "fishman" },
+    { id: "elder",     label: "先民",     keys: ["先民"], habitat: "elder" },
+    { id: "automaton", label: "械灵",     keys: ["械灵"], habitat: "automaton", crestId: "artificer" },
+    { id: "mycelium",  label: "根网体",   keys: ["根网体"], habitat: "mycelium", crestId: "druid" },
     { id: "golden",    label: "黄金妖精", keys: ["黄金妖精"], habitat: "golden" },
     { id: "demon",     label: "魔族",     keys: ["魔族"], habitat: "demon" }
   ];
@@ -397,7 +397,7 @@
   }
 
   const plates = {
-    maze:['混沌迷宫','圣辉陵窟','钢核地脉','沉钟回廊','银叶古殿|渊蚀根冠','风骸迷窟','渊冰深井','无光倒影井'],
+    maze:['混沌迷宫','圣辉陵窟','钢核地脉','沉钟回廊','银叶古殿','风骸迷窟','渊冰深井','无光倒影井'],
     realm:['圣光之初|远古战争的终结','圣女的终祷','帝国铁血','神龙陨落','裂痕之战','该死的命运'],
     lore:['魔法与魔力回路|魔法（七大学派）','神术与信仰之池','本源加护与神选','冒险者等阶与公会体系','大陆货币与商路物价','交通、驿站与通用语']
   };
@@ -690,6 +690,8 @@
     var list = [];
     if (/钢核/.test(n)) list.push({ label: "军神核心", img: "assets/beasts/jun_shen_core.jpg" }, { label: "电钟枢", img: "assets/beasts/dian_zhong_shu.jpg" });
     else if (/风骸/.test(n)) list.push({ label: "断裂脉动", img: "assets/beasts/duan_lie_mai_dong.jpg" }, { label: "重力聚合体", img: "assets/beasts/zhong_li_ju_he.jpg" });
+    else if (/银叶/.test(n) && !/渊蚀/.test(n)) list.push({ label: "古殿档案主管", img: "assets/beasts/dang_an_zhu_guan.jpg" });
+    else if (/渊蚀/.test(n) && !/银叶/.test(n)) list.push({ label: "渊蚀原始母体", img: "assets/beasts/yuan_shi_mu_ti.jpg" });
     else if (/银叶|渊蚀/.test(n)) list.push({ label: "渊蚀原始母体", img: "assets/beasts/yuan_shi_mu_ti.jpg" }, { label: "古殿档案主管", img: "assets/beasts/dang_an_zhu_guan.jpg" });
     else if (/圣辉/.test(n)) list.push({ label: "首领圣徒", img: "assets/beasts/shou_ling_sheng_tu.jpg" });
     else if (/沉钟/.test(n)) list.push({ label: "沉钟之灵", img: "assets/beasts/chen_zhong_zhi_ling.jpg" });
@@ -725,7 +727,7 @@
             id: r.id,
             portrait: CODEX + "/portraits/" + (r.portraitId || r.id) + ".webp",
             habitat: CODEX + "/scenes/race/" + r.habitat + ".webp",
-            crest: CODEX + "/svg/crests/" + r.id + ".svg",
+            crest: CODEX + "/svg/crests/" + (r.crestId || r.id) + ".svg",
             extraPortraits: extras
           };
         }

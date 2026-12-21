@@ -30,7 +30,7 @@ for(const key of ['resolveBadge','resolveCrest'])V[key]=s=>{
 V.resolveCodexVisual=(cat,name)=>{
  const x=previous.resolveCodexVisual(cat,name);
  if(cat==='神明'){
- const list=gallery(name);return {...x,gallery:list,avatar:list[0]?.portrait||'',badge:list[0]?.crest||''}
+ const list=gallery(name);return {...x,gallery:list,banner:list[0]?.portrait||x.banner,avatar:list[0]?.portrait||'',badge:list[0]?.crest||''}
  }
  if(cat==='组织'||cat==='势力'){const f=org(name)||region(name);if(f)return {...x,badge:flag(f.id)}}
  return x

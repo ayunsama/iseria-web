@@ -341,6 +341,9 @@
     var roll = String(opts.roll || "").trim();
     var result = String(opts.result || "").trim();
     var effect = String(opts.effect || "").trim();
+    // 结算器已在公式末尾写入 DC 和结果，避免与徽章重复（需在提取总值前剥离后缀）。
+    if (result) roll = roll.replace(/\s*(?:vs\s*DC\s*\d+\s*)?→\s*【([^】]+)】\s*$/i,
+      (suffix, verdict) => verdict.trim() === result.trim() ? "" : suffix);
     var die = opts.die != null && opts.die !== "" ? String(opts.die) : (roll.match(/d20\s*[(（](\d+)[)）]/i)?.[1] || "");
     var score = opts.score != null && opts.score !== "" ? String(opts.score) : (roll.match(/=\s*(-?\d+)\s*$/)?.[1] || "");
 
@@ -354,9 +357,6 @@
     var ok = /(?:成功|通过)/.test(result) && !/(?:失败|未通过)/.test(result);
     var nat = /大成功/.test(result) ? " is-crit" : (/大失败/.test(result) ? " is-fumble" : "");
     var tone = /(?:失败|未通过)/.test(result) ? " is-fail" : (ok ? " is-ok" : "");
-    // 结算器已在公式末尾写入 DC 和结果，避免与徽章重复。
-    if (result) roll = roll.replace(/\s*(?:vs\s*DC\s*\d+\s*)?→\s*【([^】]+)】\s*$/i,
-      (suffix, verdict) => verdict.trim() === result.trim() ? "" : suffix);
     var rollHtml = esc(roll).replace(/=\s*([-\d]+)\s*$/, '=<b>$1</b>');
     return '<section class="gp gp-check'+tone+nat+'">'+
       '<header><span class="roll-gem">'+(die||'✦')+'</span>'+
