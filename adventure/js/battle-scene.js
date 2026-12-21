@@ -137,11 +137,13 @@ const BattleScene=(()=>{
      voice('break_shatter');overlay('break_shatter',el,{name:label})
      freeze(el,120)
    }
+   if(event==='chain'){overlay('lightning_strike',el,{name:label});voice('lightning_strike')}
+   if(event==='summon'){overlay('void_abyss',el,{name:label});cutin(u,label,'phase')}
    if(event==='counter')voice(event)
    if(event==='phase'||event==='assist'||event==='ultimate')cutin(u,label,event)
    if(event==='ultimate')overlay('ultimate_slash',el,{name:label})
    if(quiet.matches||!el||rate>8)return
-   if(event==='break'||event==='combo'||event==='counter'){
+   if(['break','combo','counter','reflect','chain'].includes(event)){
      document.querySelector('.battle-mark.'+event)?.remove()
      const tag=document.createElement('div')
      tag.className='battle-mark '+event

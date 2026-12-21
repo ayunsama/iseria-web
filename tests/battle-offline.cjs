@@ -14,6 +14,12 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
      await f.waitForFunction(()=>Array.from(document.images).every(img=>img.naturalWidth>0))
      return f
    }
+   const checkOpening=async(f,expected)=>{
+     const [opening,current,stacks]=await f.evaluate(()=>[units[2].startMax,units[2].max,units[2].strips||0])
+     assert.equal(opening,expected)
+     for(let i=0;i<stacks;i++)expected-=Math.floor(expected/5)
+     assert.equal(current,expected)
+   }
    const f=await ready()
    await f.getByRole('button',{name:'战术',exact:true}).click()
    await f.locator('.dlg-close').click()
@@ -25,10 +31,10 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    await f.waitForSelector('.vfx-film',{state:'attached'})
    await p.click('#btn-challenge')
    const g=await ready()
-   assert.equal(await g.evaluate(()=>units[2].max),1350)
+   await checkOpening(g,1350)
    await p.click('[data-phase="3"]')
    const h=await ready()
-   assert.equal(await h.evaluate(()=>units[2].max),3000)
+   await checkOpening(h,3000)
    await p.waitForTimeout(140)
    if(process.env.BATTLE_SHOTS){
      await p.screenshot({path:process.env.BATTLE_SHOTS+'-preview.png'})

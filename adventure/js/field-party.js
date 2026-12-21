@@ -98,7 +98,7 @@ const fieldParty=(()=>{
      u.h=u.before=b.HP.当前;u.max=b.HP.最大;u.def=defense(actor,aEq);u.avatar=avatar||''
      art[u.id]=art['face'+u.id]=u.avatar||art.face0
      u.skills=(skills||[]).map(s=>({...s,atoms:Array.isArray(s.atoms)?s.atoms.map(e=>({...e,type:e?.type??e?.effectType})):[]}))
-     u.index=i;u.joined=true;u.weapon=dice(aEq.主手);u.hitBonus=hitBonusOf(actor,aEq)
+     u.index=i;u.joined=true;u.weapon=dice(aEq.主手);u.weaponName=clean(aEq.主手?.物品名);u.hitBonus=hitBonusOf(actor,aEq)
      u.strategy=strategy;u.cds=Object.create(null);u.skillCursor=0
      const pw=buildUnitWard(u.skills)
      u.passiveStats=pw.stats;u.ward=pw.ward
@@ -135,10 +135,12 @@ const fieldParty=(()=>{
      u.reflect=Number(f.reflect)||0
      u.elite=!!f.elite;u.weakness=clean(f.weakness);u.immuneStun=!!f.immuneStun
      u.moveIdx=0
+     u.omnis=f.omnis||(/奥姆尼斯/.test(u.n)&&!/渊神|IF|前传/.test(u.n)?cfg.phaseNum:0)
      if(f.boss){
        u.stage=1;u.next=3;u.limit=Number(f.breakLimit)||Math.max(1,Math.ceil(u.max*.25))
      }
    }
+   Omnis.init()
  }
 
  const slotIconMap={
@@ -322,6 +324,11 @@ const fieldParty=(()=>{
            '<div class="fp-mate-plan">下轮预计：<em>'+clean(actLabel)+'</em></div>'+
          '</div>'+
        '</div>'+
+       '<div class="om-skills">'+u.skills.filter(k=>!Omnis.domains.includes(k.name)).map(k=>{
+         const info=Omnis.lock(u,k)||((u.cds[k.name]||0)>0?'冷却 '+u.cds[k.name]:k.passive?'被动':Omnis.fees(u,k).map(([key,n])=>key.toUpperCase()+' '+n).join(' '))
+         return '<span class="om-skill" title="'+clean(Omnis.warning(u,k)||k.effect)+'">'+glyph(BattleSigils.pick(k))+'<span>'+clean(k.name)+' <small>'+clean(info)+'</small></span></span>'
+       }).join('')+'</div>'+
+       (Omnis.hasSeal(u)?'<small>集火时可追加两次攻击魔法</small>':'')+
        '<div class="fp-mate-pills">'+pills+'</div>'+
      '</div>'
    }).join('')
@@ -344,18 +351,19 @@ const fieldParty=(()=>{
    const st=me.strategy||strategy
    const friendlyList=[hero,...roster].filter(u=>!u.absent&&!u.dead&&u.h<u.max).sort((a,b)=>a.h/a.max-b.h/b.max)
    const patient=friendlyList[0]
-   const usable=(me.skills||[]).filter(s=>!s.passive&&validAtoms(s)&&!(me.cds?.[s.name]>0)&&(s.fees||[]).every(([k,n])=>Number.isSafeInteger(n)&&n>=0&&me[k]>=n))
+   const usable=(me.skills||[]).filter(s=>!s.passive&&validAtoms(s)&&!(me.cds?.[s.name]>0)&&!Omnis.lock(me,s)&&Omnis.fees(me,s).every(([k,n])=>Number.isSafeInteger(n)&&n>=0&&me[k]>=n))
    const heal=usable.find(s=>!BattleRules.hostile(s)&&s.atoms.some(e=>e.type==='heal'||e.type==='regen')&&(canShare(s)?patient:me.h<me.max))
    const recipient=heal&&canShare(heal)?patient:me
-   const dmgList=usable.filter(BattleRules.hostile)
+   const dmgList=usable.filter(k=>BattleRules.hostile(k)&&!(Omnis.phase===2&&Omnis.magic(k)&&Omnis.immune(k)))
    const dmg=dmgList.length?dmgList[(me.skillCursor||0)%dmgList.length]:null
    if(st==='固守'&&hero.h)return {guard:true,label:'防御'}
    if(st!=='集火'&&recipient&&(st==='优先治疗'||recipient.h*2<recipient.max)){
      if(heal)return {s:heal,u:recipient,label:clean(heal.name)+' → '+(heal.aoe?'全队':recipient.n)}
    }
-   const tid=st==='集火'&&living(target)?target:(enemies().sort((a,b)=>units[a].h-units[b].h)[0]??target)
+   const tid=st==='集火'&&living(target)?target:Omnis.locked?Omnis.boss.id:(enemies().sort((a,b)=>units[a].h-units[b].h)[0]??target)
    const u=units[tid]
    if(!u)return {guard:true,label:'待命'}
+   if(u.shade===4&&dmg&&Omnis.magic(dmg))return {u,label:'普攻 → '+u.n}
    return {s:dmg,u,label:(dmg?clean(dmg.name)+(dmg.aoe&&enemies().length>1?'（群体）':''):'普攻')+' → '+(dmg?.aoe&&enemies().length>1?'全体敌人':u.n)}
  }
 
@@ -364,15 +372,26 @@ const fieldParty=(()=>{
    const {guard,s,u,label}=plan(me)
    if(guard){Tactics.guard(me);log(me.n+' · 固守');return fx(me.id,me.id,'固守',false)}
    if(!s)return attack(me.id,u.id,'普攻',me.hitBonus??7,...(me.weapon||[1,6,2]))
-   for(const [k,n] of (s.fees||[]))me[k]-=n
+   for(const [k,n] of Omnis.fees(me,s))me[k]-=n
    if(s.cooldown>0)(me.cds??={})[s.name]=s.cooldown
    me.skillCursor=((me.skillCursor||0)+1)
    BattleRules.skill(me,s,u,isAlly(u.id)?u:me)
+   if(!Omnis.hasSeal(me)||me.strategy!=='集火'||!Omnis.magic(s))return
+   for(let i=0;i<2&&me.h&&enemies().length;i++){
+     const next=plan(me)
+     if(!next.s||!Omnis.magic(next.s)||!BattleRules.hostile(next.s))break
+     const k=next.s
+     for(const [key,n] of Omnis.fees(me,k))me[key]-=n
+     if(k.cooldown>0)me.cds[k.name]=k.cooldown
+     chronicle('真理刻印 · 追加施法 '+(i+1))
+     BattleRules.skill(me,k,next.u)
+   }
  }
  function update(){
+   Omnis.update()
    for(const i of enemies()){
      const u=units[i]
-     if(!u.stage)continue
+     if(!u.stage||u.omnis)continue
      const stage=u.h*4<=u.max?3:u.h*2<=u.max?2:1
      if(stage>u.stage){u.stage=stage;Tactics.phaseChange(u);chronicle(u.n+' 狂化 · 进入第 '+stage+' 压迫阶')}
      Tactics.interrupt(u)
@@ -386,9 +405,9 @@ const fieldParty=(()=>{
      if(!u||u.absent)continue
      if(u.cds)for(const k of Object.keys(u.cds)){if(--u.cds[k]<=0)delete u.cds[k]}
      if(u!==hero&&u.h>0){
-       if(u.ward)u.ward.refresh()
+       if(u.ward)u.ward.refresh(Omnis.locked ? .5 : 1)
        if(u.passiveStats?.self_regen>0){
-         const old=u.h;u.h=Math.min(u.max,u.h+u.passiveStats.self_regen)
+         const old=u.h;u.h=Math.min(u.max,u.h+Math.ceil(u.passiveStats.self_regen/(Omnis.locked?2:1)))
          if(u.h>old)log(u.n+' 自愈 +'+(u.h-old)+' HP')
        }
        if(u.passiveStats?.true_dmg_aura>0){
@@ -417,6 +436,7 @@ const fieldParty=(()=>{
  }
 
  function finish(r){
+   if(Omnis.state)r.omnis=Omnis.report()
    r.weapon=weapons[0][0];r.offhand=clean(eq.副手?.物品名);r.changes=changes;r.itemsConsumed=consumedMap
    r.party=roster.filter(u=>u.joined).map(u=>({index:u.index,name:u.n,hpBefore:u.before,hpAfter:u.h,mpAfter:u.mp,spAfter:u.sp,faithAfter:u.faith}))
    r.companion=roster.map(u=>u.n).join('、')||null

@@ -2,16 +2,18 @@
 // Damage is reduced before HP is clamped. Reflections never reflect each other.
 const BattleRules=(()=>{
  function recover(u,amount,raise=false){
+   if(u.side==='foe'&&Omnis.active(2))return 0
    if(u.dead||(!raise&&!u.h)||!Number.isFinite(amount)||amount<=0)return 0
    const old=u.h
    u.h=Math.min(u.max,old+amount)
    if(!old&&u.h){if(cfg)Tactics.gain(15);u.saves=u.fails=0;chronicle(u.n+' 重新站起')}
    return u.h-old
  }
- function receive(u,raw,source,allowReflect=true){
+ function receive(u,raw,source,allowReflect=true,bypass){
    if(!u.h||!(raw>0))return 0
    const w=u===hero?ward:u.ward
-   const {damage,absorbed,reflected}=w?w.receive(u,raw):{damage:raw}
+   if(bypass!=='true')raw=Math.round(raw*(1+.15*Omnis.curse(u,2)))
+   const {damage,absorbed,reflected}=w&&bypass!=='true'?w.receive(u,raw,bypass==='shield'):{damage:raw}
    if(absorbed)log(u.n+' 护盾吸收 '+absorbed)
    const lost=Math.min(u.h,damage)
    u.h-=lost
@@ -29,23 +31,28 @@ const BattleRules=(()=>{
    if(allowReflect&&reflected&&source?.h)harm(source,reflected,'反伤')
    return lost
  }
- function damage(u,amount,label,attacker,pierce=false){
+ function damage(u,amount,label,attacker,pierce=false,k){
    if(!u.h||!(amount>0)||!Number.isFinite(amount))return 0
+   const factor=Omnis.incoming(attacker,u,k)
+   if(!factor)return 0
+   amount*=factor
    const reduce=pierce?0:Math.min(75,Math.max(0,u.dmgReduce||0))
    const lost=Math.min(u.h,Math.max(1,Math.round(amount*(1-reduce/100))))
    u.h-=lost
    if(!u.h)u.dead=true
    chronicle(label+' · '+u.n+' −'+lost+' HP'+(reduce?'（减伤）':'')+(!u.h?' · 击败':''))
+   Omnis.damaged(attacker,u,lost,k)
    if(lost&&u.reflect>0&&attacker?.h){
      const ref=receive(attacker,Math.max(1,Math.floor(lost*u.reflect/100)),null,false)
      chronicle(u.n+' 概念反伤 → '+attacker.n+' −'+ref+' HP')
    }
    return lost
  }
- function strikeFoe(a,b,value,label,leech=0,execute=false){
+ function strikeFoe(a,b,value,label,leech=0,execute=false,k){
    const list=a===hero?learned:a.skills||[]
-   const raw=strike(a,Infinity,value,list,leech).damage
-   const lost=harm(b,execute?b.h:Math.round(raw*Tactics.vulnerable(b)),label,a,execute)
+   const power=1-.15*Omnis.curse(a,1)
+   const raw=strike(a,Infinity,Math.round((value+(value&&Omnis.active(1)?die(8)+die(8):0))*power),list,leech).damage
+   const lost=harm(b,execute?b.h:Math.round(raw*Tactics.vulnerable(b)),label,a,execute,k)
    const gain=recover(a,strike(a,lost,lost,list,leech).heal)
    if(gain)chronicle(a.n+' 吸血回复 '+gain)
    return lost
@@ -55,26 +62,29 @@ const BattleRules=(()=>{
    const atoms=s.atoms,sum=type=>atoms.filter(e=>e.type===type).reduce((n,e)=>n+e.value,0)
    const foes=hostile(s)?(s.aoe?enemies().map(i=>units[i]):[victim]):[]
    const entries=[],name=clean(s.name)
+   if(!Omnis.cast(a,s)||Omnis.record(a,s,foes.length?foes.map(f=>f.id):[patient.id]))return
    const resonance=Tactics.radiance(a,s)
    let totalLost=0,totalHeal=0,anyCrit=false
    for(const foe of foes){
      if(!foe?.h)continue
      const before=foe.h,execute=foe.h*100<=foe.max*Math.max(0,...atoms.filter(e=>e.type==='execute').map(e=>e.value))
-     const crit=sum('damage')>0&&Tactics.crit(die(20))
+     const crit=foe.shade!==1&&sum('damage')>0&&Tactics.crit(die(20))
      anyCrit||=crit
      let raw=Math.round(sum('damage')*(crit?1.5:1))
      if(raw&&s.dice){
        const [n,sides,flat=0]=s.dice
        raw=Array.from({length:n*(crit?2:1)},()=>die(sides)).reduce((a,b)=>a+b,flat)
      }
-     const lost=strikeFoe(a,foe,Math.round(raw*Tactics.melee(a,s)*(timed?1.25:1)),a.n+' · '+name+(execute?'（斩杀）':crit?'（暴击）':''),sum('lifesteal'),execute)
+     if(crit&&Omnis.locked&&a.h*10<a.max*3)raw=Math.ceil(raw*1.25)
+     const immune=Omnis.magic(s)&&(foe.shade===4||foe.omnis===2&&Omnis.immune(s))
+     const lost=strikeFoe(a,foe,Math.round(raw*Tactics.melee(a,s)*(timed?1.25:1)),a.n+' · '+name+(execute?'（斩杀）':crit?'（暴击）':''),sum('lifesteal'),execute,s)
      totalLost+=lost
      if(lost)Tactics.impact(a,foe,{name,crit,skill:true,interrupt:s.interrupt,resonance,timed})
-     for(const e of atoms)if(['burn','poison','bleed'].includes(e.type)&&foe.h){
+     if(!immune)for(const e of atoms)if(!(e.type==='burn'&&Omnis.active(0))&&['burn','poison','bleed'].includes(e.type)&&foe.h){
        ;(foe.dots??={})[e.type]={value:e.value,turns:e.turns}
        chronicle(foe.n+' · '+ongoing[e.type]+' '+e.turns+' 轮')
      }
-     entries.push({id:foe.id,txt:(crit?'暴击 ':'')+'−'+lost,hit:lost>0,info:{before,crit,move:name}})
+     entries.push({id:foe.id,txt:immune?'免疫':(crit?'暴击 ':'')+'−'+lost,hit:lost>0,info:{before,crit,move:name}})
    }
    if(sum('heal')||sum('regen')){
      const group=s.aoe?allies().map(id=>units[id]):[patient]
@@ -105,12 +115,15 @@ const BattleRules=(()=>{
      const dc=ac(t),plus=mv.hit??u.hit??6,hit=!!mv.auto||crit||(r!==1&&r+plus>=dc)
      const dice=hit?Array.from({length:n*(crit?2:1)},()=>die(sides)):[]
      let amount=hit?Math.max(1,Math.floor(dice.reduce((a,b)=>a+b,flat)*scale*(duel?1.5:1))):0
+     if(hit)amount=Omnis.modify(u,mv,t,amount)
      const parry=!!t.parry,cover=protector===id
      if((mv.aoe||1)===1&&t.row==='rear')amount=Math.round(amount*.8)
-     if(parry)amount=Math.round(amount*.4)
-     if(round<=until)amount=Math.min(4,amount)
+     if(parry&&!t.trueHit)amount=Math.round(amount*.4)
+     if(round<=until&&!t.trueHit)amount=Math.min(4,amount)
      if(hit&&mv.breaks)t.weak=2
-     const lost=receive(t,amount,u)
+     const lost=receive(t,amount,u,true,t.trueHit?'true':mv.bypass?'shield':null)
+     t.trueHit=false
+     if(hit)Omnis.after(u,mv,t,lost)
      total+=lost
      if(lost&&mv.ultimate)Tactics.gain(0,3)
      if(parry||cover){t.parry=false;Tactics.counter(t,u)}
@@ -119,7 +132,8 @@ const BattleRules=(()=>{
      entries.push({id,txt,hit,info:{before,crit,move:mv.name}})
      historyLog.push({round,actor:u.n,target:t.n,name:mv.name,roll:r,modifier:plus,dc,hit,dice,dmg:lost,crit,hpAfter:t.h})
    }
-   const gain=recover(u,Math.floor(total*u.lifesteal/100))
+   Omnis.bonusMove(u)
+   const gain=recover(u,Math.floor(total*(u.lifesteal||0)/100))
    if(gain)log(u.n+' 汲取生命 +'+gain)
    feedback=null
    notice=lastImpact=u.n+' · '+mv.name+' → '+hits.join(' / ')

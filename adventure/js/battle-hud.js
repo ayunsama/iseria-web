@@ -51,8 +51,8 @@ const BattleHUD=(()=>{
    })
  }
  function stance(a){
-   const f=a.row==='front',locked=a.switched===round||Tactics.state.cover?.by===a.id
-   return '<button class="stance '+(f?'front':'rear')+'" title="'+(f?'吸引仇恨，近战 +15%，可援护':'被点名权重 −65%，单体减伤 20%，近战减半，每轮恢复 5% MP')+'" '+(busy||!a.h||locked?'disabled':'')+' onclick="Tactics.toggle('+a.id+')">'+(f?front:rear)+(f?'前锋':'后卫')+'</button>'
+   const f=a.row==='front',locked=a.fright>=round||a.bound||Omnis.active(2)&&Omnis.owner(2)===a||a.switched===round||Tactics.state.cover?.by===a.id
+   return '<button class="stance '+(f?'front':'rear')+'" title="'+(f?'吸引仇恨，近战 +15%，可援护':'被点名权重 −65%，单体减伤 20%，近战减半，每轮恢复 5% MP')+'" '+(busy||!a.h||locked?'disabled':'')+' onclick="Tactics.toggle('+a.id+')">'+(f?front:rear)+(a.bound?'缠绕':a.fright>=round?'恐惧':Omnis.state?.mark===a.id?'标记':f?'前锋':'后卫')+'</button>'
  }
  function rows(){
    const live=livingAllies().map(i=>units[i])
@@ -70,15 +70,15 @@ const BattleHUD=(()=>{
    const hint=a.h?Tactics.threat(a):'已击败'
    const poise=a.poiseMax?'<span class="poise '+(br?'is-broken':'')+'"><i style="--segments:'+a.poiseMax+';--value:'+a.poise/a.poiseMax*100+'%"></i><b>'+(br?'破防 ×1.5 · '+(a.brokenUntil-round+1)+' 轮':'韧性 '+a.poise+'/'+a.poiseMax)+'</b></span>':''
    return '<button class="foe-card '+(!a.h?'fallen':selected?'chosen':'')+'" id="u'+a.id+'" title="'+a.n+' · '+hint+'" onclick="focusUnit('+a.id+')" aria-pressed="'+selected+'">'+
-   '<span class="tell '+(a.charging?'casting':'')+'">'+hint+'</span>'+
-   '<span class="figure">'+pic(a.id)+'</span><span class="foe-stats">'+
+   '<span class="tell '+(a.charging||a.order?.mv.ultimate?'casting':'')+'">'+hint+'</span>'+
+   '<span class="figure">'+OmnisUI.circle(a)+pic(a.id)+'</span><span class="foe-stats">'+
    '<span class="foe-title">'+(selected?'◆ ':'')+a.n+'</span>'+
    '<span class="foe-hp">'+bar(a.h,a.max,'#de6958')+'<b>'+a.h+' / '+a.max+'</b></span>'+poise+
-   '<small>防 '+ac(a)+(a.weakness?' · 弱 '+a.weakness:'')+(a.weak||a.thermalUntil>=round?' · 破甲':'')+' '+tags(a)+'</small></span></button>'
+   '<small>防 '+ac(a)+(a.strips&&a.startMax?' · 开场 '+a.startMax+' · 剥离 ×'+a.strips:'')+(a.weakness?' · 弱 '+a.weakness:'')+(a.weak||a.thermalUntil>=round?' · 破甲':'')+' '+tags(a)+'</small></span></button>'
  }
  function lane(list){
    const n=list.length
-   return '<div class="enemy-lane" data-size="'+n+'" style="--count:'+n+'">'+list.map(enemy).join('')+'</div>'
+   return OmnisUI.rail(n)+'<div class="enemy-lane'+(Omnis.state?' om-lane':'')+'" data-size="'+n+'" style="--count:'+n+'">'+list.map(enemy).join('')+'</div>'
  }
  function lines(){
    const svg=$('threat-lines')
@@ -88,7 +88,7 @@ const BattleHUD=(()=>{
    const paths=[]
    for(const i of enemies()){
      const u=units[i],from=$('u'+i)?.querySelector('.foe-stats')?.getBoundingClientRect()
-     if(!from)continue
+     if(!from||from.right<rect.left||from.left>rect.right)continue
      for(const id of u.order.targets){
        const to=$('u'+id)?.getBoundingClientRect()
        if(!to||to.bottom<=list.top||to.top>=list.bottom)continue
@@ -116,10 +116,13 @@ const BattleHUD=(()=>{
    view.insertAdjacentHTML('beforeend','<svg id="threat-lines" aria-hidden="true"></svg>')
    document.querySelector('.party-list')?.addEventListener('scroll',redraw,{passive:true})
    redraw()
+   const current=document.querySelector('.order img.active')
+   if(current)current.parentElement.scrollLeft=current.offsetLeft-current.parentElement.clientWidth/2
+   OmnisUI.refresh()
    BattleScene.pressure()
    for(const cue of s.cues.splice(0))BattleScene.cue(cue)
  }
  function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(lines)}
  window.addEventListener('resize',redraw)
- return {meter,toggle,ring,gambit,stance,rows,lane,refresh}
+ return {redraw,meter,toggle,ring,gambit,stance,rows,lane,refresh}
 })()

@@ -23,15 +23,19 @@ const Tactics=(()=>{
      u.poise=u.poiseMax=u.stage?[0,6,9,12][cfg.phaseNum||1]:4
      if(u.stage)state.max=state.doom=cfg.phaseNum===3?3:4
    }
+   Omnis.begin()
    refresh()
  }
+ function join(id){baseOrder.push(id)}
  function weighted(pool){
    const weight=id=>units[id].row==='rear'?.35:1
-   let ticket=Math.random()*pool.reduce((s,id)=>s+weight(id),0)
+   let ticket=battleRandom()*pool.reduce((s,id)=>s+weight(id),0)
    return pool.find(id=>(ticket-=weight(id))<0)??pool.at(-1)
  }
  function moveFor(u,when){
    if(u.stun)return {name:'眩晕',skip:true}
+   const special=Omnis.order(u,when)
+   if(special)return special
    if(u.charging||u.weakenedUlt){
      const ult=u.moves?.find(m=>m.ultimate)||{name:'蓄力重击',dice:u.atkDice||[3,10,8],aoe:2,ultimate:true}
      return {...ult,name:ult.name+(u.weakenedUlt?' · 削弱':''),scale:u.weakenedUlt?.55:1}
@@ -46,11 +50,11 @@ const Tactics=(()=>{
      const u=units[id],when=u.acted===round?round+1:round
      const mv=moveFor(u,when),prev=u.order
      const pool=livingAllies()
-     const n=mv.skip||mv.charge?0:Math.min(pool.length,mv.aoe||1)
+     const n=mv.skip||mv.charge||mv.rift?0:Math.min(pool.length,mv.aoe||1)
      if(prev&&prev.when===when&&prev.mv.name===mv.name&&prev.targets.length===n&&prev.targets.every(living))continue
      const targets=[]
      while(targets.length<n){
-       const k=n===1?weighted(pool):pool[Math.floor(Math.random()*pool.length)]
+       const k=n===1?weighted(pool):pool[Math.floor(battleRandom()*pool.length)]
        targets.push(k);pool.splice(pool.indexOf(k),1)
      }
      u.order={when,mv,targets}
@@ -59,13 +63,17 @@ const Tactics=(()=>{
  function threat(u){
    const {mv,targets,when}=u.order
    const prefix=when>round?'下轮 · ':''
+   if(mv.rift)return prefix+'兽潮裂隙 · 召唤'
+   if(mv.concept)return prefix+'概念湮灭 · 感知 DC26'
    if(mv.skip)return prefix+'眩晕 · 跳过'
    if(mv.charge)return prefix+'✦ 蓄力 · 1 轮'
    const [n,s,f=0]=mv.dice||u.atkDice||[2,8,4+u.stage*2]
+   if(mv.echo?.heal&&!mv.ultimate)return prefix+mv.name+' · 自愈'
+   if(mv.ultimate&&u.omnis===3)return prefix+'终焉万骸归葬 · 敏捷 DC26'
    const projected=v=>Math.max(1,Math.min(round<=until?4:Infinity,Math.floor((v+f)*(mv.scale||1)*(duel?1.5:1))))
    const risk=mv.ultimate?'✦ ':mv.aoe>1?'✷ ':'⚔ '
    const aim=targets.length>1?'× '+targets.length+' 人':'→ '+(units[targets[0]]?.n.split('·')[0]||'—')
-   return prefix+risk+clean(mv.name)+' · '+projected(n)+'–'+projected(n*s)+' '+aim+(u.charging?' · 打断还需 '+Math.max(0,u.limit-u.startHP+u.h):'')
+   return prefix+risk+clean(mv.name)+' · '+(projected(n)+(mv.echo?mv.ultimate?3:2:0)+(mv.rage?2:0))+'–'+(projected(n*s)+(mv.echo?mv.ultimate?18:12:0)+(mv.rage?16:0))+' '+aim+(u.charging?' · 打断还需 '+Math.max(0,u.limit-u.startHP+u.h):'')
  }
  function targetOf(id){
    return enemies().some(i=>units[i].order?.targets.includes(id))
@@ -73,7 +81,7 @@ const Tactics=(()=>{
  function toggle(id){
    if(!actable()||!living(id)||!isAlly(id))return
    const a=units[id]
-   if(a.switched===round||state.cover?.by===id)return
+   if((Omnis.active(2)&&Omnis.owner(2)===a)||a.bound||a.fright>=round||a.switched===round||state.cover?.by===id)return
    a.row=a.row==='front'?'rear':'front';a.switched=round
    chronicle(a.n+' 转至'+(a.row==='rear'?'后卫':'前锋')+' · 已锁定目标不变')
    paint()
@@ -106,6 +114,7 @@ const Tactics=(()=>{
      u.charging=true;u.startHP=u.h;chronicle(u.n+' 蓄力 · 下次行动前造成 '+u.limit+' 伤害可打断')
      return fx(u.id,u.id,'蓄力奥义',false)
    }
+   if(Omnis.special(u,mv,targets)){paint();return}
    if(mv.ultimate){
      if(!u.weakenedUlt)gain(0,15)
      u.weakenedUlt=u.charging=false;u.next=round+3
@@ -143,7 +152,7 @@ const Tactics=(()=>{
    u.poise=Math.max(0,Math.round((u.poise-value)*10)/10)
    if(u.poise>0)return false
    u.brokenUntil=round+1
-   delay(u);interrupt(u,true)
+   if(u.omnis!==3&&u.shade!==1){delay(u);interrupt(u,true)}
    if(!u.immuneStun)u.stun=true
    chronicle(u.n+' 破韧 · 至第 '+u.brokenUntil+' 轮，防御 −6，伤害 ×1.5')
    gain(20);rewindClock();emit('break',u,'BREAK')
@@ -218,7 +227,9 @@ const Tactics=(()=>{
    dlg.close();paint()
  }
  function onRound(){
-   queue=baseOrder.slice().sort((a,b)=>Number(!!units[a].delayed)-Number(!!units[b].delayed))
+   baseOrder=baseOrder.filter(id=>!units[id].shade||living(id))
+   const delayBy=id=>Number(!!units[id].delayed)+Omnis.curse(units[id],0)
+   queue=baseOrder.slice().sort((a,b)=>delayBy(a)-delayBy(b))
    for(const u of units){
      u.delayed=false
      if(u.brokenUntil&&round>u.brokenUntil){
@@ -235,10 +246,9 @@ const Tactics=(()=>{
    if((boss&&!state.doom)||state.despair>=100){
      const source=boss||units[enemies()[0]]
      if(!source)return
-     const name=cfg.phaseNum===3?'万骸归葬':'终焉灾潮'
+     const name='终焉灾潮'
      const factor=state.despair>=100?.25:.16
      for(const i of livingAllies())BattleRules.receive(units[i],Math.ceil(units[i].max*factor),source,false)
-     if(cfg.phaseNum===3)state.pressure=2
      if(state.despair>=100)state.despair=0
      if(boss)state.doom=state.max
      chronicle(name+' · 全队受到最大生命 '+Math.round(factor*100)+'% 的冲击')
@@ -249,5 +259,5 @@ const Tactics=(()=>{
  const melee=(a,s)=>a.row&&(!s||['战技','技能'].includes(s.type))&&!/箭|弓|射击|飞刀|投掷|远程/.test(s?.name||'')?(a.row==='rear'?.5:1.15):1
  const vulnerable=u=>broken(u)?1.5:1
  const protectionLoss=u=>(broken(u)?6:0)+(u.thermalUntil>=round?4:0)
- return {start,refresh,threat,targetOf,actable,guard,cover,toggle,resolve,counter,impact,interrupt,phaseChange,radiance,assist,onRound,spend,empowered,crit,melee,vulnerable,broken,protectionLoss,gain,get state(){return state}}
+ return {start,join,refresh,threat,targetOf,actable,guard,cover,toggle,resolve,counter,impact,interrupt,phaseChange,radiance,assist,onRound,spend,empowered,crit,melee,vulnerable,broken,protectionLoss,gain,get state(){return state}}
 })()

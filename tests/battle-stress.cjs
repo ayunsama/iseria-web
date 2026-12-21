@@ -9,7 +9,7 @@ const context=vm.createContext(sandbox)
 const exec=code=>vm.runInContext(code,context)
 exec(read('js/encounter-view.js'))
 exec(demo.slice(demo.indexOf('const PHASES'),demo.indexOf('let awakened'))+'\n'+demo.slice(demo.indexOf('function createFreshTeam'),demo.indexOf('function renderStrip')))
-for(const key of ['battle-tactics','battle-rules','field-party'])exec(read('js/'+key+'.js'))
+for(const key of ['battle-sigils','battle-omnis','battle-tactics','battle-rules','field-party'])exec(read('js/'+key+'.js'))
 cfg.skills=[]
 exec(source)
 exec(`
@@ -32,7 +32,7 @@ paint=fx=fxBatch=()=>{
  if(!busy&&phase==='fight'){
    movesSeen++
    if(Tactics.state.hope>=50&&!Tactics.empowered())return Tactics.spend()
-   if(Math.random()<.13&&hero.switched!==round)return Tactics.toggle(1)
+   if(Math.random()<.13&&hero.switched!==round&&!hero.bound&&!(hero.fright>=round))return Tactics.toggle(1)
    if(Math.random()<.15){action=3;act();return}
    const opts=customList().filter(o=>!o.reason&&!learned[o.id-100].passive)
    if(opts.length&&Math.random()<.85){

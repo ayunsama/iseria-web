@@ -55,7 +55,7 @@ function synthesizeAtoms(name,type,passive,descText,obj){
 
 function skills(actor,companion=false){
  const a=actor?.资产与能力||{},rows=[],seen=new Set();
- for(const [key,kind] of [['角色技能','技能'],['魔法栏','魔法'],['神术栏','神术'],['奥义','奥义'],['权能','权能'],['规则','规则'],['技能','技能']]){
+ for(const [key,kind] of [['角色技能','技能'],['魔法栏','魔法'],['神术栏','神术'],['奥义','奥义'],['权能','权能'],['规则','规则'],['法则','规则'],['技能','技能']]){
  const raw=key==='技能'?actor?.技能:a[key];
  for(const [k,v] of Object.entries(raw||{})){
  if(v==null||k.startsWith('_'))continue;
@@ -64,7 +64,7 @@ function skills(actor,companion=false){
  if(seen.has(name))continue;
  seen.add(name);
  const desc=[obj.描述,obj.效果,obj.特殊效果,obj.说明,typeof v==='string'&&name!==v?v:null].filter(x=>x!=null).map(text);
- const type=String(obj.类型||kind), passive=!!obj.被动||/被动/.test(type)||/^\s*[【\[]被动/.test(name)||/^\s*[【\[]被动/.test(desc.join(''));
+ const type=obj.类型==='法则'?'规则':String(obj.类型||kind), passive=!!obj.被动||/被动/.test(type)||/^\s*[【\[]被动/.test(name)||/^\s*[【\[]被动/.test(desc.join(''));
  const fees=[],costs=[];let malformed=false;
  const primary=kind==='神术'||type==='神术'?'信仰':kind==='魔法'||type==='魔法'?'MP':'SP';
  for(const [stat,statKey] of [['SP','sp'],['MP','mp'],['信仰','faith']]){
@@ -93,7 +93,7 @@ function skills(actor,companion=false){
  rows.push({
   fees,invalid,missingCost,interrupt:obj.打断===true||obj.interrupt===true,target:obj.目标??obj.target,vfx:obj.vfx,trigger:obj.trigger,condition:obj.condition,
   atoms:atoms||[],dice,aoe,cooldown,isUltimate,synthesized,
-  name,type,icon,passive,source:obj.来源||'角色档案',
+  name,type,icon,school:text(obj.学派||obj.school||''),band:text(obj.等级段||obj.band||''),passive,source:obj.来源||'角色档案',
   cost:costs.join(' + ')||(passive?'常驻':isUltimate?'每战/冷却':'无消耗'),
   effect:[...new Set(desc)].join(' · ')||'已自动解析基础数值'
  });
@@ -102,7 +102,7 @@ function skills(actor,companion=false){
  return rows;
 }
 function sheet(actor,canUse=false){
- return skills(actor).map((s,i)=>'<div class="evskill"><img alt="" src="assets/battle/glyph/r'+s.icon+'.webp"><div><b>'+esc(s.name)+'</b> · '+esc(s.type)+' · '+esc(s.cost)+'<br>'+esc(s.effect)+'<br><small>'+esc(s.source)+' · '+(s.passive?'被动生效':'战斗可施放')+'</small></div>'+(canUse&&!s.passive?'<button type="button" data-tech="'+i+'">填入</button>':'')+'</div>').join('');
+ return skills(actor).map((s,i)=>'<div class="evskill"><img alt="" src="'+(typeof BattleSigils!=="undefined"?BattleSigils.url(BattleSigils.pick(s)):"assets/battle/glyph/r"+s.icon+".webp")+'"><div><b>'+esc(s.name)+'</b> · '+esc(s.type)+' · '+esc(s.cost)+'<br>'+esc(s.effect)+'<br><small>'+esc(s.source)+' · '+(s.passive?'被动生效':'战斗可施放')+'</small></div>'+(canUse&&!s.passive?'<button type="button" data-tech="'+i+'">填入</button>':'')+'</div>').join('');
 }
 
 let activeBattleFrame=null;
@@ -153,6 +153,11 @@ function mount(host,chat,body){
 function result(chat,report){
  const id='battle:'+JSON.stringify([chat.id,chat.messages.at(-1)?.id??chat.messages.length]);
  const summary={eventId:id,结果:report.结果,轮次:report.轮次,关键事件:report.关键事件,参战方:report.参战方,摘要:String(report.摘要||'').slice(0,1100)};
+ if(report.魔王机制){
+   const {phase,power,law,ultimate,released,revived,waves}=report.魔王机制
+   summary.魔王机制={phase,power,law,ultimate,released,revived,waves}
+   if(report.结果==='胜利')summary.阶段结算=['','魔王一阶段·结束，进入二阶段·万象术核','魔王二阶段·结束，进入三阶段·绝望相·终焉决战','魔王三阶段·终焉破灭——第五代魔王·奥姆尼斯，彻底陨落'][phase]
+ }
  return {id,role:'system',content:'以下为已结算战报数据。仅续写后果，勿重复扣血、扣资源或改判。仅按原规则处理未结算奖励。\n'+JSON.stringify(summary)};
 }
 
@@ -164,7 +169,7 @@ function parseEnemyBlock(name,block){
  const boss=/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王|传说|神话)\s*\]/i.test(block)||/BOSS|首领|领主|魔王/i.test(name);
  const atkDice=parseDiceSpec(atkMatch?.[1]||block);
  return {
-  boss,elite:/精英/.test(name+block),weakness:block.match(/\[弱点\|([^\]]+)\]/)?.[1],
+  phaseTag:block.match(/\[(?:阶段|形态)\|([^\]]+)\]/)?.[1],boss,elite:/精英/.test(name+block),weakness:block.match(/\[弱点\|([^\]]+)\]/)?.[1],
   name:name.trim(),
   hp,
   def,
@@ -250,14 +255,24 @@ window.ISERIA_BATTLE={
  if(!foes.length){
  host.textContent='未解析到有效敌人数据，请检查敌人名称、HP 与防御值。';return {updateContext(){},unmount(){}}
  }
+ const king=foes.find(f=>/奥姆尼斯/.test(f.name)&&!/渊神|IF|前传/.test(f.name))
+ let phaseNum
+ if(king){
+   const raw=king.name+' '+(king.phaseTag||'')
+   phaseNum=/绝望相|[三3]阶段|^3$| 3$/.test(raw)?3:/术核|[二2]阶段| 2$/.test(raw)?2:/拟态|[一1]阶段| 1$/.test(raw)?1:
+     [1,2,3].includes(Number(v.敌人?.魔王奥姆尼斯?.阶段))?Number(v.敌人.魔王奥姆尼斯.阶段):+king.hp[2]===2500?3:+king.hp[2]===480?2:1
+   king.omnis=phaseNum;king.boss=true
+ }
+ let submitted=false
  frame.config={
-  scene,foes,mate,party,hero:v.主角,heroAvatar,ledger,
+  scene,phaseNum,foes,mate,party,hero:v.主角,heroAvatar,ledger,
   skills:EncounterView.skills(v.主角),
   consumables:EncounterView.extractConsumables(v.主角),
   commit(r){
   const live=st.activeChat();
   const liveFloor=live?.messages?.at(-1);
-  if(!r?.settled||r.scope!=='story'||!frame.isConnected||live?.id!==ch.id||liveFloor?.id!==floor.id||liveFloor.battleReport)return;
+  if(submitted||!r?.settled||r.scope!=='story'||!frame.isConnected||live?.id!==ch.id||liveFloor?.id!==floor.id||liveFloor.battleReport)return;
+  submitted=true
   const lv=live.variables||v;
   if(ledger?.spent){
    const sp=lv.英灵
@@ -296,11 +311,20 @@ window.ISERIA_BATTLE={
     if(Number.isFinite(n)&&typeof a[key]?.当前==='number')a[key].当前=Math.max(0,Math.min(a[key].最大??n,n));
   }
   (lv.$flags??={}).战斗结果={结果:r.result==='victory'?'胜利':r.result==='escaped'?'撤退':r.result==='defeat'?'战败':'投降',轮次:r.rounds,关键事件:r.keyEvents.slice(-12).map(x=>String(x).slice(0,160)),摘要:r.log.slice(-8).join('\n'),主手:r.weapon,参战方:[...r.participants.filter(p=>!p.absent)]};
+  if(r.omnis){
+   lv.$flags.战斗结果.魔王机制=r.omnis
+   if(r.result==='victory'){
+     const king=(lv.敌人??={}).魔王奥姆尼斯??={}
+     king.阶段=Math.min(3,r.omnis.phase+1)
+     king.形态=['','万象拟态','万象术核','绝望相'][king.阶段]
+     king.已被击败=r.omnis.phase===3
+   }
+  }
   if(ledger)ledger.spent=ledger.gain=0
   st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
   }
  };
- frame.src='impact.html?v=39';host.append(bar,frame);
+ frame.src='impact.html?v=40';host.append(bar,frame);
  try{window.EncounterView&&typeof window.EncounterView==='object'&&(window.EncounterView._setFrame?.(frame));}catch{}
  return {updateContext(){},unmount(){if(window.EncounterView.liveFrame()===frame.contentWindow)window.EncounterView._setFrame(null);frame.remove()}};
  }
