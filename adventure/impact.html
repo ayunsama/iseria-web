@@ -295,10 +295,28 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 </style>
 <link rel="stylesheet" href="css/battle-layout.css?v=1">
 <link rel="stylesheet" href="css/battle-hud.css?v=1">
-<div id=game><header><div class=row><img id=flag alt=""><div><strong id=title>伊瑟利亚</strong><small>ISERIA　 /　断钟之夜</small></div></div><nav><button id=sound type="button">开启音效</button><button id=fast onclick="speed()">1×</button><button onclick="help()">规则</button><button onclick="reset()">重来</button></nav></header><main id=view></main></div>
+<link rel="stylesheet" href="css/battle-mixer.css">
+<div id=game><header><div class=row><img id=flag alt=""><div><strong id=title>伊瑟利亚</strong><small>ISERIA　 /　断钟之夜</small></div></div><nav><button id=sound type="button">开启声音</button><button id=mixer type="button" aria-label="音乐与音效" title="音乐与音效"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5h3m4 0h9M2 15h9m4 0h3"/><circle cx="7" cy="5" r="2"/><circle cx="13" cy="15" r="2"/></svg></button><button id=fast onclick="speed()">1×</button><button onclick="help()">规则</button><button onclick="reset()">重来</button></nav></header><main id=view></main></div>
 <dialog id=dlg></dialog>
-<script src="js/battle-audio.js"></script>
-<script src="js/battle-scene.js?v=2"></script>
+<dialog id="battle-mix" aria-labelledby="mix-title">
+ <form method="dialog"><h2 id="mix-title">音乐与音效</h2><button>关闭</button></form>
+ <button type="button" id="battle-track" aria-live="polite"></button>
+ <label>战斗音乐<input id="mix-score" type="range" min="0" max="100" aria-label="战斗音乐"><output for="mix-score"></output></label>
+ <label>打击音效<input id="mix-fx" type="range" min="0" max="100" aria-label="打击音效"><output for="mix-fx"></output></label>
+ <details><summary>曲目与素材署名</summary>
+  <p>选段、循环剪辑和音量调整 · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a><br>
+   <a href="https://opengameart.org/content/omens" target="_blank" rel="noopener">Omens</a> · Eliot Corley (el-corleo)<br>
+   <a href="https://opengameart.org/content/colossal-boss-battle-theme" target="_blank" rel="noopener">Blackmoor Colossus (No Vocals)</a> 与
+   <a href="https://opengameart.org/content/dark-descent" target="_blank" rel="noopener">Dark Descent</a> · Matthew Pablo</p>
+  <p>决战曲与音效混剪 · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a><br>
+   <a href="https://opengameart.org/content/boss-battle-2-symphonic-metal" target="_blank" rel="noopener">Boss Battle #2 [Symphonic Metal]</a> · nene<br>
+   <a href="https://opengameart.org/content/rpg-sound-pack" target="_blank" rel="noopener">RPG Sound Pack</a> · artisticdude<br>
+   <a href="https://opengameart.org/content/80-cc0-rpg-sfx" target="_blank" rel="noopener">80 CC0 RPG SFX</a> · rubberduck<br>
+   <a href="https://opengameart.org/content/37-hitspunches" target="_blank" rel="noopener">37 hits/punches</a> · Independent.nu / qubodup</p>
+ </details>
+</dialog>
+<script src="js/battle-audio.js?v=2"></script>
+<script src="js/battle-scene.js?v=3"></script>
 <script src="js/battle-hud.js"></script>
 <script src="js/battle-tactics.js"></script>
 <script src="js/battle-rules.js"></script>
@@ -320,12 +338,12 @@ function help(){
  if(cfg)return modal('战斗手册','<div class="help-grid"><div class="help-card"><h3>命运天平</h3><p>50 希望可掷骰。绝望达到 100 将触发灾潮。破韧、打断和转阶段能延后灾难钟。看破环开启后，瞄头、奥义或反制时在金环重合处按空格或点击，增伤 25% 并多削 1 韧。</p></div><div class="help-card"><h3>反制与阵型</h3><p>红线锁定时防御可减伤 60% 并反击。前锋近战 +15%，后卫单体减伤 20%，近战减半。战术中可指定援护。</p></div><div class="help-card"><h3>元素连携</h3><p>流血接重斩、灼烧接冰霜、中毒接湮灭、护盾或回春接圣光可引爆。主角暴击、破韧或引爆能触发同伴追击，每轮一次。</p></div><div class="help-card"><h3>破韧窗口</h3><p>普攻削 1，技能削 2，头部与弱点削 3。破韧使目标防御 −6，本轮与下轮受到 1.5 倍攻击伤害。霸体免眩晕。</p></div><div class="help-card"><h3>⚔ 行动与连携</h3><p>先点选敌方目标，再选择攻击或施放技艺。主手采用装备伤害骰，防具叠加防御值；所有在场同伴都会独立进入行动条自动协同作战。</p></div><div class="help-card"><h3>🔥 首领阶段与破韧</h3><p>首领在半血与四分之一血时触发阶段强化。敌人进入蓄力时，在下次行动前对其造成足够伤害可将其破韧打断并眩晕。</p></div><div class="help-card"><h3>🩸 持续效果与回合结算</h3><p>每轮开始依次结算灼烧、中毒、流血与回春（同类刷新、不同类并存），随后结算领域真伤、圣域减伤、自动补盾与自愈。</p></div><div class="help-card"><h3>🛡 权能与生存顺序</h3><p>反伤与吸血按实际损血结算。致死时优先触发回溯，其次消耗有限复活次数。防御姿态可提升 4 点防御并回复至多 4 SP。</p></div></div>')
  modal('战斗手册','<div class="help-grid"><div class="help-card"><h3>⚔ 行动与先攻</h3><p>点击敌人或选择目标，再选招式与瞄准部位（躯干稳定 / 头部暴击眩晕 ×1.5）。先攻按 D20 + 修正排序，每轮一次主动作与一次附赠动作。</p></div><div class="help-card"><h3>✨ 同伴与克制</h3><p>艾琳会自动参战，可在「战术」面板随时调整策略。圣光矢与月纹银剑对亡灵目标造成双倍克制伤害。</p></div></div>')}
 function cut(){let e=document.createElement('div');e.className='cut';document.body.append(e);setTimeout(()=>e.remove(),800);window.scrollTo(0,0)}
-function intro(){if(cfg)return;session++;dlg.close();phase='intro';labelView();view.className='';report=null;auto=false;$('title').textContent='伊瑟利亚 · 羊皮手卷';view.innerHTML='<section class=story><img class=ghost src="'+art[3]+'" alt="守钟者"><article><label>阿尔比恩　 /　 废弃教堂　 ·　 午夜</label><h1>断钟之夜</h1><p>艾琳的杖尖刚刚照亮祭坛，身后的铁门便轰然合拢。地上那口碎成两半的铜钟，竟在此刻响了。</p><p>一柄锈剑从石阶上拖过。戴着残冠的守钟者举起重盾，另一具枯骨从长椅间绕向艾琳。</p><p><em>「它们怕银。你还带着那把剑吗？」</em></p><div class="row enc">'+pic(2)+pic(3)+'<div><em>遭遇战　·　封锁的中殿</em><br><small>亡灵守卫 × 1　残冠守钟者 × 1</small></div></div><div class="row wrap"><button class=gold onclick="start()">拔剑迎战　›</button><button onclick="loadout()">战前整备</button><button onclick="repertoire()">技艺图谱</button><select aria-label="难度" onchange="mode=this.value"><option '+(mode==='普通'?'selected':'')+'>普通</option><option '+(mode==='险境'?'selected':'')+'>险境</option></select></div><p id=kit class=dim></p></article></section>';weapon=gear=0;kit()}
+function intro(){if(cfg)return;BattleScene.close();session++;dlg.close();phase='intro';labelView();view.className='';report=null;auto=false;$('title').textContent='伊瑟利亚 · 羊皮手卷';view.innerHTML='<section class=story><img class=ghost src="'+art[3]+'" alt="守钟者"><article><label>阿尔比恩　 /　 废弃教堂　 ·　 午夜</label><h1>断钟之夜</h1><p>艾琳的杖尖刚刚照亮祭坛，身后的铁门便轰然合拢。地上那口碎成两半的铜钟，竟在此刻响了。</p><p>一柄锈剑从石阶上拖过。戴着残冠的守钟者举起重盾，另一具枯骨从长椅间绕向艾琳。</p><p><em>「它们怕银。你还带着那把剑吗？」</em></p><div class="row enc">'+pic(2)+pic(3)+'<div><em>遭遇战　·　封锁的中殿</em><br><small>亡灵守卫 × 1　残冠守钟者 × 1</small></div></div><div class="row wrap"><button class=gold onclick="start()">拔剑迎战　›</button><button onclick="loadout()">战前整备</button><button onclick="repertoire()">技艺图谱</button><select aria-label="难度" onchange="mode=this.value"><option '+(mode==='普通'?'selected':'')+'>普通</option><option '+(mode==='险境'?'selected':'')+'>险境</option></select></div><p id=kit class=dim></p></article></section>';weapon=gear=0;kit()}
 function kit(){$('kit').textContent=weapons[weapon][0]+'　·　'+(weapon===2?'双手持握':equips[gear][0])+'　 /　 同伴：艾琳'}
 function unit(id,n,h,def,mod,side){let r=die(20);return{id,n,h,max:h,def,init:r+mod,r,mod,side:side||(id===2||id===3?'foe':'ally'),guard:false,weak:0,stun:false,saves:0,fails:0,dead:false}}
 const isFoe=i=>units[i]?.side==='foe',isAlly=i=>!!units[i]&&units[i].side!=='foe',living=i=>!!(units[i]&&!units[i].absent&&units[i].h>0),enemies=()=>units.filter(u=>!u.absent&&u.side==='foe'&&u.h>0).map(u=>u.id),allies=()=>units.filter(u=>!u.absent&&u.side!=='foe').map(u=>u.id),livingAllies=()=>allies().filter(living),activeCompanions=()=>units.filter(u=>!u.absent&&u.side!=='foe'&&u.id!==1),ac=u=>u.def+(!cfg&&u===hero&&weapon!==2?equips[gear][1]:0)+(u.guard?4:0)-(u.weak?3:0)-Tactics.protectionLoss(u);
 function log(s){logs.unshift('R'+round+'　'+s)}
-function start(){duel=false;used=[false,false,false,false];until=0;rewind=false;notice=lastImpact="";spirit=true;page=0;session++;phase='fight';busy=true;battleId=(cfg?'story-':'chapel-')+Date.now();const hard=mode==='险境';units=[unit(0,'艾琳',32,12,2),unit(1,'旅人',54,13,5),unit(2,'亡灵守卫',hard?52:32,13,1),unit(3,'残冠守钟者',hard?96:64,16,0)];[ally,hero]=units;hero.mp=16;hero.sp=12;hero.faith=16;feedback=null;ally.mp=12;inventory=[2,1];bonus=true;target=2;action=aim=0;round=1;idx=0;logs=[];historyLog=[];events=[];strategy='均衡';if(cfg)linkedStart();else units.forEach(u=>u.before=u.h);initWard();queue=units.filter(a=>!a.absent).sort((a,b)=>b.init-a.init||b.mod-a.mod).map(u=>u.id);if(cfg)Tactics.start();log('先攻　'+queue.map(i=>units[i].n+' '+units[i].r+'+'+units[i].mod).join(' › '));if(!cfg)log('战前装备　'+weapons[weapon][0]+' · '+off());cut();paint();splash('第一轮 · 先攻',queue.map(i=>units[i].n).join('　›　'));tone(140);let s=session;delay(1850).then(()=>{if(s===session)turn(s)})}
+function start(){duel=false;used=[false,false,false,false];until=0;rewind=false;notice=lastImpact="";spirit=true;page=0;session++;phase='fight';busy=true;battleId=(cfg?'story-':'chapel-')+Date.now();const hard=mode==='险境';units=[unit(0,'艾琳',32,12,2),unit(1,'旅人',54,13,5),unit(2,'亡灵守卫',hard?52:32,13,1),unit(3,'残冠守钟者',hard?96:64,16,0)];[ally,hero]=units;hero.mp=16;hero.sp=12;hero.faith=16;feedback=null;ally.mp=12;inventory=[2,1];bonus=true;target=2;action=aim=0;round=1;idx=0;logs=[];historyLog=[];events=[];strategy='均衡';if(cfg)linkedStart();else units.forEach(u=>u.before=u.h);initWard();queue=units.filter(a=>!a.absent).sort((a,b)=>b.init-a.init||b.mod-a.mod).map(u=>u.id);if(cfg)Tactics.start();log('先攻　'+queue.map(i=>units[i].n+' '+units[i].r+'+'+units[i].mod).join(' › '));if(!cfg)log('战前装备　'+weapons[weapon][0]+' · '+off());cut();paint();splash('第一轮 · 先攻',queue.map(i=>units[i].n).join('　›　'));if(!cfg)BattleScene.voice('chime');let s=session;delay(1850).then(()=>{if(s===session)turn(s)})}
 function off(){if(cfg)return '防御 '+hero.def;return weapon===2?'双手持握':equips[gear][0]}
 function splash(a,b){let d=document.createElement('div');d.className='splash';d.style.animationDuration=1.4/rate+'s';d.innerHTML='<b>'+a+'</b><em>'+b+'</em>';$('field').append(d);setTimeout(()=>d.remove(),1500/rate)}
 function bar(n,m,c){return '<span class=bar><i style="width:'+n/m*100+'%;--color:'+c+'"></i></span>'}
@@ -449,7 +467,7 @@ function pickRelic(mode,id){
 let notice='',lastImpact=''
 function nextRound(){
  idx=0;round++;ticks();if(cfg){Tactics.onRound();fieldParty.onRoundStart()}if(hero.h&&passiveStats.true_dmg_aura)for(const id of enemies())harm(units[id],passiveStats.true_dmg_aura,"领域真伤",null,true);if(round<=until)for(const id of enemies())harm(units[id],6,'静默圣域',null,true);ward.refresh();if(hero.h)hero.h=Math.min(hero.max,hero.h+(passiveStats.self_regen||0));for(let a of units)if(a.weak)a.weak--
- feedback=null;notice='';log('第 '+round+' 轮');paint();tone(294)
+ feedback=null;notice='';log('第 '+round+' 轮');paint();BattleScene.voice('turn')
  splash('✦　第 '+round+' 轮　✦',!cfg&&round%3===0&&living(3)?'守钟者即将发动重击':queue.filter(living).map(i=>units[i].n).join('　›　'))
 }
 function parley(){modal('交涉 · 守钟者','<p>「誓言未尽，钟声不息。」</p><p>亡灵拒绝停战。你可以放下武器，或继续战斗。</p><button onclick="yieldFight()">放下武器</button>')}
@@ -475,7 +493,7 @@ function menu(p,desc,u){
  const planText=!mates.length?'独自作战':mates.length===1?(mates[0].n+' · '+forecast(mates[0])):(mates.length+' 名同伴同场参战 · 点击「战术」下达独立指令')
  return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class="party'+(isSquad?' is-squad':'')+'"><div class="party-list">'+memberCards+'</div><div class=footer><span>'+weapons[weapon][0]+' · '+off()+'</span><button onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ '+planText+(cfg?'':bonus?' · 可换装或用药':' · 已用附赠动作')+'</div></div></div>'
 }
-function paint(){if(cfg&&phase==='fight'){fieldParty.update();Tactics.refresh();cfg.onState?.(units)}renderBattle();BattleHUD.refresh();aura(document.querySelector('.edict canvas'))}
+function paint(){if(cfg&&phase==='fight'){fieldParty.update();Tactics.refresh();cfg.onState?.(units)}renderBattle();BattleHUD.refresh();if(phase==='fight')BattleScene.score();aura(document.querySelector('.edict canvas'))}
 function renderBattle(){if(phase!=='fight')return;if(!living(target))target=enemies()[0]??2;
 let p=preview(),u=units[queue[idx]],lock=busy?'disabled':'',desc=action===9?'圣盾祷言 · 全队防御 +4，旅人恢复 8 HP':action===5?'晨祷 · 全队恢复 12 HP':action===6?'英灵护阵 · 每战一次　全队防御 +4 至各自行动，恢复 6 SP':offensive()?moves[action]+' · '+(aim?'头部':'躯干')+'　命中率 '+p.chance+'%'+(action===1?' · 破甲':action===2||action!==8&&weapon===1?' · 克制':''):action===3?(cfg&&Tactics.targetOf(1)?'反制 · 减伤 60% 并反击，回复 4 SP':'防御 +4　回复 4 SP'):'脱离概率 65% · 失败消耗本回合';
 $('title').textContent=cfg?cfg.scene.name+' · '+cfg.scene.weather:'废弃教堂 · '+mode+(rewind?'　◈ 回溯':'')+(until>=round?'　◈ 圣域 '+(until-round+1):'');

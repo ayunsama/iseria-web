@@ -1,80 +1,203 @@
-// Keep the audio device on the same-origin host. Each battle owns only its mix,
-// so replacing the phase iframe neither locks playback again nor leaks old hits.
+// The demo replaces its iframe between chapters. Keep the device and decoded
+// Foley bank on the host, but give each battle its own cancellable music cues.
 const BattleAudio=(()=>{
- const button=document.getElementById('sound')
+ const el=id=>document.getElementById(id)
+ const button=el('sound'),panel=el('battle-mix'),label=el('battle-track')
  const host=window.frameElement?.config?window.parent:window
+ const demo=host!==window&&window.frameElement.id==='battle-frame'
+ const Audio=host.AudioContext||host.webkitAudioContext
  const key='iseria.battle.sound'
  const state=host.__iseriaBattleSound??={context:null}
- if(state.enabled===undefined){
-   state.enabled=true
-   try{state.enabled=host.localStorage.getItem(key)!=='off'}catch{/* file: may deny storage. Use host memory. */}
+ // Start near each cue's entrance. Short chapters should still reach the brass and choir.
+ const tracks=[
+   ['omens','序幕 · Omens',0],
+   ['colossus','交锋 · Blackmoor Colossus',8.2],
+   ['descent','绝望相 · Dark Descent',14.9],
+   ['last-stand','决死 · Boss Battle #2',0]
+ ]
+ // Seconds into foley.mp3, then clip length. The silent gaps guard against
+ // codec priming. Cycle variations independently of the game's random rolls.
+ const bank={
+   slash_steel:[[0.1,0.92],[1.10501,0.92],[2.11002,0.92]],
+   slash_cross:[[3.11503,1.08],[4.28005,1.08],[5.44506,1.08]],
+   miss:[[6.61007,0.46],[7.15508,0.46],[7.70009,0.46]],
+   impact_heavy:[[8.2451,1.12],[9.45011,1.12],[10.65512,1.12]],
+   shield_hex:[[11.86014,0.92],[12.86515,0.92],[13.87016,0.92]],
+   counter:[[14.87517,0.92]],
+   break_shatter:[[15.88018,1.6]],
+   ultimate_slash:[[17.56519,1.8]],
+   ice_shatter:[[19.4502,1.04]],
+   fire_burst:[[20.57522,1.45]],
+   lightning_strike:[[22.11023,1.2]],
+   void_abyss:[[23.39524,1.72]],
+   poison_mire:[[25.20025,1.1]],
+   holy_pillar:[[26.38526,1.22]],
+   chime:[[27.69027,0.59]],
+   turn:[[28.36528,0.55]],
+   heart:[[29.00029,0.62]],
+   clock:[[29.70531,1.74]]
  }
- const Audio=host.AudioContext||host.webkitAudioContext
- const demo=host!==window&&window.frameElement.id==='battle-frame'
- let ctx=state.context,input,output,noise,beat,timeout
- let connected=false,danger=false,failed=false,pending=false
+ function read(suffix,fallback){
+   try{return host.localStorage.getItem(key+suffix)??fallback}catch{return fallback}
+ }
+ function remember(suffix,value){
+   try{host.localStorage.setItem(key+suffix,value)}catch{/* use in-tab mix when storage is blocked */}
+ }
+ function volume(name,value){
+   const n=Number(read('.'+name,value))
+   return n>=0&&n<=100?n:value
+ }
+ state.enabled??=read('','on')!=='off'
+ state.score??=volume('score',65)
+ state.fx??=volume('fx',82)
+ let ctx=state.context,graph,beat,timeout,connected=false,danger=false,failed=false,pending=false
+ let sequence=0,level=0,song,loading=0,resumeAt=0,musicError=false,fxError=false,bankLoad
+ const variation=Object.create(null)
  const active=()=>connected&&state.enabled&&ctx?.state==='running'&&!document.hidden
  function display(){
-   const on=active()&&!!output
-   button.textContent=!Audio?'无音频':!state.enabled?'音效 关':on?'音效 开':failed?'重试音效':'开启音效'
-   button.title=!Audio?'当前浏览器不支持 Web Audio':on?'关闭战斗音效':failed?'音频启动失败，请点击重试':state.enabled?'首次操作自动启用战斗音效':'开启战斗音效并试听'
+   const on=active()&&!!graph
+   button.textContent=!Audio?'无音频':!state.enabled?'声音 关':on?'声音 开':failed?'重试声音':'开启声音'
+   button.title=!Audio?'当前浏览器不支持 Web Audio':on?'同时关闭音乐与音效':failed?'音频启动失败，请点击重试':'开启战斗音乐与音效'
    button.disabled=!Audio
    button.setAttribute('aria-pressed',String(on))
+   const status=!state.enabled?'声音已关闭':!on?'等待启声':!state.score?'音乐已静音':musicError?'配乐加载失败，点击重试':!level?'等待战斗开始':song?tracks[song.level-1][1]:'正在载入配乐…'
+   label.textContent=status+(fxError?' · 音效加载失败':'')
+   label.disabled=!(fxError||musicError)
+   label.dataset.track=song?tracks[song.level-1][0]:''
+   label.dataset.error=String(musicError||fxError)
+   el('mixer').title=song?tracks[song.level-1][1]+' · 调节音量':'音乐与音效'
  }
- function disconnect(){
-   if(output){output.disconnect();input=output=null}
+ function makeGraph(){
+   const mix=ctx.createDynamicsCompressor(),master=ctx.createGain()
+   mix.threshold.value=-10;mix.knee.value=7;mix.ratio.value=10
+   mix.attack.value=.002;mix.release.value=.15
+   master.gain.value=.84
+   mix.connect(master).connect(ctx.destination)
+   const fx=ctx.createGain(),music=ctx.createGain(),duck=ctx.createGain()
+   fx.gain.value=state.fx/100;music.gain.value=state.score/100
+   fx.connect(mix)
+   duck.connect(music).connect(mix)
+   const room=ctx.createBiquadFilter()
+   room.type='lowpass';room.frequency.value=3300
+   fx.connect(room)
+   for(const [time,amount] of [[.048,.12],[.097,.075],[.174,.05]]){
+     const delay=ctx.createDelay(),wet=ctx.createGain()
+     delay.delayTime.value=time;wet.gain.value=amount
+     room.connect(delay).connect(wet).connect(mix)
+   }
+   return {mix,master,fx,music,duck}
+ }
+ async function decode(name,device){
+   const path='assets/battle/audio/'+name+'.mp3'
+   const response=await fetch(host.media?.[path]||path)
+   if(!response.ok)throw Error(path+' '+response.status)
+   return device.decodeAudioData(await response.arrayBuffer())
+ }
+ function preload(){
+   if(state.bank||bankLoad||!state.fx)return bankLoad
+   bankLoad=decode('foley',ctx).then(buffer=>{
+     state.bank=buffer;fxError=false;display()
+   }).catch(error=>{
+     fxError=true;display();console.warn('战斗音效加载失败',error)
+   }).finally(()=>{bankLoad=null})
+   return bankLoad
+ }
+ function fadeOut(seconds,savePosition=false){
+   if(!song)return
+   const {source,start,fade}=song,t=ctx.currentTime
+   resumeAt=savePosition?(t-start)%source.buffer.duration:0
+   song=null
+   const current=fade.gain.value
+   fade.gain.cancelScheduledValues(t)
+   fade.gain.setValueAtTime(current,t)
+   fade.gain.linearRampToValueAtTime(0,t+seconds)
+   source.stop(t+seconds+.02)
+ }
+ async function cueMusic(){
+   if(!active()||!graph||!state.score||!level||song?.level===level||loading===level||musicError)return
+   const wanted=level,owner=graph,request=++sequence
+   loading=wanted
+   try{
+     const buffer=await decode(tracks[wanted-1][0],ctx)
+     if(!active()||graph!==owner||wanted!==level||request!==sequence||!state.score)return
+     const source=ctx.createBufferSource(),fade=ctx.createGain(),t=ctx.currentTime
+     source.buffer=buffer;source.loop=true
+     source.connect(fade).connect(graph.duck)
+     fadeOut(1.2)
+     const at=(resumeAt||tracks[wanted-1][2])%buffer.duration
+     resumeAt=0
+     fade.gain.setValueAtTime(0,t)
+     fade.gain.linearRampToValueAtTime(1,t+(wanted===4 ? .55 : 1.25))
+     source.start(t,at)
+     song={level:wanted,source,fade,start:t-at}
+   }catch(error){
+     if(graph===owner&&wanted===level&&request===sequence){
+       musicError=true;console.warn('战斗配乐加载失败',error)
+     }
+   }finally{
+     if(graph===owner&&loading===wanted&&request===sequence)loading=0
+     display()
+   }
+ }
+ function advance(next){
+   if(next<=level)return
+   level=next;resumeAt=0;musicError=false
+   cueMusic();display()
+ }
+ function end(){
+   pressure(false)
+   sequence++;level=loading=resumeAt=0
+   fadeOut(.88);display()
+   if(panel.open)panel.close()
+ }
+ function disconnect(handoff=false){
+   loading=0
+   if(graph){
+     graph.fx.disconnect()
+     if(handoff&&song&&active()){
+       // The device lives on the parent. Its scheduled release can finish
+       // even after removal of the outgoing frame.
+       state.tail?.disconnect()
+       state.tail=graph.master
+       fadeOut(1.3)
+     }else{
+       fadeOut(0,true)
+       graph.master.disconnect()
+       state.tail?.disconnect()
+       state.tail=null
+     }
+     graph=null
+   }
    clearInterval(beat);beat=null
  }
  function failure(error){
    pending=false;failed=true;clearTimeout(timeout)
    disconnect();display()
-   console.warn('战斗音效暂不可用',error)
+   console.warn('战斗声音暂不可用',error)
  }
  function pressure(value){
    danger=value
-   if(!danger||!active()||!output){clearInterval(beat);beat=null}
+   if(!danger||!active()||!graph||!state.fx){clearInterval(beat);beat=null}
    else if(!beat){beat=setInterval(()=>play('heart'),1250);play('heart')}
  }
  function sync(){
-   if(!active()){
-     disconnect();display();return
-   }
-   if(!output){
-     try{
-       const mix=ctx.createDynamicsCompressor()
-       mix.threshold.value=-13;mix.knee.value=9;mix.ratio.value=12
-       mix.attack.value=.002;mix.release.value=.14
-       const master=ctx.createGain()
-       master.gain.value=.85
-       mix.connect(master).connect(ctx.destination)
-       const bus=ctx.createGain()
-       bus.connect(mix)
-       // Short, filtered early reflections give metal and spell tails some depth.
-       const room=ctx.createBiquadFilter()
-       room.type='lowpass';room.frequency.value=3450
-       bus.connect(room)
-       for(const [time,level] of [[.041,.16],[.087,.115],[.163,.065]]){
-         const delay=ctx.createDelay(),wet=ctx.createGain()
-         delay.delayTime.value=time;wet.gain.value=level
-         room.connect(delay).connect(wet).connect(mix)
-       }
-       input=bus;output=master
-     }catch(error){failure(error);return}
+   if(!active()){disconnect();display();return}
+   if(!graph){
+     try{graph=makeGraph()}catch(error){failure(error);return}
    }
    const preview=pending
    pending=failed=false;clearTimeout(timeout)
-   display()
+   preload();cueMusic();display()
    if(preview)play('chime')
    pressure(danger)
  }
  function unlock(){
-   if(!connected||!state.enabled||!Audio||document.hidden||(active()&&output))return
+   if(!connected||!state.enabled||!Audio||document.hidden||(active()&&graph))return
    pending=true
    try{
      if(!ctx||ctx.state==='closed'){
        ctx?.removeEventListener('statechange',sync)
        ctx=state.context=new Audio({latencyHint:'interactive'})
-       noise=null
        ctx.addEventListener('statechange',sync)
      }
      if(ctx.state==='running')return sync()
@@ -89,10 +212,35 @@ const BattleAudio=(()=>{
    unlock()
  }
  button.addEventListener('click',()=>{
-   state.enabled=!(active()&&output)
-   try{host.localStorage.setItem(key,state.enabled?'on':'off')}catch{/* keep the choice for this tab */}
-   if(state.enabled)unlock()
+   state.enabled=!(active()&&graph)
+   remember('',state.enabled?'on':'off')
+   if(state.enabled){musicError=fxError=false;unlock()}
    else{pending=failed=false;clearTimeout(timeout);sync()}
+ })
+ for(const name of ['score','fx']){
+   const slider=el('mix-'+name),out=slider.nextElementSibling
+   slider.value=state[name];out.value=slider.value+'%'
+   slider.addEventListener('input',()=>{
+     state[name]=Number(slider.value);out.value=slider.value+'%'
+     remember('.'+name,slider.value)
+     if(graph){
+       const gain=name==='score'?graph.music.gain:graph.fx.gain
+       gain.setTargetAtTime(state[name]/100,ctx.currentTime,.012)
+       if(name==='score'){
+         if(!state.score){sequence++;loading=0;fadeOut(.07,true)}
+         else{musicError=false;cueMusic()}
+       }else{preload();pressure(danger)}
+     }
+     display()
+   })
+   if(name==='fx')slider.addEventListener('change',()=>play('slash_steel'))
+ }
+ el('mixer').addEventListener('click',()=>{display();panel.showModal()})
+ label.addEventListener('click',()=>{
+   if(!active())return
+   if(musicError){musicError=false;cueMusic()}
+   if(fxError){fxError=false;preload()}
+   display()
  })
  function listen(){
    connected=true
@@ -105,98 +253,33 @@ const BattleAudio=(()=>{
  }
  document.addEventListener('visibilitychange',sync)
  window.addEventListener('pagehide',()=>{
-   connected=pending=false;clearTimeout(timeout);disconnect()
+   disconnect(demo)
+   connected=pending=false;clearTimeout(timeout)
    ctx?.removeEventListener('statechange',sync)
    if(demo)for(const type of ['click','keydown'])host.document.removeEventListener(type,gesture,true)
  })
  window.addEventListener('pageshow',e=>{if(e.persisted)listen()})
  listen()
-
- function play(type){
-   if(!active()||!output)return
+ async function play(type){
+   if(!active()||!graph||!state.fx||fxError)return
+   const owner=graph,began=ctx.currentTime
+   if(!state.bank)await preload()
+   if(!state.bank||!active()||owner!==graph||!state.fx||ctx.currentTime-began>.55)return
    try{
-     const now=ctx.currentTime
-     function note(hz,end,duration,vol,kind='sine',after=0){
-       const t=now+after,node=ctx.createOscillator(),g=ctx.createGain()
-       node.type=kind
-       node.frequency.setValueAtTime(hz,t);node.frequency.exponentialRampToValueAtTime(end,t+duration)
-       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.009)
-       g.gain.exponentialRampToValueAtTime(.0001,t+duration)
-       node.connect(g).connect(input);node.start(t);node.stop(t+duration+.01)
+     const options=bank[type]||bank.impact_heavy
+     const idx=variation[type]||0
+     variation[type]=(idx+1)%options.length
+     const [offset,duration]=options[idx]
+     const node=ctx.createBufferSource(),t=ctx.currentTime
+     node.buffer=state.bank
+     node.connect(graph.fx);node.start(t,offset,duration)
+     if(['break_shatter','impact_heavy','ultimate_slash','counter','slash_cross'].includes(type)){
+       const duck=graph.duck.gain
+       duck.cancelScheduledValues(t)
+       duck.setTargetAtTime(type==='ultimate_slash' ? .36 : .59,t,.018)
+       duck.setTargetAtTime(1,t+.19,.15)
      }
-     function air(freq,end,duration,vol,after=0,attack=.007){
-       if(!noise){
-         // Local noise must never consume a combat die.
-         noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate)
-         const samples=noise.getChannelData(0)
-         for(let i=0,seed=71;i<samples.length;i++){seed=seed*16807%2147483647;samples[i]=seed/1073741824-1}
-       }
-       const t=now+after,n=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain()
-       n.buffer=noise;filter.type='bandpass';filter.Q.value=.7
-       filter.frequency.setValueAtTime(freq,t);filter.frequency.exponentialRampToValueAtTime(end,t+duration)
-       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+attack)
-       g.gain.exponentialRampToValueAtTime(vol*.14,t+duration*.58)
-       g.gain.exponentialRampToValueAtTime(.0001,t+duration)
-       n.connect(filter).connect(g).connect(input);n.start(t,0,duration)
-     }
-     switch(type){
-       case 'heart':
-         note(104,45,.32,.16);note(84,44,.29,.115,'sine',.19);note(215,106,.18,.05)
-         break
-       case 'clock':
-         for(const m of [1,2,2.39,3.02,4.16,5.47,6.8])note(132*m,132*m,3.7/Math.sqrt(m),.135/Math.sqrt(m))
-         note(266,265,2.9,.074,'sine',.026);air(1950,410,.15,.33)
-         break
-       case 'break_shatter':
-         air(6200,800,.65,.41);note(168,34,.64,.26)
-         for(const [i,hz] of [2110,3720,1270,4112,1870,2434,1078,3518,2672].entries()){
-           note(hz,hz*.94,.36,.078-i*.006,'sine',i*i*.005)
-           air(hz,900,.13,.18,i*i*.005)
-         }
-         break
-       case 'shield_hex':case 'counter':
-         for(const hz of [635,1066,1850])note(hz,hz*.97,.64,.097)
-         air(4200,1300,.19,.36);note(240,116,.26,.14,'triangle')
-         break
-       case 'holy_pillar':case 'chime':
-         for(const [i,hz] of [392,588,784].entries())note(hz,hz,type==='chime' ? .54 : 1.2,.125,'sine',i*.065)
-         break
-       case 'miss':
-         air(620,4200,.35,.49,0,.095);air(2200,350,.26,.32,.068,.066)
-         break
-       case 'slash_steel':case 'slash_cross':
-         air(710,5600,.23,.42,0,.052);air(4800,910,.17,.34,.067)
-         note(198,58,.41,.22,'sine',.065)
-         for(const hz of [1190,1672,2895])note(hz,hz*.983,.53,.068,'sine',.073)
-         if(type==='slash_cross')air(4600,760,.31,.43,.106)
-         break
-       case 'fire_burst':
-         air(670,2800,.76,.65);air(2800,330,.6,.37,.09);note(240,46,.65,.24,'triangle')
-         break
-       case 'ice_shatter':
-         air(5200,1150,.43,.31)
-         for(const [i,hz] of [880,1320,2210,1750].entries())note(hz,hz*1.03,.72,.08,'sine',i*.035)
-         break
-       case 'lightning_strike':
-         for(const t of [0,.055,.14])air(5600,450,.19,.59,t)
-         note(510,60,.51,.16,'sawtooth',.09)
-         break
-       case 'poison_mire':
-         for(const [i,hz] of [350,272,435,225].entries())note(hz,hz*1.67,.23,.138,'sine',i*.072)
-         break
-       case 'void_abyss':
-         note(390,46,.92,.18,'triangle');note(281,55,1.1,.16);air(2500,260,.9,.27)
-         break
-       case 'ultimate_slash':
-         air(480,5800,.39,.5,0,.13);note(95,178,.4,.13,'triangle')
-         air(5600,280,.85,.5,.15);note(215,39,.95,.29,'sine',.15)
-         air(1750,120,.69,.38,.24);note(98,36,.88,.22,'sine',.24)
-         for(const hz of [392,587,784,1174,1529])note(hz,hz*.997,1.34,.078,'sine',.155)
-         break
-       default:
-         note(165,39,.59,.26);note(460,109,.3,.14,'triangle');air(1600,150,.6,.53)
-     }
-   }catch(error){failure(error)}
+   }catch(error){fxError=true;display();console.warn('战斗音效播放失败',error)}
  }
- return {play,pressure}
+ return {play,pressure,advance,end}
 })()

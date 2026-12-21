@@ -5,13 +5,16 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8')
 const data=f=>fs.readFileSync(path.join(root,f)).toString('base64')
 const urls={}
 function store(file){
- const type={webp:'image/webp',png:'image/png',svg:'image/svg+xml',webm:'video/webm',js:'text/javascript'}[file.split('.').pop()]
+ const type={webp:'image/webp',png:'image/png',svg:'image/svg+xml',webm:'video/webm',mp3:'audio/mpeg',js:'text/javascript'}[file.split('.').pop()]
  urls[file]=[type,data(file)]
  return file
 }
 const prefix='assets/battle/vfx/',manifest=JSON.parse(read(prefix+'manifest.json'))
 for(const item of Object.values(manifest))store(prefix+item.src)
 store('js/battle-fx.js')
+for(const file of fs.readdirSync(path.join(root,'assets/battle/audio'))){
+ if(file.endsWith('.mp3'))store('assets/battle/audio/'+file)
+}
 let frame=read('impact.html')
  .replace(/<link rel="stylesheet" href="([^"?]+)[^"]*">/g,(_,file)=>'<style>'+read(file)+'</style>')
  .replace(/<script src="([^"?]+)[^"]*"><\/script>/g,(_,file)=>'<script>'+read(file)+'</script>')

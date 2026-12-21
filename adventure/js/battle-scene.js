@@ -82,6 +82,23 @@ const BattleScene=(()=>{
    }catch{layer?.remove();fallback()}
  }
  const voice=BattleAudio.play
+ // Only advance the score. Healing cannot make a later cue jump backwards.
+ function score(){
+   const foes=units.filter(u=>!u.absent&&isFoe(u.id))
+   const boss=foes.find(u=>u.stage)
+   const ratio=boss?boss.h/boss.max:foes.reduce((v,u)=>v+u.h,0)/Math.max(1,foes.reduce((v,u)=>v+u.max,0))
+   if(!foes.length||ratio<=0)return
+   const chapter=cfg?.phaseNum
+   let level
+   if(chapter){
+     level=chapter
+     if(chapter===3&&(ratio<=.35||round>=8))level=4
+   }else{
+     level=round>=4||ratio<=.32?3:round>=2||ratio<=.7?2:1
+     if(boss&&(ratio<=.18||round>=7))level=4
+   }
+   BattleAudio.advance(level)
+ }
  function pressure(){
    BattleAudio.pressure(phase==='fight'&&$('view').classList.contains('danger'))
  }
@@ -160,9 +177,9 @@ const BattleScene=(()=>{
    voice(key)
  }
  function close(){
-   BattleAudio.pressure(false)
+   BattleAudio.end()
    document.querySelectorAll('.vfx-film,.battle-mark,.battle-slice').forEach(e=>e.remove())
  }
  window.addEventListener('pagehide',close)
- return {init,cue,hit,voice,pressure,close,overlay,slot}
+ return {init,cue,hit,voice,pressure,score,close,overlay,slot}
 })()

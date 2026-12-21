@@ -300,7 +300,7 @@ window.ISERIA_BATTLE={
   st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
   }
  };
- frame.src='impact.html?v=38';host.append(bar,frame);
+ frame.src='impact.html?v=39';host.append(bar,frame);
  try{window.EncounterView&&typeof window.EncounterView==='object'&&(window.EncounterView._setFrame?.(frame));}catch{}
  return {updateContext(){},unmount(){if(window.EncounterView.liveFrame()===frame.contentWindow)window.EncounterView._setFrame(null);frame.remove()}};
  }

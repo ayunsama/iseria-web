@@ -26,9 +26,18 @@ run(async(p,load)=>{
  await f.waitForFunction(()=>!document.querySelector('main canvas'))
  await f.click('#sound')
  await f.waitForFunction(()=>$('sound').getAttribute('aria-pressed')==='true')
+ await f.waitForFunction(()=>$('battle-track').dataset.track==='omens'&&!!parent.__iseriaBattleSound.bank)
+ // The story encounter has no external phase tabs. Exercise both triggers.
+ await f.evaluate(()=>{round=2;BattleScene.score()})
+ await f.waitForFunction(()=>$('battle-track').dataset.track==='colossus')
+ await f.evaluate(()=>{for(const id of enemies())units[id].h=20;BattleScene.score()})
+ await f.waitForFunction(()=>$('battle-track').dataset.track==='descent')
+ await f.evaluate(()=>{for(const id of enemies())units[id].h=units[id].max;round=1;BattleScene.score()})
+ assert.equal(await f.locator('#battle-track').getAttribute('data-track'),'descent')
+ console.log('PASS story round and low-HP music changes')
  await f.evaluate(()=>{for(const key of ['clock','heart','break_shatter','shield_hex','slash_cross'])BattleScene.voice(key)})
  await f.click('#sound')
- assert.equal(await f.locator('#sound').textContent(),'音效 关')
+ assert.equal(await f.locator('#sound').textContent(),'声音 关')
  assert.equal(await f.locator('#sound').getAttribute('aria-pressed'),'false')
  const mark=await f.evaluate(()=>{
    const b=units[2]

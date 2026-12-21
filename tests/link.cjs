@@ -31,7 +31,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  await p.waitForTimeout(750);await p.screenshot({path:"/tmp/field.jpg"})
  await f.getByRole("button",{name:/技能/}).first().click({timeout:2000})
  await p.screenshot({path:'/tmp/new.jpg'})
- assert.match(await f.locator("dialog").innerText(),/未触发/);assert.deepEqual(await f.evaluate(()=>{const old=hero.h;try{hero.h=10;return [customList()[1].reason,strike(hero,100,20,cfg.skills)]}finally{hero.h=old}}),["生效中",{damage:30,heal:7}])
+ assert.match(await f.locator("dialog#dlg[open]").innerText(),/未触发/);assert.deepEqual(await f.evaluate(()=>{const old=hero.h;try{hero.h=10;return [customList()[1].reason,strike(hero,100,20,cfg.skills)]}finally{hero.h=old}}),["生效中",{damage:30,heal:7}])
  await f.locator('.folio').first().click({timeout:2500})
  await f.getByRole('button',{name:/确认施放/}).click({timeout:2500})
  await f.waitForFunction(()=>document.querySelector('main>div>canvas'),null,{timeout:2000})
