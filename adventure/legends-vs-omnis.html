@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>伊瑟利亚 · 四传奇决战第五代魔王奥姆尼斯（三阶段试玩）</title>
+<style>
+  :root{
+    --bg:#0b0f17;
+    --panel:#121826;
+    --panel-2:#171f31;
+    --line:#8f774866;
+    --gold:#e8c77a;
+    --gold-dim:#a99262;
+    --crimson:#d9534f;
+    --mint:#6ed4a5;
+    --ink:#ebe3cf;
+    --muted:#9aa5b4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.45 "Noto Serif SC","Songti SC",system-ui,sans-serif;overflow:hidden}
+  .wrap{display:flex;flex-direction:column;height:100%}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:8px 14px;background:linear-gradient(180deg,#181f30,#101522);
+    border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.45);z-index:10;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-crest{
+    width:34px;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--gold-dim);
+    background:#090d15;flex:none;display:grid;place-items:center;
+  }
+  .brand-crest img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .brand h1{margin:0;font-size:15px;letter-spacing:.04em;color:var(--gold);white-space:nowrap}
+  .brand small{display:block;font-size:11px;color:var(--muted)}
+  .phases{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pbtn{
+    appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
+    padding:5px 11px;border-radius:7px;font:600 12px/1.2 system-ui,sans-serif;
+    display:inline-flex;align-items:center;gap:6px;transition:.16s ease;
+  }
+  .pbtn:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .pbtn.is-active{
+    background:linear-gradient(180deg,#3a2915,#24180b);border-color:var(--gold);color:#ffebb8;
+    box-shadow:0 0 12px rgba(232,199,122,.28);
+  }
+  .pbtn.is-done{border-color:#4fa97c88;color:var(--mint)}
+  .pbtn em{font-style:normal;font-size:10.5px;opacity:.8}
+  .actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .cbtn{
+    appearance:none;cursor:pointer;border:1px solid var(--line);background:#151d2d;color:var(--ink);
+    padding:5px 10px;border-radius:6px;font:12px/1.2 system-ui,sans-serif;transition:.15s;
+  }
+  .cbtn:hover{border-color:var(--gold);color:var(--gold)}
+  .cbtn.is-gold{background:linear-gradient(180deg,#a67c33,#7a551c);border-color:#e8c77a;color:#fff7e0;font-weight:700}
+  .roster-strip{
+    display:flex;align-items:center;gap:10px;padding:6px 14px;background:#0d121d;
+    border-bottom:1px solid #8f774833;overflow-x:auto;font-family:system-ui,sans-serif;
+  }
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;padding:3px 9px 3px 4px;border-radius:999px;
+    background:#151d2c;border:1px solid #8f774844;white-space:nowrap;font-size:11.5px;
+  }
+  .chip.is-lead{border-color:var(--gold);background:#251d10}
+  .chip img{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:top;background:#090d14;border:1px solid #e8c77a66}
+  .chip b{color:#f5e7c4;font-weight:600}
+  .chip span{color:var(--muted)}
+  .chip.is-down{opacity:.5;text-decoration:line-through}
+  .tip{margin-left:auto;font-size:11.5px;color:var(--gold-dim);white-space:nowrap}
+  .stage-wrap{position:relative;flex:1;min-height:0;background:#070a10}
+  #battle-frame{width:100%;height:100%;border:0;display:block}
+  .banner{
+    position:absolute;inset:0;display:none;place-items:center;padding:24px;
+    background:radial-gradient(circle at center,rgba(18,12,24,.88),rgba(5,7,12,.96));
+    z-index:30;text-align:center;
+  }
+  .banner.is-show{display:grid}
+  .banner-card{
+    max-width:620px;padding:26px 28px;border-radius:12px;
+    background:linear-gradient(180deg,#1b1724,#10131e);
+    border:1px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.72);
+  }
+  .banner-card small{color:var(--gold-dim);letter-spacing:.18em;text-transform:uppercase;font-size:11px}
+  .banner-card h2{margin:8px 0 12px;font-size:22px;color:#ffebb8}
+  .banner-card p{margin:0 0 18px;font-size:14px;line-height:1.75;color:#e5dcc8}
+  .banner-art{width:160px;height:160px;object-fit:contain;margin:0 auto 10px;display:block;filter:drop-shadow(0 8px 24px rgba(217,83,79,.45))}
+  .banner-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-crest"><img id="lead-avatar" src="assets/battle/bestiary/legend-erika.webp" alt="艾莉卡" /></div>
+      <div>
+        <h1>四传奇决战 · 第五代魔王奥姆尼斯</h1>
+        <small>主控：艾莉卡·冯·艾森（当代勇者） · 完整 Web 战斗面板三阶段连战</small>
+      </div>
+    </div>
+    <div class="phases" id="phase-tabs">
+      <button class="pbtn is-active" data-phase="1" type="button">Ⅰ 万象拟态 <em>450 HP</em></button>
+      <button class="pbtn" data-phase="2" type="button">Ⅱ 万象术核 <em>480 HP</em></button>
+      <button class="pbtn" data-phase="3" type="button">Ⅲ 绝望相 <em>2500 HP</em></button>
+    </div>
+    <div class="actions">
+      <button class="cbtn" id="btn-awake" type="button">立绘：命格觉醒</button>
+      <button class="cbtn" id="btn-heal" type="button">全队满状态重置</button>
+    </div>
+  </header>
+
+  <div class="roster-strip" id="roster-strip"></div>
+
+  <main class="stage-wrap">
+    <iframe id="battle-frame" title="伊瑟利亚战斗面板"></iframe>
+    <div class="banner" id="phase-banner">
+      <div class="banner-card">
+        <img class="banner-art" id="banner-art" src="assets/battle/bestiary/omnis-2.webp" alt="" />
+        <small id="banner-kicker">PHASE TRANSITION</small>
+        <h2 id="banner-title">进入下一阶段</h2>
+        <p id="banner-text"></p>
+        <div class="banner-btns" id="banner-btns"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/visual-assets.js"></script>
+<script src="js/encounter-view.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const PHASES = {
+    1: {
+      num: 1,
+      shortName: "万象拟态",
+      enemyName: "奥姆尼斯·万象拟态",
+      hp: 450,
+      def: 26,
+      atk: "4d10+10",
+      art: "assets/battle/bestiary/omnis-1.webp",
+      scene: { name: "裂穹魔殿 · 第一阶段", path: "assets/battle/ruins.webp", dark: true, weather: "黑雾翻涌" },
+      announce: "第五代魔王·奥姆尼斯以【第一阶段·万象拟态】现身！其拟态武装与术式随时变幻，四传奇全员集结迎战！"
+    },
+    2: {
+      num: 2,
+      shortName: "万象术核",
+      enemyName: "奥姆尼斯·万象术核",
+      hp: 480,
+      def: 20,
+      atk: "5d10+12",
+      art: "assets/battle/bestiary/omnis-2.webp",
+      scene: { name: "渊术坍缩核 · 第二阶段", path: "assets/battle/chapel.webp", dark: true, weather: "魔律风暴" },
+      announce: "魔王一阶段·万象拟态崩解！纯粹魔力坍缩重聚——进入【第二阶段·万象术核】！"
+    },
+    3: {
+      num: 3,
+      shortName: "绝望相·终焉决战",
+      enemyName: "奥姆尼斯·绝望相",
+      hp: 2500,
+      def: 21,
+      atk: "6d10+12",
+      art: "assets/battle/bestiary/omnis-3.webp",
+      scene: { name: "终末零点 · 第三阶段", path: "assets/battle/mire.webp", dark: true, weather: "万骸暗蚀" },
+      announce: "魔王二阶段·万象术核彻底破碎！千万年魔潮残骸化作不可名状肉山——进入【第三阶段·绝望相·终焉决战（2500 HP）】！"
+    }
+  };
+
+  let awakened = true;
+  let currentPhase = 1;
+  let cleared = new Set();
+  let state = null;
+
+  function artOf(key) {
+    const map = {
+      erika: awakened ? "assets/battle/bestiary/legend-erika.webp" : "assets/battle/bestiary/legend-erika-base.webp",
+      kori: awakened ? "assets/battle/bestiary/legend-kori.webp" : "assets/battle/bestiary/legend-kori-base.webp",
+      ilya: awakened ? "assets/battle/bestiary/legend-ilya.webp" : "assets/battle/bestiary/legend-ilya-base.webp",
+      lilith: awakened ? "assets/battle/bestiary/legend-lilith.webp" : "assets/battle/bestiary/legend-lilith-base.webp"
+    };
+    return map[key];
+  }
+
+  function createFreshTeam() {
+    const erika = {
+      基础信息: { 姓名: "艾莉卡·冯·艾森", 称号: "当代勇者 / 帝国魔导兵团第一师团长", 种族: "人类", 位阶: "传说 Lv.19" },
+      防御值: 21,
+      基础状态: {
+        HP: { 当前: 313, 最大: 313 },
+        SP: { 当前: 120, 最大: 120 },
+        总等级: 19,
+        职业信息: { 当代勇者: 19 }
+      },
+      资产与能力: {
+        装备栏: {
+          主手: { 物品名: "漆黑斩舰巨剑", 品阶: "传说", 面板效果: { 攻击力: "3d10+12", 暴击: "18-20" } },
+          躯干: { 物品名: "帝国暗红附魔板甲", 品阶: "传说", 面板效果: { 防御值: 0, 特性: "已计入基础防御 21 · 非物理减伤 30%" } }
+        },
+        物品栏: {
+          "帝国魔导断钢枪": { 数量: 1, 装备位: "主手", 品阶: "传说", 面板效果: { 攻击力: "4d8+10" } },
+          "圣银壁垒肩铠": { 数量: 1, 装备位: "手部", 品阶: "史诗", 面板效果: { 防御值: 2 } },
+          "勇者不屈徽记": { 数量: 1, 装备位: "颈部", 品阶: "传说", 面板效果: { 防御值: 1 } }
+        },
+        角色技能: {
+          "战神之怒": {
+            类型: "战技", 消耗SP: 3, 目标: "敌方单体", 来源: "勇者命格",
+            描述: "怒斩重击并震退目标（原卡 4d10+7）",
+            effects: [{ type: "damage", value: 34 }]
+          },
+          "帝国剑术·断钢": {
+            类型: "战技", 消耗SP: 4, 目标: "敌方单体", 来源: "帝国魔导兵团",
+            描述: "断钢裂甲并附加持续撕裂流血（原卡 5d8+7）",
+            effects: [{ type: "damage", value: 42 }, { type: "bleed", value: 14, turns: 3 }]
+          },
+          "魔导过载·歼灭": {
+            类型: "战技", 消耗SP: 5, 目标: "敌方单体", 来源: "漆黑斩舰巨剑",
+            描述: "魔导回路过载爆发，倾泻毁灭斩击（原卡 6d10+7）",
+            effects: [{ type: "damage", value: 62 }, { type: "burn", value: 16, turns: 2 }]
+          },
+          "战意汲取": {
+            类型: "战技", 消耗SP: 2, 目标: "敌方单体", 来源: "勇者本源",
+            描述: "斩击同时汲取战意恢复生命",
+            effects: [{ type: "damage", value: 26 }, { type: "lifesteal", value: 40 }]
+          },
+          "勇者权能·不屈": {
+            类型: "技能", 被动: true, 来源: "勇者权能",
+            描述: "HP 归零时自动复活并恢复至 50% 最大 HP（每阶段 1 次）",
+            effects: [{ type: "revive", value: 1, value2: 50 }]
+          },
+          "勇者之躯": {
+            类型: "技能", 被动: true, 来源: "勇者命格",
+            描述: "常驻减免 30% 所受伤害",
+            effects: [{ type: "dmg_reduce", value: 30 }]
+          },
+          "战神眷顾": {
+            类型: "技能", 被动: true, 来源: "勇者命格",
+            trigger: "on_hp_change", condition: { hp_percent_below: 50 },
+            描述: "生命低于 50% 时伤害提升 35%",
+            effects: [{ type: "stat_amp", value: 35 }]
+          }
+        }
+      }
+    };
+
+    const kori = {
+      key: "kori",
+      name: "科里维坦·库尔德",
+      title: "四传奇·神龙",
+      actor: {
+        防御值: 30,
+        基础状态: { HP: { 当前: 485, 最大: 485 }, MP: { 当前: 180, 最大: 180 }, SP: { 当前: 200, 最大: 200 } },
+        资产与能力: {
+          装备栏: { 主手: { 物品名: "歼星龙爪", 品阶: "传说", 面板效果: { 攻击力: "4d10+10" } } },
+          角色技能: {
+            "绝对零度龙息": { 类型: "魔法", 消耗MP: 18, 目标: "敌方单体", 描述: "远古冰龙极寒吐息（12d10）", effects: [{ type: "damage", value: 68 }] },
+            "冰川陨落": { 类型: "战技", 消耗SP: 16, 目标: "敌方单体", 描述: "召唤冰川坠击（8d12）", effects: [{ type: "damage", value: 54 }] },
+            "极寒吐息·持续": { 类型: "魔法", 消耗MP: 10, 目标: "敌方单体", 描述: "持续霜蚀灼烧", effects: [{ type: "damage", value: 28 }, { type: "burn", value: 14, turns: 3 }] }
+          }
+        }
+      }
+    };
+
+    const ilya = {
+      key: "ilya",
+      name: "伊利亚·艾尔诺尔",
+      title: "四传奇·贤者",
+      actor: {
+        防御值: 18,
+        基础状态: { HP: { 当前: 210, 最大: 210 }, MP: { 当前: 300, 最大: 300 } },
+        资产与能力: {
+          装备栏: { 主手: { 物品名: "六芒星律法杖", 品阶: "传说", 面板效果: { 攻击力: "3d8+8" } } },
+          角色技能: {
+            "真理显现·六芒星碎绝": { 类型: "魔法", 消耗MP: 24, 目标: "敌方单体", 描述: "六芒星律终极轰击（12d10）", effects: [{ type: "damage", value: 72 }] },
+            "法则篡改·重力坍缩": { 类型: "魔法", 消耗MP: 18, 目标: "敌方单体", 描述: "重力坍缩碾压（8d12）", effects: [{ type: "damage", value: 56 }] },
+            "拂晓号令·战术愈合": { 类型: "魔法", 消耗MP: 12, 目标: "友方单体", 描述: "为艾莉卡恢复生命并稳固阵线", effects: [{ type: "heal", value: 65 }] }
+          }
+        }
+      }
+    };
+
+    const lilith = {
+      key: "lilith",
+      name: "莉莉丝·诺恩",
+      title: "四传奇·魔女",
+      actor: {
+        防御值: 22,
+        基础状态: { HP: { 当前: 320, 最大: 320 }, MP: { 当前: 250, 最大: 250 }, SP: { 当前: 45, 最大: 45 } },
+        资产与能力: {
+          装备栏: { 主手: { 物品名: "黑荆棘冥杖", 品阶: "传说", 面板效果: { 攻击力: "3d8+9" } } },
+          角色技能: {
+            "湮灭法则·万物剥离": { 类型: "魔法", 消耗MP: 25, 目标: "敌方单体", 描述: "魂之归还与湮灭剥离（10d10+6d8）", effects: [{ type: "damage", value: 78 }] },
+            "深渊具象·黑荆棘王座": { 类型: "魔法", 消耗MP: 20, 目标: "敌方单体", 描述: "深渊荆棘穿刺并附带剧毒", effects: [{ type: "damage", value: 52 }, { type: "poison", value: 18, turns: 3 }] },
+            "死亡之拥": { 类型: "魔法", 消耗MP: 15, 目标: "敌方单体", 描述: "汲取目标生命能量", effects: [{ type: "damage", value: 38 }, { type: "lifesteal", value: 35 }] }
+          }
+        }
+      }
+    };
+
+    return { erika, allies: [kori, ilya, lilith] };
+  }
+
+  function renderStrip() {
+    const leadAv = document.getElementById("lead-avatar");
+    if (leadAv) leadAv.src = artOf("erika");
+    const e = state.erika.基础状态;
+    const chips = [
+      `<div class="chip is-lead${e.HP.当前 <= 0 ? " is-down" : ""}">
+        <img src="${artOf("erika")}" alt="" />
+        <b>艾莉卡（主控）</b>
+        <span>HP ${e.HP.当前}/${e.HP.最大} · SP ${e.SP.当前}/${e.SP.最大}</span>
+      </div>`
+    ].concat(state.allies.map(a => {
+      const b = a.actor.基础状态;
+      return `<div class="chip${b.HP.当前 <= 0 ? " is-down" : ""}">
+        <img src="${artOf(a.key)}" alt="" />
+        <b>${a.name.split("·")[0]}</b>
+        <span>${a.title.split("·")[1]} · HP ${b.HP.当前}/${b.HP.最大}${b.MP ? " · MP " + b.MP.当前 : ""}</span>
+      </div>`;
+    }));
+    chips.push('<div class="tip">提示：战斗中点左下「战术」可随时切换登场同伴（神龙 / 贤者 / 魔女）</div>');
+    document.getElementById("roster-strip").innerHTML = chips.join("");
+
+    document.querySelectorAll("#phase-tabs .pbtn").forEach(btn => {
+      const p = Number(btn.dataset.phase);
+      btn.classList.toggle("is-active", p === currentPhase);
+      btn.classList.toggle("is-done", cleared.has(p));
+    });
+  }
+
+  function showBanner({ art, kicker, title, text, buttons }) {
+    document.getElementById("banner-art").src = art;
+    document.getElementById("banner-kicker").textContent = kicker;
+    document.getElementById("banner-title").textContent = title;
+    document.getElementById("banner-text").textContent = text;
+    const box = document.getElementById("banner-btns");
+    box.innerHTML = "";
+    buttons.forEach(b => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "cbtn" + (b.gold ? " is-gold" : "");
+      el.textContent = b.label;
+      el.onclick = () => {
+        document.getElementById("phase-banner").classList.remove("is-show");
+        b.onClick();
+      };
+      box.appendChild(el);
+    });
+    document.getElementById("phase-banner").classList.add("is-show");
+  }
+
+  function applyReport(r) {
+    if (!r || !Array.isArray(r.participants)) return;
+    const heroPart = r.participants.find(p => p.id === 1);
+    if (heroPart) {
+      const b = state.erika.基础状态;
+      if (Number.isFinite(heroPart.hpAfter)) b.HP.当前 = Math.max(0, heroPart.hpAfter);
+      if (Number.isFinite(heroPart.spAfter)) b.SP.当前 = Math.max(0, heroPart.spAfter);
+    }
+    if (Array.isArray(r.party)) {
+      r.party.forEach(u => {
+        const ally = state.allies[u.index];
+        if (!ally) return;
+        const b = ally.actor.基础状态;
+        if (Number.isFinite(u.hpAfter)) b.HP.当前 = Math.max(0, u.hpAfter);
+        if (b.MP && Number.isFinite(u.mpAfter)) b.MP.当前 = Math.max(0, u.mpAfter);
+        if (b.SP && Number.isFinite(u.spAfter)) b.SP.当前 = Math.max(0, u.spAfter);
+      });
+    }
+    renderStrip();
+  }
+
+  function mountPhase(phaseNum) {
+    currentPhase = phaseNum;
+    const ph = PHASES[phaseNum];
+    renderStrip();
+
+    const party = state.allies.map(a => [
+      a.name,
+      a.actor,
+      window.EncounterView.skills(a.actor, true),
+      artOf(a.key)
+    ]);
+    const aliveMate = party.find(p => p[1].基础状态.HP.当前 > 0) || party[0];
+
+    const oldFrame = document.getElementById("battle-frame");
+    const frame = document.createElement("iframe");
+    frame.id = "battle-frame";
+    frame.title = "伊瑟利亚战斗面板";
+    frame.config = {
+      scene: ph.scene,
+      foes: [{ name: ph.enemyName, hp: ["", ph.hp, ph.hp], def: ph.def, atk: ph.atk, boss: true }],
+      mate: aliveMate,
+      party: party,
+      hero: state.erika,
+      heroAvatar: artOf("erika"),
+      skills: window.EncounterView.skills(state.erika, false),
+      commit(r) {
+        applyReport(r);
+        if (r && r.result === "victory") {
+          cleared.add(phaseNum);
+          renderStrip();
+          if (phaseNum < 3) {
+            const next = PHASES[phaseNum + 1];
+            showBanner({
+              art: next.art,
+              kicker: "PHASE " + phaseNum + " CLEARED",
+              title: "进入第 " + (phaseNum + 1) + " 阶段 · " + next.shortName,
+              text: next.announce,
+              buttons: [
+                { label: "保留当前状态迎战阶段 " + (phaseNum + 1) + " ›", gold: true, onClick: () => mountPhase(phaseNum + 1) },
+                { label: "全队休整回满再战", onClick: () => { state = createFreshTeam(); mountPhase(phaseNum + 1); } }
+              ]
+            });
+          } else {
+            showBanner({
+              art: artOf("erika"),
+              kicker: "FINAL VICTORY",
+              title: "第五代魔王·奥姆尼斯已被讨伐！",
+              text: "绝望相的残骸在斩舰巨剑、绝对零度龙息、六芒星律与魂之归还的交织辉光中彻底瓦解。四传奇之名将永铭伊瑟利亚史册。",
+              buttons: [
+                { label: "从第一阶段重新挑战", gold: true, onClick: () => { cleared.clear(); state = createFreshTeam(); mountPhase(1); } },
+                { label: "再战三阶段绝望相", onClick: () => { state = createFreshTeam(); mountPhase(3); } }
+              ]
+            });
+          }
+        } else {
+          showBanner({
+            art: ph.art,
+            kicker: "BATTLE ENDED",
+            title: "本阶段未能讨伐奥姆尼斯",
+            text: "四传奇暂且撤退重整阵脚。你可以恢复满状态再战当前阶段，或重新编排战术。",
+            buttons: [
+              { label: "恢复满状态再战本阶段", gold: true, onClick: () => { state = createFreshTeam(); mountPhase(phaseNum); } },
+              { label: "从第一阶段重开", onClick: () => { cleared.clear(); state = createFreshTeam(); mountPhase(1); } }
+            ]
+          });
+        }
+      }
+    };
+    oldFrame.replaceWith(frame);
+    frame.src = "impact.html?v=33&p=" + phaseNum + "&t=" + Date.now();
+  }
+
+  document.getElementById("phase-tabs").addEventListener("click", e => {
+    const btn = e.target.closest("[data-phase]");
+    if (!btn) return;
+    document.getElementById("phase-banner").classList.remove("is-show");
+    mountPhase(Number(btn.dataset.phase));
+  });
+
+  document.getElementById("btn-awake").addEventListener("click", function () {
+    awakened = !awakened;
+    this.textContent = awakened ? "立绘：命格觉醒" : "立绘：觉醒前常态";
+    mountPhase(currentPhase);
+  });
+
+  document.getElementById("btn-heal").addEventListener("click", function () {
+    document.getElementById("phase-banner").classList.remove("is-show");
+    cleared.clear();
+    state = createFreshTeam();
+    mountPhase(currentPhase);
+  });
+
+  state = createFreshTeam();
+  mountPhase(1);
+})();
+</script>
+</body>
+</html>
