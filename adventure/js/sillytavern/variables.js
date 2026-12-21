@@ -187,7 +187,7 @@
   ST.PANEL_TAGS = [
     "enemy_data", "npc_data", "summon_data", "contract_data", "cluster_data", "ally_data",
     "检定结算", "生产结算", "战争结算", "死亡结算", "回溯结算", "档案清算",
-    "世界动态·纪元轨迹", "奥义", "权能", "法则", "章节", "location_card", "游戏数据面板", "game_data", "小剧场", "dream_parallel_event"
+    "世界动态·纪元轨迹", "奥义", "奥义演出", "权能", "法则", "章节", "location_card", "游戏数据面板", "game_data", "小剧场", "dream_parallel_event"
   ];
   /* 直接丢弃、不给玩家看：防截断免责声明；元剧场（用户决定不保留，改由「穹顶旁观者」叙述者承担） */
   /* 吞掉：防截断声明 / 元剧场（用户决定不保留）/ 原卡状态栏变量块 / 时空条（已并入 COT 首行） */
@@ -331,7 +331,7 @@
     var s0 = String(text == null ? "" : text);
     if (s0.indexOf("{{") < 0) return { text: s0, results: [] };
     var results = [];
-    var out = s0.replace(/\{\{\s*roll\s+([^}]+?)\s*\}\}/gi, function (whole, spec) {
+    var out = s0.replace(/\{\{\s*roll(?:\s+|:\s*)([^}]+?)\s*\}\}/gi, function (whole, spec) {
       var m = /^\s*(\d{0,3})\s*[dD]\s*(\d{1,5})\s*(?:([+\-])\s*(\d{1,6}))?\s*$/.exec(String(spec || ""));
       if (!m) return whole;
       var n = m[1] ? parseInt(m[1], 10) : 1;

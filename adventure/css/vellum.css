@@ -2027,3 +2027,66 @@ img { display: block; max-width: 100%; }
  .map-pin[data-reg] span{display:none}
  .map-pin[data-reg]:focus-visible span,.map-pin[data-reg]:hover span{display:block;position:absolute;top:100%;background:#fff4d9;color:#482b18;padding:3px;border-radius:3px}
 }
+
+/* 招式名羊皮纸行内徽章：[武技·xxx] / [神术·xxx] / [魔法·...·xxx] */
+.skill-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0 3px;
+  padding: 1px 7px 1px 5px;
+  border-radius: 5px;
+  font-family: var(--serif);
+  font-size: 0.92em;
+  line-height: 1.45;
+  vertical-align: baseline;
+  border: 1px solid rgba(176, 134, 66, 0.55);
+  background: rgba(176, 134, 66, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.2);
+}
+.skill-badge em {
+  font-style: normal;
+  font-size: 0.78em;
+  letter-spacing: 0.03em;
+  opacity: 0.82;
+}
+.skill-badge b { font-weight: 700; }
+.skill-badge.is-martial {
+  border-color: rgba(206, 118, 72, 0.62);
+  background: rgba(182, 74, 42, 0.16);
+  color: #f7c7a3;
+}
+.skill-badge.is-divine {
+  border-color: rgba(232, 198, 108, 0.7);
+  background: rgba(212, 168, 66, 0.18);
+  color: #fbe5a8;
+}
+.skill-badge.is-magic {
+  border-color: rgba(114, 174, 224, 0.62);
+  background: rgba(62, 118, 178, 0.18);
+  color: #bde0ff;
+}
+.skill-badge.is-magic.is-fire {
+  border-color: rgba(232, 118, 74, 0.7);
+  background: rgba(196, 68, 34, 0.2);
+  color: #ffc8a8;
+}
+.skill-badge.is-magic.is-frost {
+  border-color: rgba(132, 214, 236, 0.68);
+  background: rgba(54, 138, 168, 0.2);
+  color: #caf4ff;
+}
+.skill-badge.is-magic.is-thunder {
+  border-color: rgba(226, 200, 96, 0.72);
+  background: rgba(164, 134, 34, 0.2);
+  color: #fff0a8;
+}
+.skill-badge.is-magic.is-dark {
+  border-color: rgba(176, 122, 214, 0.66);
+  background: rgba(108, 56, 152, 0.22);
+  color: #e2c5ff;
+}
+.gp-ult {
+  border-color: rgba(212, 156, 64, 0.75) !important;
+  background: linear-gradient(135deg, rgba(110, 26, 20, 0.28), rgba(44, 30, 14, 0.34)) !important;
+}

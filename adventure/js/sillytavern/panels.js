@@ -705,10 +705,11 @@
     try {
       if (tag === "战斗结算") return '<details class="gp gp-fold" open><summary>战斗结算</summary><div class="gp-fold-body">' +
         esc(raw.trim()).replace(/\n/g, "<br>") + "</div></details>";
-      const titles={"世界动态·纪元轨迹":"纪元轨迹",奥义:"奥义觉醒",权能:"权能觉醒",法则:"法则制定",章节:"章节",location_card:"地点档案"};
+      const titles={"世界动态·纪元轨迹":"纪元轨迹",奥义:"奥义觉醒",奥义演出:"奥义 · 终极演出",权能:"权能觉醒",法则:"法则制定",章节:"章节",location_card:"地点档案"};
       if(Object.hasOwn(titles,tag)){
         const text=esc(ST.stripThoughts(raw).trim()).replace(/\n/g,"<br>");
-        return '<section class="gp gp-game"><header class="gp-head">'+icon(tag==='location_card'?'i-map':'i-scroll','gp-ico')+
+        const extraCls=tag==="奥义演出"?" gp-ult":"";
+        return '<section class="gp gp-game'+extraCls+'"><header class="gp-head">'+icon(tag==='location_card'?'i-map':(tag==='奥义演出'?'i-flame':'i-scroll'),'gp-ico')+
           '<h4 class="gp-title">'+titles[tag]+'</h4></header><div class="gp-fold-body">'+text+'</div></section>';
       }
       if (UNIT_META[tag]) return renderUnit(tag, raw);

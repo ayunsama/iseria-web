@@ -35,9 +35,25 @@
     return window.IseriaReader?.avatar(n, u, ctx) || u || "";
   }
 
-  /** 将正文文本渲染为优雅羊皮纸段落 + 角色对话气泡（兼容开场白与普通楼层） */
+  /** 将正文文本渲染为优雅羊皮纸段落 + 招式徽章 + 角色对话气泡（兼容开场白与普通楼层） */
   function inlineProse(value){
-    return esc(value).replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+    return esc(value)
+      .replace(/\[(武技|神术|魔法)[·•・]([^\]]{1,36})\]/g, function (_m, kind, rest) {
+        var cls = kind === "武技" ? "is-martial" : (kind === "神术" ? "is-divine" : "is-magic");
+        if (kind === "魔法") {
+          if (/元素[·•・]火/.test(rest)) cls += " is-fire";
+          else if (/元素[·•・](?:冰|水)/.test(rest)) cls += " is-frost";
+          else if (/元素[·•・]雷/.test(rest)) cls += " is-thunder";
+          else if (/元素[·•・]风/.test(rest)) cls += " is-wind";
+          else if (/暗能|死灵|深渊/.test(rest)) cls += " is-dark";
+        }
+        var parts = rest.split(/[·•・]/).filter(Boolean);
+        var skillName = parts.length ? parts[parts.length - 1] : rest;
+        var prefix = parts.length > 1 ? kind + "·" + parts.slice(0, -1).join("·") : kind;
+        return '<span class="skill-badge ' + cls + '"><em>' + prefix + '·</em><b>' + skillName + '</b></span>';
+      })
+      .replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>")
+      .replace(/\n/g,"<br>");
   }
   function renderProseHTML(rawText, userName) {
     var ST = window.ST;
@@ -59,7 +75,7 @@
       });
     }
 
-    // 渲染 preset 5.1 命运双骰（希望骰 / 绝望骰 2d12）单行提示
+    // 渲染 Web 预设 5.2 命运双骰（希望骰 / 绝望骰 2d12）单行提示，兼容纯真随机省略裁决词
     if (ST && ST.renderFateDice) {
       text = text.replace(/^[ \t]*(?:>\s*)?(?:⚖️?\s*)?(?:\*\*)?命运双骰(?:\*\*)?[｜|]\s*希望骰?\s*`?2d12\s*[=＝]\s*(\d+)`?\s*[·•,，]\s*绝望骰?\s*`?2d12\s*[=＝]\s*(\d+)`?(?:\s*(?:→|->)\s*(?:\*\*)?【?([^】\*\n]+)】?(?:\*\*)?)?[ \t]*$/gm, function (_m, h, f, v) {
         return block(ST.renderFateDice(h, f, v));
