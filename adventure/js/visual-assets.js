@@ -73,109 +73,187 @@
   ];
 
   var HERO_MAP = {
-    "alice": "assets/heroes/alice.png", "爱丽丝": "assets/heroes/alice.png",
-    "asmode": "assets/heroes/asmode.png", "阿斯莫德": "assets/heroes/asmode.png", "阿丝茉德": "assets/heroes/asmode.png",
-    "chatgpt": "assets/heroes/chatgpt.png", "gpt": "assets/heroes/chatgpt.png",
-    "claude": "assets/heroes/claude.png",
-    "erika": "assets/heroes/erika.png", "艾莉卡": "assets/heroes/erika.png",
-    "gemini": "assets/heroes/gemini.png",
-    "ilya": "assets/heroes/ilya.png", "伊利亚": "assets/heroes/ilya.png", "伊莉雅": "assets/heroes/ilya.png",
-    "iris": "assets/heroes/iris.png", "伊莉丝": "assets/heroes/iris.png",
-    "kori": "assets/heroes/kori.png", "柯莉": "assets/heroes/kori.png", "科里维坦": "assets/heroes/kori.png",
-    "lilia": "assets/heroes/lilia.png", "莉莉娅": "assets/heroes/lilia.png",
-    "lilith": "assets/heroes/lilith.png", "莉莉丝": "assets/heroes/lilith.png",
-    "lyef": "assets/heroes/lyef.png", "莉耶芙": "assets/heroes/lyef.png", "莱耶夫": "assets/heroes/lyef.png",
-    "mabel": "assets/heroes/mabel.png", "梅贝尔": "assets/heroes/mabel.png",
-    "rain": "assets/heroes/rain.png", "雷恩": "assets/heroes/rain.png",
-    "shatila": "assets/heroes/shatila.png", "莎提拉": "assets/heroes/shatila.png", "夏提拉": "assets/heroes/shatila.png",
-    "solion": "assets/heroes/solion.png", "索利昂": "assets/heroes/solion.png", "索里昂": "assets/heroes/solion.png",
-    "sophia": "assets/heroes/sophia.png", "索菲亚": "assets/heroes/sophia.png"
+    "alice": "assets/heroes/alice.webp", "爱丽丝": "assets/heroes/alice.webp",
+    "asmode": "assets/heroes/asmode.webp", "阿斯莫德": "assets/heroes/asmode.webp", "阿丝茉德": "assets/heroes/asmode.webp",
+    "chatgpt": "assets/heroes/chatgpt.webp", "gpt": "assets/heroes/chatgpt.webp",
+    "claude": "assets/heroes/claude.webp",
+    "erika": "assets/heroes/erika.webp", "艾莉卡": "assets/heroes/erika.webp",
+    "gemini": "assets/heroes/gemini.webp",
+    "ilya": "assets/heroes/ilya.webp", "伊利亚": "assets/heroes/ilya.webp", "伊莉雅": "assets/heroes/ilya.webp",
+    "iris": "assets/heroes/iris.webp", "伊莉丝": "assets/heroes/iris.webp",
+    "kori": "assets/heroes/kori.webp", "柯莉": "assets/heroes/kori.webp", "科里维坦": "assets/heroes/kori.webp",
+    "lilia": "assets/heroes/lilia.webp", "莉莉娅": "assets/heroes/lilia.webp",
+    "lilith": "assets/heroes/lilith.webp", "莉莉丝": "assets/heroes/lilith.webp",
+    "lyef": "assets/heroes/lyef.webp", "莉耶芙": "assets/heroes/lyef.webp", "莱耶夫": "assets/heroes/lyef.webp",
+    "mabel": "assets/heroes/mabel.webp", "梅贝尔": "assets/heroes/mabel.webp",
+    "rain": "assets/heroes/rain.webp", "雷恩": "assets/heroes/rain.webp",
+    "shatila": "assets/heroes/shatila.webp", "莎提拉": "assets/heroes/shatila.webp", "夏提拉": "assets/heroes/shatila.webp",
+    "solion": "assets/heroes/solion.webp", "索利昂": "assets/heroes/solion.webp", "索里昂": "assets/heroes/solion.webp",
+    "sophia": "assets/heroes/sophia.webp", "索菲亚": "assets/heroes/sophia.webp"
   };
 
   var HERO_AWAKEN_MAP = {
-    "艾莉卡": "assets/heroes/awaken/erika.png",
-    "伊利亚": "assets/heroes/awaken/ilya.png",
-    "伊莉雅": "assets/heroes/awaken/ilya.png",
-    "科里维坦": "assets/heroes/awaken/kori.png",
-    "柯莉": "assets/heroes/awaken/kori.png",
-    "莉莉丝": "assets/heroes/awaken/lilith.png"
+    "艾莉卡": "assets/heroes/awaken/erika.webp",
+    "伊利亚": "assets/heroes/awaken/ilya.webp",
+    "伊莉雅": "assets/heroes/awaken/ilya.webp",
+    "科里维坦": "assets/heroes/awaken/kori.webp",
+    "柯莉": "assets/heroes/awaken/kori.webp",
+    "莉莉丝": "assets/heroes/awaken/lilith.webp"
   };
 
   var COMPANION_MAP = {
-    "阿莉娅": "assets/companions/alia_noktia.png", "艾莉娅": "assets/companions/alia_noktia.png",
-    "阿奎娅": "assets/companions/aquia.png",
-    "达芙妮": "assets/companions/daffny.png",
-    "黛芙妮": "assets/companions/daffny.png",
-    "杜拉": "assets/companions/dulla.png", "嘟拉": "assets/companions/dulla.png",
-    "莉莉丝": "assets/companions/lilith.png",
-    "洛伦兹": "assets/companions/lorenz.png", "浩伦兹": "assets/companions/lorenz.png",
-    "米拉": "assets/companions/mira.png",
-    "皮平": "assets/companions/pipin.png",
-    "赛菲": "assets/companions/sephi.png", "瑟菲": "assets/companions/sephi.png",
-    "维娅拉": "assets/companions/viara.png"
+    "阿莉娅": "assets/companions/alia_noktia.webp", "艾莉娅": "assets/companions/alia_noktia.webp",
+    "艾莉亚·诺克提亚": "assets/companions/alia_noktia.webp",
+    "阿奎娅": "assets/companions/aquia.webp",
+    "达芙妮": "assets/companions/daffny.webp",
+    "黛芙妮": "assets/companions/daffny.webp",
+    "杜拉": "assets/companions/dulla.webp", "嘟拉": "assets/companions/dulla.webp",
+    "莉莉丝·诺恩": "assets/companions/lilith.webp",
+    "洛伦兹": "assets/companions/lorenz.webp", "浩伦兹": "assets/companions/lorenz.webp",
+    "米拉": "assets/companions/mira.webp",
+    "皮平": "assets/companions/pipin.webp",
+    "赛菲": "assets/companions/sephi.webp", "瑟菲": "assets/companions/sephi.webp",
+    "维娅拉": "assets/companions/viara.webp", "薇娅拉": "assets/companions/viara.webp"
   };
 
-  var CDN_AV = "https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/avatars/";
+  var CDN_AV = "assets/npc/cdn/";
   var NPC_MAP = {
-    "alia": "assets/npc/alia.png", "阿莉娅": "assets/npc/alia.png", "伊拉": "assets/npc/alia.png",
-    "alice": "assets/npc/alice.png", "爱丽丝": "assets/npc/alice.png",
-    "亚瑟": "assets/npc/arthur.png",
-    "巴尔德": "assets/npc/balde.png",
-    "千早": "assets/npc/chihaya.png",
-    "遥": "assets/npc/haruka.png",
-    "加雷斯": CDN_AV + "gareth.png",
-    "莱恩": "assets/npc/lance.png", "莱恩哈特": "assets/npc/lance.png", "兰斯": "assets/npc/lance.png",
-    "莉娜": "assets/npc/lina.png",
-    "玛莎": "assets/npc/martha.png",
-    "铃": "assets/npc/suzu.png",
-    "结衣": "assets/npc/yui.png"
+    "alia": "assets/npc/alia.webp", "阿莉娅": "assets/npc/alia.webp", "伊拉": "assets/npc/alia.webp",
+    "艾莉亚": "assets/npc/alia.webp",
+    "alice": "assets/npc/alice.webp", "爱丽丝·阿尔比恩": "assets/npc/alice.webp",
+    "亚瑟": "assets/npc/arthur.webp",
+    "巴尔德": "assets/npc/balde.webp",
+    "千早": "assets/npc/chihaya.webp",
+    "遥": "assets/npc/haruka.webp",
+    "加雷斯": CDN_AV + "gareth.webp",
+    "莱恩": "assets/npc/lance.webp", "莱恩哈特": "assets/npc/lance.webp", "兰斯": "assets/npc/lance.webp",
+    "莉娜": "assets/npc/lina.webp",
+    "玛莎": "assets/npc/martha.webp",
+    "铃": "assets/npc/suzu.webp",
+    "结衣": "assets/npc/yui.webp",
+    "庇护十二世": "assets/npc/pius_xii.webp",
+    "安塞姆": "assets/npc/anselm.webp",
+    "奥古斯特四世": "assets/npc/augustus_iv.webp",
+    "尤瑟": "assets/npc/uther.webp",
+    "老塞顿": "assets/npc/old_seton.webp",
+    "维克托·冯·施泰因贝克": "assets/npc/viktor_steinbeck.webp",
+    "维克托": "assets/npc/viktor_steinbeck.webp",
+    "尤里乌斯·范·施泰因": "assets/npc/julius_stein.webp",
+    "尤里乌斯": "assets/npc/julius_stein.webp",
+    "伊尔莎": "assets/npc/ilsa.webp",
+    "海因茨·冯·格伦茨": "assets/npc/heinz_grenz.webp",
+    "海因茨": "assets/npc/heinz_grenz.webp",
+    "白烬·第柒序列": "assets/npc/white_ember_07.webp",
+    "白烬": "assets/npc/white_ember_07.webp",
+    "维森特·卡兰德": "assets/npc/vincent_kaland.webp",
+    "维森特": "assets/npc/vincent_kaland.webp",
+    "加尔·戈德布雷克": "assets/npc/gar_goldbreak.webp",
+    "巴尔杜尔": "assets/npc/baldur.webp",
+    "格罗姆血舌": "assets/npc/grom_bloodtongue.webp",
+    "巴尔坎·巴尔格": "assets/npc/balkan_barg.webp",
+    "巴尔坎": "assets/npc/balkan_barg.webp",
+    "迦兰·瑟拉维尔": "assets/npc/galan_seravel.webp",
+    "迦兰": "assets/npc/galan_seravel.webp",
+    "莉瑟尔·瑟拉维安": "assets/npc/lisel_seravian.webp",
+    "莉瑟尔": "assets/npc/lisel_seravian.webp",
+    "第二十三任艾希拉": "assets/npc/lisel_seravian.webp",
+    "伊莲希尔·法恩迪尔": "assets/npc/elensil_fandil.webp",
+    "伊莲希尔": "assets/npc/elensil_fandil.webp",
+    "艾莉诺拉·法恩诺尔": "assets/npc/elinora_fannor.webp",
+    "艾莉诺拉": "assets/npc/elinora_fannor.webp",
+    "塞拉维安·艾尔希尔": "assets/npc/selavian_elhil.webp",
+    "塞拉维安": "assets/npc/selavian_elhil.webp",
+    "瓦尔希安·艾恩塔尔": "assets/npc/valshian_eintal.webp",
+    "瓦尔希安": "assets/npc/valshian_eintal.webp",
+    "无名者": "assets/npc/nameless_elf.webp",
+    "希露": "assets/npc/shiru_037.webp",
+    "阿珂拉": "assets/npc/akela_012.webp",
+    "法尔卡·多尔坎": "assets/npc/farka_dorkan.webp",
+    "法尔卡": "assets/npc/farka_dorkan.webp",
+    "布约恩·库尔曼": "assets/npc/bjorn_kullman.webp",
+    "布约恩": "assets/npc/bjorn_kullman.webp",
+    "纳吉尼·希索尔": "assets/npc/nagini_shisor.webp",
+    "纳吉尼": "assets/npc/nagini_shisor.webp",
+    "迦楼·赛尔维": "assets/npc/garuda_selvi.webp",
+    "迦楼": "assets/npc/garuda_selvi.webp",
+    "布兰姆·斯通阿克斯": "assets/npc/bram_stoneaxe.webp",
+    "布兰姆": "assets/npc/bram_stoneaxe.webp",
+    "托林·巴拉库兹": "assets/npc/thorin_barakuz.webp",
+    "托林": "assets/npc/thorin_barakuz.webp",
+    "加尔·洛文": "assets/npc/gar_loven.webp",
+    "加百列": "assets/npc/gabriel.webp",
+    "孔苏埃洛·奥里安": "assets/npc/consuelo_orian.webp",
+    "孔苏埃洛": "assets/npc/consuelo_orian.webp",
+    "维奥莱特·奥里安尼": "assets/npc/violet_oriani.webp",
+    "维奥莱特": "assets/npc/violet_oriani.webp",
+    "贝妮塔·奥里安": "assets/npc/benita_orian.webp",
+    "贝妮塔": "assets/npc/benita_orian.webp",
+    "莎拉·弗拉克拉": "assets/npc/sarah_flakla.webp",
+    "莎拉": "assets/npc/sarah_flakla.webp",
+    "盲眼艾德": "assets/npc/blind_ed.webp",
+    "兹托克·阿茨兰": "assets/npc/ztoque_atzlan.webp",
+    "兹托克": "assets/npc/ztoque_atzlan.webp",
+    "内扎特尔": "assets/npc/nezatl.webp",
+    "希佐阿·科察尔": "assets/npc/shizoa_quetzal.webp",
+    "希佐阿": "assets/npc/shizoa_quetzal.webp",
+    "希索拉尼": "assets/npc/shisorani.webp",
+    "因蒂坎": "assets/npc/intikan.webp",
+    "恩巴拉·马尔库": "assets/npc/enbara_malku.webp",
+    "恩巴拉": "assets/npc/enbara_malku.webp",
+    "蒂卡娅": "assets/npc/tikaya.webp",
+    "阿普·帕查尔": "assets/npc/apu_pachal.webp",
+    "阿普": "assets/npc/apu_pachal.webp",
+    "菜月昴": "assets/npc/subaru_natsuki.webp",
+    "鲁迪乌斯": "assets/npc/rudeus_greyrat.webp"
   };
 
   /* 远端官方头像仓 ayunsama/iseria-avatars (jsDelivr CDN, 补齐本地未收录的主线/前传 NPC 立绘) */
   var AVATAR_CDN_MAP = {
-    "亨利": CDN_AV + "henry.png",
-    "伊丽莎白": CDN_AV + "elizabeth.png",
-    "爱德华": CDN_AV + "edward.png",
-    "理查德": CDN_AV + "richard.png",
-    "加雷斯": CDN_AV + "gareth.png",
-    "本尼迪克图斯": CDN_AV + "benedictus.png",
-    "奥古斯都": CDN_AV + "augustus.png",
-    "奥古斯特": CDN_AV + "augustus.png",
-    "艾琳": CDN_AV + "erin.png",
-    "伊莲娜": CDN_AV + "elena.png",
-    "弗里德里希": CDN_AV + "friedrich.png",
-    "克劳斯": CDN_AV + "klaus.png",
-    "马可": CDN_AV + "marco.png",
-    "赫克托": CDN_AV + "hector.png",
-    "巴尔丁": CDN_AV + "baldin.png",
-    "阿图尔": CDN_AV + "artur.png",
-    "塞西莉亚": CDN_AV + "cecilia.png",
-    "塞兰迪尔": CDN_AV + "selandil.png",
-    "泽菲洛斯": CDN_AV + "zephyros.png",
-    "涅瑞雅": CDN_AV + "nereya.png",
-    "瓦尔特": CDN_AV + "walter.png",
-    "瓦伦": CDN_AV + "valen.png",
-    "海雷丁": CDN_AV + "hayreddin.png",
-    "艾伦": CDN_AV + "allen.png",
-    "恩雅": CDN_AV + "enya.png",
-    "卡拉克": CDN_AV + "kalak.png",
-    "杜根": CDN_AV + "dugen.png",
-    "莉莉安": CDN_AV + "lilian.png",
-    "莱恩·希尔斯卡": CDN_AV + "laien.png",
-    "露易丝": CDN_AV + "louise.png",
-    "塞拉娜": CDN_AV + "selena.png",
-    "柊悠真": CDN_AV + "yuzuma.png",
-    "悠真": CDN_AV + "yuzuma.png",
-    "芬恩": CDN_AV + "finn.png",
-    "伊拉": CDN_AV + "ira.png",
-    "西尔维娅": CDN_AV + "sylvia.png",
-    "艾莉亚": CDN_AV + "aira.png",
-    "卡拉": CDN_AV + "kara.png",
-    "阿德里安": CDN_AV + "pq_adrian.png",
-    "克拉拉": CDN_AV + "pq_clara.png",
-    "伊芙": CDN_AV + "pq_eve.png",
-    "莱昂哈特": CDN_AV + "pq_leonhard.png",
-    "瓦尔德拉": CDN_AV + "pq_valdra.png"
+    "亨利": CDN_AV + "henry.webp",
+    "伊丽莎白": CDN_AV + "elizabeth.webp",
+    "爱德华": CDN_AV + "edward.webp",
+    "理查德": CDN_AV + "richard.webp",
+    "加雷斯": CDN_AV + "gareth.webp",
+    "本尼迪克图斯": CDN_AV + "benedictus.webp",
+    "奥古斯都": CDN_AV + "augustus.webp",
+    "艾琳": CDN_AV + "erin.webp",
+    "伊莲娜": CDN_AV + "elena.webp",
+    "伊莲娜·索菲亚": CDN_AV + "elena.webp",
+    "弗里德里希": CDN_AV + "friedrich.webp",
+    "克劳斯": CDN_AV + "klaus.webp",
+    "马可": CDN_AV + "marco.webp",
+    "赫克托": CDN_AV + "hector.webp",
+    "赫克托·巴尔德": CDN_AV + "hector.webp",
+    "巴尔丁": CDN_AV + "baldin.webp",
+    "卡帕比尔德": CDN_AV + "copper.webp",
+    "阿图尔": CDN_AV + "artur.webp",
+    "塞西莉亚": CDN_AV + "cecilia.webp",
+    "塞兰迪尔": CDN_AV + "selandil.webp",
+    "泽菲洛斯": CDN_AV + "zephyros.webp",
+    "涅瑞雅": CDN_AV + "nereya.webp",
+    "瓦尔特": CDN_AV + "walter.webp",
+    "瓦伦": CDN_AV + "valen.webp",
+    "海雷丁": CDN_AV + "hayreddin.webp",
+    "艾伦": CDN_AV + "allen.webp",
+    "恩雅": CDN_AV + "enya.webp",
+    "卡拉克": CDN_AV + "kalak.webp",
+    "杜根": CDN_AV + "dugen.webp",
+    "莉莉安": CDN_AV + "lilian.webp",
+    "莱恩·希尔斯卡": CDN_AV + "laien.webp",
+    "露易丝": CDN_AV + "louise.webp",
+    "塞拉娜": CDN_AV + "selena.webp",
+    "柊悠真": CDN_AV + "yuzuma.webp",
+    "悠真": CDN_AV + "yuzuma.webp",
+    "芬恩": CDN_AV + "finn.webp",
+    "伊拉": CDN_AV + "ira.webp",
+    "西尔维娅": CDN_AV + "sylvia.webp",
+    "卡拉": CDN_AV + "kara.webp",
+    "阿德里安": CDN_AV + "pq_adrian.webp",
+    "克拉拉": CDN_AV + "pq_clara.webp",
+    "克拉拉·索菲亚": CDN_AV + "pq_clara.webp",
+    "伊芙": CDN_AV + "pq_eve.webp",
+    "莱昂哈特": CDN_AV + "pq_leonhard.webp",
+    "瓦尔德拉": CDN_AV + "pq_valdra.webp"
   };
 
   /* 仓库 16 张神明高清立绘 + Codex 16 枚鎏金圣徽 */
@@ -380,15 +458,21 @@
           if (low === norm(ke[ie])) return maps[me][ke[ie]];
         }
       }
-      // 第二轮：子串回退匹配
-      for (var m = 0; m < maps.length; m++) {
-        var ks = Object.keys(maps[m]);
+      // 第二轮：子串回退匹配（按更具体的表优先：同伴/剧情NPC/主线CDN > 通用英灵简称，且最长键优先）
+      var subMaps = [COMPANION_MAP, NPC_MAP, AVATAR_CDN_MAP, HERO_MAP];
+      var bestLen = 0, bestVal = "";
+      for (var m = 0; m < subMaps.length; m++) {
+        var ks = Object.keys(subMaps[m]);
         for (var i = 0; i < ks.length; i++) {
           var nk = norm(ks[i]);
-          if (low.indexOf(nk) >= 0 || (low.length >= 2 && nk.indexOf(low) >= 0)) return maps[m][ks[i]];
+          if ((low.indexOf(nk) >= 0 || (low.length >= 2 && nk.indexOf(low) >= 0)) && nk.length > bestLen) {
+            bestLen = nk.length;
+            bestVal = subMaps[m][ks[i]];
+          }
         }
       }
-      if (/奥姆尼斯|魔王/.test(raw)) return "assets/demon/phase1.png";
+      if (bestVal) return bestVal;
+      if (/奥姆尼斯|魔王/.test(raw)) return "assets/demon/phase1.webp";
     }
     var hint = String(roleHint || raw || "");
     if (/精灵/.test(hint)) return CODEX + "/svg/avatars/elf.svg";
@@ -399,7 +483,7 @@
     if (/龙裔/.test(hint)) return CODEX + "/svg/avatars/dragonkin.svg";
     if (/商/.test(hint)) return CODEX + "/svg/avatars/role-1.svg";
     if (/卫|兵|骑/.test(hint)) return CODEX + "/svg/avatars/role-2.svg";
-    if (/学|法|师/.test(hint)) return CODEX + "/svg/avatars/role-3.svg";
+    if (/学者|法师|魔法|施法|术士|炼金/.test(hint)) return CODEX + "/svg/avatars/role-3.svg";
     if (/祭|神官|修女|牧/.test(hint)) return CODEX + "/svg/avatars/role-4.svg";
     if (/匠/.test(hint)) return CODEX + "/svg/avatars/role-6.svg";
     return "";
@@ -415,7 +499,7 @@
           return {
             id: g.id,
             name: g.label,
-            portrait: "assets/gods/" + g.id + ".png",
+            portrait: "assets/gods/" + g.id + ".webp",
             crest: CODEX + "/svg/faith/" + g.id + ".svg"
           };
         }
@@ -436,7 +520,7 @@
           list.push({
             id: g.id,
             name: g.label,
-            portrait: "assets/gods/" + g.id + ".png",
+            portrait: "assets/gods/" + g.id + ".webp",
             crest: CODEX + "/svg/faith/" + g.id + ".svg"
           });
           break;
@@ -619,7 +703,7 @@
     var s = String(nameOrType || "");
     var boss = resolveBossEntry(s);
     if (boss) return boss.img;
-    if (/魔王|奥姆尼斯/.test(s)) return "assets/demon/phase1.png";
+    if (/魔王|奥姆尼斯/.test(s)) return "assets/demon/phase1.webp";
     if (/死|骷髅|尸|幽|鬼/.test(s)) return "assets/battle/enemies/undead.webp";
     if (/构装|机械|铁卫|发条|傀儡/.test(s)) return "assets/battle/enemies/construct.webp";
     if (/群|蜂|鼠|鱼|地精/.test(s)) return "assets/battle/enemies/swarm.webp";
@@ -755,7 +839,7 @@
     resolveEnemyImage: resolveEnemyImage,
     resolveRaceVisual: resolveRaceVisual,
     resolveCodexVisual: resolveCodexVisual,
-    DEMON_PHASES: ["assets/demon/phase1.png", "assets/demon/phase2.png", "assets/demon/phase3.png"],
+    DEMON_PHASES: ["assets/demon/phase1.webp", "assets/demon/phase2.png", "assets/demon/phase3.png"],
     NAV: {
       director:  CODEX + "/svg/nav/09-scroll.svg",
       status:    CODEX + "/svg/nav/02-helm.svg",

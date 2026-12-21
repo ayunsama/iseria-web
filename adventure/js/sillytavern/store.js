@@ -20,6 +20,7 @@
       initialized: false,
       isSending: false,
       toast: null,
+      turnStage: null,
       streamState: { thinking: "", maintext: "", options: [], sum: "", varsRaw: "", raw: "", isStreaming: false },
       ui: { settings: false, lorebooks: false, presets: false, variables: false, history: false }
     };
@@ -593,12 +594,18 @@
       }
     }
 
+    function setStage(step, key, label, detail, retrying) {
+      state.turnStage = step ? { step: step, key: key || "", label: label || "", detail: detail || "", retrying: !!retrying } : null;
+      notify();
+    }
+
     // 生成期间只修改工作副本。一次提交完整的输入、正文、变量，失败时保留原楼层。
     async function sendGameMessage(userText, opts) {
       if (busy() || !String(userText || "").trim()) return false;
       state.isSending=true;
       abortFlag=false;
       streamController=new AbortController();
+      setStage(1, "lore", "检索世界书", "正在准备上下文与记忆…");
       try {
         return !!(await generateTurn(userText,opts,streamController.signal));
       } catch(e) {
@@ -606,6 +613,7 @@
         return false;
       } finally {
         state.isSending=false;
+        state.turnStage=null;
         streamController=null;
         parser=null;
         resetStream();
@@ -906,11 +914,21 @@
           var enableStoryTools = !!(agentCfg.storyTools || agentCfg.refereeTools);
           var tools = enableStoryTools ? ST.storyTools(withUser.variables, visibleHistory) : null;
           ST.noteRequestSize?.(chat.id,asm.messages);
+          setStage(2, "story", "叙事生成中", "正在等待流式正文…");
           await ST.sendStream(router, {
             task: "story", tools,
             messages: asm.messages,
             sampling: samplingParams(state.settings),
-            signal: signal, onChunk: function (delta) { if (!signal.aborted) feedChunk(delta); }
+            signal: signal,
+            onRetry: function (info) {
+              setStage(2, "story", "接口限流，自动重试中", "HTTP " + info.status + " · " + (info.waitMs / 1000).toFixed(1) + "s 后第 " + info.attempt + "/" + info.maxRetries + " 次重试", true);
+            },
+            onChunk: function (delta) {
+              if (!signal.aborted) {
+                if (state.turnStage && state.turnStage.retrying) setStage(2, "story", "叙事生成中", "正在流式落笔…");
+                feedChunk(delta);
+              }
+            }
           });
       } catch (e) { checkTurn(); throw e; }
       checkTurn();
@@ -994,6 +1012,7 @@
 
       var varApiUsed = mainOpsCount > 0 ? "primary" : "";
       if (shouldRunVarApi && String((fin.parsed && fin.parsed.maintext) || "").trim()) {
+        setStage(3, "vars", "副 API 结算变量", "正在同步状态、地点与任务…");
         try {
           var varRes = await waitForTask(runSecondaryVariableUpdater(withUser, userText, fin, router, signal));
           if (varRes && varRes.ops && varRes.ops.length) {
@@ -1006,6 +1025,7 @@
         }
       }
 
+      setStage(4, "save", "写入存档", "正在结算规则并保存本回合…");
       const {finalChat,ruled,rejected}=ST.settleTurn(chat,withUser,fin,chapterList);
       if (varApiUsed && finalChat && finalChat.messages && finalChat.messages.length) {
         finalChat.messages[finalChat.messages.length - 1].varApiUsed = varApiUsed;

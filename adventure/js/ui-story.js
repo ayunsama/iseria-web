@@ -299,6 +299,33 @@
     var regenBtn = document.getElementById("btn-story-regen");
     if (regenBtn) regenBtn.disabled = !!s.isSending;
 
+    // 四步回合生成进度条（检索世界书 → 叙事生成 → 变量结算 → 存档）
+    var stageEl = document.getElementById("turn-stage-bar");
+    if (stageEl) {
+      var stg = s.isSending ? s.turnStage : null;
+      if (!stg) {
+        stageEl.hidden = true;
+        stageEl.innerHTML = "";
+      } else {
+        var steps = [
+          { n: 1, t: "世界书" },
+          { n: 2, t: "叙事生成" },
+          { n: 3, t: "变量结算" },
+          { n: 4, t: "存档" }
+        ];
+        stageEl.hidden = false;
+        stageEl.className = "turn-stage-bar" + (stg.retrying ? " is-retrying" : "");
+        stageEl.innerHTML =
+          '<div class="ts-steps">' +
+            steps.map(function (it) {
+              var cls = it.n < stg.step ? "is-done" : (it.n === stg.step ? "is-now" : "");
+              return '<span class="ts-step ' + cls + '"><i>' + (it.n < stg.step ? "✓" : it.n) + '</i>' + it.t + '</span>';
+            }).join('<span class="ts-sep">›</span>') +
+          '</div>' +
+          '<div class="ts-detail">' + esc(stg.detail || stg.label || "") + '</div>';
+      }
+    }
+
     var scrollEl = document.getElementById("story-scroll");
     var optEl = document.getElementById("story-options");
     if (!scrollEl) return;
