@@ -1,7 +1,7 @@
 /* ============================================================
-   伊瑟利亚大陆 · 明亮羊皮纸对开手卷（全站明亮 · 零深色栏）
-   结构：左 68px 浅羊皮纸书签脊 + 65% 正文手卷 + 35% 常驻导演室/原卡功能卷
-   首页门禁：新旅途全屏进入 1:1 原卡创角大厅（角落留「跳过创角」测试入口）
+   浼婄憻鍒╀簹澶ч檰 路 鏄庝寒缇婄毊绾稿寮€鎵嬪嵎锛堝叏绔欐槑浜?路 闆舵繁鑹叉爮锛?
+   缁撴瀯锛氬乏 68px 娴呯緤鐨焊涔︾鑴?+ 65% 姝ｆ枃鎵嬪嵎 + 35% 甯搁┗瀵兼紨瀹?鍘熷崱鍔熻兘鍗?
+   棣栭〉闂ㄧ锛氭柊鏃呴€斿叏灞忚繘鍏?1:1 鍘熷崱鍒涜澶у巺锛堣钀界暀銆岃烦杩囧垱瑙掋€嶆祴璇曞叆鍙ｏ級
    ============================================================ */
 
 :root {
@@ -62,7 +62,7 @@ img { display: block; max-width: 100%; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(153, 115, 54, 0.56); }
 
 /* ============================================================
-   全屏首页：1:1 原卡创角大厅门禁（新旅途必经）
+   鍏ㄥ睆棣栭〉锛?:1 鍘熷崱鍒涜澶у巺闂ㄧ锛堟柊鏃呴€斿繀缁忥級
    ============================================================ */
 .creation-gate {
   position: fixed;
@@ -150,7 +150,7 @@ img { display: block; max-width: 100%; }
 }
 
 /* ============================================================
-   整屏全明亮羊皮纸对开壳：左 68px 浅羊皮书签 + 65% 正文 + 35% 右常驻卷
+   鏁村睆鍏ㄦ槑浜緤鐨焊瀵瑰紑澹筹細宸?68px 娴呯緤鐨功绛?+ 65% 姝ｆ枃 + 35% 鍙冲父椹诲嵎
    ============================================================ */
 .app-shell {
   display: flex;
@@ -160,7 +160,7 @@ img { display: block; max-width: 100%; }
   background: var(--vellum-desk);
 }
 
-/* ----- 左侧 72px 典藏羊皮手卷书脊导航轨（立体装帧 + 火漆印章 + 鎏金徽座 + 深翠丝带选中态） ----- */
+/* ----- 宸︿晶 72px 鍏歌棌缇婄毊鎵嬪嵎涔﹁剨瀵艰埅杞紙绔嬩綋瑁呭抚 + 鐏紗鍗扮珷 + 閹忛噾寰藉骇 + 娣辩繝涓濆甫閫変腑鎬侊級 ----- */
 .bookmark-rail {
   width: 72px;
   flex-shrink: 0;
@@ -344,7 +344,7 @@ img { display: block; max-width: 100%; }
   background: linear-gradient(90deg, transparent, rgba(156, 118, 56, 0.45), transparent);
 }
 
-/* ----- 全屏对开双栏工作台（零左右黑边浪费） ----- */
+/* ----- 鍏ㄥ睆瀵瑰紑鍙屾爮宸ヤ綔鍙帮紙闆跺乏鍙抽粦杈规氮璐癸級 ----- */
 .main-split {
   flex: 1;
   min-width: 0;
@@ -355,7 +355,7 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
 }
 
-/* ===== 左侧 65%：精装明亮羊皮纸正文手卷 ===== */
+/* ===== 宸︿晶 65%锛氱簿瑁呮槑浜緤鐨焊姝ｆ枃鎵嬪嵎 ===== */
 .story-pane {
   flex: 1 1 65%;
   min-width: 0;
@@ -375,7 +375,7 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
 }
 
-/* 精简单行书眉顶栏（绝不折两行） */
+/* 绮剧畝鍗曡涔︾湁椤舵爮锛堢粷涓嶆姌涓よ锛?*/
 .scroll-header {
   height: 46px;
   display: flex;
@@ -441,7 +441,7 @@ img { display: block; max-width: 100%; }
 .ico-btn.is-online { border-color: rgba(46, 107, 74, 0.42); color: var(--sage); background: var(--sage-soft); }
 .ico-btn.is-offline { border-color: rgba(150, 41, 32, 0.35); color: var(--wax); background: var(--wax-soft); }
 
-/* 正文卷面 */
+/* 姝ｆ枃鍗烽潰 */
 .story-scroll {
   flex: 1;
   min-height: 0;
@@ -497,7 +497,7 @@ img { display: block; max-width: 100%; }
 .story-prose p { margin: 0 0 12px; text-align: justify; }
 .story-prose p:last-child { margin-bottom: 0; }
 
-/* 角色对话气泡 */
+/* 瑙掕壊瀵硅瘽姘旀场 */
 .dlg-row {
   display: flex;
   align-items: flex-start;
@@ -593,7 +593,7 @@ img { display: block; max-width: 100%; }
   border-radius: 0 0 9px 9px;
   border-top: 1px solid rgba(206, 170, 98, 0.24);
 }
-/* 正文内偶发 Markdown 标题 / 分隔线 / 列表优雅排版，杜绝 ### / --- / * 裸露 */
+/* 姝ｆ枃鍐呭伓鍙?Markdown 鏍囬 / 鍒嗛殧绾?/ 鍒楄〃浼橀泤鎺掔増锛屾潨缁?### / --- / * 瑁搁湶 */
 .story-prose .prose-hr {
   border: none;
   height: 1px;
@@ -631,7 +631,7 @@ img { display: block; max-width: 100%; }
 }
 @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
 
-/* 卷尾抉择与行动输入栏 */
+/* 鍗峰熬鎶夋嫨涓庤鍔ㄨ緭鍏ユ爮 */
 .story-dock {
   flex-shrink: 0;
   padding: 11px 20px 13px;
@@ -691,8 +691,8 @@ img { display: block; max-width: 100%; }
 .input-row input:focus { border-color: var(--wax); box-shadow: 0 0 0 3px rgba(150, 41, 32, 0.1); }
 
 /* ============================================================
-   右侧 35% 常驻多功能卷（默认：明亮羊皮纸「世界意识 · 导演室」）
-   点左书签可原地切换状态栏 / 英灵殿 / 舆图 / 规划 / 总结 / 音乐盒
+   鍙充晶 35% 甯搁┗澶氬姛鑳藉嵎锛堥粯璁わ細鏄庝寒缇婄毊绾搞€屼笘鐣屾剰璇?路 瀵兼紨瀹ゃ€嶏級
+   鐐瑰乏涔︾鍙師鍦板垏鎹㈢姸鎬佹爮 / 鑻辩伒娈?/ 鑸嗗浘 / 瑙勫垝 / 鎬荤粨 / 闊充箰鐩?
    ============================================================ */
 .companion-pane {
   flex: 0 0 35%;
@@ -783,7 +783,7 @@ img { display: block; max-width: 100%; }
 }
 
 /* ============================================================
-   全明亮羊皮纸「世界意识 · 幕后对话室」（温润鎏金手札质感）
+   鍏ㄦ槑浜緤鐨焊銆屼笘鐣屾剰璇?路 骞曞悗瀵硅瘽瀹ゃ€嶏紙娓╂鼎閹忛噾鎵嬫湱璐ㄦ劅锛?
    ============================================================ */
 .director-chamber {
   height: 100%;
@@ -892,7 +892,7 @@ img { display: block; max-width: 100%; }
 .dc-input-row input:focus { border-color: var(--bronze); box-shadow: 0 0 0 3px var(--bronze-soft); }
 
 /* ============================================================
-   通用控件、卡片、舆图、明亮模态窗与 Toast
+   閫氱敤鎺т欢銆佸崱鐗囥€佽垎鍥俱€佹槑浜ā鎬佺獥涓?Toast
    ============================================================ */
 .btn {
   display: inline-flex;
@@ -1017,7 +1017,7 @@ img { display: block; max-width: 100%; }
   color: var(--ink-2);
 }
 
-/* K2 羊皮纸舆图 */
+/* K2 缇婄毊绾歌垎鍥?*/
 .map-stage {
   position: relative;
   border-radius: 10px;
@@ -1043,7 +1043,7 @@ img { display: block; max-width: 100%; }
 }
 .map-pin:hover, .map-pin.is-active { background: var(--wax); border-color: #7d1f18; color: #fffaf0; z-index: 5; }
 
-/* 明亮羊皮纸模态窗与 Toast */
+/* 鏄庝寒缇婄毊绾告ā鎬佺獥涓?Toast */
 .modal-mask {
   position: fixed;
   inset: 0;
@@ -1085,7 +1085,7 @@ img { display: block; max-width: 100%; }
   gap: 8px;
 }
 
-/* 世界书浏览器（全量 369 条 + 分类筛选 + 展开正文） */
+/* 涓栫晫涔︽祻瑙堝櫒锛堝叏閲?369 鏉?+ 鍒嗙被绛涢€?+ 灞曞紑姝ｆ枃锛?*/
 .lore-count { font-weight: 500; font-size: 12px; color: var(--ink-3); margin-left: 6px; }
 .lore-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .lore-select, .lore-search {
@@ -1218,7 +1218,7 @@ img { display: block; max-width: 100%; }
 .toast-item.is-success strong { color: var(--sage); }
 .toast-item span { color: var(--ink-1); font-size: 12.5px; }
 
-/* ===== 窄屏与移动端适配 ===== */
+/* ===== 绐勫睆涓庣Щ鍔ㄧ閫傞厤 ===== */
 @media (max-width: 1024px) {
   .app-shell { flex-direction: column-reverse; }
   .bookmark-rail {
@@ -1247,7 +1247,7 @@ img { display: block; max-width: 100%; }
 }
 
 /* ============================================================
-   图形化升级补充样式（正文场景横幅 / 英灵共鸣引文卡 / 叙事导演台）
+   鍥惧舰鍖栧崌绾цˉ鍏呮牱寮忥紙姝ｆ枃鍦烘櫙妯箙 / 鑻辩伒鍏遍福寮曟枃鍗?/ 鍙欎簨瀵兼紨鍙帮級
    ============================================================ */
 .scene-banner {
   position: relative;
@@ -1351,7 +1351,7 @@ img { display: block; max-width: 100%; }
 .hero-whisper-card .hw-hd span { font-size: 10.5px; color: var(--bronze); }
 .hero-whisper-card .hw-body p { margin: 0; font-family: var(--serif); font-size: 13px; color: var(--ink-0); line-height: 1.65; }
 
-/* ===== 叙事导演室 · 层次化工作台样式 ===== */
+/* ===== 鍙欎簨瀵兼紨瀹?路 灞傛鍖栧伐浣滃彴鏍峰紡 ===== */
 .director-chamber .dc-top {
   flex: none;
   display: flex;
@@ -1396,7 +1396,7 @@ img { display: block; max-width: 100%; }
   background: linear-gradient(180deg, #faf4e5 0%, #f5ecd6 100%);
 }
 
-/* 层级 1：深翠鎏金导演总控抬头 */
+/* 灞傜骇 1锛氭繁缈犻帍閲戝婕旀€绘帶鎶ご */
 .nd-stage-banner {
   border-radius: 12px;
   padding: 14px 15px 13px;
@@ -1500,7 +1500,7 @@ img { display: block; max-width: 100%; }
 .nd-metric.is-dice span { font-size: 11px; color: #c7d9d1; }
 .nd-metric.is-dice b { font: 700 12.5px/1.3 var(--serif); color: #ffe5a8; }
 
-/* 层级 2：独立推演操控带 */
+/* 灞傜骇 2锛氱嫭绔嬫帹婕旀搷鎺у甫 */
 .nd-controls {
   display: flex;
   gap: 7px;
@@ -1524,7 +1524,7 @@ img { display: block; max-width: 100%; }
 #nd-rhythm { flex: 1; min-width: 150px; }
 #nd-btn-deduce { min-height: 36px; padding-inline: 14px; font-weight: 700; letter-spacing: 0.03em; }
 
-/* 层级 3-6：清晰无套娃章节区块 */
+/* 灞傜骇 3-6锛氭竻鏅版棤濂楀▋绔犺妭鍖哄潡 */
 .nd-section {
   display: flex;
   flex-direction: column;
@@ -1561,7 +1561,7 @@ img { display: block; max-width: 100%; }
   color: #7d6646;
 }
 
-/* 本幕主轴宣言卡 */
+/* 鏈箷涓昏酱瀹ｈ█鍗?*/
 .nd-goal-callout {
   padding: 11px 14px;
   border-radius: 9px;
@@ -1583,7 +1583,7 @@ img { display: block; max-width: 100%; }
   color: #462319;
 }
 
-/* 纵向演进节拍时间轴 */
+/* 绾靛悜婕旇繘鑺傛媿鏃堕棿杞?*/
 .nd-timeline {
   display: flex;
   flex-direction: column;
@@ -1665,7 +1665,7 @@ img { display: block; max-width: 100%; }
 .nd-tl-item.is-near .nd-pill { background: rgba(44, 107, 82, 0.12); border-color: rgba(44, 107, 82, 0.34); color: #225541; }
 .nd-tl-item.is-peak .nd-pill { background: rgba(150, 41, 32, 0.12); border-color: rgba(150, 41, 32, 0.34); color: #962920; }
 
-/* 冲突矩阵（带左色条 + 高对比张力槽） */
+/* 鍐茬獊鐭╅樀锛堝甫宸﹁壊鏉?+ 楂樺姣斿紶鍔涙Ы锛?*/
 .nd-conflict-list, .nd-risk-list, .nd-npc-list {
   display: flex;
   flex-direction: column;
@@ -1706,7 +1706,7 @@ img { display: block; max-width: 100%; }
 .nd-cf-track i { display: block; height: 100%; border-radius: 99px; }
 .nd-cf-core { margin: 0; font-size: 12.5px; color: #544330; line-height: 1.62; }
 
-/* 风险与破局建议分层卡 */
+/* 椋庨櫓涓庣牬灞€寤鸿鍒嗗眰鍗?*/
 .nd-risk-item {
   padding: 11px 13px;
   border-radius: 9px;
@@ -1755,7 +1755,7 @@ img { display: block; max-width: 100%; }
   flex: none;
 }
 
-/* 关键人物动向 */
+/* 鍏抽敭浜虹墿鍔ㄥ悜 */
 .nd-npc-row {
   display: flex;
   gap: 10px;
@@ -1780,7 +1780,7 @@ img { display: block; max-width: 100%; }
 .nd-npc-hd span { font-size: 11.5px; color: #7c6443; }
 .nd-npc-body p { margin: 0; font-size: 12.5px; color: #544330; line-height: 1.58; }
 
-/* 导演批注 */
+/* 瀵兼紨鎵规敞 */
 .nd-note-row { display: flex; gap: 8px; align-items: stretch; }
 .nd-note-row textarea {
   flex: 1;
@@ -1795,7 +1795,7 @@ img { display: block; max-width: 100%; }
 .nd-note-row button { flex: none; }
 .vue-host { width: 100%; height: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
-/* ===== 破损古卷演武堂 · 侧栏嵌入 & 全屏三栏容器 ===== */
+/* ===== 鐮存崯鍙ゅ嵎婕旀鍫?路 渚ф爮宓屽叆 & 鍏ㄥ睆涓夋爮瀹瑰櫒 ===== */
 .arena-pane-wrap {
   width: 100%;
   height: 100%;
@@ -1869,7 +1869,7 @@ img { display: block; max-width: 100%; }
   background: #140d07;
 }
 
-/* Codex UI 素材与神明/种族立绘卡片样式 */
+/* Codex UI 绱犳潗涓庣鏄?绉嶆棌绔嬬粯鍗＄墖鏍峰紡 */
 .codex-icon-slot {
   position: relative;
   width: 34px;
@@ -2028,7 +2028,231 @@ img { display: block; max-width: 100%; }
  .map-pin[data-reg]:focus-visible span,.map-pin[data-reg]:hover span{display:block;position:absolute;top:100%;background:#fff4d9;color:#482b18;padding:3px;border-radius:3px}
 }
 
-/* 招式名羊皮纸行内徽章：[武技·xxx] / [神术·xxx] / [魔法·...·xxx] */
+/* ============================================================
+   鍥涙鍥炲悎鐢熸垚杩涘害鎸囩ず鏉★紙妫€绱笘鐣屼功 鈫?鍙欎簨鐢熸垚 鈫?鍙橀噺缁撶畻 鈫?瀛樻。锛?
+   ============================================================ */
+.turn-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 7px 12px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, rgba(251, 244, 228, 0.96), rgba(244, 233, 210, 0.96));
+  border: 1px solid rgba(173, 134, 72, 0.55);
+  box-shadow: 0 3px 10px rgba(42, 28, 14, 0.12);
+  font-size: 12px;
+  color: var(--ink-1);
+}
+.story-pane:not([data-reader=scroll]) .turn-stage-bar {
+  background: rgba(16, 28, 24, 0.92);
+  border-color: rgba(225, 180, 118, 0.42);
+  color: #e8dbc4;
+}
+.turn-stage-bar.is-retrying {
+  border-color: #d08a2a;
+}
+.ts-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.ts-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  opacity: 0.52;
+  transition: opacity 0.2s, background 0.2s;
+}
+.ts-step i {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(145, 108, 52, 0.22);
+}
+.ts-step.is-done {
+  opacity: 0.92;
+  color: #2f6b3a;
+}
+.story-pane:not([data-reader=scroll]) .ts-step.is-done {
+  color: #8fd69b;
+}
+.ts-step.is-done i {
+  background: #3c7d48;
+  color: #fff;
+}
+.ts-step.is-now {
+  opacity: 1;
+  font-weight: 700;
+  background: rgba(150, 41, 32, 0.12);
+  color: var(--wax);
+}
+.story-pane:not([data-reader=scroll]) .ts-step.is-now {
+  background: rgba(225, 180, 118, 0.18);
+  color: #f7d996;
+}
+.ts-step.is-now i {
+  background: var(--wax);
+  color: #fff;
+  animation: ts-pulse 1.2s ease-in-out infinite;
+}
+.turn-stage-bar.is-retrying .ts-step.is-now i {
+  background: #c97d1a;
+}
+.ts-sep {
+  opacity: 0.45;
+  font-weight: 700;
+}
+.ts-detail {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.story-pane:not([data-reader=scroll]) .ts-detail {
+  color: rgba(240, 224, 196, 0.85);
+}
+@keyframes ts-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+/* ============================================================
+   绉诲姩绔?& 绔栧睆娣卞害閫傞厤锛堚墹 768px锛氬簳閮ㄦ娊灞?+ 绮剧畝椤舵爮 + 妯悜椤电锛?
+   ============================================================ */
+@media (max-width: 768px) {
+  .main-split {
+    position: relative;
+    height: calc(100dvh - 56px);
+    padding: 0;
+    gap: 0;
+  }
+  .story-pane {
+    flex: 1 1 100%;
+    height: 100%;
+    border-radius: 0;
+    border: none;
+  }
+  .scroll-header {
+    padding: 6px 8px;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .sh-pills {
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .sh-pills::-webkit-scrollbar { display: none; }
+  .sh-pill {
+    font-size: 11px;
+    padding: 3px 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #tb-date, #tb-vitals { display: none; }
+  .sh-actions {
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .sh-actions .ico-btn {
+    padding: 5px 7px;
+    font-size: 11.5px;
+  }
+  /* 鍙充晶鍔熻兘鍗峰湪鎵嬫満涓婂彉涓哄簳閮ㄦ娊灞夛紙Bottom Sheet锛夛紝涓嶆尋鍘嬫鏂囬槄璇诲尯 */
+  .companion-pane,
+  .companion-pane.is-wide {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 56px;
+    z-index: 45;
+    width: 100%;
+    height: min(76dvh, 640px);
+    max-height: calc(100dvh - 64px);
+    border-radius: 16px 16px 0 0;
+    border: 1.5px solid var(--bronze);
+    border-bottom: none;
+    box-shadow: 0 -10px 32px rgba(24, 16, 10, 0.36);
+    padding-top: 4px;
+  }
+  .companion-pane::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(145, 108, 52, 0.45);
+    margin: 4px auto 2px;
+    flex-shrink: 0;
+  }
+  #btn-cp-wide { display: none; }
+  /* 鐘舵€佹爮 10 澶ч〉绛炬í鍚戞粴鍔紝涓嶅爢鍙犳垚澶氳 */
+  .sb-tabs, .status-tabs, .tab-bar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    gap: 5px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .sb-tabs::-webkit-scrollbar, .status-tabs::-webkit-scrollbar, .tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .sb-tabs > button, .status-tabs > button, .tab-bar > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  /* 搴曢儴涔︾鏍忚Е鎺ц垝閫傚尯 */
+  .bookmark-rail {
+    height: 56px;
+    padding: 4px 6px;
+    gap: 4px;
+    z-index: 50;
+  }
+  .bm-btn {
+    min-width: 52px;
+    padding: 4px 6px;
+  }
+  .story-dock {
+    padding: 8px 10px 10px;
+  }
+  .input-row input {
+    font-size: 15px;
+    min-height: 42px;
+  }
+  .input-row .btn {
+    min-height: 42px;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+  .turn-stage-bar {
+    padding: 6px 9px;
+    gap: 4px;
+  }
+  .ts-detail {
+    width: 100%;
+    font-size: 11px;
+  }
+}
+
+/* 鎷涘紡鍚嶇緤鐨焊琛屽唴寰界珷锛歔姝︽妧路xxx] / [绁炴湳路xxx] / [榄旀硶路...路xxx] */
 .skill-badge {
   display: inline-flex;
   align-items: baseline;

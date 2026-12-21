@@ -309,9 +309,25 @@
 
   /* Registered hand-drawn 3:2 (1536x1024 -> 760x507) raster base maps (zero 404 probes) */
   var LOCAL_BG_MANIFEST = {
+    "empire:艾森格拉德": {
+      src: "assets/maps/local/empire_01.webp",
+      pins: [[416,98],[138,108],[636,126],[154,224],[630,250],[392,316],[136,374],[630,392]]
+    },
+    "empire:瓦尔海姆": {
+      src: "assets/maps/local/empire_02.webp",
+      pins: [[420,114],[624,260],[162,226],[626,146],[156,100],[418,294],[182,356]]
+    },
+    "empire:钢核地脉": { src: "assets/maps/local/empire_03.webp" },
+    "empire:黑松镇": { src: "assets/maps/local/empire_04.webp" },
+    "empire:铃兰镇": { src: "assets/maps/local/empire_05.webp" },
+    "empire:布伦纳": { src: "assets/maps/local/empire_06.webp" },
+    "empire:格伦茨堡": { src: "assets/maps/local/empire_07.webp" },
+    "empire:枯井村": { src: "assets/maps/local/empire_08.webp" },
+    "empire:克洛恩港": { src: "assets/maps/local/empire_09.webp" },
+    "empire:帝国铁血": { src: "assets/maps/local/empire_10.webp" },
     "albion:坎特伯里": {
       src: "assets/maps/local/albion_01.webp",
-      pins: [[416, 114], [146, 98], [638, 122], [168, 214], [600, 232], [396, 332], [148, 372], [636, 368]]
+      pins: [[416,114],[146,98],[638,122],[168,214],[600,232],[396,332],[148,372],[636,368]]
     },
     "albion:圣辉陵窟": { src: "assets/maps/local/albion_02.webp" },
     "albion:艾文顿": { src: "assets/maps/local/albion_03.webp" },
@@ -324,7 +340,7 @@
     "albion:切尔滕纳姆": { src: "assets/maps/local/albion_10.webp" },
     "albion:林登": {
       src: "assets/maps/local/albion_11.webp",
-      pins: [[364, 286], [138, 204], [554, 42], [338, 148], [632, 128], [128, 372], [684, 378]]
+      pins: [[364,286],[138,204],[554,42],[338,148],[632,128],[128,372],[684,378]]
     },
     "albion:索尔兹伯里": { src: "assets/maps/local/albion_12.webp" },
     "albion:布莱顿": { src: "assets/maps/local/albion_13.webp" },
@@ -335,38 +351,9 @@
     "albion:石桥镇": { src: "assets/maps/local/albion_18.webp" },
     "albion:灰鸥港": { src: "assets/maps/local/albion_19.webp" },
     "albion:雾谷村": { src: "assets/maps/local/albion_20.webp" },
-    "empire:艾森格拉德": {
-      src: "assets/maps/local/empire_01.webp",
-      pins: [[416, 98], [138, 108], [636, 126], [154, 224], [630, 250], [392, 316], [136, 374], [630, 392]]
-    },
-    "empire:瓦尔海姆": {
-      src: "assets/maps/local/empire_02.webp",
-      pins: [[420, 114], [624, 260], [162, 226], [626, 146], [156, 100], [418, 294], [182, 356]]
-    },
-    "empire:钢核地脉": { src: "assets/maps/local/empire_03.webp" },
-    "empire:黑松镇": { src: "assets/maps/local/empire_04.webp" },
-    "empire:铃兰镇": { src: "assets/maps/local/empire_05.webp" },
-    "empire:布伦纳": { src: "assets/maps/local/empire_06.webp" },
-    "empire:格伦茨堡": { src: "assets/maps/local/empire_07.webp" },
-    "empire:枯井村": { src: "assets/maps/local/empire_08.webp" },
-    "empire:克洛恩港": { src: "assets/maps/local/empire_09.webp" },
-    "empire:帝国铁血": { src: "assets/maps/local/empire_10.webp" },
-    /* Batch 2: Dornheim (9/9), Kallantia (12/12), Urgat (6/7), Silvantir (2/15), Niflheim (1/9) */
-    "dornheim:铁心城": {
-      src: "assets/maps/local/dornheim_01.webp",
-      pins: [[392, 118], [142, 92], [392, 318], [134, 212], [612, 240], [622, 98], [138, 392]]
-    },
-    "dornheim:大锻炉": { src: "assets/maps/local/dornheim_02.webp" },
-    "dornheim:铁门镇": { src: "assets/maps/local/dornheim_03.webp" },
-    "dornheim:铁门关": { src: "assets/maps/local/dornheim_04.webp" },
-    "dornheim:碎石镇": { src: "assets/maps/local/dornheim_05.webp" },
-    "dornheim:石心关": { src: "assets/maps/local/dornheim_06.webp" },
-    "dornheim:霜脊关": { src: "assets/maps/local/dornheim_07.webp" },
-    "dornheim:酿造谷": { src: "assets/maps/local/dornheim_08.webp" },
-    "dornheim:秘银深脉": { src: "assets/maps/local/dornheim_09.webp" },
     "kallantia:梅萨利亚": {
       src: "assets/maps/local/kallantia_01.webp",
-      pins: [[408, 128], [166, 98], [612, 86], [166, 224], [642, 228], [380, 328], [134, 398], [616, 386]]
+      pins: [[408,128],[166,98],[612,86],[166,224],[642,228],[380,328],[134,398],[616,386]]
     },
     "kallantia:该死的命运": { src: "assets/maps/local/kallantia_02.webp" },
     "kallantia:诺瓦港": { src: "assets/maps/local/kallantia_03.webp" },
@@ -379,24 +366,104 @@
     "kallantia:沉钟回廊": { src: "assets/maps/local/kallantia_10.webp" },
     "kallantia:科莫": { src: "assets/maps/local/kallantia_11.webp" },
     "kallantia:南海岬灯塔": { src: "assets/maps/local/kallantia_12.webp" },
-    "niflheim:霜牙城": {
-      src: "assets/maps/local/niflheim_01.webp",
-      pins: [[388, 116], [156, 248], [154, 102], [636, 276], [624, 122], [386, 336], [110, 366]]
+    "dornheim:铁心城": {
+      src: "assets/maps/local/dornheim_01.webp",
+      pins: [[392,118],[142,92],[392,318],[134,212],[612,240],[622,98],[138,392]]
     },
-    "silvantir:艾尔希安": {
-      src: "assets/maps/local/silvantir_01.webp",
-      pins: [[392, 108], [618, 126], [388, 328], [622, 268], [148, 106], [144, 248], [388, 222]]
-    },
-    "silvantir:星辉书库": { src: "assets/maps/local/silvantir_04.webp" },
+    "dornheim:大锻炉": { src: "assets/maps/local/dornheim_02.webp" },
+    "dornheim:铁门镇": { src: "assets/maps/local/dornheim_03.webp" },
+    "dornheim:铁门关": { src: "assets/maps/local/dornheim_04.webp" },
+    "dornheim:碎石镇": { src: "assets/maps/local/dornheim_05.webp" },
+    "dornheim:石心关": { src: "assets/maps/local/dornheim_06.webp" },
+    "dornheim:霜脊关": { src: "assets/maps/local/dornheim_07.webp" },
+    "dornheim:酿造谷": { src: "assets/maps/local/dornheim_08.webp" },
+    "dornheim:秘银深脉": { src: "assets/maps/local/dornheim_09.webp" },
     "urgat:乌尔加特牙帐": {
       src: "assets/maps/local/urgat_01.webp",
-      pins: [[388, 116], [628, 118], [392, 328], [132, 106], [614, 244], [110, 398], [156, 244]]
+      pins: [[388,116],[628,118],[392,328],[132,106],[614,244],[110,398],[156,244]]
     },
     "urgat:血碑林": { src: "assets/maps/local/urgat_02.webp" },
     "urgat:独眼丘": { src: "assets/maps/local/urgat_03.webp" },
     "urgat:鹰巢镇": { src: "assets/maps/local/urgat_04.webp" },
+    "urgat:风牙镇": { src: "assets/maps/local/urgat_05.webp" },
     "urgat:铁角城": { src: "assets/maps/local/urgat_06.webp" },
-    "urgat:狼牙关": { src: "assets/maps/local/urgat_07.webp" }
+    "urgat:狼牙关": { src: "assets/maps/local/urgat_07.webp" },
+    "silvantir:艾尔希安": {
+      src: "assets/maps/local/silvantir_01.webp",
+      pins: [[392,108],[618,126],[388,328],[622,268],[148,106],[144,248],[388,222]]
+    },
+    "silvantir:界碑之环": { src: "assets/maps/local/silvantir_02.webp" },
+    "silvantir:祈祷林": { src: "assets/maps/local/silvantir_03.webp" },
+    "silvantir:星辉书库": { src: "assets/maps/local/silvantir_04.webp" },
+    "silvantir:渊蚀根冠": { src: "assets/maps/local/silvantir_05.webp" },
+    "silvantir:银叶湖畔": { src: "assets/maps/local/silvantir_06.webp" },
+    "silvantir:银叶古殿": { src: "assets/maps/local/silvantir_07.webp" },
+    "silvantir:织梦台地": { src: "assets/maps/local/silvantir_08.webp" },
+    "silvantir:歌溪聚落": { src: "assets/maps/local/silvantir_09.webp" },
+    "silvantir:药师谷": { src: "assets/maps/local/silvantir_10.webp" },
+    "silvantir:深根聚落": { src: "assets/maps/local/silvantir_11.webp" },
+    "silvantir:星坠平原": { src: "assets/maps/local/silvantir_12.webp" },
+    "silvantir:灰腐林": { src: "assets/maps/local/silvantir_13.webp" },
+    "silvantir:翠笼谷": { src: "assets/maps/local/silvantir_14.webp" },
+    "silvantir:晨露台地": { src: "assets/maps/local/silvantir_15.webp" },
+    "aether:瑟拉艾洛": { src: "assets/maps/local/aether_01.webp" },
+    "aether:天空议事厅": { src: "assets/maps/local/aether_02.webp" },
+    "aether:风核殿": { src: "assets/maps/local/aether_03.webp" },
+    "aether:星风岛": { src: "assets/maps/local/aether_04.webp" },
+    "aether:采晶岛": { src: "assets/maps/local/aether_05.webp" },
+    "aether:晨哀台": { src: "assets/maps/local/aether_06.webp" },
+    "aether:风港台地": { src: "assets/maps/local/aether_07.webp" },
+    "aether:风骸迷窟": { src: "assets/maps/local/aether_08.webp" },
+    "nereitin:莫尔纳斯": { src: "assets/maps/local/nereitin_01.webp" },
+    "nereitin:浅潮镇": { src: "assets/maps/local/nereitin_02.webp" },
+    "nereitin:珊瑚市": { src: "assets/maps/local/nereitin_03.webp" },
+    "nereitin:铁潮堡": { src: "assets/maps/local/nereitin_04.webp" },
+    "nereitin:深渊议厅": { src: "assets/maps/local/nereitin_05.webp" },
+    "nereitin:涅柔斯之眼": { src: "assets/maps/local/nereitin_06.webp" },
+    "niflheim:霜牙城": {
+      src: "assets/maps/local/niflheim_01.webp",
+      pins: [[388,116],[156,248],[154,102],[636,276],[624,122],[386,336],[110,366]]
+    },
+    "niflheim:龙息炉": { src: "assets/maps/local/niflheim_02.webp" },
+    "niflheim:寒铁镇": { src: "assets/maps/local/niflheim_03.webp" },
+    "niflheim:猎火镇": { src: "assets/maps/local/niflheim_04.webp" },
+    "niflheim:极光村": { src: "assets/maps/local/niflheim_05.webp" },
+    "niflheim:冰桥村": { src: "assets/maps/local/niflheim_06.webp" },
+    "niflheim:祖灵冰原": { src: "assets/maps/local/niflheim_07.webp" },
+    "niflheim:科里维坦孤峰": { src: "assets/maps/local/niflheim_08.webp" },
+    "niflheim:渊冰深井": { src: "assets/maps/local/niflheim_09.webp" },
+    "morgana:魔王巢穴": { src: "assets/maps/local/morgana_01.webp" },
+    "morgana:远古战争的终结": { src: "assets/maps/local/morgana_02.webp" },
+    "morgana:铁锚营": {
+      src: "assets/maps/local/morgana_03.webp",
+      pins: [[380,128],[384,382],[616,134],[600,248],[156,240],[154,122]]
+    },
+    "morgana:海风补给点": { src: "assets/maps/local/morgana_04.webp" },
+    "morgana:城邦观测哨": { src: "assets/maps/local/morgana_05.webp" },
+    "morgana:帝国第七站": { src: "assets/maps/local/morgana_06.webp" },
+    "morgana:裂隙之门": { src: "assets/maps/local/morgana_07.webp" },
+    "morgana:裂痕之战": { src: "assets/maps/local/morgana_08.webp" },
+    "morgana:雾穴": { src: "assets/maps/local/morgana_09.webp" },
+    "morgana:朽龙巢": { src: "assets/maps/local/morgana_10.webp" },
+    "morgana:雾嚎地": { src: "assets/maps/local/morgana_11.webp" },
+    "morgana:蚀甲墟": { src: "assets/maps/local/morgana_12.webp" },
+    "ulkan:希索拉坎": { src: "assets/maps/local/ulkan_01.webp" },
+    "ulkan:赤岩城·烈日王座": { src: "assets/maps/local/ulkan_02.webp" },
+    "ulkan:库库尔坎": { src: "assets/maps/local/ulkan_03.webp" },
+    "ulkan:克洛索坎": { src: "assets/maps/local/ulkan_04.webp" },
+    "ulkan:伊特兹坎": { src: "assets/maps/local/ulkan_05.webp" },
+    "ulkan:希索拉之巢": { src: "assets/maps/local/ulkan_06.webp" },
+    "ulkan:泥心城": { src: "assets/maps/local/ulkan_07.webp" },
+    "ulkan:恩达卡之牙": { src: "assets/maps/local/ulkan_08.webp" },
+    "ulkan:奥姆巴拉之握": { src: "assets/maps/local/ulkan_09.webp" },
+    "ulkan:血铸": { src: "assets/maps/local/ulkan_10.webp" },
+    "ulkan:新梅萨利亚": { src: "assets/maps/local/ulkan_11.webp" },
+    "ulkan:帝国堡": { src: "assets/maps/local/ulkan_12.webp" },
+    "ulkan:蓝光谷": { src: "assets/maps/local/ulkan_13.webp" },
+    "ulkan:潮汐村": { src: "assets/maps/local/ulkan_14.webp" },
+    "ulkan:烈矛族营": { src: "assets/maps/local/ulkan_15.webp" },
+    "ulkan:沉木城": { src: "assets/maps/local/ulkan_16.webp" },
+    "ulkan:无光倒影井": { src: "assets/maps/local/ulkan_17.webp" }
   };
 
   /* Type-based fallback building templates */

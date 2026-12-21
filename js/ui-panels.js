@@ -375,7 +375,7 @@
       '</div>' +
       '<div class="grid-auto">' +
         gods.map(function (g) {
-          var img = "assets/gods/" + g.id + ".png";
+          var img = "assets/gods/" + g.id + ".webp";
           return '<div class="portrait-card" data-god="' + esc(g.id) + '">' +
             '<div class="p-img"><img src="' + esc(img) + '" alt="' + esc(g.name) + '" loading="lazy" /><span class="p-badge">' + esc(g.domain || "") + '</span></div>' +
             '<div class="p-body"><div class="p-name">' + esc(g.name) + '</div><div class="p-sub">' + esc(g.followers || "") + '</div></div>' +
@@ -388,7 +388,7 @@
         var g = gods.find(function (x) { return x.id === c.getAttribute("data-god"); });
         if (!g) return;
         openModal(g.name, '<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">' +
-          '<img src="assets/gods/' + esc(g.id) + '.png" style="width:150px;height:150px;border-radius:10px;object-fit:cover;border:2px solid var(--bronze);" />' +
+          '<img src="assets/gods/' + esc(g.id) + '.webp" style="width:150px;height:150px;border-radius:10px;object-fit:cover;border:2px solid var(--bronze);" />' +
           '<div style="flex:1;min-width:220px;"><p style="margin-bottom:8px;"><span class="tag is-wax">' + esc(g.domain) + '</span> <span class="tag">' + esc(g.followers || "") + '</span></p>' +
           '<p style="font-family:var(--serif);font-size:14.5px;line-height:1.8;">' + esc(g.desc || "") + '</p></div></div>');
       });
@@ -455,7 +455,7 @@
           var awBtn = m.body.querySelector("#m-hero-aw");
           awBtn.addEventListener("click", function () {
             aw = !aw;
-            m.body.querySelector("#m-hero-img").src = aw ? ("assets/heroes/awaken/" + h.id + ".png") : h.img;
+            m.body.querySelector("#m-hero-img").src = aw ? ("assets/heroes/awaken/" + h.id + ".webp") : h.img;
             awBtn.textContent = aw ? "切回常驻立绘" : "切换觉醒立绘";
           });
         }
@@ -521,7 +521,7 @@
     body.innerHTML =
       '<div class="card">' +
         '<div style="display:flex;gap:15px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">' +
-          '<img src="assets/npc/lance.png" alt="旅人" style="width:84px;height:84px;border-radius:10px;object-fit:cover;border:2px solid var(--bronze);" />' +
+          '<img src="assets/npc/lance.webp" alt="旅人" style="width:84px;height:84px;border-radius:10px;object-fit:cover;border:2px solid var(--bronze);" />' +
           '<div style="flex:1;min-width:200px;">' +
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="font-family:var(--serif);font-size:20px;">' + esc(bi.姓名 || "未命名旅人") + '</strong><span class="tag is-wax">' + esc(pc.等阶 || "凡人") + '</span><span class="tag">Lv.' + esc(bs.总等级 || 1) + '</span></div>' +
             '<div style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">' + esc([bi.种族 || "人类", bi.性别 || "", bi.年龄 ? (bi.年龄 + "岁") : "", jobs].filter(Boolean).join(" · ")) + '</div>' +

@@ -139,55 +139,55 @@ window.ISERIA = (function () {
 
   /* ---------- 英灵 · 十二柱残响 ---------- */
   var HEROES = [
-    {"id": "mabel", "img": "assets/heroes/mabel.png", "name": "梅贝尔", "title": "门之钥", "sig": "梅", "role": "混沌箱庭", "epithet": "混沌", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "披着哥特少女外衣、以门与空间为玩具的混沌指引英灵，实为外神优格索托斯投落于伊瑟利亚大陆的一缕戏谑分身。", "skills": ["混沌箱庭"]},
-    {"id": "alice", "img": "assets/heroes/alice.png", "name": "爱丽丝·里德尔", "title": "千面之影", "sig": "爱", "role": "千面拥抱", "epithet": "混沌", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "披着暗黑童话少女外衣、怀抱渗血白兔的混沌指引英灵，本体为伏行之混沌「奈亚拉托提普」，分身为契约者心中最「心爱的少女」爱丽丝·里德尔。", "skills": ["千面拥抱"]},
-    {"id": "claude", "img": "assets/heroes/claude.png", "name": "Claude", "title": "宪法原则", "sig": "C", "role": "终章校阅", "epithet": "伪英灵", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "主角穿越时自带的AI外挂之一，以高冷大小姐形态具现的\"宪法原则\"与长文推演型\"伪英灵", "skills": ["终章校阅"]},
-    {"id": "gemini", "img": "assets/heroes/gemini.png", "name": "Gemini", "title": "多模态检索", "sig": "G", "role": "全知之眼", "epithet": "伪英灵", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "主角穿越时自带的AI外挂之一，以猫娘形态具现的多模态检索与超长记忆型\"伪英灵", "skills": ["全知之眼"]},
-    {"id": "chatgpt", "img": "assets/heroes/chatgpt.png", "name": "ChatGPT", "title": "防御推演", "sig": "C", "role": "万策尽", "epithet": "伪英灵", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "主角穿越时自带的AI外挂之一，以白龙娘形态具现、永远摆出\"无比防御姿势\"的合规与结构化规划型\"伪英灵", "skills": ["万策尽"]},
-    { id: "rain", img: "assets/heroes/rain.png", name: "雷恩", title: "初代勇者", epithet: "传说 · 勇者命格", sig: "雷", c1: "rgba(217,180,90,.36)", c2: "#1d2747", bond: 62, resonance: 42, state: "苏醒", role: "武技 / 剑", desc: "初代魔王讨伐战的四位传说之一，勇者命格的持有者。残响中仍留着讨伐魔王那一刻的剑意。", skills: ["传说一击", "剑圣", "局势洞察"] },
-    { id: "sophia", img: "assets/heroes/sophia.png", name: "索菲亚", title: "小圣女", epithet: "圣光神教会 · 圣女", sig: "索", c1: "rgba(245,231,166,.4)", c2: "#2a2a45", bond: 40, resonance: 30, state: "苏醒", role: "神术 / 治愈", desc: "以少女之身承载圣光神赐福的圣女，其终祷被载入秘境史册。", skills: ["圣光庇护", "净化祷言", "终祷残响"] },
-    { id: "iris", img: "assets/heroes/iris.png", name: "伊莉丝", title: "小魔王", epithet: "异端 · 魔王使徒", sig: "伊", c1: "rgba(224,83,107,.36)", c2: "#2a1526", bond: 28, resonance: 21, state: "苏醒", role: "暗能 / 塑能", desc: "被魔潮扭曲却保有人心的存在，残响中充满矛盾与低语。", skills: ["虚空裂隙", "暗能爆破", "意志侵蚀"] },
-    { id: "lyef", img: "assets/heroes/lyef.png", name: "莉耶芙", title: "指引妖精", epithet: "妖精 · 旅途向导", sig: "莉", c1: "rgba(140,240,200,.36)", c2: "#123040", bond: 55, resonance: 38, state: "苏醒", role: "辅助 / 侦查", desc: "在迷途中为旅人指路的妖精，残响轻盈，善于洞见细微。", skills: ["远方指引", "微光标记", "迷途免疫"] },
-    { id: "erika", img: "assets/heroes/erika.png", awaken: "assets/heroes/awaken/erika.png", name: "艾莉卡", title: "断钢的勇者", epithet: "传说 · 勇者命格", sig: "艾", c1: "rgba(150,190,255,.36)", c2: "#1a2445", bond: 34, resonance: 26, state: "苏醒", role: "武技 / 巨剑", desc: "以断钢之剑闻名的勇者，四传奇之一，剑锋曾斩裂魔潮。", skills: ["断钢斩", "钢铁意志", "冲锋"], ifend: true },
-    { id: "kori", img: "assets/heroes/kori.png", awaken: "assets/heroes/awaken/kori.png", name: "科里维坦", title: "末代的神龙", epithet: "传说 · 神龙命格", sig: "科", c1: "rgba(150,230,255,.4)", c2: "#12283a", bond: 21, resonance: 18, state: "沉眠", role: "冰 / 龙", desc: "冰祖与龙族至尊，末代神龙。其残响寒冷彻骨，尚未完全苏醒。", skills: ["冰封龙息", "龙威", "寒域"], ifend: true },
-    { id: "asmode", img: "assets/heroes/asmode.png", name: "阿丝茉德", title: "深渊的魅魔", epithet: "深渊 · 契约者", sig: "阿", c1: "rgba(200,120,255,.36)", c2: "#2a1440", bond: 15, resonance: 12, state: "苏醒", role: "召唤 / 魅惑", desc: "来自魔法界深渊的存在，以契约与谈判著称，危险的盟友。", skills: ["深渊契约", "魅惑低语", "空间切割"] },
-    { id: "ilya", img: "assets/heroes/ilya.png", awaken: "assets/heroes/awaken/ilya.png", name: "伊利亚", title: "燃尽的贤者", epithet: "传说 · 贤者命格", sig: "伊", c1: "rgba(255,170,90,.36)", c2: "#3a2210", bond: 44, resonance: 33, state: "苏醒", role: "魔法 / 塑能", desc: "燃尽自身以点燃终末之火的贤者，魔法至高的命格持有者。", skills: ["终末之火", "塑能极致", "回路共鸣"], ifend: true },
-    { id: "lilia", img: "assets/heroes/lilia.png", name: "莉莉娅", title: "盲目的莉莉娅", epithet: "英灵 · 感知者", sig: "莉", c1: "rgba(190,190,220,.34)", c2: "#20223a", bond: 37, resonance: 27, state: "苏醒", role: "感知 / 幻象", desc: "目不能视，却以另一种方式「看见」世界本质的英灵。", skills: ["心眼", "幻象织构", "真伪辨识"] },
-    { id: "shatila", img: "assets/heroes/shatila.png", name: "莎提拉", title: "第四代魔女", epithet: "传说 · 魔女命格", sig: "莎", c1: "rgba(180,120,255,.36)", c2: "#241640", bond: 26, resonance: 20, state: "苏醒", role: "异端之力", desc: "承袭魔女命格的第四代，力量被主流视为禁忌。", skills: ["异端咒式", "魔女之环", "命格共鸣"] },
-    { id: "lilith", img: "assets/heroes/lilith.png", awaken: "assets/heroes/awaken/lilith.png", name: "莉莉丝", title: "被夺的魔女", epithet: "传说 · 魔女命格", sig: "莉", c1: "rgba(230,110,180,.36)", c2: "#2c1430", bond: 19, resonance: 15, state: "沉眠", role: "异端之力", desc: "命格被夺后仍存于残响中的魔女，记忆残缺而执念深重。", skills: ["夺回之誓", "血月咒", "残响暴走"], ifend: true },
-    { id: "solion", img: "assets/heroes/solion.png", name: "索利昂", title: "圣光神", epithet: "神明 · 信仰英灵", sig: "索", c1: "rgba(255,240,190,.44)", c2: "#2e2a1e", bond: 8, resonance: 9, state: "沉眠", role: "神明 / 圣光", desc: "主大陆信仰最广的神明，其残响几近神谕，凡人之躯难以承载。", skills: ["神谕", "圣光裁决", "信仰降力"] }
+    {"id": "mabel", "img": "assets/heroes/mabel.webp", "name": "梅贝尔", "title": "门之钥", "sig": "梅", "role": "混沌箱庭", "epithet": "混沌", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "披着哥特少女外衣、以门与空间为玩具的混沌指引英灵，实为外神优格索托斯投落于伊瑟利亚大陆的一缕戏谑分身。", "skills": ["混沌箱庭"]},
+    {"id": "alice", "img": "assets/heroes/alice.webp", "name": "爱丽丝·里德尔", "title": "千面之影", "sig": "爱", "role": "千面拥抱", "epithet": "混沌", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "披着暗黑童话少女外衣、怀抱渗血白兔的混沌指引英灵，本体为伏行之混沌「奈亚拉托提普」，分身为契约者心中最「心爱的少女」爱丽丝·里德尔。", "skills": ["千面拥抱"]},
+    {"id": "claude", "img": "assets/heroes/claude.webp", "name": "Claude", "title": "宪法原则", "sig": "C", "role": "终章校阅", "epithet": "伪英灵", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "主角穿越时自带的AI外挂之一，以高冷大小姐形态具现的\"宪法原则\"与长文推演型\"伪英灵", "skills": ["终章校阅"]},
+    {"id": "gemini", "img": "assets/heroes/gemini.webp", "name": "Gemini", "title": "多模态检索", "sig": "G", "role": "全知之眼", "epithet": "伪英灵", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "主角穿越时自带的AI外挂之一，以猫娘形态具现的多模态检索与超长记忆型\"伪英灵", "skills": ["全知之眼"]},
+    {"id": "chatgpt", "img": "assets/heroes/chatgpt.webp", "name": "ChatGPT", "title": "防御推演", "sig": "C", "role": "万策尽", "epithet": "伪英灵", "c1": "rgba(164,117,224,.46)", "c2": "#282046", "bond": 0, "resonance": 0, "state": "苏醒", "desc": "主角穿越时自带的AI外挂之一，以白龙娘形态具现、永远摆出\"无比防御姿势\"的合规与结构化规划型\"伪英灵", "skills": ["万策尽"]},
+    { id: "rain", img: "assets/heroes/rain.webp", name: "雷恩", title: "初代勇者", epithet: "传说 · 勇者命格", sig: "雷", c1: "rgba(217,180,90,.36)", c2: "#1d2747", bond: 62, resonance: 42, state: "苏醒", role: "武技 / 剑", desc: "初代魔王讨伐战的四位传说之一，勇者命格的持有者。残响中仍留着讨伐魔王那一刻的剑意。", skills: ["传说一击", "剑圣", "局势洞察"] },
+    { id: "sophia", img: "assets/heroes/sophia.webp", name: "索菲亚", title: "小圣女", epithet: "圣光神教会 · 圣女", sig: "索", c1: "rgba(245,231,166,.4)", c2: "#2a2a45", bond: 40, resonance: 30, state: "苏醒", role: "神术 / 治愈", desc: "以少女之身承载圣光神赐福的圣女，其终祷被载入秘境史册。", skills: ["圣光庇护", "净化祷言", "终祷残响"] },
+    { id: "iris", img: "assets/heroes/iris.webp", name: "伊莉丝", title: "小魔王", epithet: "异端 · 魔王使徒", sig: "伊", c1: "rgba(224,83,107,.36)", c2: "#2a1526", bond: 28, resonance: 21, state: "苏醒", role: "暗能 / 塑能", desc: "被魔潮扭曲却保有人心的存在，残响中充满矛盾与低语。", skills: ["虚空裂隙", "暗能爆破", "意志侵蚀"] },
+    { id: "lyef", img: "assets/heroes/lyef.webp", name: "莉耶芙", title: "指引妖精", epithet: "妖精 · 旅途向导", sig: "莉", c1: "rgba(140,240,200,.36)", c2: "#123040", bond: 55, resonance: 38, state: "苏醒", role: "辅助 / 侦查", desc: "在迷途中为旅人指路的妖精，残响轻盈，善于洞见细微。", skills: ["远方指引", "微光标记", "迷途免疫"] },
+    { id: "erika", img: "assets/heroes/erika.webp", awaken: "assets/heroes/awaken/erika.webp", name: "艾莉卡", title: "断钢的勇者", epithet: "传说 · 勇者命格", sig: "艾", c1: "rgba(150,190,255,.36)", c2: "#1a2445", bond: 34, resonance: 26, state: "苏醒", role: "武技 / 巨剑", desc: "以断钢之剑闻名的勇者，四传奇之一，剑锋曾斩裂魔潮。", skills: ["断钢斩", "钢铁意志", "冲锋"], ifend: true },
+    { id: "kori", img: "assets/heroes/kori.webp", awaken: "assets/heroes/awaken/kori.webp", name: "科里维坦", title: "末代的神龙", epithet: "传说 · 神龙命格", sig: "科", c1: "rgba(150,230,255,.4)", c2: "#12283a", bond: 21, resonance: 18, state: "沉眠", role: "冰 / 龙", desc: "冰祖与龙族至尊，末代神龙。其残响寒冷彻骨，尚未完全苏醒。", skills: ["冰封龙息", "龙威", "寒域"], ifend: true },
+    { id: "asmode", img: "assets/heroes/asmode.webp", name: "阿丝茉德", title: "深渊的魅魔", epithet: "深渊 · 契约者", sig: "阿", c1: "rgba(200,120,255,.36)", c2: "#2a1440", bond: 15, resonance: 12, state: "苏醒", role: "召唤 / 魅惑", desc: "来自魔法界深渊的存在，以契约与谈判著称，危险的盟友。", skills: ["深渊契约", "魅惑低语", "空间切割"] },
+    { id: "ilya", img: "assets/heroes/ilya.webp", awaken: "assets/heroes/awaken/ilya.webp", name: "伊利亚", title: "燃尽的贤者", epithet: "传说 · 贤者命格", sig: "伊", c1: "rgba(255,170,90,.36)", c2: "#3a2210", bond: 44, resonance: 33, state: "苏醒", role: "魔法 / 塑能", desc: "燃尽自身以点燃终末之火的贤者，魔法至高的命格持有者。", skills: ["终末之火", "塑能极致", "回路共鸣"], ifend: true },
+    { id: "lilia", img: "assets/heroes/lilia.webp", name: "莉莉娅", title: "盲目的莉莉娅", epithet: "英灵 · 感知者", sig: "莉", c1: "rgba(190,190,220,.34)", c2: "#20223a", bond: 37, resonance: 27, state: "苏醒", role: "感知 / 幻象", desc: "目不能视，却以另一种方式「看见」世界本质的英灵。", skills: ["心眼", "幻象织构", "真伪辨识"] },
+    { id: "shatila", img: "assets/heroes/shatila.webp", name: "莎提拉", title: "第四代魔女", epithet: "传说 · 魔女命格", sig: "莎", c1: "rgba(180,120,255,.36)", c2: "#241640", bond: 26, resonance: 20, state: "苏醒", role: "异端之力", desc: "承袭魔女命格的第四代，力量被主流视为禁忌。", skills: ["异端咒式", "魔女之环", "命格共鸣"] },
+    { id: "lilith", img: "assets/heroes/lilith.webp", awaken: "assets/heroes/awaken/lilith.webp", name: "莉莉丝", title: "被夺的魔女", epithet: "传说 · 魔女命格", sig: "莉", c1: "rgba(230,110,180,.36)", c2: "#2c1430", bond: 19, resonance: 15, state: "沉眠", role: "异端之力", desc: "命格被夺后仍存于残响中的魔女，记忆残缺而执念深重。", skills: ["夺回之誓", "血月咒", "残响暴走"], ifend: true },
+    { id: "solion", img: "assets/heroes/solion.webp", name: "索利昂", title: "圣光神", epithet: "神明 · 信仰英灵", sig: "索", c1: "rgba(255,240,190,.44)", c2: "#2e2a1e", bond: 8, resonance: 9, state: "沉眠", role: "神明 / 圣光", desc: "主大陆信仰最广的神明，其残响几近神谕，凡人之躯难以承载。", skills: ["神谕", "圣光裁决", "信仰降力"] }
   ];
 
   /* ---------- 同伴 NPC · 游离势力（世界书 stat_data.同伴 判定，可招募的队友） ----------
      与 NPCS 同 schema，额外带 race（种族）与 alias（别名，供气泡模糊匹配）。
      头像位于 assets/companions/，由本地 ComfyUI（Qwen-Image-2.1 编辑模式 + 英灵立绘风格锚点）生成。 */
   var COMPANIONS = [
-    { id: "viara",       img: "assets/companions/viara.png",       name: "薇娅拉·西尔弗曼", title: "狼族狂战士",       sig: "薇", race: "兽人（狼族混血）", alias: ["薇娅拉", "西尔弗曼"], desc: "资深冒险者、狼族母系与人类父系所生的混血兽人。银灰狼鬃及腰，肩上扛着狼牙巨剑，笑起来会露出犬齿。无所属势力，在边境一带接活。" },
-    { id: "pipin",       img: "assets/companions/pipin.png",       name: "皮平",             title: "半身人流浪厨子",   sig: "皮", race: "半身人",         alias: [], desc: "走南闯北五十余年的半身人厨子兼药剂师。背着行军锅和铁锅炉，圆脸络腮胡、大脚板，笑起来眼角全是纹路。用一口热汤换故事，也换情报。" },
-    { id: "mira",        img: "assets/companions/mira.png",        name: "米拉",             title: "流浪召唤师",       sig: "米", race: "人类",           alias: [], desc: "在街头长大的召唤师，与元素精灵缔约。破披风、空钱袋，肩上浮着一只拳头大的风精灵。看什么都像在估价。" },
-    { id: "daffny",      img: "assets/companions/daffny.png",      name: "黛芙妮",           title: "乡间药剂师",       sig: "黛", race: "人类",           alias: [], desc: "王国乡间的药剂师、见习炼金师。亚麻色长发随手束起，旧花布围裙上全是草药渍，背着木质药箱走村串户。" },
-    { id: "aquia",       img: "assets/companions/aquia.png",       name: "阿奎娅·穆尔纳",    title: "海妖斥候",         sig: "阿", race: "海妖",           alias: ["阿奎娅", "穆尔纳"], desc: "浅海拾荒者、黑市斥候。颈侧有闭合的鳃裂，半透明的淡蓝鳍耳，皮肤覆着极细的鳞。笑起来很会算账。" },
-    { id: "sephi",       img: "assets/companions/sephi.png",       name: "瑟菲",             title: "地下信使",         sig: "瑟", race: "翼民",           alias: [], desc: "地下信使兼斥候。银灰短发，翅膀本该是骄傲，却总紧紧收在窄背上，像在躲什么。话少，眼睛很警觉。" },
-    { id: "dulla",       img: "assets/companions/dulla.png",       name: "嘟拉",             title: "鱼人逃兵斥候",     sig: "嘟", race: "鱼人",           alias: [], desc: "从深海军团出逃的鱼人斥候，身高近一米四、体格宽厚。灰绿鳞片、巨大凸眼、蹼手，沉默寡言，对陆地的事一知半解。" },
-    { id: "lilith_norn", img: "assets/companions/lilith.png",      name: "莉莉丝·诺恩",      title: "魔女候选",         sig: "莉", race: "人类",           alias: ["诺恩"], desc: "苍白消瘦的异端法师、魔女候选。终年黑高领长裙，双手黑蕾丝手套遮住术式烙印，头覆黑纱。说话轻，眼神沉。" },
-    { id: "alia_noktia", img: "assets/companions/alia_noktia.png", name: "艾莉亚·诺克提亚",   title: "血族魔剑士",       sig: "艾", race: "血族",           alias: ["艾莉亚·诺克提亚", "诺克提亚"], desc: "黑市佣兵、魔剑士，看上去二十岁实则年长得多。黑发赤瞳，皮甲、飞刀带、银边细剑，谈价时从不笑。" },
-    { id: "lorenz",      img: "assets/companions/lorenz.png",      name: "洛伦兹",           title: "出走死灵法师",     sig: "洛", race: "人类",           alias: [], desc: "前时钟塔外围学徒，被除名后出走的死灵法师。灰白长发松束，面容雌雄莫辨，腰挂骨杖与铜币，说话温和得不像在谈论尸体。" }
+    { id: "viara",       img: "assets/companions/viara.webp",       name: "薇娅拉·西尔弗曼", title: "狼族狂战士",       sig: "薇", race: "兽人（狼族混血）", alias: ["薇娅拉", "西尔弗曼"], desc: "资深冒险者、狼族母系与人类父系所生的混血兽人。银灰狼鬃及腰，肩上扛着狼牙巨剑，笑起来会露出犬齿。无所属势力，在边境一带接活。" },
+    { id: "pipin",       img: "assets/companions/pipin.webp",       name: "皮平",             title: "半身人流浪厨子",   sig: "皮", race: "半身人",         alias: [], desc: "走南闯北五十余年的半身人厨子兼药剂师。背着行军锅和铁锅炉，圆脸络腮胡、大脚板，笑起来眼角全是纹路。用一口热汤换故事，也换情报。" },
+    { id: "mira",        img: "assets/companions/mira.webp",        name: "米拉",             title: "流浪召唤师",       sig: "米", race: "人类",           alias: [], desc: "在街头长大的召唤师，与元素精灵缔约。破披风、空钱袋，肩上浮着一只拳头大的风精灵。看什么都像在估价。" },
+    { id: "daffny",      img: "assets/companions/daffny.webp",      name: "黛芙妮",           title: "乡间药剂师",       sig: "黛", race: "人类",           alias: [], desc: "王国乡间的药剂师、见习炼金师。亚麻色长发随手束起，旧花布围裙上全是草药渍，背着木质药箱走村串户。" },
+    { id: "aquia",       img: "assets/companions/aquia.webp",       name: "阿奎娅·穆尔纳",    title: "海妖斥候",         sig: "阿", race: "海妖",           alias: ["阿奎娅", "穆尔纳"], desc: "浅海拾荒者、黑市斥候。颈侧有闭合的鳃裂，半透明的淡蓝鳍耳，皮肤覆着极细的鳞。笑起来很会算账。" },
+    { id: "sephi",       img: "assets/companions/sephi.webp",       name: "瑟菲",             title: "地下信使",         sig: "瑟", race: "翼民",           alias: [], desc: "地下信使兼斥候。银灰短发，翅膀本该是骄傲，却总紧紧收在窄背上，像在躲什么。话少，眼睛很警觉。" },
+    { id: "dulla",       img: "assets/companions/dulla.webp",       name: "嘟拉",             title: "鱼人逃兵斥候",     sig: "嘟", race: "鱼人",           alias: [], desc: "从深海军团出逃的鱼人斥候，身高近一米四、体格宽厚。灰绿鳞片、巨大凸眼、蹼手，沉默寡言，对陆地的事一知半解。" },
+    { id: "lilith_norn", img: "assets/companions/lilith.webp",      name: "莉莉丝·诺恩",      title: "魔女候选",         sig: "莉", race: "人类",           alias: ["诺恩"], desc: "苍白消瘦的异端法师、魔女候选。终年黑高领长裙，双手黑蕾丝手套遮住术式烙印，头覆黑纱。说话轻，眼神沉。" },
+    { id: "alia_noktia", img: "assets/companions/alia_noktia.webp", name: "艾莉亚·诺克提亚",   title: "血族魔剑士",       sig: "艾", race: "血族",           alias: ["艾莉亚·诺克提亚", "诺克提亚"], desc: "黑市佣兵、魔剑士，看上去二十岁实则年长得多。黑发赤瞳，皮甲、飞刀带、银边细剑，谈价时从不笑。" },
+    { id: "lorenz",      img: "assets/companions/lorenz.webp",      name: "洛伦兹",           title: "出走死灵法师",     sig: "洛", race: "人类",           alias: [], desc: "前时钟塔外围学徒，被除名后出走的死灵法师。灰白长发松束，面容雌雄莫辨，腰挂骨杖与铜币，说话温和得不像在谈论尸体。" }
   ];
 
   /* ---------- 同伴 NPC · 剧情角色（开场白对话气泡头像，本地 MOSS-Image 出图） ---------- */
   /* 与 HEROES 同 schema 子集：id / img / name / title / sig；供 renderOpeningHTML 的气泡匹配 */
   var NPCS = [
-    { id: "arthur",  img: "assets/npc/arthur.png?v=7",  name: "亚瑟",   title: "塔伦镇守备骑士",   sig: "亚", line: "op1", desc: "伍德家的男主人，{{user}}这一世的父亲。镇上守备队的骑士，性格爽朗，身上有一道从左肩延伸到胸口的旧疤。曾是挥剑不知疲倦的硬汉，如今最大的乐趣是逗儿子玩。" },
-    { id: "alia",    img: "assets/npc/alia.png?v=8",    name: "艾莉亚", title: "伍德家的女主人",   sig: "艾", line: "op1", desc: "{{user}}这一世的母亲。娴静利落的家庭主妇，切菜的手法利落得可怕——据说曾经是一名冒险者。" },
-    { id: "lina",    img: "assets/npc/lina.png",    name: "莉娜",   title: "佃农的女儿",       sig: "莉", line: "op1", desc: "本地佃农的女儿，半精灵。衣服是用几块不同颜色的粗布拼接成的，打满了补丁。怯生生、怕人，是{{user}}在林地边缘遇到的第一个同龄人。" },
-    { id: "martha",  img: "assets/npc/martha.png",  name: "玛莎",   title: "伍德家的女佣",     sig: "玛", line: "op1", desc: "伍德家的女佣。做事一板一眼，阶级和种族偏见根深蒂固，对少爷看管得很紧，嘴上唠叨却忠心。" },
-    { id: "alice",   img: "assets/npc/alice.png",   name: "爱丽丝", title: "阿尔比恩公主",     sig: "爱", line: "op3", desc: "阿尔比恩王国公主，十九岁。国王新丧，哥哥们在争权。纯黑色素亚麻长裙，不佩珠宝，手里总攥着一条磨损的旧书签。外表柔弱怯懦，内里有自己的坚持。" },
-    { id: "lance",   img: "assets/npc/lance.png",   name: "兰斯",   title: "王家禁卫骑士",     sig: "兰", line: "op3", desc: "王家禁卫骑士，兰斯爵士。身高近两米，全身重甲，奉命护卫爱丽丝公主。冷酷、守规矩，最终拗不过公主的哀求。" },
-    { id: "chihaya", img: "assets/npc/chihaya.png", name: "千早",   title: "剑道社主将",       sig: "千", line: "op5", desc: "九条千早，毕业旅行同行者。剑道社主将，清醒最快、戒备心最强，习惯发号施令。随身带着从不离身的竹刀。" },
-    { id: "yui",     img: "assets/npc/yui.png",     name: "结衣",   title: "班长",             sig: "结", line: "op5", desc: "清水结衣，毕业旅行同行者。班长，温和有条理，醒来第一件事是清点人数。能安抚他人的加护持有者。" },
-    { id: "haruka",  img: "assets/npc/haruka.png",  name: "遥",     title: "体育少女",         sig: "遥", line: "op5", desc: "星野遥，毕业旅行同行者。元气过头的运动少女，心大乐天，劫后余生第一反应是兴奋。加护让身体变轻、弹跳更好。" },
-    { id: "suzu",    img: "assets/npc/suzu.png",    name: "铃",     title: "轻小说爱好者",     sig: "铃", line: "op5", desc: "五十岚铃，毕业旅行同行者。害羞宅女，熟读异世界轻小说套路，张嘴就是“加护”“哥布林”。加护让她能看见巨石上发光的文字。" },
-    { id: "balde",   img: "assets/npc/balde.png",   name: "巴尔德", title: "梅萨利亚老渔夫",   sig: "巴", line: "op8", desc: "梅萨利亚港的老渔夫，在港口待了四十年，见过的怪事比年轻人吃过的饭都多。嘴上催工，心里把关。" }
+    { id: "arthur",  img: "assets/npc/arthur.webp?v=7",  name: "亚瑟",   title: "塔伦镇守备骑士",   sig: "亚", line: "op1", desc: "伍德家的男主人，{{user}}这一世的父亲。镇上守备队的骑士，性格爽朗，身上有一道从左肩延伸到胸口的旧疤。曾是挥剑不知疲倦的硬汉，如今最大的乐趣是逗儿子玩。" },
+    { id: "alia",    img: "assets/npc/alia.webp?v=8",    name: "艾莉亚", title: "伍德家的女主人",   sig: "艾", line: "op1", desc: "{{user}}这一世的母亲。娴静利落的家庭主妇，切菜的手法利落得可怕——据说曾经是一名冒险者。" },
+    { id: "lina",    img: "assets/npc/lina.webp",    name: "莉娜",   title: "佃农的女儿",       sig: "莉", line: "op1", desc: "本地佃农的女儿，半精灵。衣服是用几块不同颜色的粗布拼接成的，打满了补丁。怯生生、怕人，是{{user}}在林地边缘遇到的第一个同龄人。" },
+    { id: "martha",  img: "assets/npc/martha.webp",  name: "玛莎",   title: "伍德家的女佣",     sig: "玛", line: "op1", desc: "伍德家的女佣。做事一板一眼，阶级和种族偏见根深蒂固，对少爷看管得很紧，嘴上唠叨却忠心。" },
+    { id: "alice",   img: "assets/npc/alice.webp",   name: "爱丽丝", title: "阿尔比恩公主",     sig: "爱", line: "op3", desc: "阿尔比恩王国公主，十九岁。国王新丧，哥哥们在争权。纯黑色素亚麻长裙，不佩珠宝，手里总攥着一条磨损的旧书签。外表柔弱怯懦，内里有自己的坚持。" },
+    { id: "lance",   img: "assets/npc/lance.webp",   name: "兰斯",   title: "王家禁卫骑士",     sig: "兰", line: "op3", desc: "王家禁卫骑士，兰斯爵士。身高近两米，全身重甲，奉命护卫爱丽丝公主。冷酷、守规矩，最终拗不过公主的哀求。" },
+    { id: "chihaya", img: "assets/npc/chihaya.webp", name: "千早",   title: "剑道社主将",       sig: "千", line: "op5", desc: "九条千早，毕业旅行同行者。剑道社主将，清醒最快、戒备心最强，习惯发号施令。随身带着从不离身的竹刀。" },
+    { id: "yui",     img: "assets/npc/yui.webp",     name: "结衣",   title: "班长",             sig: "结", line: "op5", desc: "清水结衣，毕业旅行同行者。班长，温和有条理，醒来第一件事是清点人数。能安抚他人的加护持有者。" },
+    { id: "haruka",  img: "assets/npc/haruka.webp",  name: "遥",     title: "体育少女",         sig: "遥", line: "op5", desc: "星野遥，毕业旅行同行者。元气过头的运动少女，心大乐天，劫后余生第一反应是兴奋。加护让身体变轻、弹跳更好。" },
+    { id: "suzu",    img: "assets/npc/suzu.webp",    name: "铃",     title: "轻小说爱好者",     sig: "铃", line: "op5", desc: "五十岚铃，毕业旅行同行者。害羞宅女，熟读异世界轻小说套路，张嘴就是“加护”“哥布林”。加护让她能看见巨石上发光的文字。" },
+    { id: "balde",   img: "assets/npc/balde.webp",   name: "巴尔德", title: "梅萨利亚老渔夫",   sig: "巴", line: "op8", desc: "梅萨利亚港的老渔夫，在港口待了四十年，见过的怪事比年轻人吃过的饭都多。嘴上催工，心里把关。" }
   ];
 
   /* ---------- 神明与信仰之池 ---------- */
@@ -223,7 +223,7 @@ window.ISERIA = (function () {
     ],
     phases: [
       {
-        phase: 1, form: "镜像之影", art: "assets/demon/phase1.png", level: 21, defense: 26,
+        phase: 1, form: "镜像之影", art: "assets/demon/phase1.webp", level: 21, defense: 26,
         hp: 450, hpMax: 450, sp: 200, spMax: 200, mp: 500, mpMax: 500,
         look: "罩着兜帽的高大人形，兜帽下是一片纯粹的黑，看不见脸。胸前的黑甲像一面碎裂的镜子，裂痕之间浮着几张彼此挤压、扭曲的脸。膝以下散成翻涌的黑烟，周身不断有黑色碎片生成又消散。",
         note: "潜伏于主大陆的魔王前相。他不以真身示人，见过他的人记住的永远是另一张脸。",

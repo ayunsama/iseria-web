@@ -531,7 +531,7 @@
         var awBtn = m.body.querySelector("#hs-det-aw");
         if (awBtn) awBtn.addEventListener("click", function () {
           aw = !aw;
-          m.body.querySelector("#hs-det-img").src = aw ? ("assets/heroes/awaken/" + h.id + ".png") : h.img;
+          m.body.querySelector("#hs-det-img").src = aw ? ("assets/heroes/awaken/" + h.id + ".webp") : h.img;
           awBtn.textContent = aw ? "切回常驻立绘" : "切换觉醒立绘";
         });
       });

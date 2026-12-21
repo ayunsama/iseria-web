@@ -20,41 +20,83 @@
       }
       return { baseUrl: settings.baseUrl, apiKey: settings.apiKey, model: settings.model };
     }
-    async function callOnce(target, body, signal) {
-      var ep = endpointFor(target);
-      var ctrl = new AbortController();
-      function cancel() { ctrl.abort(); }
-      if (signal) {
-        if (signal.aborted) cancel();
-        else signal.addEventListener("abort", cancel, { once: true });
-      }
-      var timer = setTimeout(function () { ctrl.abort(); }, settings.timeout || 60000);
-      try {
-        return await fetchImpl(String(ep.baseUrl || "").replace(/\/$/, "") + "/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + (ep.apiKey || "") },
-          body: JSON.stringify(Object.assign({}, body, { model: ep.model })),
-          signal: ctrl.signal
-        });
-      } finally {
-        clearTimeout(timer);
-        if (signal) signal.removeEventListener("abort", cancel);
-      }
+    function waitWithAbort(ms, signal) {
+      return new Promise(function (resolve, reject) {
+        if (signal && signal.aborted) return reject(new Error("已停止"));
+        var t = setTimeout(function () {
+          if (signal) signal.removeEventListener("abort", onAbort);
+          resolve();
+        }, ms);
+        function onAbort() {
+          clearTimeout(t);
+          reject(new Error("已停止"));
+        }
+        if (signal) signal.addEventListener("abort", onAbort, { once: true });
+      });
     }
-    async function call(task, payload, signal) {
+    function isRetryableStatus(st) {
+      return st === 429 || st === 502 || st === 503 || st === 504;
+    }
+    async function callOnce(target, body, signal, onRetry) {
+      var ep = endpointFor(target);
+      var maxRetries = 2;
+      var lastErr = null;
+      for (var attempt = 0; attempt <= maxRetries; attempt++) {
+        if (signal && signal.aborted) throw new Error("已停止");
+        var ctrl = new AbortController();
+        function cancel() { ctrl.abort(); }
+        if (signal) {
+          if (signal.aborted) cancel();
+          else signal.addEventListener("abort", cancel, { once: true });
+        }
+        var timer = setTimeout(function () { ctrl.abort(); }, settings.timeout || 60000);
+        try {
+          var res = await fetchImpl(String(ep.baseUrl || "").replace(/\/$/, "") + "/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + (ep.apiKey || "") },
+            body: JSON.stringify(Object.assign({}, body, { model: ep.model })),
+            signal: ctrl.signal
+          });
+          if (!isRetryableStatus(res.status) || attempt >= maxRetries) {
+            return res;
+          }
+          var ra = parseFloat(res.headers && res.headers.get && res.headers.get("retry-after"));
+          var waitMs = (isFinite(ra) && ra > 0) ? Math.min(6000, Math.max(800, ra * 1000)) : (1500 * Math.pow(2, attempt));
+          try { res.body && res.body.cancel && res.body.cancel(); } catch (_) {}
+          if (typeof onRetry === "function") {
+            try { onRetry({ attempt: attempt + 1, maxRetries: maxRetries, status: res.status, waitMs: waitMs, target: target }); } catch (_) {}
+          }
+          await waitWithAbort(waitMs, signal);
+        } catch (err) {
+          lastErr = err;
+          if (signal && signal.aborted) throw err;
+          if (attempt >= maxRetries) throw err;
+          var netWait = 1500 * Math.pow(2, attempt);
+          if (typeof onRetry === "function") {
+            try { onRetry({ attempt: attempt + 1, maxRetries: maxRetries, status: "网络波动", waitMs: netWait, target: target }); } catch (_) {}
+          }
+          await waitWithAbort(netWait, signal);
+        } finally {
+          clearTimeout(timer);
+          if (signal) signal.removeEventListener("abort", cancel);
+        }
+      }
+      throw lastErr || new Error("接口请求失败");
+    }
+    async function call(task, payload, signal, onRetry) {
       var target = targetFor(task);
       if (target === "secondary") {
         try {
-          var res = await callOnce("secondary", payload, signal);
+          var res = await callOnce("secondary", payload, signal, onRetry);
           if (!res.ok) throw new Error("secondary HTTP " + res.status);
           return { targetUsed: "secondary", response: res };
         } catch (e) {
           if (signal && signal.aborted) throw e;
-          var r2 = await callOnce("primary", payload, signal);
+          var r2 = await callOnce("primary", payload, signal, onRetry);
           return { targetUsed: "primary", response: r2 };
         }
       }
-      var r = await callOnce("primary", payload, signal);
+      var r = await callOnce("primary", payload, signal, onRetry);
       return { targetUsed: "primary", response: r };
     }
     return { targetFor: targetFor, call: call, timeout: settings.timeout || 60000 };
@@ -100,7 +142,7 @@
        卡里是 1.01 / 0.5 / 60000，网页默认按端点能接受的值发。 */
     var payload = Object.assign({}, args.sampling || {}, { messages: messages, stream: true });
     if(args.definitions) payload.tools=args.definitions;
-    var callRes = await router.call(task, payload, signal);
+    var callRes = await router.call(task, payload, signal, args.onRetry);
     if (onTarget) onTarget(callRes.targetUsed);
     var response = callRes.response;
     if (!response.ok) {

@@ -1564,7 +1564,7 @@
 
   function godArt(g, cls) {
     if (!g.id) return "";
-    return '<span class="' + (cls || "god-art") + '"><img src="assets/gods/' + g.id + '.png" alt="' + esc(g.name) +
+    return '<span class="' + (cls || "god-art") + '"><img src="assets/gods/' + g.id + '.webp" alt="' + esc(g.name) +
       '" loading="lazy" onerror="this.parentNode.classList.add(\'is-empty\');this.remove();"></span>';
   }
   function showGod(g) {
@@ -2568,7 +2568,7 @@
       var cost = (rec.sp != null || rec.mp != null)
         ? ("SP " + (rec.sp || 0) + " / MP " + (rec.mp || 0))
         : (rec.cost || "");
-      var avUrl = rec.av ? ("assets/heroes/" + rec.av + ".png") : "";
+      var avUrl = rec.av ? ("assets/heroes/" + rec.av + ".webp") : "";
       var faceStyle = "";
       if (avUrl) {
         var im = new Image();

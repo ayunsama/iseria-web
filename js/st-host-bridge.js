@@ -13,33 +13,33 @@
   var persistentPrompts = {}; // id -> { id, role, content }
 
   var STATIC_AVATAR_MAP = {
-    "赛菲": "assets/companions/sephi.png",
-    "洛伦兹": "assets/companions/lorenz.png",
-    "米拉": "assets/companions/mira.png",
-    "皮平": "assets/companions/pipin.png",
-    "阿奎娅": "assets/companions/aquia.png",
-    "达芙妮": "assets/companions/daffny.png",
-    "杜拉": "assets/companions/dulla.png",
-    "维娅拉": "assets/companions/viara.png",
-    "莉莉丝": "assets/heroes/lilith.png",
-    "雷恩": "assets/heroes/rain.png",
-    "索菲亚": "assets/heroes/sophia.png",
-    "伊莉丝": "assets/heroes/iris.png",
-    "艾莉卡": "assets/heroes/erika.png",
-    "伊莉雅": "assets/heroes/ilya.png",
-    "柯莉": "assets/heroes/kori.png",
-    "莱耶夫": "assets/heroes/lyef.png",
-    "阿斯莫德": "assets/heroes/asmode.png",
-    "莉莉娅": "assets/heroes/lilia.png",
-    "夏提拉": "assets/heroes/shatila.png",
-    "索里昂": "assets/heroes/solion.png",
-    "梅贝尔": "assets/heroes/mabel.png",
-    "爱丽丝": "assets/heroes/alice.png",
-    "魔王·奥姆尼斯": "assets/demon/phase1.png",
-    "奥姆尼斯": "assets/demon/phase1.png",
-    "玛莎": "assets/npc/martha.png",
-    "亚瑟": "assets/npc/arthur.png",
-    "莱恩": "assets/npc/lance.png"
+    "赛菲": "assets/companions/sephi.webp",
+    "洛伦兹": "assets/companions/lorenz.webp",
+    "米拉": "assets/companions/mira.webp",
+    "皮平": "assets/companions/pipin.webp",
+    "阿奎娅": "assets/companions/aquia.webp",
+    "达芙妮": "assets/companions/daffny.webp",
+    "杜拉": "assets/companions/dulla.webp",
+    "维娅拉": "assets/companions/viara.webp",
+    "莉莉丝": "assets/heroes/lilith.webp",
+    "雷恩": "assets/heroes/rain.webp",
+    "索菲亚": "assets/heroes/sophia.webp",
+    "伊莉丝": "assets/heroes/iris.webp",
+    "艾莉卡": "assets/heroes/erika.webp",
+    "伊莉雅": "assets/heroes/ilya.webp",
+    "柯莉": "assets/heroes/kori.webp",
+    "莱耶夫": "assets/heroes/lyef.webp",
+    "阿斯莫德": "assets/heroes/asmode.webp",
+    "莉莉娅": "assets/heroes/lilia.webp",
+    "夏提拉": "assets/heroes/shatila.webp",
+    "索里昂": "assets/heroes/solion.webp",
+    "梅贝尔": "assets/heroes/mabel.webp",
+    "爱丽丝": "assets/heroes/alice.webp",
+    "魔王·奥姆尼斯": "assets/demon/phase1.webp",
+    "奥姆尼斯": "assets/demon/phase1.webp",
+    "玛莎": "assets/npc/martha.webp",
+    "亚瑟": "assets/npc/arthur.webp",
+    "莱恩": "assets/npc/lance.webp"
   };
 
   function getStore() { return window.ST && window.ST.store; }
@@ -62,7 +62,7 @@
       });
     }
     var pcName = out.主角 && out.主角.基础信息 && out.主角.基础信息.姓名;
-    if (pcName && !map[pcName]) map[pcName] = prefix + "assets/npc/lance.png";
+    if (pcName && !map[pcName]) map[pcName] = prefix + "assets/npc/lance.webp";
     out.$avatarMap = map;
     return out;
   }
