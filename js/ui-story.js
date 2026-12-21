@@ -130,8 +130,9 @@
       var beforeSegs = String(fullSrc || "").slice(Math.max(0, offset - 320), offset).split(/<\/[^>\n]+>/);
       var nearBefore = (beforeSegs[beforeSegs.length - 1] || "").trim();
       var av = findAvatar(who.trim(), { before: nearBefore, speech: String(speech || "").trim(), mood: String(mood || "").trim() });
+      var isSvgIcon = av && /\.svg(?:\?|$)/i.test(av);
       var avHtml = av
-        ? '<img class="dlg-av" src="' + esc(av) + '" alt="' + esc(who.trim()) + '" />'
+        ? '<img class="dlg-av' + (isSvgIcon ? ' is-relic' : '') + '" src="' + esc(av) + '" alt="' + esc(who.trim()) + '"' + (isSvgIcon ? ' style="object-fit:contain;padding:6px;background:radial-gradient(circle,#2f445c,#141d28);border-color:#d8b363;"' : '') + ' />'
         : '<div class="dlg-av-mono">' + esc(who.trim().slice(0, 1)) + '</div>';
       return block(
         '<div class="dlg-row">' + avHtml +
