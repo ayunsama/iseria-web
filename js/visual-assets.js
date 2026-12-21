@@ -366,7 +366,8 @@
     [/羽毛|羽/, "items/23-wing"], [/龙鳞|鳞/, "items/24-shield"], [/蛛丝|丝/, "items/25-chain"],
     [/金矿|铁矿|晶矿|矿|煤|宝石|晶|石/, "items/29-crystal"], [/魔尘|粉/, "items/31-bag"],
     [/传送卷/, "items/35-scroll"], [/卷轴|契约|图纸|信/, "items/33-scroll"],
-    [/钥匙/, "items/37-key"], [/宝箱|箱/, "items/38-chest"], [/修理|工具/, "items/39-hammer"],
+    [/门钥|界钥|秘钥|圣钥|钥匙|钥/, "items/37-key"], [/宝箱|箱/, "items/38-chest"], [/修理|工具/, "items/39-hammer"],
+    [/圆盘|罗盘|星盘|魔核|核心/, "gear/52-orb"],
     [/面包|干粮|麦饼/, "items/41-bread"], [/鱼/, "items/42-fish"], [/酒|蜜/, "items/47-bottle"]
   ];
 
@@ -583,8 +584,12 @@
     return "";
   }
 
+  var CUSTOM_ITEM_ART = {};
+
   function resolveGearOrItemIcon(name, slotOrCat) {
-    var text = String(name || "") + " " + String(slotOrCat || "");
+    var rawName = String(name || "").trim();
+    if (rawName && CUSTOM_ITEM_ART[rawName]) return CUSTOM_ITEM_ART[rawName];
+    var text = rawName + " " + String(slotOrCat || "");
     for (var i = 0; i < GEAR_KEYWORDS.length; i++) {
       if (GEAR_KEYWORDS[i][0].test(text)) return CODEX + "/svg/" + GEAR_KEYWORDS[i][1] + ".svg";
     }
@@ -597,16 +602,21 @@
     return CODEX + "/svg/items/31-bag.svg";
   }
 
+  function resolveRarityMeta(rankText) {
+    var r = String(rankText || "普通").trim();
+    if (/唯一|太古/.test(r)) return { tier: 7, label: r || "唯一", cls: "r-tier-7", glyph: "✧" };
+    if (/神话/.test(r)) return { tier: 6, label: r || "神话", cls: "r-tier-6", glyph: "❖" };
+    if (/传说|传奇/.test(r)) return { tier: 5, label: r || "传说", cls: "r-tier-5", glyph: "✦" };
+    if (/史诗/.test(r)) return { tier: 4, label: r || "史诗", cls: "r-tier-4", glyph: "◆" };
+    if (/稀有|精良/.test(r)) return { tier: 3, label: r || "稀有", cls: "r-tier-3", glyph: "◇" };
+    if (/优良|上等/.test(r)) return { tier: 2, label: r || "优良", cls: "r-tier-2", glyph: "·" };
+    if (/粗制|破旧/.test(r)) return { tier: 0, label: r || "粗制", cls: "r-tier-0", glyph: "" };
+    return { tier: 1, label: r || "普通", cls: "r-tier-1", glyph: "" };
+  }
+
   function resolveRarityFrame(rankText) {
-    var r = String(rankText || "普通");
-    if (/唯一|太古/.test(r)) return CODEX + "/svg/rarity/tier-7.svg";
-    if (/神话/.test(r)) return CODEX + "/svg/rarity/tier-6.svg";
-    if (/传说|传奇/.test(r)) return CODEX + "/svg/rarity/tier-5.svg";
-    if (/史诗/.test(r)) return CODEX + "/svg/rarity/tier-4.svg";
-    if (/稀有|精良/.test(r)) return CODEX + "/svg/rarity/tier-3.svg";
-    if (/优良|上等/.test(r)) return CODEX + "/svg/rarity/tier-2.svg";
-    if (/粗制|破旧/.test(r)) return CODEX + "/svg/rarity/tier-0.svg";
-    return CODEX + "/svg/rarity/tier-1.svg";
+    var meta = resolveRarityMeta(rankText);
+    return CODEX + "/svg/rarity/tier-" + meta.tier + ".svg";
   }
 
   function resolveSkillIcon(name) {
@@ -834,6 +844,8 @@
     resolveMapImage: resolveMapImage,
     resolveGearOrItemIcon: resolveGearOrItemIcon,
     resolveRarityFrame: resolveRarityFrame,
+    resolveRarityMeta: resolveRarityMeta,
+    CUSTOM_ITEM_ART: CUSTOM_ITEM_ART,
     resolveSkillIcon: resolveSkillIcon,
     resolveWeatherIcon: resolveWeatherIcon,
     resolveAilmentIcon: resolveAilmentIcon,
