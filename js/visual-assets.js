@@ -713,15 +713,104 @@
     return list;
   }
 
+  var BESTIARY_BASE = "assets/battle/bestiary/";
+  var BESTIARY_INDEX = {"哥布林":"goblin.webp","史莱姆":"slime.webp","亡灵":"wraith.webp","骷髅":"skeleton.webp","阿兹·泰拉":"az-terra.webp","熔炉残神·失控古偶":"furnace-idol.webp","朽龙":"rot-dragon.webp","渊泥吞噬者":"mire-devourer.webp","震地羽蛇":"feathered-serpent.webp","赤岩天星":"red-meteor.webp","蚀甲":"acid-carapace.webp","霜陨暴君":"frost-tyrant.webp","雾嚎":"mist-howl.webp","源血古树":"blood-tree.webp","苍白绞刑架":"pale-gallows.webp","沉渊巨齿":"abyssal-fang.webp","苍穹雷喙·风暴古鹫":"storm-vulture.webp","奥姆尼斯·万象拟态":"omnis-1.webp","奥姆尼斯·万象术核":"omnis-2.webp","奥姆尼斯·绝望相":"omnis-3.webp","巴尔丁·格朗姆":"baldin.webp","阿图尔·戈尔卡":"artur.webp","塞兰迪尔·艾尔西尔":"selandil.webp","涅瑞雅·穆尔纳":"nereia.webp","加雷斯·兰斯洛特":"gareth.webp","兰斯·加兰德":"lance.webp","尤里乌斯·范·施泰因":"julius.webp","尤瑟":"uther.webp","奥古斯都·塞拉斯":"augustus.webp","海雷丁·范·德·瓦尔":"hayreddin.webp","赫克托·巴尔德":"hector.webp","内扎特尔":"nezatel.webp","希索拉尼":"hisolani.webp","巴尔坎·巴尔格":"balkan.webp","迦兰·瑟拉维尔":"jalan.webp","法尔卡·多尔坎":"falka.webp","山贼":"bandit.webp","双匕盗贼":"rogue.webp","偷猎者":"poacher.webp","重斧佣兵":"axeman.webp","强盗弩手":"brigand.webp","海盗":"pirate.webp","刺客":"assassin.webp","打手":"thug.webp","邪教徒":"cultist.webp","民兵":"militia.webp","城卫兵":"guard.webp","剑士":"swordsman.webp","帝国重骑士":"knight.webp","长弓手":"longbowman.webp","战斗法师":"battlemage.webp","战斗牧师":"priest.webp","瘟疫医生":"plague-doctor.webp","死灵法师":"necromancer.webp","毒牙蛇":"viper.webp","角兔":"horned-hare.webp","绞藤":"strangler.webp","刃鳍鱼":"razorfin.webp","铁甲虫":"iron-beetle.webp","铁毛狼":"steel-wolf.webp","岩皮蜥":"rock-lizard.webp","低语影":"whisper.webp","风刃鹰":"wind-eagle.webp","火鬃狮":"flame-lion.webp","雷喙鸟":"thunderbird.webp","食人花":"man-eater.webp","酸液蜈蚣":"centipede.webp","巡逻傀儡":"sentry.webp","影豹":"panther.webp","暴风翼蛇":"storm-serpent.webp","潮兽":"tide-beast.webp","地底蠕虫":"earthworm.webp","熔岩蜥":"lava-lizard.webp","双头巨狼":"twin-wolf.webp","岩鹫":"rock-vulture.webp","冰原巨象":"mammoth.webp","巨树精":"treant.webp","深海蛟":"sea-dragon.webp","守卫巨像":"colossus.webp","幼龙":"hatchling.webp","凤凰":"phoenix.webp","阿尔比恩王国步兵":"albion-footman.webp","奥尔德南帝国火枪手":"empire-gunner.webp","卡兰蒂亚码头工":"port-worker.webp","乌尔加特狼族弓手":"steppe-wolf.webp","尼弗海姆龙裔卫士":"frost-guard.webp","多尔海姆铁匠":"forge-smith.webp","希尔凡蒂尔巡林者":"elf-ranger.webp","艾瑟尔翼民信使":"sky-courier.webp","涅瑞廷礁卫":"reef-guard.webp","莫尔加纳魔族卫兵":"demon-guard.webp","乌尔坎蜥蜴战士":"jungle-warrior.webp","西境麦农":"west-farmer.webp","莱昂哈特·冯·韦斯特":"pre-leonhardt-base.webp","伊芙·卡斯特尔":"pre-eve-base.webp","阿德里安·莫里斯":"pre-adrian-base.webp","瓦尔德拉":"pre-valdra-base.webp","残壳·伊莉丝":"pre-iris.webp","克拉拉·索菲亚":"pre-clara.webp","加洛·戈尔卡":"if-gallo.webp","查理曼·阿尔比恩":"if-charlemagne.webp","莉莉安·艾尔西尔":"if-lillian.webp","雷诺·弗拉克拉":"if-reno.webp","艾蕾亚·索菲亚":"if-elea.webp","埃德蒙·瓦尔顿":"pre-edmund.webp","艾莉卡·冯·艾森":"legend-erika-base.webp","伊利亚·艾尔诺尔":"legend-ilya-base.webp","科里维坦·库尔德":"legend-kori-base.webp","莉莉丝·诺恩":"legend-lilith-base.webp","凯尔":"if-kael.webp","希尔薇娅·艾恩诺尔":"if-sylvia.webp","卡拉":"if-kara.webp","菲恩":"if-finn.webp","艾莉卡·冯·艾森（觉醒）":"legend-erika.webp","科里维坦·库尔德（觉醒）":"legend-kori.webp","伊利亚·艾尔诺尔（觉醒）":"legend-ilya.webp","莉莉丝·诺恩（觉醒）":"legend-lilith.webp","莱昂哈特·冯·韦斯特（觉醒）":"pre-leonhardt.webp","伊芙·卡斯特尔（觉醒）":"pre-eve.webp","阿德里安·莫里斯（觉醒）":"pre-adrian.webp","瓦尔德拉（觉醒）":"pre-valdra.webp"};
+  var BESTIARY_ALIASES = {"尤里斯·范·施泰因":"尤里乌斯·范·施泰因","尤瑟（无称号）":"尤瑟","强盗":"山贼","盗贼":"双匕盗贼","佣兵":"重斧佣兵","弩手":"强盗弩手","守卫":"城卫兵","弓箭手":"长弓手","骷髅兵":"骷髅","幽魂":"亡灵","阿尔比恩步兵":"阿尔比恩王国步兵","奥尔德南火枪手":"奥尔德南帝国火枪手","卡兰蒂亚港工":"卡兰蒂亚码头工","乌尔加特弓手":"乌尔加特狼族弓手","尼弗海姆卫兵":"尼弗海姆龙裔卫士","多尔海姆矮人铁匠":"多尔海姆铁匠","希尔凡蒂尔精灵巡林者":"希尔凡蒂尔巡林者","艾瑟尔信使":"艾瑟尔翼民信使","涅瑞廷礁卫兵":"涅瑞廷礁卫","莫尔加纳卫兵":"莫尔加纳魔族卫兵","乌尔坎蜥蜴人战士":"乌尔坎蜥蜴战士","布伦纳麦农":"西境麦农","前传·莱昂哈特·冯·韦斯特":"莱昂哈特·冯·韦斯特","前传·莱昂哈特":"莱昂哈特·冯·韦斯特","前传·伊芙·卡斯特尔":"伊芙·卡斯特尔","前传·伊芙":"伊芙·卡斯特尔","前传·阿德里安·莫里斯":"阿德里安·莫里斯","前传·阿德里安":"阿德里安·莫里斯","前传·瓦尔德拉":"瓦尔德拉","前传·残壳·伊莉丝":"残壳·伊莉丝","前传·伊莉丝":"残壳·伊莉丝","前传·克拉拉·索菲亚":"克拉拉·索菲亚","前传·克拉拉":"克拉拉·索菲亚","终焉纪元·加洛·戈尔卡":"加洛·戈尔卡","终焉纪元·加洛":"加洛·戈尔卡","IF·加洛·戈尔卡":"加洛·戈尔卡","终焉纪元·查理曼·阿尔比恩":"查理曼·阿尔比恩","终焉纪元·查理曼":"查理曼·阿尔比恩","IF·查理曼·阿尔比恩":"查理曼·阿尔比恩","终焉纪元·莉莉安·艾尔西尔":"莉莉安·艾尔西尔","终焉纪元·莉莉安":"莉莉安·艾尔西尔","IF·莉莉安·艾尔西尔":"莉莉安·艾尔西尔","终焉纪元·雷诺·弗拉克拉":"雷诺·弗拉克拉","终焉纪元·雷诺":"雷诺·弗拉克拉","IF·雷诺·弗拉克拉":"雷诺·弗拉克拉","终焉纪元·艾蕾亚·索菲亚":"艾蕾亚·索菲亚","终焉纪元·艾蕾亚":"艾蕾亚·索菲亚","IF·艾蕾亚·索菲亚":"艾蕾亚·索菲亚","前传·埃德蒙·瓦尔顿":"埃德蒙·瓦尔顿","前传·埃德蒙":"埃德蒙·瓦尔顿","正史·艾莉卡":"艾莉卡·冯·艾森","正史·艾莉卡·冯·艾森":"艾莉卡·冯·艾森","艾莉卡":"艾莉卡·冯·艾森","正史·伊利亚":"伊利亚·艾尔诺尔","正史·伊利亚·艾尔诺尔":"伊利亚·艾尔诺尔","伊利亚":"伊利亚·艾尔诺尔","正史·科里维坦":"科里维坦·库尔德","正史·科里维坦·库尔德":"科里维坦·库尔德","科里维坦":"科里维坦·库尔德","正史·莉莉丝":"莉莉丝·诺恩","正史·莉莉丝·诺恩":"莉莉丝·诺恩","莉莉丝":"莉莉丝·诺恩","IF·加洛":"加洛·戈尔卡","IF·查理曼":"查理曼·阿尔比恩","IF·莉莉安":"莉莉安·艾尔西尔","IF·雷诺":"雷诺·弗拉克拉","IF·凯尔":"凯尔","终焉纪元·凯尔":"凯尔","IF·希尔薇娅":"希尔薇娅·艾恩诺尔","IF·希尔薇娅·艾恩诺尔":"希尔薇娅·艾恩诺尔","终焉纪元·希尔薇娅":"希尔薇娅·艾恩诺尔","终焉纪元·希尔薇娅·艾恩诺尔":"希尔薇娅·艾恩诺尔","IF·卡拉":"卡拉","终焉纪元·卡拉":"卡拉","IF·菲恩":"菲恩","终焉纪元·菲恩":"菲恩","IF·艾蕾亚":"艾蕾亚·索菲亚","艾莉卡·冯·艾森（觉醒前）":"艾莉卡·冯·艾森","艾莉卡·冯·艾森（觉醒后）":"艾莉卡·冯·艾森（觉醒）","艾莉卡（觉醒前）":"艾莉卡·冯·艾森","艾莉卡（觉醒后）":"艾莉卡·冯·艾森（觉醒）","艾莉卡（觉醒）":"艾莉卡·冯·艾森（觉醒）","正史·艾莉卡（觉醒前）":"艾莉卡·冯·艾森","正史·艾莉卡（觉醒后）":"艾莉卡·冯·艾森（觉醒）","正史·艾莉卡（觉醒）":"艾莉卡·冯·艾森（觉醒）","正史·艾莉卡·冯·艾森（觉醒前）":"艾莉卡·冯·艾森","正史·艾莉卡·冯·艾森（觉醒后）":"艾莉卡·冯·艾森（觉醒）","正史·艾莉卡·冯·艾森（觉醒）":"艾莉卡·冯·艾森（觉醒）","科里维坦·库尔德（觉醒前）":"科里维坦·库尔德","科里维坦·库尔德（觉醒后）":"科里维坦·库尔德（觉醒）","科里维坦（觉醒前）":"科里维坦·库尔德","科里维坦（觉醒后）":"科里维坦·库尔德（觉醒）","科里维坦（觉醒）":"科里维坦·库尔德（觉醒）","正史·科里维坦（觉醒前）":"科里维坦·库尔德","正史·科里维坦（觉醒后）":"科里维坦·库尔德（觉醒）","正史·科里维坦（觉醒）":"科里维坦·库尔德（觉醒）","正史·科里维坦·库尔德（觉醒前）":"科里维坦·库尔德","正史·科里维坦·库尔德（觉醒后）":"科里维坦·库尔德（觉醒）","正史·科里维坦·库尔德（觉醒）":"科里维坦·库尔德（觉醒）","伊利亚·艾尔诺尔（觉醒前）":"伊利亚·艾尔诺尔","伊利亚·艾尔诺尔（觉醒后）":"伊利亚·艾尔诺尔（觉醒）","伊利亚（觉醒前）":"伊利亚·艾尔诺尔","伊利亚（觉醒后）":"伊利亚·艾尔诺尔（觉醒）","伊利亚（觉醒）":"伊利亚·艾尔诺尔（觉醒）","正史·伊利亚（觉醒前）":"伊利亚·艾尔诺尔","正史·伊利亚（觉醒后）":"伊利亚·艾尔诺尔（觉醒）","正史·伊利亚（觉醒）":"伊利亚·艾尔诺尔（觉醒）","正史·伊利亚·艾尔诺尔（觉醒前）":"伊利亚·艾尔诺尔","正史·伊利亚·艾尔诺尔（觉醒后）":"伊利亚·艾尔诺尔（觉醒）","正史·伊利亚·艾尔诺尔（觉醒）":"伊利亚·艾尔诺尔（觉醒）","莉莉丝·诺恩（觉醒前）":"莉莉丝·诺恩","莉莉丝·诺恩（觉醒后）":"莉莉丝·诺恩（觉醒）","莉莉丝（觉醒前）":"莉莉丝·诺恩","莉莉丝（觉醒后）":"莉莉丝·诺恩（觉醒）","莉莉丝（觉醒）":"莉莉丝·诺恩（觉醒）","正史·莉莉丝（觉醒前）":"莉莉丝·诺恩","正史·莉莉丝（觉醒后）":"莉莉丝·诺恩（觉醒）","正史·莉莉丝（觉醒）":"莉莉丝·诺恩（觉醒）","正史·莉莉丝·诺恩（觉醒前）":"莉莉丝·诺恩","正史·莉莉丝·诺恩（觉醒后）":"莉莉丝·诺恩（觉醒）","正史·莉莉丝·诺恩（觉醒）":"莉莉丝·诺恩（觉醒）","莱昂哈特·冯·韦斯特（觉醒前）":"莱昂哈特·冯·韦斯特","莱昂哈特·冯·韦斯特（觉醒后）":"莱昂哈特·冯·韦斯特（觉醒）","莱昂哈特（觉醒前）":"莱昂哈特·冯·韦斯特","莱昂哈特（觉醒后）":"莱昂哈特·冯·韦斯特（觉醒）","莱昂哈特（觉醒）":"莱昂哈特·冯·韦斯特（觉醒）","前传·莱昂哈特（觉醒前）":"莱昂哈特·冯·韦斯特","前传·莱昂哈特（觉醒后）":"莱昂哈特·冯·韦斯特（觉醒）","前传·莱昂哈特（觉醒）":"莱昂哈特·冯·韦斯特（觉醒）","前传·莱昂哈特·冯·韦斯特（觉醒前）":"莱昂哈特·冯·韦斯特","前传·莱昂哈特·冯·韦斯特（觉醒后）":"莱昂哈特·冯·韦斯特（觉醒）","前传·莱昂哈特·冯·韦斯特（觉醒）":"莱昂哈特·冯·韦斯特（觉醒）","伊芙·卡斯特尔（觉醒前）":"伊芙·卡斯特尔","伊芙·卡斯特尔（觉醒后）":"伊芙·卡斯特尔（觉醒）","伊芙（觉醒前）":"伊芙·卡斯特尔","伊芙（觉醒后）":"伊芙·卡斯特尔（觉醒）","伊芙（觉醒）":"伊芙·卡斯特尔（觉醒）","前传·伊芙（觉醒前）":"伊芙·卡斯特尔","前传·伊芙（觉醒后）":"伊芙·卡斯特尔（觉醒）","前传·伊芙（觉醒）":"伊芙·卡斯特尔（觉醒）","前传·伊芙·卡斯特尔（觉醒前）":"伊芙·卡斯特尔","前传·伊芙·卡斯特尔（觉醒后）":"伊芙·卡斯特尔（觉醒）","前传·伊芙·卡斯特尔（觉醒）":"伊芙·卡斯特尔（觉醒）","阿德里安·莫里斯（觉醒前）":"阿德里安·莫里斯","阿德里安·莫里斯（觉醒后）":"阿德里安·莫里斯（觉醒）","阿德里安（觉醒前）":"阿德里安·莫里斯","阿德里安（觉醒后）":"阿德里安·莫里斯（觉醒）","阿德里安（觉醒）":"阿德里安·莫里斯（觉醒）","前传·阿德里安（觉醒前）":"阿德里安·莫里斯","前传·阿德里安（觉醒后）":"阿德里安·莫里斯（觉醒）","前传·阿德里安（觉醒）":"阿德里安·莫里斯（觉醒）","前传·阿德里安·莫里斯（觉醒前）":"阿德里安·莫里斯","前传·阿德里安·莫里斯（觉醒后）":"阿德里安·莫里斯（觉醒）","前传·阿德里安·莫里斯（觉醒）":"阿德里安·莫里斯（觉醒）","瓦尔德拉（觉醒前）":"瓦尔德拉","瓦尔德拉（觉醒后）":"瓦尔德拉（觉醒）","前传·瓦尔德拉（觉醒前）":"瓦尔德拉","前传·瓦尔德拉（觉醒后）":"瓦尔德拉（觉醒）","前传·瓦尔德拉（觉醒）":"瓦尔德拉（觉醒）"};
+  var BESTIARY_KEYS = Object.keys(BESTIARY_INDEX).concat(Object.keys(BESTIARY_ALIASES)).sort(function (a, b) { return b.length - a.length; });
+  var BESTIARY_FALLBACK_RULES = [
+    [/([火熔炎赤]|岩浆).*蜥|蜥.*([火熔炎赤]|岩浆)/, "lava-lizard.webp"],
+    [/蜥蜴人|蜥蜴战士|蜥蜴种|丛林蜥/, "jungle-warrior.webp"],
+    [/蜥/, "rock-lizard.webp"],
+    [/哥布林|地精/, "goblin.webp"],
+    [/史莱姆|软泥|粘液/, "slime.webp"],
+    [/双头.*狼/, "twin-wolf.webp"],
+    [/铁.*狼|钢.*狼/, "steel-wolf.webp"],
+    [/狼/, "steppe-wolf.webp"],
+    [/羽蛇/, "feathered-serpent.webp"],
+    [/翼蛇|风.*蛇/, "storm-serpent.webp"],
+    [/蛇|蟒|蝰/, "viper.webp"],
+    [/兔/, "horned-hare.webp"],
+    [/鹰|隼/, "wind-eagle.webp"],
+    [/鹫|秃鹫/, "rock-vulture.webp"],
+    [/雷鸟|雷喙/, "thunderbird.webp"],
+    [/狮/, "flame-lion.webp"],
+    [/豹|虎/, "panther.webp"],
+    [/象|猛犸/, "mammoth.webp"],
+    [/甲虫|甲壳|圣甲/, "iron-beetle.webp"],
+    [/蜈蚣|毒虫/, "centipede.webp"],
+    [/蠕虫|沙虫|蚯蚓/, "earthworm.webp"],
+    [/树精|树人|古树/, "treant.webp"],
+    [/食人花|魔花|妖花/, "man-eater.webp"],
+    [/藤|蔓/, "strangler.webp"],
+    [/鱼|鲨/, "razorfin.webp"],
+    [/蛟|海龙/, "sea-dragon.webp"],
+    [/幼龙|亚龙|雏龙/, "hatchling.webp"],
+    [/凤凰|不死鸟|火鸟/, "phoenix.webp"],
+    [/朽龙|骨龙|腐龙|巨龙|恶龙/, "rot-dragon.webp"],
+    [/骷髅|骸骨|白骨/, "skeleton.webp"],
+    [/死灵法|亡灵法|巫妖/, "necromancer.webp"],
+    [/亡灵|幽灵|幽魂|怨灵|鬼魂/, "wraith.webp"],
+    [/暗影|影魔|低语/, "whisper.webp"],
+    [/巨像|泰坦/, "colossus.webp"],
+    [/傀儡|魔像|铁卫|发条/, "sentry.webp"],
+    [/海盗|水手/, "pirate.webp"],
+    [/刺客|暗杀|杀手/, "assassin.webp"],
+    [/盗贼|窃贼|毛贼/, "rogue.webp"],
+    [/偷猎|猎手/, "poacher.webp"],
+    [/弩手/, "brigand.webp"],
+    [/山贼|强盗|匪|劫匪|马贼/, "bandit.webp"],
+    [/邪教|异端|教徒/, "cultist.webp"],
+    [/瘟疫|疫医/, "plague-doctor.webp"],
+    [/牧师|祭司|神官/, "priest.webp"],
+    [/法师|术士|魔导/, "battlemage.webp"],
+    [/骑士|骑兵/, "knight.webp"],
+    [/弓手|弓箭|射手|游侠/, "longbowman.webp"],
+    [/佣兵|斧/, "axeman.webp"],
+    [/剑士|剑客/, "swordsman.webp"],
+    [/卫兵|守卫|士兵|步兵/, "guard.webp"],
+    [/民兵|农夫/, "militia.webp"],
+    [/打手|流氓|混混|暴徒/, "thug.webp"]
+  ];
+
+  function lookupBestiaryExact(name) {
+    if (!name) return "";
+    var canon = BESTIARY_ALIASES[name] || name;
+    return BESTIARY_INDEX[canon] ? (BESTIARY_BASE + BESTIARY_INDEX[canon]) : "";
+  }
+
+  function resolveBestiaryImage(nameOrType) {
+    var raw = String(nameOrType || "").trim();
+    if (!raw) return "";
+    var hit = lookupBestiaryExact(raw);
+    if (hit) return hit;
+    var cleaned = raw.replace(/[（(][^）)]*[）)]/g, "").replace(/[【\[\]】]/g, "").replace(/[×xX*]\s*\d+$/g, "").replace(/\s*Lv\.?\s*\d+/gi, "").trim();
+    hit = lookupBestiaryExact(cleaned);
+    if (hit) return hit;
+    for (var i = 0; i < BESTIARY_KEYS.length; i++) {
+      var k = BESTIARY_KEYS[i];
+      if (k.length < 2) continue;
+      if (raw.indexOf(k) >= 0 || (cleaned && cleaned.indexOf(k) >= 0)) {
+        hit = lookupBestiaryExact(k);
+        if (hit) return hit;
+      }
+    }
+    for (var j = 0; j < BESTIARY_FALLBACK_RULES.length; j++) {
+      if (BESTIARY_FALLBACK_RULES[j][0].test(raw)) return BESTIARY_BASE + BESTIARY_FALLBACK_RULES[j][1];
+    }
+    return "";
+  }
+
   function resolveEnemyImage(nameOrType) {
     var s = String(nameOrType || "");
+    var bestiaryHit = resolveBestiaryImage(s);
+    if (bestiaryHit) return bestiaryHit;
     var boss = resolveBossEntry(s);
     if (boss) return boss.img;
     if (/魔王|奥姆尼斯/.test(s)) return "assets/demon/phase1.webp";
     if (/死|骷髅|尸|幽|鬼/.test(s)) return "assets/battle/enemies/undead.webp";
     if (/构装|机械|铁卫|发条|傀儡/.test(s)) return "assets/battle/enemies/construct.webp";
     if (/群|蜂|鼠|鱼|地精/.test(s)) return "assets/battle/enemies/swarm.webp";
-    if (/兽|狼|熊|蛇|龙/.test(s)) return "assets/battle/enemies/beast.webp";
+    if (/兽|狼|熊|蛇|龙|蜥/.test(s)) return "assets/battle/enemies/beast.webp";
     if (/BOSS|领主|灾兽|首领/.test(s)) return "assets/battle/enemies/boss.webp";
     return "assets/battle/enemies/humanoid.webp";
   }
