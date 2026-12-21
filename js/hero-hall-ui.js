@@ -999,7 +999,13 @@
       fab.title = "展开英灵小窗（私聊 / 指导 / 战斗残响）";
       fab.setAttribute("aria-label", "展开英灵小窗");
       fab.onclick = function () { openPopup(); };
-      document.body.appendChild(fab);
+      const narrow = window.matchMedia('(max-width:1024px)');
+      function dockSpirit() {
+        const form = narrow.matches && document.getElementById('story-form');
+        (form || document.body).appendChild(fab);
+      }
+      dockSpirit();
+      narrow.addEventListener('change', dockSpirit);
     }
 
     var pop = document.getElementById("hero-float-popup");

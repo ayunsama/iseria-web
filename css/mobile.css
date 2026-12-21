@@ -1,0 +1,65 @@
+@media(max-width:1024px){
+  #creation-gate,.app-shell{height:var(--phone-height,100dvh)}
+  body #creation-gate .cg-header{padding:6px 9px;min-height:50px;flex-wrap:nowrap;z-index:2}
+  #creation-gate .cg-brand{display:none}
+  body #creation-gate .cg-actions{width:min(100%,610px);margin:auto;display:grid;grid-template-columns:1fr .85fr 1.2fr 1.3fr;gap:5px;flex-wrap:nowrap}
+  body #creation-gate .cg-actions :is(button,summary){font:600 13px/1.2 var(--serif);min-height:38px;padding:5px 3px;display:grid;place-items:center;white-space:nowrap;cursor:pointer}
+  #gate-more{position:relative}
+  #gate-more summary{list-style:none}
+  #gate-more summary::marker{content:""}
+  #gate-more summary::-webkit-details-marker{display:none}
+  #gate-more>div{display:grid;gap:5px;position:absolute;top:calc(100% + 5px);left:0;background:#faf1dc;border:1px solid #bb945c;border-radius:9px;padding:7px;width:155px;box-shadow:0 8px 20px #40261444}
+  #gate-more:not([open])>div{display:none}
+  #cg-status:not([hidden]){max-height:20dvh;overflow:auto}
+  #story-pane .sh-actions #btn-toggle-companion{margin-left:auto;min-width:34px}
+  .app-shell .main-split{min-height:0;flex:1 1 auto;height:0}
+  .app-shell .bookmark-rail{padding-bottom:max(4px,env(safe-area-inset-bottom));height:calc(56px + env(safe-area-inset-bottom));flex:none;overflow-y:hidden;scroll-snap-type:x proximity}
+  .bookmark-rail .bm-btn{scroll-snap-align:start;min-height:45px;padding-block:1px}
+  #story-form{display:flex;gap:6px;align-items:center}
+  #story-form #story-input{flex:1 1 0%;min-width:0;font-size:16px}
+  #story-form #story-send{padding:0 10px;min-width:0}
+  #story-form #hero-float-fab{position:relative!important;inset:auto!important;flex:none;width:39px!important;height:39px!important;margin:0 4px 0 0;z-index:1;padding:2px}
+  #story-form .hfp-fab-badge{right:-4px;top:-5px}
+  #story-pane .sh-actions .ico-btn{min-height:34px;padding:5px 7px}
+  #story-pane #story-dock{padding:7px 10px;gap:6px}
+  #story-pane #story-options{max-height:min(27dvh,186px);overscroll-behavior:contain}
+  #modal-mask{padding:8px;height:var(--phone-height,100dvh)}
+  #modal-mask .modal-box{max-height:100%;width:min(100%,760px)}
+  #modal-body{padding:12px;overscroll-behavior:contain}
+  #settings-host input:not([type=checkbox],[type=radio]),#settings-host select,#settings-host textarea{max-width:100%;min-width:0;font-size:16px}
+  #settings-host .card{padding:12px}
+  #settings-host>div:first-child:has([data-stab]){flex-wrap:nowrap!important;overflow:auto;padding-bottom:5px}
+  #settings-host [data-stab]{white-space:nowrap;flex:none;min-height:38px}
+  body.typing-story :is(.bookmark-rail,#story-options,#placeLine){display:none!important}
+  body.typing-story .main-split{height:100%}
+}
+@media(max-width:1024px) and (max-height:510px){
+  .app-shell .main-split{padding:0;gap:0}
+  .app-shell .bookmark-rail{height:calc(39px + env(safe-area-inset-bottom));padding:2px 6px}
+  .bookmark-rail .bm-btn{min-height:34px;flex-direction:row;gap:4px}
+  .bookmark-rail .bm-ico{display:none}
+  #story-pane{border:none;border-radius:0}
+  #story-pane .scroll-header{min-height:38px;padding:2px 6px}
+  #story-pane .sh-meta{display:none}
+  #story-pane .sh-actions{width:100%}
+  #story-pane #placeLine{font-size:13px;padding:2px 12px;min-height:0;line-height:18px}
+  #story-pane #story-dock{padding:4px 8px;gap:4px}
+  #story-pane #story-options{max-height:46px;display:flex;overflow:auto;scroll-snap-type:x proximity}
+  #story-options .opt-btn{flex:1 0 29%;scroll-snap-align:start;min-height:38px;padding:4px 7px}
+  #story-pane .input-row :is(input,button){min-height:38px}
+  #companion-pane:not([hidden]){position:fixed;inset:0 0 calc(39px + env(safe-area-inset-bottom));width:100%;height:auto;max-height:none;z-index:45}
+}
+@media(max-width:370px){
+  #story-form #story-send{padding-inline:6px;font-size:13px}
+  #story-pane .sh-actions{gap:3px}
+  #story-pane .sh-actions .ico-btn{padding-inline:5px}
+}
+
+@media(max-width:1024px){
+  #story-pane #story-form #hero-float-fab[hidden]{display:none!important}
+  #story-pane #story-form #hero-float-fab{transform:none!important}
+  #story-pane #story-dock #story-options[hidden]{display:none!important}
+  #story-pane #story-latest{max-width:90%}
+  #creation-gate #gate-more[hidden]{display:none!important}
+  #companion-pane{bottom:calc(56px + env(safe-area-inset-bottom))}
+}
