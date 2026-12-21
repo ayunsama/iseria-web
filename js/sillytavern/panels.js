@@ -334,6 +334,171 @@
     "</section>";
   }
 
+  function buildCheckHtml(opts) {
+    var who = String(opts.who || "").trim();
+    var item = String(opts.item || "").trim();
+    var dc = String(opts.dc == null ? "" : opts.dc).trim();
+    var roll = String(opts.roll || "").trim();
+    var result = String(opts.result || "").trim();
+    var effect = String(opts.effect || "").trim();
+    var die = opts.die != null && opts.die !== "" ? String(opts.die) : (roll.match(/d20\s*[(（](\d+)[)）]/i)?.[1] || "");
+    var score = opts.score != null && opts.score !== "" ? String(opts.score) : (roll.match(/=\s*(-?\d+)\s*$/)?.[1] || "");
+
+    if (!result && score !== "" && dc !== "" && Number.isFinite(Number(score)) && Number.isFinite(Number(dc))) {
+      var dNum = Number(die);
+      if (die !== "" && dNum === 20) result = "大成功";
+      else if (die !== "" && dNum === 1) result = "大失败";
+      else result = Number(score) >= Number(dc) ? "成功" : "失败";
+    }
+
+    var ok = /(?:成功|通过)/.test(result) && !/(?:失败|未通过)/.test(result);
+    var nat = /大成功/.test(result) ? " is-crit" : (/大失败/.test(result) ? " is-fumble" : "");
+    var tone = /(?:失败|未通过)/.test(result) ? " is-fail" : (ok ? " is-ok" : "");
+    // 结算器已在公式末尾写入 DC 和结果，避免与徽章重复。
+    if (result) roll = roll.replace(/\s*(?:vs\s*DC\s*\d+\s*)?→\s*【([^】]+)】\s*$/i,
+      (suffix, verdict) => verdict.trim() === result.trim() ? "" : suffix);
+    var rollHtml = esc(roll).replace(/=\s*([-\d]+)\s*$/, '=<b>$1</b>');
+    return '<section class="gp gp-check'+tone+nat+'">'+
+      '<header><span class="roll-gem">'+(die||'✦')+'</span>'+
+      '<div><small>'+esc(who?who+' · 检定':'检定')+'</small><b>'+esc(item||"命运检定")+'</b></div>'+
+      '<div class="roll-score">'+(score!==''?'<strong>'+esc(score)+'</strong>':'')+(dc?'<span>DC '+esc(dc)+'</span>':'')+'</div>'+
+      (result?'<b class="roll-seal">'+esc(result)+'</b>':'')+'</header>'+
+      (effect?'<p class="gp-check-note">'+esc(effect)+'</p>':'')+
+      (roll?(score!==''?'<details><summary>掷骰明细</summary>'+rollHtml+'</details>':'<div>'+rollHtml+'</div>'):'')+
+      '</section>';
+  }
+
+  /* ============================================================
+     行内简写检定：[检定·安抚卡斯格 | 魅力 19 + 0 / DC 10] 等自动转检定卡
+     ============================================================ */
+  ST.renderInlineCheck = function (rawInner) {
+    var src = String(rawInner || "").trim().replace(/^[\[【]\s*/, "").replace(/\s*[\]】]$/, "").trim();
+    if (!src) return "";
+    if (!/(?:DC\s*[:：=]?\s*\d+|难度\s*[:：=]?\s*\d+|d20|\d+\s*[+\-－]\s*\d+)/i.test(src)) return "";
+
+    var segs = src.split(/\s*[|｜]\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!segs.length) return "";
+
+    var who = "", title = "", attr = "", dc = "", result = "", effect = "", rollSeg = "";
+    var head = segs[0];
+    var hm = head.match(/^([\u4e00-\u9fa5]{0,4})检定(?:\s*[·•・:：\-—]\s*(.*))?$/);
+    if (hm) {
+      var prefix = (hm[1] || "").trim();
+      if (prefix && !/^(?:属性|技能|豁免|对抗|命运|正常|检定)$/.test(prefix)) attr = prefix;
+      var restHead = (hm[2] || "").trim();
+      if (segs.length === 1 && restHead) {
+        // 无竖线时尝试按冒号或空白拆分项目与掷骰表达式
+        var splitM = restHead.match(/^([^:：]+?)[:：]\s*(.+)$/);
+        if (splitM) { title = splitM[1].trim(); segs.push(splitM[2].trim()); }
+        else { segs.push(restHead); }
+      } else {
+        title = restHead;
+      }
+    } else {
+      title = head;
+    }
+
+    var tailSegs = segs.slice(1);
+    for (var i = 0; i < tailSegs.length; i++) {
+      var seg = tailSegs[i];
+      if (!seg) continue;
+      if (/^(?:大成功|大失败|成功|失败|通过|未通过|极难成功|困难成功)$/.test(seg)) {
+        result = seg;
+        continue;
+      }
+      if (!rollSeg && /(?:DC\s*[:：=]?\s*\d+|难度\s*[:：=]?\s*\d+|d20|\d+\s*[+\-－]\s*\d+)/i.test(seg)) {
+        rollSeg = seg;
+        continue;
+      }
+      if (!title && !rollSeg) {
+        title = seg;
+      } else if (!who && !rollSeg && seg.length <= 12) {
+        who = title;
+        title = seg;
+      } else if (!effect) {
+        effect = seg;
+      } else {
+        effect += " · " + seg;
+      }
+    }
+
+    if (!rollSeg) return "";
+
+    // 从 rollSeg 中抽取尾部判定词（如 → 成功 / · 失败 / 【成功】）
+    var work = rollSeg;
+    var tailVerdict = work.match(/(?:\s*(?:→|->|=>|[·•・])\s*|\s+)【?(大成功|大失败|极难成功|困难成功|成功|失败|通过|未通过)】?\s*$/);
+    if (tailVerdict) {
+      if (!result) result = tailVerdict[1];
+      work = work.slice(0, tailVerdict.index).trim();
+    }
+
+    // 抽取 DC
+    var dcMatch = work.match(/(?:(?:\/|／|vs\.?|VS\.?)\s*)?(?:难度\s*)?DC\s*[:：=]?\s*(\d+)/i) ||
+                  work.match(/(?:\/|／|vs\.?)\s*难度\s*[:：=]?\s*(\d+)/i);
+    if (dcMatch) {
+      dc = dcMatch[1];
+      work = (work.slice(0, dcMatch.index) + " " + work.slice(dcMatch.index + dcMatch[0].length)).trim();
+    }
+
+    // 抽取前置属性/技能名（如 魅力 / 感知(察觉)）
+    var expr = work.replace(/^[\/／\s]+|[\/／\s]+$/g, "");
+    var attrMatch = expr.match(/^([\u4e00-\u9fa5A-Za-z]+(?:[（(][^）)\s]+[）)])?)\s+(?=(?:d20|\d|🎲))/i);
+    if (attrMatch && !/^d\d+$/i.test(attrMatch[1])) {
+      if (!attr) attr = attrMatch[1].trim();
+      expr = expr.slice(attrMatch[0].length).trim();
+    }
+
+    // 解析骰面、修正项与总值
+    var die = "", score = "", detail = "";
+    var explicitEq = expr.match(/=\s*(-?\d+)\s*$/);
+    if (explicitEq) score = explicitEq[1];
+
+    var d20m = expr.match(/d20\s*[（(]\s*(\d+)\s*[）)]/i);
+    if (d20m) {
+      die = d20m[1];
+    } else {
+      var leadM = expr.match(/^(?:🎲\s*)?(\d+)/);
+      if (leadM) {
+        var n0 = Number(leadM[1]);
+        if (n0 >= 1 && n0 <= 20 && (/[+\-－]/.test(expr) || !explicitEq)) die = String(n0);
+      }
+    }
+
+    if (score === "") {
+      var calcSrc = expr.replace(/d20\s*[（(]\s*(\d+)\s*[）)]/i, "$1").replace(/－/g, "-").replace(/＋/g, "+");
+      var numTokens = calcSrc.match(/^[+-]?\d+|([+-])\s*(\d+)/g);
+      if (numTokens && numTokens.length) {
+        var sum = 0;
+        for (var k = 0; k < numTokens.length; k++) {
+          sum += Number(numTokens[k].replace(/\s+/g, ""));
+        }
+        if (Number.isFinite(sum)) score = String(sum);
+      }
+    }
+
+    if (die && score !== "" && !/d20/i.test(expr)) {
+      var modPart = expr.replace(/^(?:🎲\s*)?\d+\s*/, "").replace(/=\s*-?\d+\s*$/, "").trim();
+      detail = (attr ? attr + " " : "") + "d20(" + die + ")" + (modPart ? " " + modPart : "") + " = " + score;
+    } else {
+      detail = (attr ? attr + " " : "") + expr + (score !== "" && !/=/.test(expr) ? " = " + score : "");
+    }
+
+    var itemLabel = title;
+    if (attr && title && title.indexOf(attr) < 0) itemLabel = attr + " · " + title;
+    else if (!title && attr) itemLabel = attr + "检定";
+
+    return buildCheckHtml({
+      who: who,
+      item: itemLabel || "命运检定",
+      dc: dc,
+      roll: detail.trim(),
+      result: result,
+      effect: effect,
+      die: die,
+      score: score
+    });
+  };
+
   /* ============================================================
      检定结算：解析成一条检定带
      ============================================================ */
@@ -345,24 +510,18 @@
     var roll = valOf(p, ["掷骰"]);
     var result = valOf(p, ["判定结果", "结果"]);
     var effect = valOf(p, ["效果", "追加"]);
-    var ok = /成功/.test(result) && !/失败/.test(result);
-    var nat = /大成功/.test(result) ? " is-crit" : (/大失败/.test(result) ? " is-fumble" : "");
-    var tone = /失败/.test(result) ? " is-fail" : (ok ? " is-ok" : "");
-    /* 掷骰文本里把「= 总值」拆出来加粗 */
-    // 结算器已在公式末尾写入 DC 和结果，避免与徽章重复。
-    if (result) roll = roll.replace(/\s*(?:vs\s*DC\s*\d+\s*)?→\s*【([^】]+)】\s*$/i,
-      (suffix, verdict) => verdict.trim() === result.trim() ? "" : suffix);
-    var rollHtml = esc(roll).replace(/=\s*([-\d]+)\s*$/, '=<b>$1</b>');
-    const die=roll.match(/d20\s*[(（](\d+)[)）]/i)?.[1];
-    const score=roll.match(/=\s*(-?\d+)\s*$/)?.[1];
-    return '<section class="gp gp-check'+tone+nat+'">'+
-      '<header><span class="roll-gem">'+(die||'✦')+'</span>'+
-      '<div><small>'+esc(who?who+' · 检定':'检定')+'</small><b>'+esc(item||"命运检定")+'</b></div>'+
-      '<div class="roll-score">'+(score?'<strong>'+score+'</strong>':'')+(dc?'<span>DC '+esc(dc)+'</span>':'')+'</div>'+
-      (result?'<b class="roll-seal">'+esc(result)+'</b>':'')+'</header>'+
-      (effect?'<p class="gp-check-note">'+esc(effect)+'</p>':'')+
-      (roll?(score?'<details><summary>掷骰明细</summary>'+rollHtml+'</details>':'<div>'+rollHtml+'</div>'):'')+
-      '</section>';
+    if (!item && !roll && !dc) {
+      var fallback = ST.renderInlineCheck(raw);
+      if (fallback) return fallback;
+    }
+    return buildCheckHtml({
+      who: who,
+      item: item,
+      dc: dc,
+      roll: roll,
+      result: result,
+      effect: effect
+    });
   }
 
   /* ============================================================
