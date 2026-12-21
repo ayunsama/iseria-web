@@ -9,7 +9,9 @@ const context=vm.createContext(sandbox)
 const exec=code=>vm.runInContext(code,context)
 exec(read('js/encounter-view.js'))
 exec(demo.slice(demo.indexOf('const PHASES'),demo.indexOf('let awakened'))+'\n'+demo.slice(demo.indexOf('function createFreshTeam'),demo.indexOf('function renderStrip')))
-for(const key of ['battle-sigils','battle-omnis','battle-tactics','battle-rules','field-party'])exec(read('js/'+key+'.js'))
+exec(read('js/legend-affixes.js'))
+sandbox.LegendAffixes=sandbox.window.LegendAffixes
+for(const key of ['battle-affixes','battle-sigils','battle-omnis','battle-tactics','battle-rules','field-party'])exec(read('js/'+key+'.js'))
 cfg.skills=[]
 exec(source)
 exec(`

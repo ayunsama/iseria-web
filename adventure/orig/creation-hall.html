@@ -3036,7 +3036,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         <div style="margin-bottom:8px;">
                             <label class="jrpg-cc-label">定制方向描述 <span style="font-weight:normal;color:#6d5c44;">(AI将据此生成，可补充性格/偏好)</span></label>
                             <textarea class="jrpg-cc-textarea" id="leg-direction" placeholder="例：王都近卫遗留的银白武装，刻有晨曦纹章。"></textarea>
-                            <small>优先铸造所选部位，其余按列表顺序补齐。格式有误时自动重试一次。</small>
+                            <small>每件附带一个传奇词条，可在卡面免费改选。优先铸造所选部位，其余按列表顺序补齐。格式有误时自动重试一次。</small>
                         </div>
                         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                             <button class="jrpg-btn-sm" style="width:auto;padding:6px 16px;font-size:12px;background:#8a3a32;color:#fff;border-color:#8a3a32;" id="leg-create" onclick="generateLegendaryWithAI()">🤖 AI 生成传奇装备</button>
@@ -17407,15 +17407,18 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important;height:auto!impo
 <script src="../js/creation-hall/components/insignia.js?v=47"></script>
 <script src="../js/creation-hall/components/career-crests.js?v=47"></script>
 <script src="../js/creation-hall/components/emblem-ui.js?v=47"></script>
-<script src="../js/creation-hall/components/legend-forge.js?v=1"></script>
+<script src="../js/legend-affixes.js?v=1"></script>
+<script src="../js/creation-hall/components/legend-forge.js?v=2"></script>
 <style>
 #leg-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin-top:10px}
-.forge-card{display:grid;justify-items:center;align-content:start;grid-template-rows:68px auto auto auto 1fr auto;padding:14px 10px;color:#483121;background:linear-gradient(135deg,#f9edcf,#fffaf0 48%,#ecdbb5);border:3px double #ac8444;border-radius:6px;box-shadow:inset 0 0 16px #9862231f;overflow-wrap:anywhere;text-align:center}
+.forge-card{display:grid;justify-items:center;align-content:start;grid-template-rows:68px auto auto auto 1fr auto minmax(54px,auto) auto;padding:14px 10px;color:#483121;background:linear-gradient(135deg,#f9edcf,#fffaf0 48%,#ecdbb5);border:3px double #ac8444;border-radius:6px;box-shadow:inset 0 0 16px #9862231f;overflow-wrap:anywhere;text-align:center}
 #leg-result .forge-card>.career-art{position:relative!important;inset:auto!important;transform:none!important;width:64px!important;height:64px!important;opacity:1}
 #leg-result .forge-card>.career-art svg{width:100%;height:100%}
 #leg-result .forge-card button,#leg-body #leg-clear{width:auto!important;min-width:100px!important;height:auto!important;min-height:34px;padding:6px 12px!important;white-space:nowrap;border-radius:5px!important;font-size:13px!important}
 #leg-body #leg-clear{margin:10px 0}
 #leg-body #leg-create,#leg-body button[onclick="saveLegendaryGear()"]{width:auto!important;height:auto!important;min-height:36px;white-space:nowrap;border-radius:5px!important}
+#leg-result .forge-card select{width:100%;font:600 14px serif;color:#633b17;border:1px solid #aa8647;background:#fff4d6;padding:6px;text-align:center}
+.forge-card>span{font-size:13px;color:#704422;line-height:1.5;padding:6px 0}
 .forge-card small{color:#82531c;letter-spacing:2px}
 .forge-card strong{font:700 18px/1.8 serif}
 .forge-card b{background:#483326;color:#ffe9b2;border:1px solid #bd9457;padding:3px 7px;font-size:12px}

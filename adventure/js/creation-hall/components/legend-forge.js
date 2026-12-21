@@ -39,7 +39,10 @@ window.LegendForge=(()=>{
       const key=name.trim()
       if(key in Object.prototype||key==='prototype'||seen.has(key))throw Error('装备名称重复或无效')
       seen.add(key)
-      return {index,name:key,desc:desc.trim()}
+      const pool=LegendAffixes[slots[index]],keys=Object.keys(pool)
+      const choice=row.affix??row.词条
+      const affix=typeof choice==='string'&&Object.hasOwn(pool,choice)?choice:keys[[...key].reduce((sum,c)=>sum+c.codePointAt(0),0)%keys.length]
+      return {index,name:key,desc:desc.trim(),affix}
     })
   }
   function parse(raw,count){
@@ -54,7 +57,8 @@ window.LegendForge=(()=>{
   function render(){
     const list=el('leg-result')
     list.replaceChildren()
-    for(const {index:i,name,desc} of pieces){
+    for(const piece of pieces){
+      const {index:i,name,desc,affix}=piece
       const card=document.createElement('article')
       card.className='forge-card'
       if(window.careerCrest)card.append(window.careerCrest(symbols[i],i%5))
@@ -63,6 +67,13 @@ window.LegendForge=(()=>{
         node.textContent=text
         card.append(node)
       }
+      const select=document.createElement('select'),hint=document.createElement('span')
+      select.setAttribute('aria-label',name+'的传奇词条')
+      const pool=LegendAffixes[slots[i]]
+      for(const key of Object.keys(pool))select.add(new Option('✦ '+key,key))
+      select.value=affix;select.disabled=busy;hint.textContent=pool[affix]
+      select.onchange=()=>{piece.affix=select.value;hint.textContent=pool[piece.affix]}
+      card.append(select,hint)
       const btn=document.createElement('button')
       btn.type='button';btn.className='jrpg-btn-sm';btn.textContent='单件重铸'
       btn.setAttribute('aria-label','重铸'+name)
@@ -82,11 +93,11 @@ window.LegendForge=(()=>{
     try{
       render()
       const retained=pieces.filter(p=>Number.isInteger(one)&&p.index!==one)
-      const prompt=context+'\n只为这些装备按顺序拟名并写外观与来历：'+indices.map(i=>slots[i]+'（'+types[i]+'）').join('、')+
-        '\n仅返回 JSON 数组，长度必须为 '+indices.length+'。每件仅含 name（1至24字）和 desc（1至90字）两个字符串。'+
+      const prompt=context+'\n只为这些装备按顺序拟名并写外观与来历：'+indices.map(i=>slots[i]+'（'+types[i]+'，可选词条：'+Object.keys(LegendAffixes[slots[i]]).join('/')+'）').join('、')+
+        '\n仅返回 JSON 数组，长度必须为 '+indices.length+'。每件仅含 name（1至24字）、desc（1至90字）和 affix（按人设从对应部位选一个词条原名）三个字符串。'+
         '不要数值、效果、触发条件、套装机制、代码围栏或解释。风格统一，名称不重复。'+
         (retained.length?'\n其他装备名称已占用：'+retained.map(p=>p.name).join('、'):'')+
-        '\n示例格式 [{"name":"誓约之锋","desc":"青铜剑格上留着王都守卫的旧印。"}]'
+        '\n示例格式 [{"name":"誓约之锋","desc":"青铜剑格上留着王都守卫的旧印。","affix":"'+Object.keys(LegendAffixes[slots[indices[0]]])[0]+'"}]'
       let hint=''
       for(let attempt=0;attempt<2;attempt++){
         status(attempt?'格式不符，正在重新请求一次…':'正在铸造传奇装备…')
@@ -107,13 +118,13 @@ window.LegendForge=(()=>{
     finally{busy=false;render()}
   }
   function text(){
-    return [...pieces.map(({index:i,name,desc})=>'◆ '+types[i]+'·'+name+'\n  装备位：'+slots[i]+'\n  效果：'+stats(i)+'\n  描述：'+desc),el('cc-legendary-gear').value.trim()].filter(Boolean).join('\n')
+    return [...pieces.map(({index:i,name,desc,affix})=>'◆ '+types[i]+'·'+name+'\n  装备位：'+slots[i]+'\n  效果：'+stats(i)+'\n  传奇词条：'+affix+' · '+LegendAffixes[slots[i]][affix]+'\n  描述：'+desc),el('cc-legendary-gear').value.trim()].filter(Boolean).join('\n')
   }
   function write(bag){
-    for(const {index:i,name,desc} of pieces){
+    for(const {index:i,name,desc,affix} of pieces){
       let key=name
       for(let n=2;Object.hasOwn(bag,key);n++)key=name.slice(0,19)+'·'+n
-      bag[key]={物品大类:types[i],品阶:'传说',装备位:slots[i],面板效果:panel(i),附加词条:{},数量:1,其它说明:desc}
+      bag[key]={物品大类:types[i],品阶:'传说',装备位:slots[i],面板效果:panel(i),传奇词条:affix,附加词条:{[affix]:LegendAffixes[slots[i]][affix]},数量:1,其它说明:desc}
     }
   }
   function restore(data){

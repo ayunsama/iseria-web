@@ -176,6 +176,7 @@ function parseEnemyBlock(name,block){
  const boss=/\[(?:等阶|种类|类型)\|\s*(?:BOSS|首领|领主|魔王|传说|神话)\s*\]/i.test(block)||/BOSS|首领|领主|魔王/i.test(name);
  const atkDice=parseDiceSpec(atkMatch?.[1]||block);
  return {
+  kind:block.match(/\[(?:种族|种类|类型)\|([^\]]+)\]/)?.[1],
   phaseTag:block.match(/\[(?:阶段|形态)\|([^\]]+)\]/)?.[1],boss,elite:/精英/.test(name+block),weakness:block.match(/\[弱点\|([^\]]+)\]/)?.[1],
   name:name.trim(),
   hp,
@@ -297,7 +298,7 @@ window.ISERIA_BATTLE={
    if(!item||!(item.数量>0)||(item.装备位==='防具'?'躯干':item.装备位)!==slot)continue;
    const barEq=assets.装备栏??={};
    if(slot==='躯干')delete barEq.防具;
-   barEq[slot]={物品名:name,品阶:item.品阶||'普通',面板效果:item.面板效果||{}};
+   barEq[slot]={...(item.传奇词条?{传奇词条:item.传奇词条,附加词条:item.附加词条}:{}),物品名:name,品阶:item.品阶||'普通',面板效果:item.面板效果||{}};
   }
   for(const [itemName,usedQty] of Object.entries(r.itemsConsumed||{})){
    const item=assets?.物品栏?.[itemName];
@@ -331,7 +332,7 @@ window.ISERIA_BATTLE={
   st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
   }
  };
- frame.src='impact.html?v=42';host.append(bar,frame);
+ frame.src='impact.html?v=43';host.append(bar,frame);
  try{window.EncounterView&&typeof window.EncounterView==='object'&&(window.EncounterView._setFrame?.(frame));}catch{}
  return {updateContext(){},unmount(){if(window.EncounterView.liveFrame()===frame.contentWindow)window.EncounterView._setFrame(null);frame.remove()}};
  }

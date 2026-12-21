@@ -6,7 +6,10 @@ const BattleStatus=(()=>{
    add('plate','防御',ac(a),'基础 '+a.def+' · 已计入防御姿态、装备与减益','armor')
    if(!a.h){add('skull',a.dead?'阵亡':'倒地','','已失去行动能力');return rows}
    if(w?.shield)add('ward','护盾',w.shield,'可抵消的剩余伤害','ward')
-   if(w?.standReady||a.stood)add('phoenix','不屈',w.standReady?'不屈':'已用',w.standReady?'下一次致命伤害保留 1 HP':'本场已触发，保留过 1 HP',w.standReady?'gold':'spent')
+   const relic=a.relicStand||(!a.stood&&!w?.standReady&&Relics.has(a,'不灭'))
+   const stand=relic?'不灭':'不屈',ready=!a.stood&&(w?.standReady||relic)
+   if(ready||a.stood)add('phoenix',stand,ready?stand:'已用',ready?'下一次致命伤害保留 1 HP':'本场已触发，保留过 1 HP',ready?'gold':'spent')
+   if(a.chilled)add('plate','霜寒','−1','下次攻击检定 −1')
    for(const [key,e] of Object.entries(a.dots||{})){
      const icon={burn:'fire',bleed:'drain',poison:'venom',regen:'leaf'}[key]
      if(!icon)continue
@@ -83,21 +86,21 @@ const BattleStatus=(()=>{
    if(dlg.open&&panel)panel.innerHTML=info(units[panel.dataset.unit])
    cancelAnimationFrame(raf);raf=requestAnimationFrame(layout)
  }
- function trigger({id,before,revived}){
+ function trigger({id,before,revived,relic}){
    const a=units[id],el=$('u'+id)
    if(!a||!el)return
    const node=document.createElement('div')
    node.className='bs-awaken'
-   const title=revived?'复 苏':'不 屈'
+   const title=revived?'复 苏':relic?'不 灭':'不 屈'
    const line=revived?'重新站起　0 → <strong>'+revived+' HP</strong>':'抵挡致命伤害　'+before+' → <strong>1 HP</strong>'
    node.setAttribute('role','status')
-   node.innerHTML='<img class="bs-face" alt="" src="'+art[id]+'"><div><small>'+a.n+'　/　权能发动</small><b>'+title+'</b><span>'+line+'</span></div>'+glyph('phoenix')
+   node.innerHTML='<img class="bs-face" alt="" src="'+art[id]+'"><div><small>'+a.n+'　/　'+(relic?'传奇装备':'权能发动')+'</small><b>'+title+'</b><span>'+line+'</span></div>'+glyph('phoenix')
    // Attach outside the battle frame's frequently rebuilt view.
    document.body.append(node)
    if(!revived)el.classList.add('bs-lit')
    BattleScene.voice('holy_pillar')
    if(!quiet.matches){
-     BattleScene.overlay('holy_pillar',el,{name:revived?'复苏':'勇者权能·不屈'})
+     BattleScene.overlay('holy_pillar',el,{name:revived?'复苏':relic?'不灭':'勇者权能·不屈'})
      if(!revived)el.querySelector('.resgrid .track i')?.animate([{width:100*before/a.max+'%'},{width:'3px',background:'#fff6ac',offset:.38},{width:'3px',background:'#ffb338'}],{duration:1000})
    }
    setTimeout(()=>node.remove(),1800)

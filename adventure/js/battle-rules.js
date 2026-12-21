@@ -9,17 +9,21 @@ const BattleRules=(()=>{
    if(!old&&u.h){if(cfg)Tactics.gain(15);u.saves=u.fails=0;chronicle(u.n+' 重新站起')}
    return u.h-old
  }
- function receive(u,raw,source,allowReflect=true,bypass){
+ function receive(u,raw,source,allowReflect=true,bypass,move){
    if(!u.h||!(raw>0))return 0
    const w=u===hero?ward:u.ward
    if(bypass!=='true')raw=Math.round(raw*(1+.15*Omnis.curse(u,2)))
+   if(bypass!=='true')raw=Relics.mitigate(u,raw,move)
    const {damage,absorbed,reflected}=w&&bypass!=='true'?w.receive(u,raw,bypass==='shield'):{damage:raw}
    if(absorbed)log(u.n+' 护盾吸收 '+absorbed)
-   const held=w?.hold(u,damage)
+   const innate=w?.hold(u,damage)
+   const relic=!innate&&!u.stood&&damage>=u.h&&Relics.has(u,'不灭')
+   if(relic){u.stood=u.h;u.relicStand=true}
+   const held=innate||relic
    const lost=held?u.h-1:Math.min(u.h,damage)
    if(held){
-     chronicle(u.n+' · 勇者权能·不屈 · 抵挡致命伤害，保留 1 HP')
-     if(cfg)Tactics.state.cues.push({event:'stand',id:u.id,before:u.h})
+     chronicle(u.n+(relic?' · 不灭':' · 勇者权能·不屈')+' · 抵挡致命伤害，保留 1 HP')
+     if(cfg)Tactics.state.cues.push({event:'stand',id:u.id,before:u.h,relic})
    }
    u.h-=lost
    if(!u.h){
@@ -37,12 +41,15 @@ const BattleRules=(()=>{
      }
    }
    if(allowReflect&&reflected&&source?.h)harm(source,reflected,'反伤')
+   if(allowReflect&&lost&&source?.h&&source.side==='foe'&&Relics.has(u,'荆棘')&&
+      !(move?.aoe>1||move?.ranged||Omnis.magic(move)||/远程|射击|弓|法术|投掷/.test(move?.name||'')))harm(source,3,'荆棘')
    return lost
  }
- function damage(u,amount,label,attacker,pierce=false,k){
+ function damage(u,amount,label,attacker,pierce=false,k,flags){
    if(!u.h||!(amount>0)||!Number.isFinite(amount))return 0
    const factor=Omnis.incoming(attacker,u,k)
    if(!factor)return 0
+   if(flags&&!pierce)amount+=Relics.bonus(attacker,u,flags)
    amount*=factor
    const reduce=pierce?0:Math.min(75,Math.max(0,u.dmgReduce||0))
    const lost=Math.min(u.h,Math.max(1,Math.round(amount*(1-reduce/100))))
@@ -56,11 +63,12 @@ const BattleRules=(()=>{
    }
    return lost
  }
- function strikeFoe(a,b,value,label,leech=0,execute=false,k){
+ function strikeFoe(a,b,value,label,leech=0,execute=false,k,flags={}){
    const list=a===hero?learned:a.skills||[]
    const power=1-.15*Omnis.curse(a,1)
    const raw=strike(a,Infinity,Math.round((value+(value&&Omnis.active(1)?die(8)+die(8):0))*power),list,leech).damage
-   const lost=harm(b,execute?b.h:Math.round(raw*Tactics.vulnerable(b)),label,a,execute,k)
+   const lost=harm(b,execute?b.h:Math.round(raw*Tactics.vulnerable(b)),label,a,execute,k,flags)
+   if(lost)Relics.after(a,b,flags)
    const gain=recover(a,strike(a,lost,lost,list,leech).heal)
    if(gain)chronicle(a.n+' 吸血回复 '+gain)
    return lost
@@ -88,7 +96,7 @@ const BattleRules=(()=>{
      const immune=Omnis.magic(s)&&(foe.shade===4||foe.omnis===2&&Omnis.immune(s))
      // A pure DoT never goes through damage(). Resolve its school once on application.
      const dotScale=!raw&&!execute?Omnis.incoming(a,foe,s):1
-     const lost=strikeFoe(a,foe,Math.round(raw*Tactics.melee(a,s)*(timed?1.25:1)),a.n+' · '+name+(execute?'（斩杀）':crit?'（暴击）':''),sum('lifesteal'),execute,s)
+     const lost=strikeFoe(a,foe,Math.round(raw*Tactics.melee(a,s)*(timed?1.25:1)),a.n+' · '+name+(execute?'（斩杀）':crit?'（暴击）':''),sum('lifesteal'),execute,s,{skill:true,crit})
      totalLost+=lost
      if(lost)Tactics.impact(a,foe,{name,crit,skill:true,interrupt:s.interrupt,resonance,timed})
      if(!immune&&dotScale)for(const e of atoms)if(!(e.type==='burn'&&Omnis.active(0))&&['burn','poison','bleed'].includes(e.type)&&foe.h){
@@ -101,7 +109,8 @@ const BattleRules=(()=>{
      const group=s.aoe?allies().map(id=>units[id]):[patient]
      for(const t of group){
        if(t.dead)continue
-       const gain=recover(t,sum('heal'),!foes.length)
+       const heal=sum('heal')
+       const gain=recover(t,heal?heal+(Relics.has(a,'治愈之光')?3:0)+(Relics.has(t,'坚心')?4:0):0,!foes.length)
        totalHeal+=gain
        for(const e of atoms)if(e.type==='regen'&&t.h){
          ;(t.dots??={}).regen={value:e.value,turns:e.turns}
@@ -120,10 +129,11 @@ const BattleRules=(()=>{
  function volley(u,mv,targets,scale,protector){
    let total=0
    const entries=[],hits=[]
+   const chill=!mv.auto&&targets.length?Relics.chill(u):0
    const [n,sides,flat=0]=mv.dice||u.atkDice||[2,8,4+u.stage*2]
    for(const id of targets){
      const t=units[id],before=t.h,r=die(20),crit=!mv.auto&&r===20
-     const dc=ac(t),plus=mv.hit??u.hit??6,hit=!!mv.auto||crit||(r!==1&&r+plus>=dc)
+     const dc=ac(t),plus=(mv.hit??u.hit??6)-chill,hit=!!mv.auto||crit||(r!==1&&r+plus>=dc)
      const dice=hit?Array.from({length:n*(crit?2:1)},()=>die(sides)):[]
      let amount=hit?Math.max(1,Math.floor(dice.reduce((a,b)=>a+b,flat)*scale*(duel?1.5:1))):0
      if(hit)amount=Omnis.modify(u,mv,t,amount)
@@ -132,7 +142,7 @@ const BattleRules=(()=>{
      if(parry&&!t.trueHit)amount=Math.round(amount*.4)
      if(round<=until&&!t.trueHit)amount=Math.min(4,amount)
      if(hit&&mv.breaks)t.weak=2
-     const lost=receive(t,amount,u,true,t.trueHit?'true':mv.bypass?'shield':null)
+     const lost=receive(t,amount,u,true,t.trueHit?'true':mv.bypass?'shield':null,mv)
      t.trueHit=false
      if(hit)Omnis.after(u,mv,t,lost)
      total+=lost

@@ -26,7 +26,7 @@ const run=require('./battle-audit.cjs')
     const w=body.ownerDocument.defaultView,el=id=>w.document.getElementById(id)
     const calls=[],answers=[]
     w.generateRaw=async o=>{calls.push(o.user_input);return answers.shift()}
-    const items=['断钢','银铠','月坠','鸢盾','羽冠','星戒'].map(name=>({name,desc:'黎明前打造的遗物。',effect:{伤害:999}}))
+    const items=['断钢','银铠','月坠','鸢盾','羽冠','星戒'].map(name=>({name,desc:'黎明前打造的遗物。',affix:name==='银铠'?'不灭':'非法词条',effect:{伤害:999}}))
     el('cc-legendary-gear').value='名称：旧王印'
     el('leg-direction').value='晨曦'
     el('leg-count').value='1'
@@ -45,6 +45,10 @@ const run=require('./battle-audit.cjs')
     const cards=body.querySelectorAll('.forge-card').length
     answers.push('{"名称":"新刃","描述":"白铜剑柄。"}')
     await w.generateLegendaryWithAI(0)
+    const menu=body.querySelector('.forge-card select')
+    if(menu.options.length!==6||!menu.value)throw Error('missing choices')
+    menu.value='饮血'
+    menu.dispatchEvent(new w.Event('change'))
     const snapshot=w.LegendForge.snapshot()
     el('leg-clear').click()
     w.LegendForge.restore(snapshot)
@@ -71,6 +75,10 @@ const run=require('./battle-audit.cjs')
   bag=await p.evaluate(()=>ST.store.activeChat().variables.主角.资产与能力.物品栏)
   console.log(Object.keys(bag),errors)
   assert.ok(bag.旧王印&&bag.新刃.面板效果.攻击力&&bag.银铠.面板效果.防御值)
+  assert.equal(bag.银铠.传奇词条,'不灭')
+  assert.equal(bag.新刃.传奇词条,'饮血')
+  assert.ok(bag.新刃.附加词条.饮血)
+  assert.ok(!JSON.stringify(bag).includes('非法词条'))
   assert.ok(!JSON.stringify(bag).includes('999'))
   assert.deepEqual(errors,[])
  }finally{await b.close()}
@@ -85,6 +93,9 @@ const run=require('./battle-audit.cjs')
      document.querySelector('.fp-opt').click()
      bonus=true;fieldParty.gearMenu()
      document.querySelectorAll('.fp-opt')[1].click()
+     hero.h=10
+     BattleRules.strikeFoe(hero,units[2],2,'饮血测试')
+     if(hero.h!==12||!Relics.has(hero,'不灭'))throw Error('equipment failed')
      return [choices,weapons[0][0],fieldParty.roll(),hero.def-initial]
    },bag)
    console.log(outcome)

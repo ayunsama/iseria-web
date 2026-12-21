@@ -64,6 +64,7 @@ const fieldParty=(()=>{
  let eq,options,changes,roster,consumables,consumedMap
 
  function refresh(){
+   Relics.equip(hero,eq)
    hero.def=defense(cfg.hero,eq)
    hero.hitBonus=hitBonusOf(cfg.hero,eq)
    weapons[0][0]=dice(eq.主手)?clean(eq.主手.物品名):'基础攻击'
@@ -76,16 +77,17 @@ const fieldParty=(()=>{
    for(const [name,item] of Object.entries(cfg.hero.资产与能力?.物品栏||{})){
      const slot=slotOf(item?.装备位)
      if(!slots.includes(slot)||!(item.数量>0)||(!armor(item)&&!(slot==='主手'&&dice(item))))continue
-     options.push({name,slot,item:{物品名:name,面板效果:item.面板效果,品阶:item.品阶||'普通'}})
+     options.push({name,slot,item:{传奇词条:item.传奇词条,物品名:name,面板效果:item.面板效果,品阶:item.品阶||'普通'}})
    }
-   hero.mod=initModOf(cfg.hero)
+   Relics.equip(hero,eq)
+   hero.mod=initModOf(cfg.hero)+(Relics.has(hero,'迅捷')?3:0)
    hero.init=hero.r+hero.mod
    hero.cds=Object.create(null)
    refresh()
 
    // Init all allies simultaneously
    roster=(cfg.party||[]).map(([name,actor,skills,avatar],i)=>{
-     const b=actor.基础状态,aEq=equipped(actor),mod=initModOf(actor)
+     const b=actor.基础状态,aEq=equipped(actor),mod=initModOf(actor)+(aEq.头部?.品阶==='传说'&&aEq.头部.传奇词条==='迅捷'?3:0)
      let u
      if(i===0){
        u=ally
@@ -95,6 +97,7 @@ const fieldParty=(()=>{
        u=unit(id,clean(name),b.HP.当前,defense(actor,aEq),mod,'ally')
        units.push(u)
      }
+     Relics.equip(u,aEq)
      u.h=u.before=b.HP.当前;u.max=b.HP.最大;u.def=defense(actor,aEq);u.avatar=avatar||''
      art[u.id]=art['face'+u.id]=u.avatar||art.face0
      u.skills=(skills||[]).map(s=>({...s,atoms:Array.isArray(s.atoms)?s.atoms.map(e=>({...e,type:e?.type??e?.effectType})):[]}))
@@ -126,6 +129,7 @@ const fieldParty=(()=>{
      }
      if(!u||u.absent)continue
      u.hit=Number.isFinite(f.hit)?f.hit:Math.max(6,Math.floor((u.def-10)*0.8)+5)
+     u.kind=f.kind
      u.atkDice=parseDice(f.atk)||null
      u.moves=Array.isArray(f.moves)?f.moves:null
      u.regen=Number(f.regen)||0
@@ -200,6 +204,9 @@ const fieldParty=(()=>{
    const out=[]
    if(item?.面板效果?.攻击力)out.push('<span class="fp-chip is-atk">攻 '+clean(item.面板效果.攻击力)+'</span>')
    if(armor(item))out.push('<span class="fp-chip is-def">防 +'+armor(item)+'</span>')
+   const key=item?.传奇词条
+   const pool=Object.values(LegendAffixes).find(pool=>typeof key==='string'&&Object.hasOwn(pool,key))
+   if(pool)out.push('<span class="fp-chip" title="'+pool[key]+'">✦ '+key+'</span>')
    return out.join('')
  }
  function gearMenu(){
@@ -407,6 +414,7 @@ const fieldParty=(()=>{
    for(const id of allies()){
      const u=units[id]
      if(!u||u.absent)continue
+     Relics.endRound(u)
      if(u.cds)for(const k of Object.keys(u.cds)){if(--u.cds[k]<=0)delete u.cds[k]}
      if(u!==hero&&u.h>0){
        if(u.ward)u.ward.refresh(Omnis.locked ? .5 : 1)

@@ -94,6 +94,7 @@ const Tactics=(()=>{
    dlg.close();paint()
  }
  function guard(a){
+   Relics.guard(a)
    a.guard=true
    if(targetOf(a.id))a.parry=true
  }
@@ -101,7 +102,7 @@ const Tactics=(()=>{
    if(!a.h||!u.h)return
    const timed=!!a.timedGuard;a.timedGuard=false
    const power=Math.round(Math.max(5,(a.hitBonus||6)+Math.floor(a.def/3))*(timed?1.25:1))
-   const amount=BattleRules.strikeFoe(a,u,power,a.n+' 反击斩')
+   const amount=BattleRules.strikeFoe(a,u,power,a.n+' 反击斩',0,false,undefined,{counter:true})
    if(amount)impact(a,u,{name:'反击斩',counter:true,timed})
    gain(15);emit('counter',a,'反击斩')
  }
