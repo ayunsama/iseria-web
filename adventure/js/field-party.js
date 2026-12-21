@@ -48,14 +48,118 @@ const fieldParty=(()=>{
      let u=units[i+2];u.stage=1;u.next=2;u.limit=Math.max(1,Math.ceil(u.max*.15))
    }
  }
+ const slotIconMap={
+   '主手':'assets/codex/svg/gear/01-sword.svg',
+   '副手':'assets/codex/svg/gear/31-shield.svg',
+   '头部':'assets/codex/svg/gear/35-helm.svg',
+   '颈部':'assets/codex/svg/gear/49-chain.svg',
+   '躯干':'assets/codex/svg/gear/39-cloth.svg',
+   '手部':'assets/codex/svg/gear/39-cloth.svg',
+   '足部':'assets/codex/svg/gear/44-boot.svg',
+   '腰部':'assets/codex/svg/gear/46-bag.svg',
+   '戒指':'assets/codex/svg/gear/47-ring.svg'
+ }
+ const tierOf=rank=>{
+   const r=String(rank||'普通')
+   if(/唯一|太古/.test(r))return {t:7,c:'#f2ce7c',bg:'#1b2232',lbl:r}
+   if(/神话/.test(r))return {t:6,c:'#f0755c',bg:'#31181c',lbl:r}
+   if(/传说|传奇/.test(r))return {t:5,c:'#f0bc52',bg:'#2c2214',lbl:r}
+   if(/史诗/.test(r))return {t:4,c:'#bc84f0',bg:'#251933',lbl:r}
+   if(/稀有|精良/.test(r))return {t:3,c:'#70acee',bg:'#15263a',lbl:r}
+   if(/优良|上等/.test(r))return {t:2,c:'#7bc48a',bg:'#162922',lbl:r}
+   if(/粗制|破旧/.test(r))return {t:0,c:'#8e8a80',bg:'#181c22',lbl:r}
+   return {t:1,c:'#b8a98a',bg:'#172130',lbl:r}
+ }
+ function ensureStyle(){
+   if(document.getElementById('fp-gear-style'))return
+   const st=document.createElement('style')
+   st.id='fp-gear-style'
+   st.textContent=`
+.fp-bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.fp-kpi{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:#0c1522;border:1px solid #9d875955;font:12px/1.3 system-ui;color:#cbd5dc}
+.fp-kpi b{color:#ffdf94;font:700 14px Georgia,serif}
+.fp-kpi.is-off b{color:#9ca8b0}
+.fp-kpi.is-ready b{color:#88dfd3}
+.fp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.fp-slot{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:7px;background:var(--fp-bg,#121c2a);border:1px solid #9d875938;border-left:3px solid var(--fp-c,#6c7680);min-width:0;text-align:left}
+.fp-slot.is-empty{background:#0c141f;border:1px dashed #6b768045;opacity:.62}
+.fp-slot.is-filled{box-shadow:inset 0 1px 0 rgba(255,244,210,.06)}
+.fp-slot img{width:30px;height:30px;flex:none;object-fit:contain;padding:3px;border-radius:6px;background:#09101a;border:1px solid var(--fp-c,#58626b)}
+.fp-slot-body{flex:1;min-width:0}
+.fp-slot-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font:11px/1.2 system-ui;color:#a9b4bd}
+.fp-rank{font:700 10px/1.3 system-ui;padding:0 5px;border-radius:99px;border:1px solid var(--fp-c);color:var(--fp-c);white-space:nowrap}
+.fp-slot-name{display:block;font:600 13px/1.35 Georgia,serif;color:#f5ebd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.fp-slot.is-empty .fp-slot-name{color:#7c8791;font-weight:400;font-family:system-ui;font-size:12px}
+.fp-slot-stat{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.fp-pill{display:inline-flex;padding:0 5px;border-radius:4px;font:600 10.5px/1.45 system-ui;background:#20344b;color:#9cd4ff;border:1px solid #4d78a655}
+.fp-pill.is-atk{background:#3a2220;color:#ffb4a2;border-color:#c9685855}
+.fp-pill.is-note{background:#1b222c;color:#9ba6b0;border-color:#68748044}
+.fp-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 7px;padding-bottom:4px;border-bottom:1px solid #9d875944;font:600 12.5px/1.3 system-ui;color:#ebcc89;letter-spacing:.05em}
+.fp-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button.fp-opt{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;background:var(--fp-bg,#162334);border:1px solid #9d875955;border-left:3px solid var(--fp-c,#b8a98a);text-align:left;min-width:0}
+button.fp-opt img{width:28px;height:28px;flex:none;object-fit:contain;padding:3px;border-radius:5px;background:#09101a;border:1px solid var(--fp-c)}
+button.fp-opt span{flex:1;min-width:0}
+button.fp-opt strong{display:block;font:600 13px/1.3 Georgia,serif;color:#f5ebd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.fp-opt small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px;font:11px/1.3 system-ui;color:#b8c3cc}
+.fp-note{margin-top:11px;padding:7px 10px;border-radius:6px;background:#0b131e;border:1px solid #9d875933;font:12px/1.55 system-ui;color:#9fb0bc}
+.fp-empty{padding:12px;text-align:center;border-radius:6px;border:1px dashed #6b768055;font:12px/1.5 system-ui;color:#8fa0ac}
+@media(max-width:600px){.fp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fp-opts{grid-template-columns:1fr}}
+`
+   document.head.appendChild(st)
+ }
+ function itemChips(item){
+   const out=[]
+   if(dice(item))out.push('<i class="fp-pill is-atk">攻击 '+clean(item.面板效果.攻击力)+'</i>')
+   if(armor(item))out.push('<i class="fp-pill">防御 +'+armor(item)+'</i>')
+   return out.join('')
+ }
  function stats(item){
    return [dice(item)?item.面板效果.攻击力:'',armor(item)?'防御 +'+armor(item):''].filter(Boolean).join(' · ')||'仅展示'
  }
  function gearMenu(){
    if(busy||phase!=='fight')return
-   const rows=slots.map(k=>'<div class="row spread"><b>'+k+'　'+clean(eq[k]?.物品名||'—')+'</b><small>'+(eq[k]?stats(eq[k]):'')+'</small></div>').join('')
-   const buttons=options.map(({slot,name,item},i)=>'<button '+(!bonus||eq[slot]?.物品名===name?'disabled':'')+' onclick="fieldParty.equip('+i+')">'+slot+' · '+clean(name)+'　'+stats(item)+'</button>').join('')
-   modal('装备 · 防御 '+hero.def,rows+'<p>换装消耗本轮附赠动作，结算时保存。仅计算主手伤害骰与防御值，特殊词条暂不结算。</p><div class="row wrap">'+(buttons||'没有可替换的面板装备')+'</div>')
+   if(!eq)eq={}
+   if(!options)options=[]
+   ensureStyle()
+   const mainName=eq.主手?.物品名?clean(eq.主手.物品名):'基础攻击'
+   const bar='<div class="fp-bar">'+
+     '<span class="fp-kpi">防御值 <b>'+hero.def+'</b></span>'+
+     '<span class="fp-kpi">主手 <b>'+mainName+'</b></span>'+
+     '<span class="fp-kpi '+(bonus?'is-ready':'is-off')+'">附赠动作 <b>'+(bonus?'可用':'已消耗')+'</b></span>'+
+   '</div>'
+   const rows=slots.map(k=>{
+     const it=eq[k]
+     const nm=it?.物品名?clean(it.物品名):''
+     if(!nm){
+       return '<div class="fp-slot is-empty"><img src="'+slotIconMap[k]+'" alt=""><div class="fp-slot-body"><div class="fp-slot-top"><span>'+k+'</span></div><b class="fp-slot-name">未装备</b></div></div>'
+     }
+     const meta=tierOf(it.品阶)
+     const chips=itemChips(it)||'<i class="fp-pill is-note">无战斗加成</i>'
+     return '<div class="fp-slot is-filled" style="--fp-c:'+meta.c+';--fp-bg:'+meta.bg+'">'+
+       '<img src="'+slotIconMap[k]+'" alt="">'+
+       '<div class="fp-slot-body">'+
+         '<div class="fp-slot-top"><span>'+k+'</span><i class="fp-rank">'+clean(meta.lbl)+'</i></div>'+
+         '<b class="fp-slot-name" title="'+nm+'">'+nm+'</b>'+
+         '<div class="fp-slot-stat">'+chips+'</div>'+
+       '</div>'+
+     '</div>'
+   }).join('')
+   const buttons=options.map(({slot,name,item},i)=>{
+     const meta=tierOf(item.品阶)
+     const equippedNow=eq[slot]?.物品名===name
+     const disabled=!bonus||equippedNow
+     return '<button class="fp-opt" style="--fp-c:'+meta.c+';--fp-bg:'+meta.bg+'" '+(disabled?'disabled':'')+' onclick="fieldParty.equip('+i+')">'+
+       '<img src="'+slotIconMap[slot]+'" alt="">'+
+       '<span><strong>'+clean(name)+'</strong><small><i class="fp-rank">'+clean(meta.lbl)+'</i><span>'+slot+'</span>'+itemChips(item)+(equippedNow?'<em>· 已着装</em>':'')+'</small></span>'+
+     '</button>'
+   }).join('')
+   modal('装备 · 防御 '+hero.def,
+     bar+
+     '<div class="fp-grid">'+rows+'</div>'+
+     '<div class="fp-sec-h"><span>可替换装备</span><small>'+(options.length?options.length+' 件可用':'无')+'</small></div>'+
+     (buttons?'<div class="fp-opts">'+buttons+'</div>':'<div class="fp-empty">当前行囊没有带攻击骰或防御值的可替换装备</div>')+
+     '<div class="fp-note">换装消耗本轮附赠动作，战斗结算时保存回存档；战斗内仅结算主手伤害骰与防御值，特殊词条暂不结算。</div>'
+   )
  }
  function equip(i){
    const o=options[i]
@@ -125,5 +229,5 @@ const fieldParty=(()=>{
    r.party=roster.filter(u=>u.joined).map(u=>({index:u.index,name:u.n,hpBefore:u.before,hpAfter:u.h,mpAfter:u.mp,spAfter:u.sp,faithAfter:u.faith}))
    r.companion=ally.absent?null:ally.n
  }
- return {init,gearMenu,equip,reserves,swap,plan,move,update,intent,boss,finish,roll:()=>dice(eq.主手)}
+ return {init,gearMenu,equip,reserves,swap,plan,move,update,intent,boss,finish,roll:()=>dice(eq?.主手)}
 })()
