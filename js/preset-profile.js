@@ -4,7 +4,7 @@
 (function (ST) {
   "use strict";
 
-  var BUILTIN_VERSION = "5.2";
+  var BUILTIN_VERSION = "5.3";
 
   /* ---------- 单选组：每组只能选一个 ---------- */
   var SINGLES = [
@@ -74,7 +74,7 @@
     {
       key: "guard", label: "文风护栏与机制", items: [
         { id: "web-fuck-hlm", name: "抑古风 · 强西幻（fuck红楼梦）", chars: 727, on: true },
-        { id: "web-human-style", name: "活人感文风契约（少破折号/流水句）", chars: 329, on: true },
+        { id: "web-human-style", name: "呼吸感与活人句法（长短句交错/去堆砌）", chars: 295, on: true },
         { id: "a0cca75f-a497-4811-9f2d-c589d7f820e8", name: "去 AI 腔与反套话（防八股）", chars: 213, on: true },
         { id: "web-hope-despair", name: "命运双骰（2d12 希望/绝望转折）", chars: 289, on: true },
         { id: "e8a669e1-5658-4b58-8994-5db35ebf8c08", name: "去 user 中心化（世界不围着你转）", chars: 78, on: true },
@@ -109,8 +109,8 @@
   var OUTPUT_DEFAULT = {
     language: "简体中文",
     dialogue: "60%",
-    minChars: 1200,
-    maxChars: 2500
+    minChars: 800,
+    maxChars: 2200
   };
   var SAMPLING_DEFAULT = {
     temperature: 1.01,
