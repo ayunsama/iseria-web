@@ -174,14 +174,20 @@
     var maxContext = (preset.settings && (preset.settings.openai_max_context || preset.settings.max_length)) || 98304;
     /* 卡未声明上下文窗口时用 96k：DeepSeek 128k 下安全，且长会话历史不再被逐轮裁头 ——
        裁头会让消息序列每轮从头变化，缓存前缀全断（模型也只能看到最近几楼，长线剧情失忆）。 */
+    var effectiveUser = String(userName || (variables && variables.主角 && variables.主角.基础信息 && variables.主角.基础信息.姓名) || "").trim() || "旅人";
+    function replaceUserMacro(s) {
+      var str = String(s == null ? "" : s);
+      return str.indexOf("{{") >= 0 ? str.replace(/\{\{\s*user\s*\}\}/gi, effectiveUser) : str;
+    }
     var currentTokens = 0;
     var recentHistory = [];
     for (var i = history.length - 1; i >= 0; i--) {
       var msg = history[i];
       if (msg.role === "system") continue;
-      var msgTokens = ST.estimateTokens ? ST.estimateTokens(msg.content) : msg.content.length / 4;
+      var msgContent = replaceUserMacro(msg.content);
+      var msgTokens = ST.estimateTokens ? ST.estimateTokens(msgContent) : msgContent.length / 4;
       if (currentTokens + msgTokens > maxContext * 0.8) break;
-      recentHistory.unshift({ role: msg.role, content: msg.content });
+      recentHistory.unshift({ role: msg.role, content: msgContent });
       currentTokens += msgTokens;
     }
 
@@ -389,8 +395,9 @@
     }
     function pushVolatile(text) {
       if (!text) return;
-      if (volatileToTail) volatileParts.push(text);
-      else systemAcc += (systemAcc ? "\n\n" : "") + text;
+      var cleanText = replaceUserMacro(text);
+      if (volatileToTail) volatileParts.push(cleanText);
+      else systemAcc += (systemAcc ? "\n\n" : "") + cleanText;
     }
     pushVolatile(ST.formatVariablesForPrompt(variables || {}));
     if (extraVariables && Object.keys(extraVariables).length) {

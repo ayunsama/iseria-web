@@ -1217,9 +1217,11 @@
     }
 
     if (sbState.tab === "ally") {
+      var heroDisplayName = String((bi && bi.姓名) || "旅人").trim() || "旅人";
       var formatVal = function (val) {
         if (val == null) return "";
-        if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") return String(val);
+        if (typeof val === "string") return val.replace(/\{\{\s*user\s*\}\}/gi, heroDisplayName);
+        if (typeof val === "number" || typeof val === "boolean") return String(val);
         if (Array.isArray(val)) return val.map(formatVal).filter(Boolean).join("、");
         if (typeof val === "object") {
           if (val.当前 != null && (val.最大 != null || val.升级所需 != null)) return val.当前 + "/" + (val.最大 != null ? val.最大 : val.升级所需);
@@ -1590,7 +1592,7 @@
                           (sp && (sp.max > 0 || sp.cur > 0) ? ('<span class="sf-mini-stat is-sp">SP ' + sp.cur + '/' + sp.max + '</span>') : '') +
                           (isCompanion ? ('<span class="sf-mini-stat is-exp">EXP ' + (exp ? (exp.cur + '/' + exp.max) : '0/100') + '</span>') : '') +
                           (p.当前位置 || p.当前地点 || p.位置 ? ('<div class="sf-mini-loc">所在：' + esc(p.当前位置 || p.当前地点 || p.位置) + '</div>') : '') +
-                          (!open && p.心里话 ? ('<div style="margin-top:3px;font-style:italic;color:var(--ink-1);">「' + esc(p.心里话) + '」</div>') : '') +
+                          (!open && p.心里话 ? ('<div style="margin-top:3px;font-style:italic;color:var(--ink-1);">「' + esc(formatVal(p.心里话)) + '」</div>') : '') +
                         '</div>' +
                       '</div>' +
                     '</div>' +

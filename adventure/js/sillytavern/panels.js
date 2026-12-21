@@ -55,13 +55,15 @@
       var line = raw.trim();
       if (!line) return;
       /* [键|值|值] 或 [键] —— 后者当小标题 */
-      var m = /^\[([^\[\]]+)\]$/.exec(line);
-      if (m) {
-        var parts = m[1].split(/[|｜]/);
-        var key = String(parts[0] || "").trim();
-        var vals = parts.slice(1).map(function (x) { return String(x).trim(); });
-        if (!vals.length) { groups.push({ at: rows.length, title: key }); return; }
-        rows.push({ key: key, vals: vals });
+      if (/^(?:\[[^\[\]]+\]\s*)+$/.test(line)) {
+        var bm, bre = /\[([^\[\]]+)\]/g;
+        while ((bm = bre.exec(line))) {
+          var parts = bm[1].split(/[|｜]/);
+          var key = String(parts[0] || "").trim();
+          var vals = parts.slice(1).map(function (x) { return String(x).trim(); });
+          if (!vals.length) { groups.push({ at: rows.length, title: key }); }
+          else { rows.push({ key: key, vals: vals }); }
+        }
         return;
       }
       /* {小标题} */
@@ -91,13 +93,15 @@
         });
         return;
       }
-      var m = /^\[([^\[\]]+)\]$/.exec(line);
-      if (m) {
-        var parts = m[1].split(/[|｜]/);
-        var key = String(parts[0] || "").trim();
-        var vals = parts.slice(1).map(function (x) { return String(x).trim(); });
-        if (!vals.length) { groups.push({ at: rows.length, title: key }); return; }
-        rows.push({ key: key, vals: vals });
+      if (/^(?:\[[^\[\]]+\]\s*)+$/.test(line)) {
+        var bm, bre = /\[([^\[\]]+)\]/g;
+        while ((bm = bre.exec(line))) {
+          var parts = bm[1].split(/[|｜]/);
+          var key = String(parts[0] || "").trim();
+          var vals = parts.slice(1).map(function (x) { return String(x).trim(); });
+          if (!vals.length) { groups.push({ at: rows.length, title: key }); }
+          else { rows.push({ key: key, vals: vals }); }
+        }
         return;
       }
       texts.push({ at: rows.length, text: line });
