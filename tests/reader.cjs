@@ -24,7 +24,7 @@ for(let width of [1366,390]){
  await p.setViewportSize({width,height:844})
  await p.waitForTimeout(400)
  await p.screenshot({path:'/tmp/read'+width+'.jpg'})
- assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth&&document.querySelector("#landscape").src.endsWith("/0.webp")&&document.querySelector(".dlg-av").src.endsWith("/bard.jpg")&&[...document.querySelectorAll("#landscape,.dlg-av")].every(i=>i.naturalWidth>0)))
+ assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth&&document.querySelector("#landscape").src.endsWith("/0.webp")&&new URL(document.querySelector(".dlg-av").src).pathname.endsWith("/bard.jpg")&&[...document.querySelectorAll("#landscape,.dlg-av")].every(i=>i.naturalWidth>0)))
  console.log(await p.evaluate(()=>[document.body.scrollWidth,...[...document.querySelectorAll('#landscape,.dlg-av')].map(e=>[e.src.slice(-30),e.naturalWidth])]))
  for(let name of ['手卷','专注','沉浸']){
  await p.click('#reading',{timeout:2500})
@@ -39,12 +39,13 @@ const faces=await p.evaluate(()=>{
  for(const 职业 of ['制图师','领航员','水手','花商']){
    for(const 性别 of ['男','女']){
      v.主要NPC.测试人物={基础信息:{职业,性别}}
-     out.push(IseriaReader.avatar('测试人物','').split('/').pop())
+     out.push(new URL(IseriaReader.avatar('测试人物',''),location.href).pathname.split('/').pop())
    }
  }
  return out
 })
-assert.deepStrictEqual(faces,['cartographer_m.jpg','extra2.jpg','extra3.jpg','navigator_f.jpg','extra1.jpg','sailor_f.jpg','extra19.jpg','florist_girl.jpg'])
+assert(['extra1.jpg','fisherman.jpg'].includes(faces[4]),'male sailor pool')
+assert.deepStrictEqual(faces,['cartographer_m.jpg','extra2.jpg','extra3.jpg','navigator_f.jpg',faces[4],'sailor_f.jpg','extra19.jpg','florist_girl.jpg'])
 for(const f of faces)assert(fs.existsSync(path.join(dir,'assets/roles',f)))
 assert.deepEqual(errors,[])
 }finally{await b.close()}})()
