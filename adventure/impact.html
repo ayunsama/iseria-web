@@ -680,7 +680,7 @@ function linkedStart(){
  const a=units[i],f=foes[i-2]
  if(!f){a.absent=a.dead=true;a.n='';a.h=0;continue}
  a.n=clean(f.name);a.h=+f.hp[1];a.max=+f.hp[2];a.def=f.def
- const img=parent.ISERIA_VISUALS?.resolveEnemyImage(a.n);if(img?.startsWith("assets/battle/enemies/"))art[i]=art["face"+i]=img
+ const img=parent.ISERIA_VISUALS?.resolveEnemyImage(a.n);if(img)art[i]=art["face"+i]=img
  }
  units.forEach(a=>a.before=a.h)
  inventory=[0,0];spirit=false;fieldParty.init()
