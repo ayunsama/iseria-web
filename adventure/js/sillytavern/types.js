@@ -145,7 +145,7 @@ window.ST = window.ST || {};
       narrator: "world",
       style: {},
       toggles: {},
-      output: { language: "简体中文", dialogue: "60%", minChars: 1200, maxChars: 2500, cotBudget: "MAX/满预算，2500及以上" },
+      output: { language: "简体中文", dialogue: "60%", minChars: 800, maxChars: 2200, cotBudget: "MAX/满预算，2500及以上" },
       sampling: { temperature: 1.01, topP: 1, presencePenalty: 0.5, frequencyPenalty: 0, maxTokens: 8192 }
     }
   };
