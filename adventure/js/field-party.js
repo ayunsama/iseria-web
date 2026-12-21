@@ -54,8 +54,26 @@ const fieldParty=(()=>{
      }
      return u
    })
-   for(const [i,f] of cfg.foes.entries())if(f.boss){
-     let u=units[i+2];u.stage=1;u.next=2;u.limit=Math.max(1,Math.ceil(u.max*.15))
+   const parseDice=str=>{
+     const m=/^(\d{1,2})d(\d{1,3})(?:\+(\d{1,2}))?$/i.exec(String(str||'').trim())
+     return m&&+m[1]>0&&+m[1]<=12&&+m[2]>=2&&+m[2]<=100?[+m[1],+m[2],+(m[3]||0)]:null
+   }
+   for(const [i,f] of cfg.foes.entries()){
+     let u=units[i+2]
+     if(!u||u.absent)continue
+     u.hit=Number.isFinite(f.hit)?f.hit:Math.max(6,Math.floor((u.def-10)*0.8)+5)
+     u.atkDice=parseDice(f.atk)||null
+     u.moves=Array.isArray(f.moves)?f.moves:null
+     u.regen=Number(f.regen)||0
+     u.auraDmg=Number(f.auraDmg)||0
+     u.dmgReduce=Number(f.dmgReduce)||0
+     u.lifesteal=Number(f.lifesteal)||0
+     u.reflect=Number(f.reflect)||0
+     u.immuneStun=!!f.immuneStun
+     u.moveIdx=0
+     if(f.boss){
+       u.stage=1;u.next=3;u.limit=Number(f.breakLimit)||Math.max(1,Math.ceil(u.max*.25))
+     }
    }
  }
  const slotIconMap={
@@ -274,7 +292,7 @@ button.fp-opt small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margi
      return fx(me.id,u.id,'+'+(u.h-before),false)
    }
    let totalDmg=dmgAtom?dmgAtom.value:0
-   if(totalDmg>0)harm(u,totalDmg,me.n+' · '+clean(s.name))
+   if(totalDmg>0)harm(u,totalDmg,me.n+' · '+clean(s.name),me)
    for(const e of s.atoms){
      if(['burn','poison','bleed'].includes(e.type)&&u.h>0){
        u.dots=u.dots||{};u.dots[e.type]={v:e.value,t:e.turns}
@@ -290,30 +308,131 @@ button.fp-opt small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margi
      const u=units[i]
      if(!u.stage)continue
      const stage=u.h*4<=u.max?3:u.h*2<=u.max?2:1
-     if(stage>u.stage){u.stage=stage;u.next=Math.min(round,u.next);chronicle(u.n+' 进入第 '+stage+' 阶段')}
+     if(stage>u.stage){u.stage=stage;chronicle(u.n+' 狂化 · 进入第 '+stage+' 压迫阶')}
      if(u.charging&&u.startHP-u.h>=u.limit){
-       u.charging=false;u.stun=true;u.next=round+2;chronicle(u.n+' 破韧 · 蓄力中断')
+       u.charging=false
+       if(u.immuneStun){
+         u.weakenedUlt=true;u.next=round+3
+         chronicle(u.n+' 蓄力受阻（霸体免控 · 奥义威力削弱）')
+       }else{
+         u.stun=true;u.next=round+4
+         chronicle(u.n+' 破韧 · 蓄力中断并陷入眩晕')
+       }
+     }
+   }
+ }
+ function onRoundStart(){
+   for(const i of enemies()){
+     const u=units[i]
+     if(!u||u.absent||!u.h)continue
+     if(u.regen>0&&u.h<u.max){
+       const gain=Math.min(u.max-u.h,u.regen)
+       u.h+=gain
+       chronicle(u.n+' 再生 · 恢复 '+gain+' HP')
+     }
+     if(u.auraDmg>0){
+       const pool=livingAllies()
+       for(const tid of pool){
+         const t=units[tid]
+         let dmg=u.auraDmg
+         if(t===hero){const r=ward.receive(t,dmg);dmg=r.damage}
+         t.h=Math.max(0,t.h-dmg)
+         if(!t.h&&t===hero&&ward.rescue(t))chronicle(t.n+' 触发不屈复活 · HP '+t.h)
+       }
+       chronicle(u.n+' 领域暗蚀 · 全队受到 '+u.auraDmg+' 点真实伤害')
      }
    }
  }
  function intent(u){
-   if(u.charging)return '打断还需 '+(u.limit-u.startHP+u.h)+' 伤害'
-   return round>=u.next?'准备蓄力':'普通攻击'
+   if(u.charging)return (u.immuneStun?'削弱奥义需 ':'打断蓄力需 ')+Math.max(0,u.limit-u.startHP+u.h)+' 伤害'
+   if(round>=u.next)return '即将蓄力奥义'
+   if(u.moves&&u.moves.length){
+     const mv=u.moves[u.moveIdx%u.moves.length]
+     return mv.name+(mv.aoe>1?' · 群体':'')
+   }
+   return '强力攻击'
+ }
+ function pickTargets(aoe){
+   const pool=livingAllies().slice()
+   for(let k=pool.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[pool[k],pool[r]]=[pool[r],pool[k]]}
+   return pool.slice(0,Math.max(1,Math.min(aoe||1,pool.length)))
+ }
+ function bossMove(u,mv,scale=1){
+   const targets=pickTargets(mv.aoe||1)
+   const plus=mv.auto?99:(mv.hit??u.hit??(8+u.stage*2))
+   const [n,sides,flat]=mv.dice||u.atkDice||[2,8,4+u.stage*2]
+   if(targets.length===1){
+     const tid=targets[0],before=units[tid].h
+     attack(u.id,tid,mv.name,plus,n,sides,flat,scale,0,!!mv.breaks)
+     const dealt=Math.max(0,before-units[tid].h)
+     if(dealt>0&&u.lifesteal>0&&u.h>0){
+       const heal=Math.min(u.max-u.h,Math.floor(dealt*u.lifesteal/100))
+       if(heal>0){u.h+=heal;log(u.n+' 汲取生命 +'+heal)}
+     }
+     return
+   }
+   let totalDealt=0,hitsLog=[]
+   for(const tid of targets){
+     const b=units[tid],r=die(20),dc=ac(b),hit=mv.auto||r===20||r!==1&&r+plus>=dc,crit=!mv.auto&&r===20
+     let dmg=0,before=b.h
+     if(hit){
+       const rolls=Array.from({length:n*(crit?2:1)},()=>die(sides))
+       dmg=Math.max(1,Math.floor((rolls.reduce((x,y)=>x+y,0)+flat)*scale))
+       if(round<=until&&dmg>4)dmg=4
+       if(b===hero){
+         const hitInfo=ward.receive(b,dmg);dmg=hitInfo.damage
+         if(hitInfo.reflected)harm(u,hitInfo.reflected,'反伤')
+       }
+       b.h=Math.max(0,b.h-dmg)
+       if(mv.breaks)b.weak=2
+       if(b===hero&&!b.h&&rewind){rewind=false;b.h=Math.ceil(b.max/2);chronicle('月冕回溯 · HP '+b.h)}
+       else if(b===hero&&ward.rescue(b)){chronicle(b.n+' 勇者权能·不屈复活 · HP '+b.h)}
+       else if(!b.h)events.push(b.n+'倒地')
+       totalDealt+=Math.max(0,before-b.h)
+       hitsLog.push(b.n+' −'+dmg)
+     }else hitsLog.push(b.n+' 闪避')
+   }
+   if(totalDealt>0&&u.lifesteal>0&&u.h>0){
+     const heal=Math.min(u.max-u.h,Math.floor(totalDealt*u.lifesteal/100))
+     if(heal>0){u.h+=heal;log(u.n+' 渊术吸血 +'+heal)}
+   }
+   const summary=u.n+' 施放【'+mv.name+'】→ '+hitsLog.join(' / ')
+   notice=lastImpact=summary
+   feedback={actor:u.n,move:mv.name,target:'全队',crit:false,hit:totalDealt>0,dmg:totalDealt,icon:23,state:''}
+   chronicle(summary)
+   fx(u.id,targets[0],totalDealt?'群体 −'+totalDealt:'未命中',totalDealt>0,{before:units[targets[0]].h,move:mv.name})
  }
  function boss(u){
-   if(!u.charging&&round>=u.next){
-     u.charging=true;u.startHP=u.h;chronicle(u.n+' 蓄力 · 下次行动前造成 '+u.limit+' 伤害可打断');return fx(u.id,u.id,'蓄力',false)
+   if(u.weakenedUlt){
+     u.weakenedUlt=false
+     const ult=(u.moves||[]).find(m=>m.ultimate)||{name:'受阻奥义',dice:[4,8,8],aoe:4,auto:true}
+     return bossMove(u,{...ult,name:ult.name+'（削弱）'},0.55)
    }
-   const heavy=u.charging
-   if(heavy){u.charging=false;u.next=round+(u.stage===3?1:2)}
+   if(!u.charging&&round>=u.next){
+     u.charging=true;u.startHP=u.h
+     chronicle(u.n+' 开始蓄力！下次行动前造成 '+u.limit+' 伤害可'+(u.immuneStun?'削弱奥义威力':'破韧打断'))
+     return fx(u.id,u.id,'蓄力奥义',false)
+   }
+   if(u.charging){
+     u.charging=false;u.next=round+3
+     const ult=(u.moves||[]).find(m=>m.ultimate)||{name:'蓄力重击',dice:u.atkDice||[3,10,8],aoe:2,auto:false}
+     return bossMove(u,ult,1)
+   }
+   const normals=(u.moves||[]).filter(m=>!m.ultimate)
+   if(normals.length){
+     const mv=normals[u.moveIdx%normals.length]
+     u.moveIdx++
+     return bossMove(u,mv,1)
+   }
    const pool=livingAllies()
    const tgt=pool.length?pool[Math.floor(Math.random()*pool.length)]:1
-   attack(u.id,tgt,heavy?'蓄力重击':'压制',4+u.stage,heavy?2:1,8,2*u.stage)
+   const [n,sides,flat]=u.atkDice||[1,8,2*u.stage]
+   attack(u.id,tgt,'强袭',u.hit??(6+u.stage*2),n,sides,flat)
  }
  function finish(r){
    r.weapon=weapons[0][0];r.offhand=clean(eq.副手?.物品名);r.changes=changes
    r.party=roster.filter(u=>u.joined).map(u=>({index:u.index,name:u.n,hpBefore:u.before,hpAfter:u.h,mpAfter:u.mp,spAfter:u.sp,faithAfter:u.faith}))
    r.companion=roster.map(u=>u.n).join('、')||null
  }
- return {init,gearMenu,equip,reserves,squadPanel,setStrategy,swap,plan,move,update,intent,boss,finish,roll:()=>dice(eq?.主手)}
+ return {init,gearMenu,equip,reserves,squadPanel,setStrategy,swap,plan,move,update,onRoundStart,intent,boss,finish,roll:()=>dice(eq?.主手)}
 })()
