@@ -38,20 +38,28 @@ V.resolveCodexVisual=(cat,name)=>{
 function people(v){
  const out=new Map();
  for(const [group,box] of [['同伴',v.同伴],['主要NPC',v.主要NPC],['家族',v.家族?.成员]]){
- for(const [key,p] of Object.entries(box||{})){
- if(!p||typeof p!=='object')continue;
- const id=window.ST.people?.id(p)||group+'/'+key;
- if(!out.has(id))out.set(id,{n:p.姓名||p.名字||key,lines:[]});
- out.get(id).lines.push([group,p.关系||p.关系分类,p.身份,p.存亡,p.好感度!=null?'好感 '+p.好感度:''].filter(Boolean).join(' · '))
- }}
- return [...out.values()]
+  for(const [key,p] of Object.entries(box||{})){
+   if(!p||typeof p!=='object')continue;
+   const id=window.ST.people?.id(p)||group+'/'+key;
+   if(!out.has(id))out.set(id,{n:p.姓名||p.名字||key,groups:[],lines:[],role:'',rel:'',status:'',affinity:null,location:''});
+   const rec=out.get(id);
+   if(!rec.groups.includes(group))rec.groups.push(group);
+   if(!rec.rel&&(p.关系||p.关系分类))rec.rel=String(p.关系||p.关系分类);
+   if(!rec.role&&(p.身份||p.职业||p.头衔))rec.role=String(p.身份||p.职业||p.头衔);
+   if(!rec.status&&p.存亡)rec.status=String(p.存亡);
+   if(rec.affinity==null&&p.好感度!=null&&Number.isFinite(Number(p.好感度)))rec.affinity=Number(p.好感度);
+   if(!rec.location&&(p.当前位置||p.位置||p.驻地))rec.location=String(p.当前位置||p.位置||p.驻地);
+   rec.lines.push([group,p.关系||p.关系分类,p.身份,p.存亡,p.好感度!=null?'好感 '+p.好感度:''].filter(Boolean).join(' · '));
+  }
+ }
+ return [...out.values()];
 }
 const text=x=>x==null?'':typeof x==='object'?JSON.stringify(x):String(x);
 function snapshot(chat){
  const v=chat?.variables||{},w=v.世界||{}, state=v.$flags?.世界状态||{},alt=w.前传开启||v.前传DLC||w.终焉纪元IF线||v.终焉纪元IF线;
  const sites=alt?[]:[...new Set([...Object.keys(state.势力控制||{}),...Object.keys(state.据点存续||{})])].map(n=>[n,window.ST.siteStatus(v,n)]).filter(x=>x[1]);
  const logs=Array.isArray(chat?.ledgers?.world)?chat.ledgers.world:[];
- return {w,sites,people:people(v),logs,alt,faith:v.主角?.基础信息?.信仰,pool:v.主角?.基础状态?.信仰之池}
+ return {w,sites,people:people(v),logs,alt,faith:v.主角?.基础信息?.信仰,pool:v.主角?.基础状态?.信仰之池};
 }
 
 function level(g,v){
@@ -61,121 +69,501 @@ function level(g,v){
  if(!v||g.pre&&(!pre||end))return [g.pre?'前传典籍':'常神图例',g.form];
  const raw=w.神明池?.[g.name],has=(typeof raw==='number'||typeof raw==='string'&&!!raw.trim())&&Number.isFinite(+raw);
  const n=has?+raw:g.base[year<1100?880:year>=1700?1800:1497],tier=n>=3000?'强神':n>=500?'常神':'弱神';
- return [tier+' · '+n+(has?' 存档':' 纪元基准'),g.forms[tier]]
+ return [tier+' · '+n+(has?' 存档':' 纪元基准'),g.forms[tier]];
 }
 function history(chat){
  const rows=[];let prev;
  for(const m of chat?.messages||[]){
- const v=m.variablesAfter;
- if(!v || (window.Expedition && window.Expedition.era(v)!==window.Expedition.era(chat.variables))){prev=null;continue}
- const d=[v.世界?.日期,v.世界?.当前地点||v.世界?.当前位置].filter(Boolean).join(' · ');
- if(prev){
- const oldPool=prev.主角?.基础状态?.信仰之池?.当前,nowPool=v.主角?.基础状态?.信仰之池?.当前;
- if(oldPool!=null&&nowPool!=null&&oldPool!==nowPool)rows.push([d,'角色','信仰之池',oldPool+' → '+nowPool]);
- const oldPeople=new Map();
- for(const sub of [prev.同伴,prev.主要NPC,prev.家族?.成员])for(const p of Object.values(sub||{}))if(p?.人物ID)oldPeople.set(p.人物ID,p);
- const done=new Set();
- for(const sub of [v.同伴,v.主要NPC,v.家族?.成员])for(const [n,p] of Object.entries(sub||{})){
- const o=oldPeople.get(p?.人物ID);if(!o||done.has(p.人物ID))continue;
- for(const field of ['关系','好感度','存亡'])if(o[field]!=null&&p[field]!=null&&o[field]!==p[field])rows.push([d,p.姓名||n,field,o[field]+' → '+p[field]]);
- done.add(p.人物ID)
+  const v=m.variablesAfter;
+  if(!v || (window.Expedition && window.Expedition.era(v)!==window.Expedition.era(chat.variables))){prev=null;continue}
+  const d=[v.世界?.日期,v.世界?.当前地点||v.世界?.当前位置].filter(Boolean).join(' · ');
+  if(prev){
+   const oldPool=prev.主角?.基础状态?.信仰之池?.当前,nowPool=v.主角?.基础状态?.信仰之池?.当前;
+   if(oldPool!=null&&nowPool!=null&&oldPool!==nowPool)rows.push([d,'角色','信仰之池',oldPool+' → '+nowPool]);
+   const oldPeople=new Map();
+   for(const sub of [prev.同伴,prev.主要NPC,prev.家族?.成员])for(const p of Object.values(sub||{}))if(p?.人物ID)oldPeople.set(p.人物ID,p);
+   const done=new Set();
+   for(const sub of [v.同伴,v.主要NPC,v.家族?.成员])for(const [n,p] of Object.entries(sub||{})){
+    const o=oldPeople.get(p?.人物ID);if(!o||done.has(p.人物ID))continue;
+    for(const field of ['关系','好感度','存亡'])if(o[field]!=null&&p[field]!=null&&o[field]!==p[field])rows.push([d,p.姓名||n,field,o[field]+' → '+p[field]]);
+    done.add(p.人物ID);
+   }
+   const a=prev.$flags?.世界状态||{},b=v.$flags?.世界状态||{};
+   for(const key of ['势力控制','据点存续'])for(const [name,to] of Object.entries(b[key]||{})){
+    const from=a[key]?.[name];if(to!==from&&window.ST.siteStatus(v,name))rows.push([d,name,key,(from??'未记载')+' → '+to]);
+   }
+   for(const g of gods){
+    if(g.pre&&(!(v.世界?.前传开启||v.前传DLC)||v.终焉纪元IF线||v.世界?.终焉纪元IF线))continue;const get=x=>x.世界?.神明池?.[g.name];
+    if(get(v)!=null&&get(v)!==get(prev))rows.push([d,g.name,'神明池',(get(prev)??'未记载')+' → '+get(v)]);
+   }
+  }
+  prev=v;
  }
-
- const a=prev.$flags?.世界状态||{},b=v.$flags?.世界状态||{};
- for(const key of ['势力控制','据点存续'])for(const [name,to] of Object.entries(b[key]||{})){
- const from=a[key]?.[name];if(to!==from&&window.ST.siteStatus(v,name))rows.push([d,name,key,(from??'未记载')+' → '+to])
- }
- for(const g of gods){
- if(g.pre&&(!(v.世界?.前传开启||v.前传DLC)||v.终焉纪元IF线||v.世界?.终焉纪元IF线))continue;const get=x=>x.世界?.神明池?.[g.name];
- if(get(v)!=null&&get(v)!==get(prev))rows.push([d,g.name,'神明池',(get(prev)??'未记载')+' → '+get(v)])
- }
- }
- prev=v
- }
- return rows.reverse()
+ return rows.reverse();
 }
-const card=(a,b)=>'<div class="card" style="overflow-wrap:anywhere;margin-bottom:8px"><strong>'+esc(a)+'</strong><div>'+esc(b)+'</div></div>';
+
+const shortId=id=>{
+ const s=String(id||'').trim();
+ if(!s)return '';
+ const m=s.match(/^([a-z0-9]{6,8})-[a-z0-9-]+$/i);
+ return m?m[1]:(s.length>14?s.slice(0,10)+'…':s);
+};
+const cleanSource=srcText=>{
+ const s=String(srcText||'');
+ if(s.startsWith('消息/'))return '消息 · #'+shortId(s.slice(3));
+ return s;
+};
+const cleanSubject=sub=>{
+ const s=String(sub||'');
+ const idx=s.indexOf(' #');
+ if(idx>0){
+  const name=s.slice(0,idx), id=s.slice(idx+2);
+  return {name,id};
+ }
+ return {name:s,id:''};
+};
+const diffClass=(from,to)=>{
+ const a=Number(from),b=Number(to);
+ if(Number.isFinite(a)&&Number.isFinite(b)&&from!==''&&to!==''){
+  if(b>a)return 'is-up';
+  if(b<a)return 'is-down';
+ }
+ return '';
+};
+const emptyBox=(title,desc,icon='✦')=>'<div class="ij-empty"><div class="ij-empty-icon">'+icon+'</div><div class="ij-empty-title">'+esc(title)+'</div>'+(desc?'<div class="ij-empty-desc">'+esc(desc)+'</div>':'')+'</div>';
+const sectionHead=(title,metaText)=>'<div class="ij-section-head"><span class="ij-section-title">'+title+'</span>'+(metaText?'<span class="ij-section-meta">'+esc(metaText)+'</span>':'')+'</div>';
+
+const PLAYER_TABS=[
+ {id:0,icon:'✦',label:'神殿'},
+ {id:1,icon:'⚑',label:'旗章'},
+ {id:2,icon:'♜',label:'据点'},
+ {id:3,icon:'✒',label:'旅途'},
+ {id:4,icon:'❖',label:'人脉'},
+ {id:5,icon:'⟳',label:'变迁'},
+ {id:7,icon:'✧',label:'神迹与外交'},
+ {id:8,icon:'➸',label:'路线'}
+];
+const DEV_TABS=[
+ {id:9,icon:'◈',label:'行旅核查'},
+ {id:6,icon:'✓',label:'资源检查'},
+ {id:10,icon:'⚔',label:'边境推演'}
+];
+
+function godTierInfo(g,rankText){
+ if(g.totem)return {key:'totem',label:'氏族图腾',cls:'tier-totem'};
+ if(rankText.startsWith('强神'))return {key:'strong',label:'强神',cls:'tier-strong'};
+ if(rankText.startsWith('弱神'))return {key:'weak',label:'弱神',cls:'tier-weak'};
+ if(rankText.startsWith('前传'))return {key:'pre',label:'前传典籍',cls:'tier-pre'};
+ return {key:'normal',label:'常神',cls:'tier-normal'};
+}
+
 function mount(host,go){
  const root=host.querySelector('#ij');if(!root)return;
- let current=0;
- root.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:5px">'+['神殿','旗章','据点','旅途','人脉','变迁','资源检查','神迹与外交','路线','行旅核查','边境推演'].map((s,i)=>'<button type="button" class="btn btn-sm" data-ij="'+i+'">'+s+'</button>').join('')+'</div><p><input aria-label="筛选手卷" type="search" placeholder="输入名字、地点或回合" style="width:100%;padding:9px"></p><div id="ij-list"></div>';
- const q=root.querySelector('input'),box=root.querySelector('#ij-list');
- function draw(){
- const chat=window.ST.store.activeChat(),v=chat?.variables,x=snapshot(chat),w=x.w;
- const hits=(...a)=>a.join(' ').toLowerCase().includes(q.value.trim().toLowerCase());
- const grid=s=>s?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px">'+s+'</div>':'';
- let s='';
- if(current===0){
- s=grid(gods.filter(g=>hits(g.name,g.id,g.race)).map(g=>{
- const [rank,desc]=level(g,v);
- return '<details class="card"><summary style="cursor:pointer"><img loading="lazy" style="width:100%;aspect-ratio:4/5;object-fit:contain" alt="'+esc(g.name)+'" src="'+src(g.id)+'"><br>'+esc(g.name)+'<br>'+esc(rank)+'</summary>'+esc(desc)+'<hr>'+esc(g.totem?'氏族图腾':g.race+' · 插画按常神绘制')+'</details>'
- }).join(''));
- if(!q.value&&x.faith)s=card('所奉 · '+x.faith,x.pool?'个人信仰之池 '+x.pool.当前+' / '+x.pool.最大:'未记录个人池')+s
+ root.className='ij-root';
+ let current=0, godFilter='all', devOpen=false;
+
+ function getCounts(chat,x){
+  const w=x.w, news=Object.entries(w.世界见闻?.动态新闻||{});
+  const miracleWarCount=news.filter(([n,o])=>{
+   const body=typeof o==='string'?o:text(o?.内容);
+   return /神迹|神罚|神谕|神降|信仰冲突|宗教战争|异端|神殿|结盟|外交|战争|和约|停战|宣战|同盟|围城|易手|条约|使节/.test(n+' '+body);
+  }).length;
+  return {
+   0:gods.length,
+   1:flags.length,
+   2:x.sites.length,
+   3:x.logs.length,
+   4:x.people.length,
+   5:history(chat).length,
+   7:miracleWarCount
+  };
  }
- if(current===1)s=grid(flags.filter(f=>hits(f.name,f.id)).map(f=>'<div class="card"><img src="'+flag(f.id)+'" style="width:100%" alt="'+esc(f.name)+'">'+esc(f.name)+(f.kind===1?' <button class="btn btn-sm" type="button" data-jump="'+f.id+'">地图</button>':'')+'</div>').join(''));
- if(current===2)s=x.sites.filter(a=>hits(...a)).map(([n,status])=>card(n,status)).join('')+(x.alt?'该纪元不显示正传控制数据。':'');
- if(current===3){
- const logs=[...x.logs].reverse().map(l=>['第 '+l.turn+' 回合 · '+text(l.date),text(l.loc)+' '+(Array.isArray(l.changes)?l.changes.map(c=>c.field+' '+text(c.from)+' → '+text(c.to)).join(' / '):'')]);
- s=[[w.日期,[w.时间,w.天气,w.当前位置,w.当前地点].filter(Boolean).join(' · ')],...logs].filter(a=>a.some(Boolean)&&hits(...a)).map(a=>card(...a)).join('')
+
+ function renderShell(){
+  const chat=window.ST.store.activeChat(),v=chat?.variables||{},x=snapshot(chat),w=x.w;
+  const eraName=window.Expedition?window.Expedition.era(v):(w.终焉纪元IF线||v.终焉纪元IF线?'终焉':w.前传开启||v.前传DLC?'前传':'正史');
+  const eraCls=eraName==='终焉'?'is-end':eraName==='前传'?'is-pre':'';
+  const locText=[w.日期,w.当前地点||w.当前位置].filter(Boolean).join(' · ')||'尚未踏入正式纪年';
+  const counts=getCounts(chat,x);
+
+  root.innerHTML=
+   '<div class="ij-banner">'+
+    '<div class="ij-banner-main">'+
+     '<div class="ij-banner-title"><span>✦ 旅者手卷</span><span class="ij-era-pill '+eraCls+'">'+esc(eraName)+'</span></div>'+
+     '<div class="ij-banner-sub"><span>'+esc(locText)+'</span></div>'+
+    '</div>'+
+    '<button type="button" class="ij-dev-toggle'+(devOpen?' is-open':'')+'" id="ij-dev-toggle">⚙ 核查与沙盘 '+(devOpen?'▴':'▾')+'</button>'+
+   '</div>'+
+   '<div class="ij-nav-block">'+
+    '<div class="ij-tabs" role="tablist">'+
+     PLAYER_TABS.map(t=>{
+      const cnt=counts[t.id];
+      return '<button type="button" role="tab" class="ij-tab'+(current===t.id?' is-active':'')+'" data-ij="'+t.id+'"><span class="ij-tab-icon">'+t.icon+'</span><span>'+t.label+'</span>'+(cnt?'<span class="ij-tab-count">'+cnt+'</span>':'')+'</button>';
+     }).join('')+
+    '</div>'+
+    '<div class="ij-dev-bar" id="ij-dev-bar"'+(devOpen?'':' hidden')+'>'+
+     '<span class="ij-dev-label">调试与预演：</span>'+
+     DEV_TABS.map(t=>'<button type="button" class="ij-tab is-dev'+(current===t.id?' is-active':'')+'" data-ij="'+t.id+'"><span class="ij-tab-icon">'+t.icon+'</span><span>'+t.label+'</span></button>').join('')+
+    '</div>'+
+   '</div>'+
+   '<div class="ij-search-wrap">'+
+    '<span class="ij-search-icon" aria-hidden="true">⌕</span>'+
+    '<input aria-label="筛选手卷" class="ij-search-input" type="search" placeholder="筛选神明、旗章、人物、地点或事件…">'+
+    '<button type="button" class="ij-search-clear" id="ij-clear" hidden aria-label="清空筛选">×</button>'+
+   '</div>'+
+   '<div id="ij-list"></div>';
+
+  const q=root.querySelector('.ij-search-input'), clearBtn=root.querySelector('#ij-clear'), box=root.querySelector('#ij-list');
+  const devBtn=root.querySelector('#ij-dev-toggle'), devBar=root.querySelector('#ij-dev-bar');
+
+  function syncActiveTabs(){
+   root.querySelectorAll('[data-ij]').forEach(el=>el.classList.toggle('is-active',Number(el.dataset.ij)===current));
+  }
+
+  function draw(){
+   const chat=window.ST.store.activeChat(),v=chat?.variables,x=snapshot(chat),w=x.w;
+   const query=q.value.trim().toLowerCase();
+   clearBtn.hidden=!query;
+   const hits=(...a)=>!query||a.join(' ').toLowerCase().includes(query);
+   let s='';
+
+   if(current===0){
+    let topBanner='';
+    if(!query&&x.faith){
+     const fMeta=faith(x.faith);
+     const curP=Number(x.pool?.当前),maxP=Number(x.pool?.最大);
+     const hasPool=Number.isFinite(curP)&&Number.isFinite(maxP)&&maxP>0;
+     const pct=hasPool?Math.max(0,Math.min(100,Math.round(curP/maxP*100))):0;
+     topBanner=
+      '<div class="ij-faith-banner">'+
+       (fMeta?.portrait?'<img class="ij-faith-thumb" src="'+esc(fMeta.portrait)+'" alt="'+esc(x.faith)+'">':'')+
+       '<div class="ij-faith-body">'+
+        '<div class="ij-faith-name"><span>所奉神祇 · '+esc(x.faith)+'</span><span class="ij-faith-nums">'+(hasPool?curP+' / '+maxP+' ('+pct+'%)':'未记录个人信仰池')+'</span></div>'+
+        (hasPool?'<div class="ij-bar-track"><div class="ij-bar-fill" style="width:'+pct+'%"></div></div>':'')+
+       '</div>'+
+      '</div>';
+    }
+    const filters=[
+     ['all','全部神祇'],
+     ['strong','强神'],
+     ['normal','常神'],
+     ['weak','弱神'],
+     ['totem','氏族图腾'],
+     ['pre','前传典籍']
+    ];
+    const filterHtml='<div class="ij-filter-row">'+filters.map(([k,lbl])=>'<button type="button" class="ij-chip'+(godFilter===k?' is-active':'')+'" data-gf="'+k+'">'+lbl+'</button>').join('')+'</div>';
+    const items=gods.map(g=>{
+     const [rank,desc]=level(g,v);
+     const tier=godTierInfo(g,rank);
+     return {g,rank,desc,tier};
+    }).filter(item=>(godFilter==='all'||item.tier.key===godFilter)&&hits(item.g.name,item.g.id,item.g.race,item.rank,item.desc));
+
+    const cards=items.map(({g,rank,desc,tier})=>
+     '<article class="ij-god-card">'+
+      '<div class="ij-god-art">'+
+       '<img loading="lazy" alt="'+esc(g.name)+'" src="'+src(g.id)+'">'+
+       '<span class="ij-god-tier '+tier.cls+'">'+esc(tier.label)+'</span>'+
+      '</div>'+
+      '<div class="ij-god-info">'+
+       '<div class="ij-god-name">'+esc(g.name)+'</div>'+
+       '<div class="ij-god-meta">'+esc(rank)+'</div>'+
+       '<details class="ij-god-more">'+
+        '<summary>圣象与典籍</summary>'+
+        '<div class="ij-god-desc">'+esc(desc)+'</div>'+
+        '<div class="ij-god-race">'+esc(g.totem?'氏族图腾灵':g.race+' · 插画按常神形态绘制')+'</div>'+
+       '</details>'+
+      '</div>'+
+     '</article>'
+    ).join('');
+    s=topBanner+filterHtml+(cards?'<div class="ij-gods-grid">'+cards+'</div>':emptyBox('未找到匹配神祇','尝试切换神阶筛选或缩短检索关键词。','✦'));
+   }
+
+   if(current===1){
+    const matched=flags.filter(f=>hits(f.name,f.id,...(f.alias||[])));
+    const nations=matched.filter(f=>f.kind===1);
+    const orgs=matched.filter(f=>f.kind===2);
+    const renderFlags=list=>'<div class="ij-flags-grid">'+list.map(f=>
+     '<article class="ij-flag-card">'+
+      '<div class="ij-flag-art"><img loading="lazy" src="'+flag(f.id)+'" alt="'+esc(f.name)+'"></div>'+
+      '<div class="ij-flag-foot">'+
+       '<span class="ij-flag-name">'+esc(f.name)+'</span>'+
+       (f.kind===1?'<button class="ij-mini-btn" type="button" data-jump="'+f.id+'">舆图 →</button>':'<span class="ij-badge">教团/组织</span>')+
+      '</div>'+
+     '</article>'
+    ).join('')+'</div>';
+    if(nations.length)s+=sectionHead('⚑ 主权邦国与地域纹章',nations.length+' 面')+renderFlags(nations);
+    if(orgs.length)s+=sectionHead('◈ 跨国组织与教团徽记',orgs.length+' 面')+renderFlags(orgs);
+    if(!s)s=emptyBox('没有匹配的旗章','请更换国名、组织名或拼音标识重试。','⚑');
+   }
+
+   if(current===2){
+    const list=x.sites.filter(a=>hits(...a));
+    if(x.alt){
+     s=emptyBox('非正史纪元不记录主线据点归属','当前处于前传或终焉纪元，正传势力控制数据已自动隐藏。','♜');
+    }else if(list.length){
+     s=sectionHead('♜ 势力控制与据点存续',list.length+' 处')+
+      '<div class="ij-sites-grid">'+list.map(([n,status])=>{
+       const crest=V.resolveRegionFlag?V.resolveRegionFlag(status):'';
+       return '<div class="ij-site-card">'+
+        (crest?'<img class="ij-site-crest" src="'+esc(crest)+'" alt="">':'')+
+        '<div><div class="ij-site-name">'+esc(n)+'</div><div class="ij-site-status">'+esc(status)+'</div></div>'+
+       '</div>';
+      }).join('')+'</div>';
+    }else{
+     s=emptyBox('暂无据点控制记录','推进剧情并触发势力变迁后，此卷将自动铭刻各要塞归属。','♜');
+    }
+   }
+
+   if(current===3){
+    const nowHead=w.日期||'当前时刻';
+    const nowMeta=[w.时间,w.天气,w.当前位置,w.当前地点].filter(Boolean).join(' · ');
+    const logs=[...x.logs].reverse().filter(l=>{
+     const ch=Array.isArray(l.changes)?l.changes.map(c=>c.field+' '+text(c.from)+' '+text(c.to)).join(' '):'';
+     return hits('第 '+l.turn+' 回合',text(l.date),text(l.loc),ch);
+    });
+    const parts=[];
+    if(hits(nowHead,nowMeta)&&(w.日期||nowMeta)){
+     parts.push(
+      '<article class="ij-tl-item is-now">'+
+       '<div class="ij-tl-head"><span class="ij-tl-title">✦ 当前行止 · '+esc(nowHead)+'</span><span class="ij-badge is-companion">此刻</span></div>'+
+       '<div class="ij-tl-loc">'+esc(nowMeta||'行旅伊始')+'</div>'+
+      '</article>'
+     );
+    }
+    for(const l of logs){
+     const chips=Array.isArray(l.changes)?l.changes.map(c=>{
+      const cls=diffClass(c.from,c.to);
+      return '<span class="ij-diff-pill '+cls+'"><strong>'+esc(c.field)+'</strong><span>'+esc(text(c.from))+'</span><span class="ij-diff-arrow">→</span><span>'+esc(text(c.to))+'</span></span>';
+     }).join(''):'';
+     parts.push(
+      '<article class="ij-tl-item">'+
+       '<div class="ij-tl-head"><span class="ij-tl-title">第 '+esc(l.turn)+' 回合 · '+esc(text(l.date)||'未载日期')+'</span><span class="ij-tl-loc">'+esc(text(l.loc))+'</span></div>'+
+       (chips?'<div class="ij-diff-chips">'+chips+'</div>':'<div class="ij-tl-loc">本回合无重大世界变动记录</div>')+
+      '</article>'
+     );
+    }
+    s=parts.length?sectionHead('✒ 行旅编年手记',logs.length+' 条记录')+'<div class="ij-timeline">'+parts.join('')+'</div>':emptyBox('旅途尚待落墨','迈出第一步后，每一回合的行踪与变动都会镌刻在这卷编年轴上。','✒');
+   }
+
+   if(current===4){
+    const list=x.people.filter(p=>hits(p.n,p.role,p.rel,p.location,...p.lines));
+    if(list.length){
+     s=sectionHead('❖ 结识之人与羁绊名录',list.length+' 人')+
+      '<div class="ij-people-grid">'+list.map(p=>{
+       const avatar=V.resolvePersonAvatar?V.resolvePersonAvatar(p.n,[p.role,p.rel,p.groups.join(' ')].join(' ')):'';
+       const initial=esc((p.n||'?').slice(0,1));
+       const badges=p.groups.map(g=>{
+        const cls=g==='同伴'?'is-companion':g==='家族'?'is-family':'';
+        return '<span class="ij-badge '+cls+'">'+esc(g)+'</span>';
+       });
+       if(p.rel)badges.push('<span class="ij-badge">'+esc(p.rel)+'</span>');
+       if(p.role)badges.push('<span class="ij-badge">'+esc(p.role)+'</span>');
+       if(p.status&&!/存活|正常|良好/.test(p.status))badges.push('<span class="ij-badge is-dead">'+esc(p.status)+'</span>');
+       let affHtml='';
+       if(p.affinity!=null){
+        const pct=Math.max(0,Math.min(100,Math.round(p.affinity)));
+        const fillCls=p.affinity>=60?'is-sage':p.affinity<25?'is-wax':'';
+        affHtml='<div class="ij-affinity-row"><span>好感 '+p.affinity+'</span><div class="ij-bar-track"><div class="ij-bar-fill '+fillCls+'" style="width:'+pct+'%"></div></div></div>';
+       }
+       return '<article class="ij-person-card">'+
+        '<div class="ij-avatar">'+(avatar?'<img loading="lazy" src="'+esc(avatar)+'" alt="'+esc(p.n)+'">':initial)+'</div>'+
+        '<div class="ij-person-body">'+
+         '<div class="ij-person-top"><span class="ij-person-name">'+esc(p.n)+'</span>'+(p.location?'<span class="ij-section-meta">'+esc(p.location)+'</span>':'')+'</div>'+
+         '<div class="ij-badges">'+badges.join('')+'</div>'+
+         affHtml+
+        '</div>'+
+       '</article>';
+      }).join('')+'</div>';
+    }else{
+     s=emptyBox('名录尚为空白','随着旅途结识同伴与当地人物，这里会收录他们的肖像、身份与羁绊。','❖');
+    }
+   }
+
+   if(current===5){
+    const rows=history(chat).filter(a=>hits(...a));
+    if(rows.length){
+     s=sectionHead('⟳ 命运变迁流水',rows.length+' 项变化')+
+      '<div class="ij-timeline">'+rows.map(([dateLoc,subject,field,delta])=>{
+       const [fromVal,toVal]=String(delta||'').split(' → ');
+       const cls=diffClass(fromVal,toVal);
+       return '<article class="ij-tl-item">'+
+        '<div class="ij-tl-head"><span class="ij-tl-title">'+esc(subject)+'</span><span class="ij-tl-loc">'+esc(dateLoc||'历史节点')+'</span></div>'+
+        '<div class="ij-diff-chips"><span class="ij-diff-pill '+cls+'"><strong>'+esc(field)+'</strong><span>'+esc(fromVal??delta)+'</span>'+(toVal!=null?'<span class="ij-diff-arrow">→</span><span>'+esc(toVal)+'</span>':'')+'</span></div>'+
+       '</article>';
+      }).join('')+'</div>';
+    }else{
+     s=emptyBox('暂无状态变迁记录','好感度、信仰池、据点控制权或神明池产生波动后，将在此按时序留痕。','⟳');
+    }
+   }
+
+   if(current===7){
+    const news=Object.entries(w.世界见闻?.动态新闻||{});
+    const buildGroup=(title,re,isWar)=>{
+     const items=news.map(([n,o])=>[n,typeof o==='string'?o:text(o?.内容)]).filter(a=>a.some(t=>re.test(t))&&hits(...a));
+     if(!items.length)return '';
+     return sectionHead(title,items.length+' 则')+items.map(([n,body])=>
+      '<article class="ij-news-card'+(isWar?' is-war':'')+'">'+
+       '<div class="ij-news-title">'+esc(n)+'</div>'+
+       '<div class="ij-news-body">'+esc(body)+'</div>'+
+      '</article>'
+     ).join('');
+    };
+    const faithNews=buildGroup('✦ 神迹与信仰传闻',/神迹|神罚|神谕|神降|信仰冲突|宗教战争|异端|神殿/,false);
+    const warNews=buildGroup('⚔ 战争与外交传闻',/结盟|外交|战争|和约|停战|宣战|同盟|围城|易手|条约|使节/,true);
+    if(faithNews||warNews){
+     s='<div class="ij-note-bar"><span>按世界见闻关键词自动归档，仅供行旅研判，不代表事件已最终结算。</span></div>'+faithNews+warNews;
+    }else{
+     s=emptyBox('四方尚无重大神迹与战报传闻','旅途推进并产生动态世界见闻后，信仰异象与诸国战讯将汇集于此。','✧');
+    }
+   }
+
+   if(current===8){
+    const map=window.ISERIA_MAP||{}, here=[w.当前位置,w.当前地点,w.地图?.当前区域].filter(Boolean).join(' ');
+    const savedRoutes=Object.entries(w.地图?.路线||{}).filter(a=>hits(...a));
+    const known=Object.keys(map.INDEX||{}).filter(n=>here.includes(n)).sort((a,b)=>b.length-a.length)[0];
+    const rid=map.INDEX?.[known]?.region||region(here)?.id;
+    const related=(!x.alt?(map.REGIONS?.[rid]?.routes||[]):[]).filter(r=>Array.isArray(r)&&(!known||r.slice(0,2).includes(known))&&hits(...r));
+    if(rid&&map.REGIONS?.[rid]){
+     s+='<div class="ij-note-bar"><span>当前定位：<strong>'+esc(known||map.REGIONS[rid].name||rid)+'</strong></span><button type="button" class="ij-mini-btn" data-jump="'+esc(rid)+'">展开当地舆图 →</button></div>';
+    }
+    if(savedRoutes.length){
+     s+=sectionHead('➸ 存档已探路线',savedRoutes.length+' 条')+savedRoutes.map(([n,o])=>
+      '<article class="ij-route-card"><div class="ij-route-head"><span>'+esc(n)+'</span><span class="ij-badge is-companion">存档记录</span></div><div class="ij-route-desc">'+esc(text(o))+'</div></article>'
+     ).join('');
+    }
+    if(related.length){
+     s+=sectionHead('🧭 区域参考商道与驿路',related.length+' 条')+related.map(r=>
+      '<article class="ij-route-card"><div class="ij-route-head"><span>'+esc(r[0])+' ⇄ '+esc(r[1])+'</span><span class="ij-badge">参考路线</span></div><div class="ij-route-desc">'+esc(r[2])+'</div></article>'
+     ).join('');
+    }
+    if(!savedRoutes.length&&!related.length){
+     s+=emptyBox('暂无可查阅的路线','进入具体城邦或探索周边通道后，商道与驿路情报会出现在此。','➸');
+    }
+   }
+
+   if(current===9){
+    const audit=window.Expedition.inspect(chat);
+    const battle=window.Expedition.encounter(chat?.messages?.at(-1));
+    const warns=audit.warnings.filter(n=>hits(n));
+    const roster=audit.roster.filter(a=>hits(a.name,a.id,...a.sources));
+    const sites=audit.sites.filter(a=>hits(a.site,a.owner,a.id));
+    const events=audit.events.filter(e=>hits(e.subject,e.type,e.source));
+
+    s='<div class="ij-note-bar"><span>只读核查 · '+esc(audit.timeline)+' 纪元 · 查阅不会推进日期或修改存档</span><a class="ij-mini-btn" href="impact.html" target="_blank" rel="noopener">试演教堂遭遇 ↗</a></div>';
+    s+='<div class="ij-card"><div class="ij-tl-head"><span class="ij-tl-title">最近一楼战斗指令</span><span class="ij-badge'+(battle?' is-companion':'')+'">'+(battle?'待处理':'空闲')+'</span></div><div class="ij-route-desc">'+(battle?'触发遭遇：'+esc(battle.enemies.join('、')||'旧式战斗面板'):'当前无待处理的战斗触发指令')+'</div></div>';
+
+    if(warns.length){
+     s+=sectionHead('⚠ 待核对提示',warns.length+' 条')+warns.map(n=>'<div class="ij-warn-box">'+esc(n)+'（仅提示，未自动改写存档）</div>').join('');
+    }
+    if(roster.length){
+     s+=sectionHead('◈ 人物归档索引',roster.length+' 人')+'<div class="ij-people-grid">'+roster.map(a=>{
+      const avatar=V.resolvePersonAvatar?V.resolvePersonAvatar(a.name,a.sources.join(' ')):'';
+      return '<article class="ij-person-card">'+
+       '<div class="ij-avatar">'+(avatar?'<img loading="lazy" src="'+esc(avatar)+'" alt="'+esc(a.name)+'">':esc((a.name||'?').slice(0,1)))+'</div>'+
+       '<div class="ij-person-body">'+
+        '<div class="ij-person-top"><span class="ij-person-name">'+esc(a.name)+'</span>'+(a.id?'<span class="ij-code-pill" title="'+esc(a.id)+'">#'+esc(shortId(a.id))+'</span>':'<span class="ij-code-pill">临时条目</span>')+'</div>'+
+        '<div class="ij-badges">'+a.sources.map(srcName=>'<span class="ij-badge">'+esc(srcName)+'</span>').join('')+'</div>'+
+       '</div>'+
+      '</article>';
+     }).join('')+'</div>';
+    }
+    if(sites.length){
+     s+=sectionHead('♜ 据点归属校验',sites.length+' 处')+'<div class="ij-sites-grid">'+sites.map(st=>
+      '<div class="ij-site-card"><div><div class="ij-site-name">'+esc(st.site)+'</div><div class="ij-site-status">'+esc(st.owner)+' '+(st.id?'<span class="ij-code-pill">'+esc(st.id)+'</span>':'<span class="ij-code-pill">势力未确认</span>')+'</div></div></div>'
+     ).join('')+'</div>';
+    }
+    if(events.length){
+     s+=sectionHead('⟳ 有据可查的数值变迁',events.length+' 条')+'<div class="ij-timeline">'+events.map(e=>{
+      const subj=cleanSubject(e.subject), cls=diffClass(e.before,e.after);
+      return '<article class="ij-tl-item">'+
+       '<div class="ij-tl-head"><span class="ij-tl-title">'+esc(subj.name)+(subj.id?' <span class="ij-code-pill" title="'+esc(subj.id)+'">#'+esc(shortId(subj.id))+'</span>':'')+'</span><span class="ij-code-pill" title="'+esc(e.source)+'">'+esc(cleanSource(e.source))+'</span></div>'+
+       '<div class="ij-diff-chips"><span class="ij-diff-pill '+cls+'"><strong>'+esc(e.type)+'</strong><span>'+esc(e.before)+'</span><span class="ij-diff-arrow">→</span><span>'+esc(e.after)+'</span></span></div>'+
+      '</article>';
+     }).join('')+'</div>';
+    }
+   }
+
+   if(current===6){
+    const paths=[...gods.map(g=>src(g.id)),...flags.map(f=>flag(f.id))].filter(p=>hits(p));
+    box.innerHTML=
+     '<div class="ij-note-bar"><span>手卷神像与旗章本地资源健康度自检（共 '+paths.length+' 项）</span><button type="button" class="ij-mini-btn" id="ij-recheck">重新检查</button></div>'+
+     '<div class="ij-card" id="ij-asset-res"><div class="ij-tl-title">正在校验本地资源…</div><div class="ij-bar-track"><div class="ij-bar-fill" style="width:25%"></div></div></div>';
+    box.querySelector('#ij-recheck').onclick=draw;
+    const result=box.querySelector('#ij-asset-res');
+    Promise.all(paths.map(async p=>{
+     const im=new Image();im.src=p;
+     try{await im.decode();return ''}catch{return p}
+    })).then(r=>{
+     const ok=r.filter(x=>!x).length, failed=r.filter(Boolean), pct=r.length?Math.round(ok/r.length*100):100;
+     result.innerHTML=
+      '<div class="ij-tl-head"><span class="ij-tl-title">已就绪 '+ok+' / '+r.length+'（'+pct+'%）</span><span class="ij-badge '+(failed.length?'is-companion':'is-family')+'">'+(failed.length?failed.length+' 项缺失':'全部正常')+'</span></div>'+
+      '<div class="ij-bar-track"><div class="ij-bar-fill '+(failed.length?'is-wax':'is-sage')+'" style="width:'+pct+'%"></div></div>'+
+      (failed.length?'<div class="ij-warn-box" style="margin-top:10px">加载失败：'+esc(failed.join(' · '))+'</div>':'<div class="ij-route-desc" style="margin-top:8px">所有神明圣像与势力旗章均已成功解码加载。</div>');
+    });
+    return;
+   }
+
+   if(current===10){
+    box.innerHTML=
+     '<div class="ij-note-bar"><span>教学推演沙盘 · 虚构事件与数值，不读取或修改当前存档，可拖动时间轴回看。</span></div>'+
+     '<div class="ij-sandbox-controls">'+
+      '<div class="ij-check-row">'+
+       ['人物关系','外交','战争'].map((name,i)=>'<label class="ij-check-pill"><input type="checkbox" checked data-sim="'+i+'"><span>'+name+'</span></label>').join('')+
+      '</div>'+
+      '<div class="ij-range-row">'+
+       '<span class="ij-day-badge" id="ij-sim-day">第 18 日</span>'+
+       '<input type="range" min="1" max="25" value="18" aria-label="预演日">'+
+       '<span class="ij-badge" id="ij-sim-wars">0 条战线</span>'+
+      '</div>'+
+     '</div>'+
+     '<section id="ij-sim-out"></section>';
+    const slider=box.querySelector('[type=range]'),checks=[...box.querySelectorAll('[data-sim]')];
+    const dayBadge=box.querySelector('#ij-sim-day'),warBadge=box.querySelector('#ij-sim-wars'),out=box.querySelector('#ij-sim-out');
+    function preview(){
+     const day=Number(slider.value);
+     const [relations,diplomacy,war]=checks.map(el=>el.checked);
+     const data=window.WorldPreview.replay(window.WorldPreview.example(day),{relations,diplomacy,war});
+     dayBadge.textContent='第 '+day+' 日';
+     warBadge.textContent=data.wars.length+' 条活跃战线';
+     const matched=data.log.filter(e=>hits(e.reason,e.day));
+     out.innerHTML=matched.length
+      ?sectionHead('⚔ 推演纪事',matched.length+' 条')+'<div class="ij-timeline">'+matched.map(e=>'<article class="ij-tl-item"><div class="ij-tl-head"><span class="ij-tl-title">第 '+esc(e.day)+' 日</span></div><div class="ij-route-desc">'+esc(e.reason)+'</div></article>').join('')+'</div>'
+      :emptyBox('当前条件无匹配推演事件','尝试勾选更多模块或拖动时间滑块。','⚔');
+    }
+    checks.concat(slider).forEach(el=>el.oninput=preview);
+    preview();
+    return;
+   }
+
+   box.innerHTML=s||emptyBox('暂无匹配记录','换个关键词试试看。');
+   box.querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>go(el.dataset.jump));
+   box.querySelectorAll('[data-gf]').forEach(el=>el.onclick=()=>{godFilter=el.dataset.gf;draw()});
+  }
+
+  devBtn.onclick=()=>{
+   devOpen=!devOpen;
+   devBar.hidden=!devOpen;
+   devBtn.classList.toggle('is-open',devOpen);
+   devBtn.textContent='⚙ 核查与沙盘 '+(devOpen?'▴':'▾');
+   if(!devOpen&&DEV_TABS.some(t=>t.id===current)){
+    current=0;
+    syncActiveTabs();
+    draw();
+   }
+  };
+
+  root.querySelectorAll('[data-ij]').forEach(el=>el.onclick=()=>{
+   current=Number(el.dataset.ij);
+   q.value='';
+   syncActiveTabs();
+   draw();
+  });
+  clearBtn.onclick=()=>{q.value='';q.focus();draw()};
+  q.oninput=draw;
+  draw();
  }
- if(current===4)s=x.people.filter(p=>hits(p.n,...p.lines)).map(p=>card('主角 → '+p.n,p.lines.join(' / '))).join('');
- if(current===5)s=history(chat).filter(a=>hits(...a)).map(a=>card(a[0]+' · '+a[1],a[2]+' '+a[3])).join('');
- if(current===7){
- const news=Object.entries(w.世界见闻?.动态新闻||{});
- const group=(name,re)=>{
- const items=news.map(([n,o])=>[n,typeof o==='string'?o:text(o?.内容)]).filter(a=>a.some(t=>re.test(t))&&hits(...a));
- return items.length?'<h3>'+name+'</h3>'+items.map(a=>card(...a)).join(''):''
- };
- s=group('神迹与信仰传闻',/神迹|神罚|神谕|神降|信仰冲突|宗教战争|异端|神殿/) +group('战争与外交传闻',/结盟|外交|战争|和约|停战|宣战|同盟|围城|易手|条约|使节/);
- if(s)s='<p>按新闻关键词归类，仅供查阅，不代表已结算。</p>'+s
- }
- if(current===8){
- const map=window.ISERIA_MAP||{}, here=[w.当前位置,w.当前地点,w.地图?.当前区域].filter(Boolean).join(' ');
- const routes=Object.entries(w.地图?.路线||{}).filter(a=>hits(...a)).map(([n,o])=>card(n,text(o))).join('');
- const known=Object.keys(map.INDEX||{}).filter(n=>here.includes(n)).sort((a,b)=>b.length-a.length)[0];
- const rid=map.INDEX?.[known]?.region||region(here)?.id;
- const related=(map.REGIONS?.[rid]?.routes||[]).filter(r=>Array.isArray(r)&&(!known||r.slice(0,2).includes(known))&&hits(...r)).map(r=>card(r[0]+' ↔ '+r[1],r[2])).join('');
- s=(routes?'<h3>存档路线</h3>'+routes:'')+(!x.alt&&related?'<h3>地图参考路线</h3>'+related:'');
- if(rid&&map.REGIONS[rid])s='<button type="button" class="btn btn-sm" data-jump="'+esc(rid)+'">当地地图</button>'+s
- }
- if(current===10){
- box.innerHTML='<p>教学沙盘 · 虚构事件与数值，不读取或修改当前世界。拖动时间可回看。</p>'+
- ['人物关系','外交','战争'].map((name,i)=>'<label><input type="checkbox" checked data-sim="'+i+'"> '+name+'　</label>').join('')+
- '<p><input type="range" min="1" max="25" value="18" aria-label="预演日" style="width:100%"></p><section></section>';
- const slider=box.querySelector('[type=range]'),checks=[...box.querySelectorAll('[data-sim]')];
- function preview(){
- const day=Number(slider.value);
- const [relations,diplomacy,war]=checks.map(el=>el.checked);
- const data=window.WorldPreview.replay(window.WorldPreview.example(day),{relations,diplomacy,war});
- box.querySelector('section').innerHTML='<h3>第 '+day+' 日 · '+data.wars.length+' 条活跃战线</h3>'+
- (data.log.filter(e=>hits(e.reason,e.day)).map(e=>card('第 '+e.day+' 日',e.reason)).join('')||'当前没有匹配事件');
- }
- checks.concat(slider).forEach(el=>el.oninput=preview);
- preview();return;
- }
- if(current===9){
- const audit=window.Expedition.inspect(chat);
- const battle=window.Expedition.encounter(chat?.messages?.at(-1));
- const rows=(title,list)=>list.length?'<h3>'+title+'</h3>'+list.map(a=>card(...a)).join(''):'';
- s='<p>只读 · '+esc(audit.timeline)+' · 本次查阅不会推进日期或修改存档。</p>'+
- '<a class="btn btn-sm" href="impact.html" target="_blank" rel="noopener">试演教堂遭遇 · 独立演示</a>'+
- card('最近一楼',battle?'战斗触发 · '+(battle.enemies.join('、')||'旧式面板'):'无待处理的战斗指令')+
- rows('待核对',audit.warnings.filter(n=>hits(n)).map(n=>[n,'未自动修正']))+
- rows('人物索引',audit.roster.filter(a=>hits(a.name,a.id,...a.sources)).map(a=>[a.name+' · '+(a.id||'临时'),a.sources.join(' / ')]))+
- rows('实际控制',audit.sites.filter(a=>hits(a.site,a.owner,a.id)).map(a=>[a.site,a.owner+' · '+(a.id||'势力未确认')]))+
- rows('有据可查的变化',audit.events.filter(e=>hits(e.subject,e.type,e.source)).map(e=>[e.subject+' · '+e.type,e.before+' → '+e.after+' · '+e.source]));
- }
- if(current===6){
- const paths=[...gods.map(g=>src(g.id)),...flags.map(f=>flag(f.id))].filter(p=>hits(p));
- box.innerHTML='<p>58e0ee6 · 图鉴扩展 2　<button type="button" class="btn btn-sm">重新检查</button></p><div>正在检查…</div>';
- box.querySelector('button').onclick=draw;const result=box.querySelector('div');
- Promise.all(paths.map(async p=>{const im=new Image();im.src=p;try{await im.decode();return ''}catch{return p}})).then(r=>{result.innerHTML=card('已载入 '+r.filter(x=>!x).length+' / '+r.length,r.filter(Boolean).join(' · ')||'没有加载失败的文件')});return
- }
- box.innerHTML=s||'没有匹配的记录。';
- box.querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>go(el.dataset.jump))
- }
- root.querySelectorAll('[data-ij]').forEach(el=>el.onclick=()=>{current=+el.dataset.ij;q.value='';root.querySelectorAll('[data-ij]').forEach(a=>a.classList.toggle('btn-wax',el===a));draw()});
- q.oninput=draw;root.querySelector('[data-ij]').click()
+
+ renderShell();
 }
 document.addEventListener('error',e=>{
  const el=e.target;if(el.tagName!=='IMG'||el.dataset.recovered)return;
