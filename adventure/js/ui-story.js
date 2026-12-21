@@ -82,6 +82,14 @@
       });
     }
 
+    // 渲染行内简写检定：[检定·安抚卡斯格 | 魅力 19 + 0 / DC 10] 等自动渲染为检定卡
+    if (ST && ST.renderInlineCheck) {
+      text = text.replace(/^[ \t]*(?:>\s*)?(?:\*\*)?(?:🎲\s*)?[\[【]\s*((?:[\u4e00-\u9fa5]{0,4}检定)[^\]】\n]*?(?:[|｜]|DC\s*[:：=]?\s*\d+|d20)[^\]】\n]*)[\]】](?:\*\*)?[ \t]*$/gm, function (m, inner) {
+        var html = ST.renderInlineCheck(inner);
+        return html ? block(html) : m;
+      });
+    }
+
     // 剥离外语标签
     text = text.replace(/<语\s*\|\s*([^>|：\n]+)>([\s\S]*?)<\/语>/g, function (_m, lang, body) {
       return "「" + String(body || "").trim() + "」(" + String(lang || "").trim() + ")";
