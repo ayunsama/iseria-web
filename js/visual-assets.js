@@ -118,10 +118,12 @@
 
   var CDN_AV = "assets/npc/cdn/";
   var NPC_MAP = {
-    "alia": "assets/npc/alia.webp", "阿莉娅": "assets/npc/alia.webp", "伊拉": "assets/npc/alia.webp",
-    "艾莉亚": "assets/npc/alia.webp",
+    "alia": "assets/npc/alia.webp", "阿莉娅": "assets/npc/alia.webp",
+    "伊拉": CDN_AV + "ira.webp", "ira": CDN_AV + "ira.webp",
+    "艾莉亚": "assets/npc/alia.webp", "艾莉亚·伍德": "assets/npc/alia.webp",
     "alice": "assets/npc/alice.webp", "爱丽丝·阿尔比恩": "assets/npc/alice.webp",
     "亚瑟": "assets/npc/arthur.webp",
+    "亚瑟·伍德": "assets/roles/noble_m.jpg?v=3",
     "巴尔德": "assets/npc/balde.webp",
     "千早": "assets/npc/chihaya.webp",
     "遥": "assets/npc/haruka.webp",

@@ -502,6 +502,22 @@
           preEl.innerHTML = renderProseHTML(pre, userName);
           card.appendChild(preEl);
         }
+        // 在即时战场上方同步展示战前敌情侦察面板（<enemy_data> 卡片），避免开战即吞掉怪物面板数值
+        if (window.ST && window.ST.renderPanelBlock) {
+          var enemyBlocks = [];
+          mRaw.replace(/<enemy_data[^>]*>([\s\S]*?)<\/enemy_data\s*>/gi, function (_em, body) {
+            var html = window.ST.renderPanelBlock("enemy_data", body);
+            if (html) enemyBlocks.push(html);
+            return "";
+          });
+          if (enemyBlocks.length) {
+            var scoutWrap = document.createElement("details");
+            scoutWrap.className = "think-fold battle-enemy-scout";
+            scoutWrap.open = true;
+            scoutWrap.innerHTML = '<summary>⚔ 战前敌情面板（' + enemyBlocks.length + '）</summary><div class="story-prose" style="padding-top:6px;">' + enemyBlocks.join("") + '</div>';
+            card.appendChild(scoutWrap);
+          }
+        }
         var bHost = document.createElement("div");
         bHost.className = "battle-host";
         card.appendChild(bHost);
