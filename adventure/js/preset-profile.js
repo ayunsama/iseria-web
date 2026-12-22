@@ -1,10 +1,10 @@
-/* 伊瑟利亚 Web 端叙事偏好与预设编译器（v5.2）。
+/* 伊瑟利亚 Web 端叙事偏好与预设编译器（v5.4）。
    内置 data/preset-web.json 为 Web 专精版，全部静态规则编译为稳定前缀 webStory，
    最大化跨轮 Prompt Cache（KV 缓存）复用率；用户导入的外部自定义 ST 预设原样保留。 */
 (function (ST) {
   "use strict";
 
-  var BUILTIN_VERSION = "5.3";
+  var BUILTIN_VERSION = "5.4";
 
   /* ---------- 单选组：每组只能选一个 ---------- */
   var SINGLES = [
@@ -206,7 +206,7 @@
   /** 估算当前 Web 内置预设编译后的总字符数 */
   ST.presetCharCount = function (settings) {
     var enabled = ST.presetEnabled(settings);
-    var n = 2720; // web-core-protocol + web-static-schema + 篇幅头
+    var n = 3080 + (settings?.presetProfile?.extraPrompt?.length || 0); // web-core-protocol + web-static-schema + 篇幅头
     SINGLES.forEach(function (g) {
       g.items.forEach(function (it) { if (enabled[it.id]) n += it.chars || 0; });
     });
@@ -216,9 +216,9 @@
     return n;
   };
 
-  /** 判断是否为内置 Web 预设（兼容升级过渡期的 5.1） */
+  /** 判断是否为内置 Web 预设（兼容升级过渡期的 5.1 / 5.3） */
   ST.isBuiltinPreset = function (preset) {
-    return !!(preset && (preset.builtinVersion === BUILTIN_VERSION || preset.builtinVersion === "5.1"));
+    return !!(preset && (preset.builtinVersion === BUILTIN_VERSION || preset.builtinVersion === "5.3" || preset.builtinVersion === "5.1"));
   };
 
   /** 仅编译内置 Web 预设；用户导入的自定义外部 ST 预设保持原样不动 */
@@ -246,6 +246,11 @@
         "正文包在 <maintext>…</maintext> 内；场景变化时开头写 <scene location=\"地点\" time=\"时段\" mood=\"氛围\"></scene>；对白用 <称呼|神态>台词</称呼>；非战斗回合在 </maintext> 后输出 <选项栏>（3~4 行无编号行动）；掷骰一律写 {{roll 1d20}}。"
       ].join("\n"));
     }
+
+    var formatRule = source.get("web-catgod-format");
+    if (formatRule?.content) blocks.push(formatRule.content.trim());
+    const extra = settings?.presetProfile?.extraPrompt;
+    if (typeof extra === "string" && extra.trim()) blocks.unshift(extra.trim());
 
     blocks.push(
       "【语言与篇幅】使用" + nv.output.language + "，正文约 " + nv.output.minChars + " 至 " + nv.output.maxChars +

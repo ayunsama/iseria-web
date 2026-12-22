@@ -529,11 +529,13 @@
         "输出时在检定处标注所取骰值，例如「命中检定 d20=14+3=17 ≥ 15，成功」。";
     }
 
-    /* 回合尾部极简硬锚点（~370字）：所有同伴/神术/休息/家族/产业/技能静态 Schema
+    /* 回合尾部极简硬锚点（~420字）：所有同伴/神术/休息/家族/产业/技能静态 Schema
        均已上移至 preset-web.json 稳定前缀（100% 复用 KV 缓存），尾部仅留最易遗忘的 4 条格式硬锁。 */
-    function buildTurnClosing() {
+    function buildTurnClosing(preset) {
       return "【本回合硬性格式锚点】\n" +
-        "1. 正文必须包在 <maintext>…</maintext> 内；非战斗回合在 </maintext> 后输出 <选项栏>（3~4 行无编号行动）。\n" +
+        (preset?.builtinVersion === "5.4"
+          ? "1. <game> 内依次写 <maintext> 正文、非战斗时的 <options>（三个独立的 <option>）、<summary> 场记和 <UpdateVariable>，最后关闭 </game>。\n"
+          : "1. 正文用 <maintext>，非战斗时附 <选项栏>（3~4 行无编号行动）。\n") +
         "2. <UpdateVariable> JSONPatch 必含 /世界/日期 推进（禁写不存在的 /世界/时间）；有战斗/收获/劳作必申报基础经验，主线推进时同步更新 /主线/阶段 与 /主线/目标。\n" +
         "3. 需要掷骰的判定一律写 {{roll:1d20}} 或 {{roll:2d12}}，严禁自编骰面或提及「骰子池」。\n" +
         "4. 【怪物面板与 Web 即时战场触发协议（强制）】\n" +
@@ -878,9 +880,9 @@
           memoryContext: memoryContext,
           // 正式卡在下方附上与回合结算同源的骰表，避免同时发送另一套独立点数。
           dicePool: showDice && !useCardDice ? buildDicePool() : "",
-          turnClosing: [buildTurnClosing(),...(withUser.variables.$workshop?.规则||[])].join("\n"),
+          turnClosing: [buildTurnClosing(preset),...(withUser.variables.$workshop?.规则||[])].join("\n"),
           ledgerDigest: buildLedgerDigest(withUser),
-          /* 预设策展：内置 5.2 预设已将活人感/西幻红线/静态 Schema 全量编入稳定前缀 webStory，
+          /* 预设策展：内置 5.4 预设已将活人感/西幻红线/静态 Schema 全量编入稳定前缀 webStory，
              不再挂载已废弃且与 Web 战场冲突的旧 narratorText / WEB_OUTPUT_CONTRACT。 */
           presetEnabled: ST.presetEnabled ? ST.presetEnabled(state.settings) : null,
           presetVars: ST.presetVars ? ST.presetVars(state.settings) : null
@@ -901,7 +903,7 @@
           if (dice && showDice) {
             appendTailSystem(ST.diceInstructions(dice) + "\n脚本宏已处理的数值禁止再写入变量补丁。");
           }
-          // 内置 Web 预设 5.2 已把技能 Schema 移入稳定前缀（web-static-schema），仅对外部自定义预设在尾部兜底注入
+          // 内置 Web 预设 5.4 已把技能 Schema 移入稳定前缀（web-static-schema），仅对外部自定义预设在尾部兜底注入
           var isBuiltinWeb = ST.isBuiltinPreset ? ST.isBuiltinPreset(preset) : false;
           if (!isBuiltinWeb && window.EncounterView && !withUser.oncePrompts?.some(x=>String(x.id).startsWith('battle:'))) {
             appendTailSystem('仅在正文明确习得新技能时，沿用现有变量更新协议（新增使用insert），写入主角/资产与能力下角色技能、魔法栏或神术栏之一。保留来源、类型、描述、明确的消耗SP或消耗MP或消耗信仰、持续与目标。不要将尝试、旁观或未学会的招式加入。技能值必须为JSON对象，例如{"类型":"战技","消耗SP":3,"描述":"霜刃","effects":[{"type":"damage","value":12},{"type":"lifesteal","value":20}]}。仅在已习得时记录极境，类型与名称配对为奥义/千星坠落、权能/月冕回溯、规则/静默圣域或死斗，使用内置效果，不填effects。演出可选填vfx对象，如{"element":"ice","form":"slash","color":"#84FAFF","intensity":4}，不得写脚本。普通主动需明确消耗，免费写0。可用burn、poison、bleed对单敌或regen对自身，turns为1到9轮；execute斩杀百分比须搭配damage。被动true_dmg_aura每轮全敌真伤。主动可用damage对单敌、heal对自身、lifesteal按本次伤害百分比吸血。被动可用self_regen每轮回血、dmg_reduce减伤百分比、reflect反伤百分比、shield_regen每轮补盾、dmg_cap_pct单击伤害上限百分比、revive复活次数(1到5且另填value2为复活血量百分比)。value用正整数。被动stat_amp伤害增幅与lifesteal吸血(各1到100%)可常驻或在技能对象增加"trigger":"on_hp_change","condition":{"hp_percent_below":30}表示生命严格低于30%才生效。未知数值留空。');

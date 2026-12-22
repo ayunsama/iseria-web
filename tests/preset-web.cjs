@@ -11,11 +11,18 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  });
  await p.addInitScript(()=>{Math.random=()=>0.55})
  await p.goto('https://test.local/index.html');await p.waitForFunction(()=>window.ST?.store?.state.initialized,null,{timeout:7000});
-const result=await p.evaluate(async()=>{
+const source=process.env.MEOW_FILE?JSON.parse(fs.readFileSync(process.env.MEOW_FILE,'utf8')):{prompts:[{name:'召唤术',content:'|小猫之神|测试'}]}
+const result=await p.evaluate(async source=>{
 let st=ST.store;VELLUM.closeCreationGate();st.state.settings.api.apiKey='test'
+const extra=ST.catPrompt(source,"")
+if(extra.includes("soliumbra_reply")||!extra.includes("|小猫之神|"))throw Error("import")
+if(source.prompts.length>1)for(const style of ['正常','更舒缓','色色！']){
+ if(ST.catPrompt(source,style).length<=extra.length)throw Error(style)
+}
+await st.updateSettings({presetProfile:{extraPrompt:extra}})
 const r={};const old=ST.assemblePrompt
 ST.assemblePrompt=o=>{r.preset=o.preset.name;r.order=o.preset.settings.prompts?.length;return old(o)}
-ST.sendStream=async(_,a)=>{let t=a.messages.map(x=>x.content).join('\n');r.size=t.length;r.legacy=t.includes('七步完整展开');r.format=t.includes('伊瑟利亚 Web 叙事核心协议');r.count=t.split('伊瑟利亚 Web 叙事核心协议').length-1;throw Error('test')}
+ST.sendStream=async(_,a)=>{let t=a.messages.map(x=>x.content).join('\n');r.extra=t.includes(extra)&&t.includes('<options>');r.size=t.length;r.legacy=t.includes('七步完整展开');r.format=t.includes('伊瑟利亚 Web 叙事核心协议');r.count=t.split('伊瑟利亚 Web 叙事核心协议').length-1;throw Error('test')}
 await st.sendGameMessage("出发");
 const x=st.activePreset(),g=ST.PRESET_PROFILE.singles.find(g=>g.key==="view")
 r.swap=g.items.every(it=>{
@@ -26,8 +33,20 @@ r.swap=g.items.every(it=>{
  })
 })
 const custom={settings:{prompts:[]}};r.kept=ST.webPreset(custom,{})===custom
+const parser=new ST.StreamTagParser(ST.mergeTags([]),ST.DEFAULT_OPAQUE_TAGS)
+const events=[]
+let live={maintext:'',sum:'',raw:''}
+for(const ch of '<game><maintext>抵达</maintext><options><option>查看</option><option>离开</option></options><summary>城门</summary><UpdateVariable><JSONPatch>[]</JSONPatch></UpdateVariable></game>'){
+ const batch=parser.feed(ch)
+ events.push(...batch)
+ live=ST.applyStreamEvents(live,batch)
+ if(live.sum.includes('<'))throw Error('tag leak')
+}
+const turn=ST.aggregateEvents(events.concat(parser.finish()))
+r.turn=live.raw===''&&live.sum==='城门'&&turn.maintext==='抵达'&&turn.sum==='城门'&&turn.options.join()==='查看,离开'&&turn.unknown.UpdateVariable==='<JSONPatch>[]</JSONPatch>'
 return r
-})
+},source)
+assert(result.turn&&result.extra)
 console.log(result)
 assert(result.count===1&&!result.legacy&&result.swap&&result.kept)
 }finally{await b.close()}})()

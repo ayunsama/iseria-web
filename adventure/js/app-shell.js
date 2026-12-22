@@ -1713,7 +1713,7 @@
           maxChars: maxChars,
           dialogue: String(fd.get("outDialogue") || curOut.dialogue || "60%")
         });
-        return {...curProfile,singles:nextSingles,toggles:nextToggles,output:nextOutput};
+        return {...curProfile,extraPrompt:fd.get("extraPrompt") ?? curProfile.extraPrompt,singles:nextSingles,toggles:nextToggles,output:nextOutput};
       }
       ST.bindPresetReview(presetForm,store,readProfile,()=>renderSettingsContent(host));
       presetForm.addEventListener("submit",async function(e){

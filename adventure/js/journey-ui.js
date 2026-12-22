@@ -141,9 +141,43 @@
     const active=new Set(order.filter(o=>o.enabled!==false).map(o=>o.identifier));
     return prompts.filter(p=>!order.length||active.has(p.identifier)).map(p=>p.content||"").join("\n");
   }
+  // 附件只提取指定提示文本，不加载扩展、工具或脚本。
+  ST.catPrompt=function(data,style){
+    const rows=data?.prompts;
+    if(!Array.isArray(rows))throw Error("缺少 prompts 列表");
+    const summon=rows.find(x=>x?.name?.includes("召唤术"))?.content;
+    if(typeof summon!=="string"||!summon.includes("|小猫之神|"))throw Error("未找到小猫之神召唤术");
+    const intro=summon.split(/\r?\n---/)[0].replace(/决定了喵[：:][^\n]*/g,"");
+    const flavor=rows.find(x=>x?.name?.includes("nsfw风格|"+style))?.content;
+    if(style&&!flavor)throw Error("缺少所选风格");
+    return [intro,style?flavor.split(/\r?\n/).slice(1).join("\n"):"","以伊瑟利亚世界观主持游戏，正文保持角色口吻，遵循下方 Web 回合格式。"].filter(Boolean).join("\n");
+  };
+
   ST.bindPresetReview=function(form,store,readProfile,refresh){
     const info=form.querySelector("#preset-info"),reset=form.querySelector("#restore-preset");
-    const settings=store.state.settings,preset=store.activePreset(),builtin=ST.isBuiltinPreset ? ST.isBuiltinPreset(preset) : (preset?.builtinVersion==="5.3"||preset?.builtinVersion==="5.2"||preset?.builtinVersion==="5.1");
+    const settings=store.state.settings,preset=store.activePreset(),builtin=ST.isBuiltinPreset ? ST.isBuiltinPreset(preset) : (preset?.builtinVersion==="5.4"||preset?.builtinVersion==="5.3"||preset?.builtinVersion==="5.2"||preset?.builtinVersion==="5.1");
+    if(builtin){
+      const box=document.createElement("details");
+      box.className="card";
+      box.innerHTML='<summary>附加提示词 · 小猫之神</summary>'+
+        '<p>先选风格，再读取 Meowssiah JSON。仅提取召唤术和所选文风，替换下方草稿。保存后文本会随剧情请求发送给模型。清空并保存即可停用。</p>'+
+        '<select aria-label="导入风格"><option value="">仅召唤术</option><option>正常</option><option>更舒缓</option><option>色色！</option></select>'+
+        '<input type="file" accept=".json" aria-label="读取小猫之神预设" style="max-width:100%">'+
+        '<textarea name="extraPrompt" aria-label="附加提示词" rows="8" style="width:100%;box-sizing:border-box"></textarea><small role="status"></small>';
+      info.after(box);
+      const area=box.querySelector("textarea"),status=box.querySelector("small");
+      area.value=settings.presetProfile?.extraPrompt||"";
+      box.querySelector("input").onchange=async e=>{
+        const file=e.target.files[0];
+        if(!file)return;
+        e.target.value="";
+        try{
+          area.value=ST.catPrompt(JSON.parse(await file.text()),box.querySelector("select").value);
+          status.textContent="已读取，核对后保存生效。";
+          preview();
+        }catch(err){status.textContent="读取失败，请检查预设文件和风格。"}
+      };
+    }
     function preview(){
       const profile=readProfile(),config={...settings,presetProfile:profile};
       const compiled=ST.webPreset(preset,config);
@@ -177,9 +211,9 @@
     preview();
     reset.onclick=async()=>{
       const defaults=ST.PRESET_PROFILE.narrativeOf({});
-      const builtinPreset=store.state.presets.find(p=>ST.isBuiltinPreset ? ST.isBuiltinPreset(p) : (p.builtinVersion==="5.3"||p.builtinVersion==="5.2"||p.builtinVersion==="5.1"));
-      if(!builtinPreset)return window.VELLUM.toast("没有内置预设","请检查 Web 预设 5.3 资源是否完整","warn");
-      if(!confirm("恢复内置 Web 预设 5.3 的默认叙事偏好？自定义预设原件、接口和存档均会保留。"))return;
+      const builtinPreset=store.state.presets.find(p=>ST.isBuiltinPreset ? ST.isBuiltinPreset(p) : (p.builtinVersion==="5.4"||p.builtinVersion==="5.3"||p.builtinVersion==="5.2"||p.builtinVersion==="5.1"));
+      if(!builtinPreset)return window.VELLUM.toast("没有内置预设","请检查 Web 预设 5.4 资源是否完整","warn");
+      if(!confirm("恢复内置 Web 预设 5.4 的默认叙事偏好？自定义预设原件、接口和存档均会保留。"))return;
       reset.disabled=true;
       try{
         await store.updateSettings({activePresetId:builtinPreset.id,presetProfile:{singles:defaults.style,toggles:defaults.toggles,output:defaults.output},

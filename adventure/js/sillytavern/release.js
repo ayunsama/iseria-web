@@ -50,22 +50,22 @@
 
   function isLegacyBuiltinPreset(p) {
     if (!p) return false;
-    if (p.builtinVersion === "5.2" || p.builtinVersion === "5.1" || p.builtinVersion === "4.7") return true;
+    if (p.builtinVersion === "5.3" || p.builtinVersion === "5.2" || p.builtinVersion === "5.1" || p.builtinVersion === "4.7") return true;
     return !!LEGACY_BUILTIN_NAMES[String(p.name || "").trim()];
   }
 
-  /** 安装最新 Web 专精预设（v5.3），并将旧内置预设（4.7 / 5.1 / 5.2）平滑升级替换，同时完整保留用户自定义外部预设 */
+  /** 安装最新 Web 专精预设（v5.4），并将旧内置预设（4.7 / 5.1 / 5.2 / 5.3）平滑升级替换，同时完整保留用户自定义外部预设 */
   ST.installPresetWeb = async function (state, update) {
-    var targetVer = ST.BUILTIN_PRESET_VERSION || "5.3";
+    var targetVer = ST.BUILTIN_PRESET_VERSION || "5.4";
     var title = "伊瑟利亚 Web 专属预设 " + targetVer;
-    var existing = state.presets.find(function (p) { return p.builtinVersion === targetVer || p.name === title; });
+    var existing = state.presets.find(function (p) { return p.builtinVersion === targetVer; });
     var legacies = state.presets.filter(function (p) { return p !== existing && isLegacyBuiltinPreset(p); });
 
     if (!existing) {
       var response = await fetch("data/preset-web.json?v=" + encodeURIComponent(targetVer));
       if (!response.ok) throw new Error("Web 预设 " + targetVer + " 资源不可用");
       var raw = await response.json();
-      if (!Array.isArray(raw.prompts) || raw.prompts.length < 30 || !raw.prompt_order || !raw.prompt_order.length) {
+      if (raw.builtinVersion !== targetVer || !Array.isArray(raw.prompts) || raw.prompts.length < 30 || !raw.prompt_order || !raw.prompt_order.length) {
         throw new Error("Web 预设 " + targetVer + " 结构不完整");
       }
       existing = Object.assign({}, ST.importPreset(raw), {
@@ -83,7 +83,7 @@
     var active = state.presets.find(function (p) { return p.id === activeId; });
     var shouldActivate = !active || isLegacyBuiltinPreset(active);
 
-    // 清理已被取代的旧版内置预设（4.7 / 5.1），绝不触碰用户导入的自定义预设
+    // 清理已被取代的旧版内置预设（4.7 / 5.1 / 5.2 / 5.3），绝不触碰用户导入的自定义预设
     if (legacies.length) {
       for (var i = 0; i < legacies.length; i++) {
         try {
