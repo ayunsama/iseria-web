@@ -143,7 +143,7 @@ function mount(host,chat,body){
  renderEcho();
  shell.addEventListener('click',e=>{
   const eb=e.target.closest('[data-echo]');
-  if(eb){dispatchHeroEcho(eb.dataset.echo);renderEcho();return}
+  if(eb){Promise.resolve(dispatchHeroEcho(eb.dataset.echo)).then(renderEcho);return}
   if(e.target.closest('[data-echo-tip]')){root.HERO_HALL_UI?.openPopup();return}
  });
  shell.querySelector('button').onclick=()=>root.STATUS_SIDEBAR.showAllies();
@@ -231,7 +231,7 @@ window.ISERIA_BATTLE={
  frame.className='evstage';frame.style='display:block;border:0;width:100%;height:clamp(620px,74vh,760px)';
  frame.title='伊瑟利亚 · 战斗 3.0';
  const validHP=a=>{const h=a?.基础状态?.HP;return Number.isSafeInteger(h?.当前)&&Number.isSafeInteger(h?.最大)&&h.当前>0&&h.当前<=h.最大};
- if(!validHP(v.主角)){host.textContent="主角 HP 数据无效或已倒地。";return {updateContext(){},unmount(){}}}
+ if(!validHP(v.主角)){host.textContent="主角 HP 数据无效或已倒地。";return {mounted:false,updateContext(){},unmount(){}}}
  const heroAvatar=(window.STATUS_SIDEBAR?.resolveHeroPortrait?.(v))||'';
  const party=Object.entries(v.同伴||{}).filter(([k,a])=>!k.startsWith('_')&&a?.在队!==false&&!a?.离队&&a?.状态!=='离队'&&validHP(a)).map(([k,a])=>{
   const av=(window.STATUS_SIDEBAR?.resolveActorPortrait?.(k,a,v))||(window.ISERIA_VISUALS?.resolvePersonAvatar?.(k))||'';
@@ -261,7 +261,7 @@ window.ISERIA_BATTLE={
    ledger.render()
  }
  if(!foes.length){
- host.textContent='未解析到有效敌人数据，请检查敌人名称、HP 与防御值。';return {updateContext(){},unmount(){}}
+ host.textContent='未解析到有效敌人数据，请检查敌人名称、HP 与防御值。';return {mounted:false,updateContext(){},unmount(){}}
  }
  const king=foes.find(f=>/奥姆尼斯/.test(f.name)&&!/渊神|IF|前传/.test(f.name))
  let phaseNum
@@ -341,6 +341,6 @@ window.ISERIA_BATTLE={
  };
  frame.src='impact.html?v=43';host.append(bar,frame);
  try{window.EncounterView&&typeof window.EncounterView==='object'&&(window.EncounterView._setFrame?.(frame));}catch{}
- return {updateContext(){},unmount(){if(window.EncounterView.liveFrame()===frame.contentWindow)window.EncounterView._setFrame(null);frame.remove()}};
+ return {mounted:true,updateContext(){},unmount(){if(window.EncounterView.liveFrame()===frame.contentWindow)window.EncounterView._setFrame(null);frame.remove()}};
  }
 };

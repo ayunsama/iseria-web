@@ -553,7 +553,8 @@
     function samplingParams(settings) {
       var s = (settings && settings.narrative && settings.narrative.sampling) || {};
       var out = {};
-      if (isFinite(Number(s.temperature))) out.temperature = Number(s.temperature);
+      const temperature = settings?.api?.temperature ?? s.temperature;
+      if (isFinite(Number(temperature))) out.temperature = Number(temperature);
       if (isFinite(Number(s.topP))) out.top_p = Number(s.topP);
       if (isFinite(Number(s.presencePenalty))) out.presence_penalty = Number(s.presencePenalty);
       if (isFinite(Number(s.frequencyPenalty))) out.frequency_penalty = Number(s.frequencyPenalty);
@@ -936,14 +937,19 @@
             });
           }
           var router = ST.createApiRouter(state.settings.api);
+          var storySampling = samplingParams(state.settings);
           var enableStoryTools = !!(agentCfg.storyTools || agentCfg.refereeTools);
           var tools = enableStoryTools ? ST.storyTools(withUser.variables, visibleHistory) : null;
+          /* Agent 预处理可能已合法修改工作副本。重生成从这一刻的独立快照起步，
+             避免回退到活跃存档而丢失这些改动，也避免复用首次工具调用的副作用。 */
+          var retryBaselineVariables = ST.clone(withUser.variables);
+          var firstToolVariables = null;
           ST.noteRequestSize?.(chat.id,asm.messages);
           setStage(2, "story", "叙事生成中", "正在等待流式正文…");
           await waitForTask(ST.sendStream(router, {
             task: "story", tools,
             messages: asm.messages,
-            sampling: samplingParams(state.settings),
+            sampling: storySampling,
             signal: signal,
             onRetry: function (info) {
               if (signal.aborted) return;
@@ -959,6 +965,7 @@
       } catch (e) { checkTurn(); throw e; }
       checkTurn();
       var fin = finishStream(withUser, dice);
+      if (tools) firstToolVariables = ST.clone(withUser.variables);
       if (!String(fin.content || "").trim()) throw new Error("模型未返回内容");
       if (!String(fin.parsed.maintext || "").trim() &&
           !String((fin.parsed.unknown || {})["战斗结算"] || "").trim() &&
@@ -995,11 +1002,16 @@
           state.streamState = Object.assign({}, state.streamState, { isStreaming: true });
           notify();
           try {
+            /* 每次自动重生成都从本回合起点复制工具变量，避免交易/锻造副作用执行两次。 */
+            const retryVariables = ST.clone(retryBaselineVariables);
+            const retryTools = enableStoryTools ? ST.storyTools(retryVariables, visibleHistory) : null;
+            withUser.variables = retryVariables;
             /* 关键：前缀原样复用（缓存继续命中），修正指令只追加在最后一条 */
             checkTurn();
             await waitForTask(ST.sendStream(router, {
-              task: "story", tools,
+              task: "story", tools: retryTools,
               messages: asm.messages.concat([{ role: "user", content: correction }]),
+              sampling: storySampling,
               signal: signal, onChunk: function (delta) { if (!signal.aborted) feedChunk(delta); }
             }));
             checkTurn();
@@ -1014,6 +1026,9 @@
               retryMain.length >= firstMain.length * 0.6;
             if (retryOk) {
               fin = fin2; fin.agentReview = review; fin.agentRetried = true;
+              if (retryTools) firstToolVariables = ST.clone(withUser.variables);
+            } else if (firstToolVariables) {
+              withUser.variables = firstToolVariables;
             } else {
               console.warn("[AGENT] 重生成结果不合格式（正文 " + retryMain.length + " 字 vs 首次 " +
                 firstMain.length + " 字），沿用首次输出");
@@ -1217,7 +1232,7 @@
         for (const key of ['主角','同伴','世界','$flags','$customSkillTrees']) {
           if (creation[key]) vars[key] = ST.deepMerge(vars[key] || {}, ST.clone(creation[key]));
         }
-        if (creation.英灵) vars.英灵 = ST.clone(creation.英灵);
+        if (creation.英灵 && (creation.英灵.名称 || creation.英灵.name)) vars.英灵 = ST.clone(creation.英灵);
       }
       /* 开场白 initvar 也要过一遍规则引擎：校准升级所需 / 等阶 / 资源钳制 */
       if (ST.runTurnRules) { vars = ST.runTurnRules(vars, vars).vars; }
