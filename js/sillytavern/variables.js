@@ -222,7 +222,7 @@
           return;
         }
         if (ev.tag === "thinking" || ev.tag === "think" || ev.tag === "思维链") parsed.thinking = ev.full;
-        else if (ev.tag === "sum") parsed.sum = ev.full;
+        else if (ev.tag === "sum" || ev.tag === "summary") parsed.sum = ev.full;
         else if (ev.tag === "vars") { parsed.varsRaw = ev.full; parsed.varsCommands = ST.parseVarsBlock(ev.full); }
         else if (ev.tag === "option") { /* option-line 单独累积 */ }
         else if (ev.tag === "选项栏") {
@@ -275,8 +275,9 @@
       .replace(/<UpdateVariable>[\s\S]*?<\/UpdateVariable>/g, "")
       .replace(/<UpdateVariable>[\s\S]*$/g, "")
       .replace(/<Analysis>[\s\S]*$/g, "")
-      .replace(/<(章节|location_card|scene|sum|option|vars|thinking|think|思维链|enemy_data|npc_data|summon_data|contract_data|cluster_data|ally_data|检定结算|生产结算|战争结算|死亡结算|回溯结算|档案清算|游戏数据面板|game_data|小剧场|元剧场|dream_parallel_event|disclaimer|战斗结算|奥义演出|UpdateVariable)[^>]*>[\s\S]*?<\/\1[^>]*>/g, "")
-      .replace(/<(章节|location_card|检定结算|scene|Analysis|JSONPatch|UpdateVariable|maintext|thinking|think|思维链|option|sum|vars)[^>]*>/g, "")
+      .replace(/<(章节|location_card|scene|summary|sum|options|option|选项栏|vars|thinking|think|思维链|enemy_data|npc_data|summon_data|contract_data|cluster_data|ally_data|检定结算|生产结算|战争结算|死亡结算|回溯结算|档案清算|游戏数据面板|game_data|小剧场|元剧场|dream_parallel_event|disclaimer|战斗结算|奥义演出|UpdateVariable)[^>]*>[\s\S]*?<\/\1[^>]*>/g, "")
+      .replace(/<(?:summary|sum|options?|选项栏)>[\s\S]*$/, "")
+      .replace(/<(章节|location_card|检定结算|scene|Analysis|JSONPatch|UpdateVariable|maintext|game|thinking|think|思维链|option|sum|summary|vars)[^>]*>/g, "")
       .replace(/<\/?(?!br|b|i|em|strong|span|p\b)[a-zA-Z_\u4e00-\u9fa5][^>\n]{0,50}>/g, "");
     /* 再剥一层：未闭合的 <UpdateVariable> / <JSONPatch> / <Analysis> 与裸 JSONPatch 数组 */
     body = body
@@ -356,7 +357,7 @@
       if (ev.type === "tag-chunk") {
         if (ev.tag === "maintext") next.maintext += ev.chunk;
         else if (ev.tag === "thinking" || ev.tag === "think" || ev.tag === "思维链") next.thinking += ev.chunk;
-        else if (ev.tag === "sum") next.sum += ev.chunk;
+        else if (ev.tag === "sum" || ev.tag === "summary") next.sum += ev.chunk;
         else if (ev.tag === "vars") next.varsRaw += ev.chunk;
         else if (ev.tag === "UpdateVariable") next.updateVariable = (next.updateVariable || "") + ev.chunk;
       } else if (ev.type === "option-line") {

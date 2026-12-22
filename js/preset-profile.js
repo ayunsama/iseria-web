@@ -1,10 +1,10 @@
-/* 伊瑟利亚 Web 端叙事偏好与预设编译器（v5.2）。
+/* 伊瑟利亚 Web 端叙事偏好与预设编译器（v5.6）。
    内置 data/preset-web.json 为 Web 专精版，全部静态规则编译为稳定前缀 webStory，
    最大化跨轮 Prompt Cache（KV 缓存）复用率；用户导入的外部自定义 ST 预设原样保留。 */
 (function (ST) {
   "use strict";
 
-  var BUILTIN_VERSION = "5.3";
+  var BUILTIN_VERSION = "5.6";
 
   /* ---------- 单选组：每组只能选一个 ---------- */
   var SINGLES = [
@@ -218,63 +218,47 @@
 
   /** 判断是否为内置 Web 预设（兼容升级过渡期的 5.1） */
   ST.isBuiltinPreset = function (preset) {
-    return !!(preset && (preset.builtinVersion === BUILTIN_VERSION || preset.builtinVersion === "5.1"));
+    return !!(preset && ([BUILTIN_VERSION,"5.5","5.4","5.3","5.2","5.1"].includes(preset.builtinVersion)));
   };
 
-  /** 仅编译内置 Web 预设；用户导入的自定义外部 ST 预设保持原样不动 */
-  ST.webPreset = function (preset, settings) {
+  // 编译和编辑共用同一份条目顺序。只在偏好中保存差异，不改写原件。
+  ST.promptModules = function(preset, settings) {
+    const nv = narrativeOf(settings);
+    const profile = settings?.presetProfile || {};
+    const draft = profile.modules || {};
+    const source = new Map((preset.settings?.prompts || []).map(p => [p.identifier,p]));
+    const rows = new Map();
+    function add(id,group,enabled,kind,content,name) {
+      const base = source.get(id);
+      if (!base && content == null) return;
+      const original = content ?? base.content;
+      const changed = draft.text?.[id];
+      rows.set(id,{id,group,kind,name:name || base.name,original,
+        text:typeof changed === "string" ? changed : original,
+        enabled:kind === "fixed" ? draft.enabled?.[id] !== false : enabled});
+    }
+    if(profile.extraPrompt) add("extra","自定义",true,"fixed",profile.extraPrompt,"旧版附加提示词");
+    add("web-core-protocol","协议",true,"fixed");
+    add("length","篇幅",true,"fixed","【语言与篇幅】使用{语言}，正文约 {最少} 至 {最多} 字（对白占比参考 {对白}）。","语言与篇幅");
+    for(const g of SINGLES) for(const it of g.items)
+      add(it.id,g.label,nv.style[g.key]===it.id,"single_"+g.key);
+    for(const g of TOGGLES) for(const it of g.items)
+      add(it.id,g.label,nv.toggles[it.id],"tog_"+it.id);
+    add("web-static-schema","协议",true,"fixed");
+    for(const p of source.values()) if(!rows.has(p.identifier) && !p.identifier.startsWith("cat-") && p.identifier!=="web-catgod-format")
+      add(p.identifier,"其他",true,"fixed");
+    for(const p of draft.custom || []) if(/^local-/.test(p.id))add(p.id,"自定义",true,"fixed","",p.name);
+    const order = new Set([...(draft.order || []),...rows.keys()]);
+    return Array.from(order,id=>rows.get(id)).filter(Boolean);
+  };
+
+  ST.webPreset = function(preset,settings) {
     if (!ST.isBuiltinPreset(preset)) return preset;
-    var nv = narrativeOf(settings);
-    var rawPrompts = (preset.settings && preset.settings.prompts) || [];
-    var source = new Map(rawPrompts.map(function (p) { return [p.identifier, p]; }));
-
-    var chosen = SINGLES.map(function (g) {
-      return g.items.find(function (x) { return x.id === nv.style[g.key]; }) || g.items[0];
-    });
-    var enabled = TOGGLES.reduce(function (acc, g) {
-      return acc.concat(g.items.filter(function (it) { return nv.toggles[it.id]; }));
-    }, []);
-
-    var blocks = [];
-    var coreRule = source.get("web-core-protocol");
-    if (coreRule && coreRule.content) {
-      blocks.push(coreRule.content.trim());
-    } else {
-      // 极少数未完成迁移的旧缓存兜底核心规范
-      blocks.push([
-        "【伊瑟利亚 Web 叙事核心协议】依据世界书、当前档案和已发生剧情续写。保留人物独立动机、防超游、防全知与时间线单向推进。",
-        "正文包在 <maintext>…</maintext> 内；场景变化时开头写 <scene location=\"地点\" time=\"时段\" mood=\"氛围\"></scene>；对白用 <称呼|神态>台词</称呼>；非战斗回合在 </maintext> 后输出 <选项栏>（3~4 行无编号行动）；掷骰一律写 {{roll 1d20}}。"
-      ].join("\n"));
-    }
-
-    blocks.push(
-      "【语言与篇幅】使用" + nv.output.language + "，正文约 " + nv.output.minChars + " 至 " + nv.output.maxChars +
-      " 字（对白占比参考 " + nv.output.dialogue + "）。"
-    );
-
-    chosen.concat(enabled).forEach(function (item) {
-      var rule = source.get(item.id);
-      if (!rule || !rule.content) return;
-      var text = String(rule.content).trim();
-      if (text.indexOf("{{") >= 0 && typeof ST.replaceMacros === "function") {
-        var vars = {};
-        var prose = ST.replaceMacros(text, {}, vars);
-        text = Object.keys(vars)
-          .filter(function (k) { return k !== "参考书籍" && k !== "参考文风"; })
-          .map(function (k) { return vars[k]; })
-          .concat(prose)
-          .join("\n")
-          .replace(/^治疗方式[：:]\s*/gm, "")
-          .trim();
-      }
-      if (text) blocks.push(text);
-    });
-
-    var schemaRule = source.get("web-static-schema");
-    if (schemaRule && schemaRule.content) {
-      blocks.push(schemaRule.content.trim());
-    }
-
+    const output = narrativeOf(settings).output;
+    const vars = {"语言":output.language,"最少":output.minChars,"最多":output.maxChars,"对白":output.dialogue};
+    const blocks = ST.promptModules(preset,settings).filter(r=>r.enabled).map(r=>
+      r.text.trim().replace(/{(语言|最少|最多|对白)}/g,(_,key)=>vars[key])
+    ).filter(Boolean);
     var compiledCore = {
       identifier: "webStory",
       role: "system",

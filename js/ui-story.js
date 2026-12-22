@@ -755,6 +755,11 @@
       if (forceCreation || !initChat || !initChat.messages || initChat.messages.length === 0) {
         window.VELLUM.openCreationGate();
       }
+      if (location.hash === "#preset-review") {
+        window.VELLUM.openSettings("preset");
+        const panel = document.getElementById("builtin-review");
+        if (panel) panel.open = true;
+      }
     }
     if (window.ST_HOST_BRIDGE) window.ST_HOST_BRIDGE.eventEmit("VARIABLE_UPDATE_ENDED");
   }

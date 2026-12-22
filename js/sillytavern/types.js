@@ -23,7 +23,7 @@ window.ST = window.ST || {};
 
   /* ---------- 默认标签 ---------- */
   ST.DEFAULT_TAGS = [
-    "maintext", "option", "sum", "vars", "thinking", "think", "战斗结算", "奥义演出", "UpdateVariable", "思维链",
+    "game", "options", "maintext", "option", "sum", "summary", "vars", "thinking", "think", "战斗结算", "奥义演出", "UpdateVariable", "思维链",
     /* 世界书面板协议：不登记就会被解析器当裸文本吐进正文（193 强制每场战斗输出 enemy_data） */
     "enemy_data", "npc_data", "summon_data", "contract_data", "cluster_data", "ally_data",
     "检定结算", "生产结算", "战争结算", "死亡结算", "回溯结算", "档案清算",
@@ -55,10 +55,12 @@ window.ST = window.ST || {};
 
   ST.DEFAULT_FORMAT_PROMPT =
     "你必须严格按照以下 XML 标签格式输出回复，不要使用 Markdown 包裹：\n" +
+    "<game>……</game>                         ← 推荐的透明模块化外层，不向玩家显示\n" +
     "<thinking>……</thinking>     ← 可选；内部任何字符都视为思考过程，不被解析\n" +
     "<maintext>……</maintext>     ← 必填；本回合的剧情正文，可多段，保留换行\n" +
-    "<option>选项 A\n选项 B\n选项 C</option>              ← 必填；至少 2 项，每行一个\n" +
-    "<sum>……</sum>               ← 必填；本回合一句话总结\n" +
+    "<option>选项 A\n选项 B\n选项 C</option>              ← 必填；非战斗时每行一个，也可在 <options> 中逐项用 <option> 包裹\n" +
+    "<summary>……</summary>       ← 必填；本回合事实摘要，前端映射到回合总结\n" +
+    "<sum>……</sum>               ← 旧版兼容；与 summary 二选一即可\n" +
     '<vars>{ "金钱": +10, "HP": 38 }</vars>   ← 选填；JSON 深合并\n' +
     "<战斗结算>遭遇战 · 敌人 ×N · 先攻/伤害/掉落逐行记录</战斗结算>   ← 选填；仅战斗回合输出，前端据此切入战斗界面\n" +
     "<UpdateVariable><Analysis>$(英文不超过80字的变量更新分析)</Analysis><JSONPatch>[ { \"op\": \"replace\", \"path\": \"/世界/日期\", \"value\": \"圣光历1497年1月2日\" }, { \"op\": \"delta\", \"path\": \"/主角/资产与能力/货币\", \"value\": -50 }, { \"op\": \"insert\", \"path\": \"/主角/资产与能力/物品栏/治疗药剂\", \"value\": { \"物品大类\": \"消耗品\", \"数量\": 2 } } ]</JSONPatch></UpdateVariable>   ← 必填；JSON Patch 操作（replace/delta/insert/remove/move），`_` 开头字段与 $flags 禁写";

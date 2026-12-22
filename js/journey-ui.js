@@ -143,11 +143,13 @@
   }
   ST.bindPresetReview=function(form,store,readProfile,refresh){
     const info=form.querySelector("#preset-info"),reset=form.querySelector("#restore-preset");
-    const settings=store.state.settings,preset=store.activePreset(),builtin=ST.isBuiltinPreset ? ST.isBuiltinPreset(preset) : (preset?.builtinVersion==="5.3"||preset?.builtinVersion==="5.2"||preset?.builtinVersion==="5.1");
+    const settings=store.state.settings,preset=store.activePreset(),builtin=ST.isBuiltinPreset ? ST.isBuiltinPreset(preset) : (preset?.builtinVersion==="5.6"||preset?.builtinVersion==="5.3"||preset?.builtinVersion==="5.2"||preset?.builtinVersion==="5.1");
+    const manager=builtin ? ST.bindModuleEditor(form,preset,settings,readProfile,preview) : null;
     function preview(){
       const profile=readProfile(),config={...settings,presetProfile:profile};
       const compiled=ST.webPreset(preset,config);
       const text=activeText(compiled);
+      if(manager)manager(text);
       const notes=[];
       if(!builtin){
         notes.push("自定义预设只检查启用条目，显示宏展开前长度。");
@@ -177,9 +179,9 @@
     preview();
     reset.onclick=async()=>{
       const defaults=ST.PRESET_PROFILE.narrativeOf({});
-      const builtinPreset=store.state.presets.find(p=>ST.isBuiltinPreset ? ST.isBuiltinPreset(p) : (p.builtinVersion==="5.3"||p.builtinVersion==="5.2"||p.builtinVersion==="5.1"));
-      if(!builtinPreset)return window.VELLUM.toast("没有内置预设","请检查 Web 预设 5.3 资源是否完整","warn");
-      if(!confirm("恢复内置 Web 预设 5.3 的默认叙事偏好？自定义预设原件、接口和存档均会保留。"))return;
+      const builtinPreset=store.state.presets.find(p=>ST.isBuiltinPreset ? ST.isBuiltinPreset(p) : (p.builtinVersion==="5.6"||p.builtinVersion==="5.3"||p.builtinVersion==="5.2"||p.builtinVersion==="5.1"));
+      if(!builtinPreset)return window.VELLUM.toast("没有内置预设","请检查 Web 预设 5.6 资源是否完整","warn");
+      if(!confirm("清除模块修改、自建条目和排序，恢复默认叙事偏好？自定义预设原件、接口和存档均会保留。"))return;
       reset.disabled=true;
       try{
         await store.updateSettings({activePresetId:builtinPreset.id,presetProfile:{singles:defaults.style,toggles:defaults.toggles,output:defaults.output},

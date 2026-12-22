@@ -1,7 +1,7 @@
 {
-  "preset": "伊瑟利亚 Web 专属预设 5.3",
-  "name": "伊瑟利亚 Web 专属预设 5.3",
-  "builtinVersion": "5.3",
+  "preset": "伊瑟利亚 Web 专属预设 5.6",
+  "name": "伊瑟利亚 Web 专属预设 5.6",
+  "builtinVersion": "5.6",
   "description": "专为伊瑟利亚 Web 端优化的零冗余西幻预设：动静分离优化 KV 缓存，强化长短句呼吸感与去定语堆砌，内置西幻红线、命运双骰与 Web 即时战场协议。",
   "temperature": 1.01,
   "top_p": 1,

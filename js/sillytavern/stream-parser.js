@@ -132,6 +132,12 @@
     var isClose = tagText.charAt(0) === "/";
     var name = isClose ? tagText.slice(1) : tagText;
 
+    // 只忽略顶层包装，内部协议块仍逐字解析。
+    if (!this.currentTag && (name === "game" || name === "options")) {
+      this.state = "NORMAL";
+      return;
+    }
+
     /* 容器内部：除容器自身的闭标签外，一切标签原样写回缓冲。
        这样 <maintext> 里的 <NPC思维链> / <语|精灵语> / <dream_parallel_event> 都不会
        再打断正文；它们由渲染层用正则单独处理。 */
