@@ -4,34 +4,43 @@
     const root=document.createElement("section");
     root.className="pm";
     root.innerHTML=`
-      <header><b>提示词编排</b><span></span><button type="button" data-add>＋ 新建</button><button type="submit">保存预设</button></header>
+      <header><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M16 2 2 10l14 8 14-8zM2 16l14 8 14-8M2 22l14 8 14-8"/><path fill="currentColor" d="m16 7 4 3-4 3-4-3z"/></svg><div><b>提示词编排</b><span></span></div><button type="button" data-add>＋ 新建</button><button type="submit">保存预设</button></header>
       <div class="pm-grid">
         <div><div class="pm-find"><input type="search" placeholder="搜索名称或内容" aria-label="搜索提示词"><label><input type="checkbox"> 已启用</label></div>
         <div class="pm-list"></div></div>
         <div class="pm-edit">
-          <strong></strong><small></small>
+          <div class="pm-title"><div><strong></strong><small></small></div><button type="button" data-expand aria-pressed="false">展开编辑</button></div>
           <textarea aria-label="编辑提示词" spellcheck="false"></textarea>
           <div class="pm-actions"><button type="button" data-first>置顶</button><button type="button" data-up>↑ 上移</button><button type="button" data-down>↓ 下移</button><button type="button" data-last>置底</button><button type="button" data-reset>还原本条</button><button type="button" data-del>删除</button></div>
         </div>
       </div>
-      <details id="builtin-review" open><summary>实时预览 · 固定前缀</summary><pre></pre></details>
+      <details id="builtin-review" open><summary>实时预览<output></output></summary><pre></pre></details>
       <details><summary>回合末尾 · 引擎固定提醒</summary><pre></pre></details>
       <small>预览不含世界书、历史和本轮输入。单选组内启用新条目会关闭旧条目。保存后下轮生效。</small>`;
-    form.querySelector("#preset-info").after(root);
+    const info=form.querySelector("#preset-info");
+    info.before(root);
     const $=s=>root.querySelector(s),list=$(".pm-list"),area=$("textarea"),search=$("input"),only=$("label input");
     $("details:last-of-type pre").textContent=ST.turnClosingText();
     let rows=[],id,dirty=false,focusId,dragId;
     const current=()=>rows.find(r=>r.id===id);
     const change=()=>{dirty=true;preview()};
+    const title=r=>r.group==="自定义"?r.name:r.name.replace(/^[^a-zA-Z0-9一-龥]+/u,"").replace(/（常驻.*?）/g,"");
+    $("[data-expand]").onclick=e=>{
+      const open=root.classList.toggle("wide");
+      e.currentTarget.textContent=open?"返回列表":"展开编辑";
+      e.currentTarget.setAttribute("aria-pressed",String(open));
+    };
+    search.onkeydown=e=>{if(e.key==="Enter")e.preventDefault()};
     function select(row){
       id=row.id;
-      $("strong").textContent=row.name;
+      $("strong").textContent=title(row);
       area.value=row.text;
       $("[data-del]").hidden=!id.startsWith("local-");
       render();
     }
     function render(){
       const row=current(),i=rows.indexOf(row);
+      root.classList.toggle("dirty",dirty);
       $("header span").textContent=rows.filter(r=>r.enabled).length+" / "+rows.length+" 启用"+(dirty?" · 未保存":"");
       $(".pm-edit small").textContent=row.group+" · "+(row.enabled?"启用":"停用")+" · "+row.text.length+" 字符";
       $("[data-first]").disabled=$("[data-up]").disabled=i===0;
@@ -52,8 +61,13 @@
           focusId=r.id;
           change();
         };
-        btn.type="button";btn.textContent=String(n+1).padStart(2,"0")+"  "+r.name.replace(/（常驻.*?）/g,"")+(r.text!==r.original?" •":"");
-        btn.title=r.name+" · 拖动排序";btn.onclick=()=>{select(r);area.focus({preventScroll:true})};
+        btn.type="button";
+        btn.setAttribute("aria-pressed",String(id===r.id));
+        const index=document.createElement("i"),name=document.createElement("span");
+        index.textContent=String(n+1).padStart(2,"0");
+        name.textContent=title(r)+(r.text!==r.original?" •":"");
+        btn.append(index,name);
+        btn.title=r.name+" · 拖动排序";btn.onclick=()=>{select(r);if(!matchMedia("(pointer: coarse)").matches)area.focus({preventScroll:true})};
         btn.draggable=true;
         btn.ondragstart=e=>{
           dragId=r.id;
@@ -107,11 +121,13 @@
       draft.order=rows.map(r=>r.id).filter(k=>k!==id);
       id=null;change();
     };
+    search.oninput=only.oninput=()=>{list.scrollTop=0};
     area.oninput=()=>{draft.text[id]=area.value};
     form.addEventListener("input",e=>{if(e.target!==search&&e.target!==only)dirty=true});
     return text=>{
       rows=ST.promptModules(preset,{...settings,presetProfile:readProfile()});
       if(!current())select(rows[0]);else render();
+      $("output").textContent=text.length.toLocaleString()+" 字符";
       $("#builtin-review pre").textContent=text||"没有启用的提示词";
     };
   };
