@@ -9,6 +9,12 @@ require("../adventure/js/sillytavern/api-router.js")
   const gem=provider==="gemini",claude=provider==="anthropic"
   const settings={provider,baseUrl:"https://mock.test/",model:"demo",apiKey:"primary",secondary:{enabled:true,model:'side'}}
   const path=gem?"/v1beta/models/demo:streamGenerateContent":claude?"/v1/messages":"/v1/chat/completions"
+  if(claude){
+   const temp=value=>JSON.parse(ST.modelRequest(settings,{temperature:value}).body).temperature
+   assert.equal(temp(1.01),1)
+   assert.equal(temp(0),0)
+   assert.equal(temp(undefined),undefined)
+  }
   const requests=[],executed=[]
   const transport=async(url,opts)=>{
    const req=JSON.parse(opts.body),u=new URL(url)
@@ -47,5 +53,28 @@ require("../adventure/js/sillytavern/api-router.js")
   assert.equal(ST.modelEndpoint({...settings,secondary:{baseUrl:'https://separate.test'}},true).apiKey,'')
   console.log("PASS",provider)
  }
+ // Gemini may send complete, parallel function calls in separate SSE events.
+ const gem={provider:"gemini",baseUrl:"https://mock.test/",model:"demo",apiKey:"key"}
+ const actions=[],payloads=[]
+ const transport=async(_,opts)=>{
+  payloads.push(JSON.parse(opts.body))
+  const parts=payloads.length===1?[1,2].map(i=>({functionCall:{id:'c'+i,name:'find',args:{i}}})):[{text:'done'}]
+  const data=parts.map(part=>'data: '+JSON.stringify({candidates:[{content:{parts:[part]}}]})+'\n\n')
+  return new Response(data.join('')+'data: [DONE]\n\n')
+ }
+ await ST.sendStream(ST.createApiRouter(gem,{fetch:transport}),{
+  task:'story',messages:[{role:'user',content:'问路'}],onChunk(){},
+  tools:{tools:[],async execute(name,args){actions.push([name,args.i]);return '街道'+args.i}}
+ })
+ assert.deepEqual(actions,[['find',1],['find',2]])
+ const [calls,results]=payloads[1].contents.slice(-2)
+ assert.deepEqual(calls.parts.map(x=>x.functionCall.id),['c1','c2'])
+ assert.deepEqual(results.parts.map(x=>x.functionResponse.id),['c1','c2'])
+ console.log('PASS separate Gemini tool events')
+ for(const finish_reason of ['length','content_filter']){
+  global.fetch=async()=>Response.json({choices:[{finish_reason,message:{content:'半截的摘要'}}]})
+  await assert.rejects(ST.requestModelMessage({...gem,provider:'openai'},{messages:[]}),/长度上限|过滤/)
+ }
+ console.log('PASS incomplete auxiliary replies rejected')
  assert.equal(ST.modelRequest({baseUrl:"https://mock.test/v1/chat/completions"},{}).url,"https://mock.test/v1/chat/completions")
 })()

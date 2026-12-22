@@ -143,7 +143,7 @@ function mount(host,chat,body){
  renderEcho();
  shell.addEventListener('click',e=>{
   const eb=e.target.closest('[data-echo]');
-  if(eb){dispatchHeroEcho(eb.dataset.echo);renderEcho();return}
+  if(eb){Promise.resolve(dispatchHeroEcho(eb.dataset.echo)).then(renderEcho);return}
   if(e.target.closest('[data-echo-tip]')){root.HERO_HALL_UI?.openPopup();return}
  });
  shell.querySelector('button').onclick=()=>root.STATUS_SIDEBAR.showAllies();

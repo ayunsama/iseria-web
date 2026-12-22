@@ -46,6 +46,39 @@ check('keep old',await p.evaluate(id=>ST.store.state.chats.some(c=>c.id===id)&&S
 await p.evaluate(()=>VELLUM.closeCreationGate())
 await p.click('#story-new')
 await p.waitForSelector('#creation-iframe')
+// 使用当前网页保存入口，核对刷新后的真实请求体和副接口继承策略。
+await p.evaluate(()=>{VELLUM.closeCreationGate();VELLUM.openSettings('api')})
+await p.fill('[name=secBaseUrl]','')
+await p.fill('[name=secApiKey]','')
+await p.check('[name=secEnabled]')
+await p.click('#st-api-form [type=submit]')
+await p.waitForFunction(()=>document.querySelector('#api-status').textContent.includes('回读确认'))
+await p.reload();await p.waitForFunction(()=>window.ST?.store?.state.initialized)
+await p.evaluate(()=>{VELLUM.closeCreationGate();VELLUM.openSettings('api')})
+check('empty secondary URL stays linked',await p.inputValue('[name=secBaseUrl]')==='')
+await p.fill('[name=baseUrl]','https://new.example.org/v1')
+await p.selectOption('[name=varUpdateMode]','offload')
+await p.click('#st-api-form [type=submit]')
+await p.waitForFunction(()=>document.querySelector('#api-status').textContent.includes('回读确认'))
+await p.reload();await p.waitForFunction(()=>window.ST?.store?.state.initialized)
+const result=await p.evaluate(async()=>{
+ const s=ST.store,requests=[]
+ VELLUM.closeCreationGate();VELLUM.closeDrawer()
+ s.state.settings.agent={enabled:false,compaction:'off',memory:'off',ledgerEnabled:false}
+ const original=window.fetch
+ try {
+  window.fetch=async(url,opts)=>{
+   const body=JSON.parse(opts.body)
+   requests.push([url,body.model,body.temperature])
+   const content=body.model==='other'?'[]':'<maintext>沿河岸继续前行。</maintext>'
+   return Response.json({choices:[{message:{content},finish_reason:'stop'}]})
+  }
+  const ok=await s.sendGameMessage('看向远方')
+  return {ok,requests}
+ }finally{window.fetch=original}
+})
+check('story respects zero temperature',result.ok&&result.requests[0]?.[2]===0,result)
+check('both models follow changed address',result.requests.map(r=>r[1]).join(',')==='test-model,other'&&result.requests.every(r=>r[0]==='https://new.example.org/v1/chat/completions'),result)
 check('runtime',!errors.length,errors)
 await p.close()
 }

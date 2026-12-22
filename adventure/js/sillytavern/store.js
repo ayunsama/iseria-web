@@ -553,7 +553,8 @@
     function samplingParams(settings) {
       var s = (settings && settings.narrative && settings.narrative.sampling) || {};
       var out = {};
-      if (isFinite(Number(s.temperature))) out.temperature = Number(s.temperature);
+      const temperature = settings?.api?.temperature ?? s.temperature;
+      if (isFinite(Number(temperature))) out.temperature = Number(temperature);
       if (isFinite(Number(s.topP))) out.top_p = Number(s.topP);
       if (isFinite(Number(s.presencePenalty))) out.presence_penalty = Number(s.presencePenalty);
       if (isFinite(Number(s.frequencyPenalty))) out.frequency_penalty = Number(s.frequencyPenalty);
@@ -936,6 +937,7 @@
             });
           }
           var router = ST.createApiRouter(state.settings.api);
+          var storySampling = samplingParams(state.settings);
           var enableStoryTools = !!(agentCfg.storyTools || agentCfg.refereeTools);
           var tools = enableStoryTools ? ST.storyTools(withUser.variables, visibleHistory) : null;
           ST.noteRequestSize?.(chat.id,asm.messages);
@@ -943,7 +945,7 @@
           await waitForTask(ST.sendStream(router, {
             task: "story", tools,
             messages: asm.messages,
-            sampling: samplingParams(state.settings),
+            sampling: storySampling,
             signal: signal,
             onRetry: function (info) {
               if (signal.aborted) return;
@@ -1000,6 +1002,7 @@
             await waitForTask(ST.sendStream(router, {
               task: "story", tools,
               messages: asm.messages.concat([{ role: "user", content: correction }]),
+              sampling: storySampling,
               signal: signal, onChunk: function (delta) { if (!signal.aborted) feedChunk(delta); }
             }));
             checkTurn();

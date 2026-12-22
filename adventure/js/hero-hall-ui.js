@@ -315,58 +315,63 @@
     };
   }
 
-  function mutateHeroVars(fn) {
+  async function mutateHeroVars(fn) {
     var st = getStore();
     if (!st || !st.activeChat()) {
       if (window.VELLUM && window.VELLUM.toast) window.VELLUM.toast("尚未开档", "请先创建旅途或选择存档。", "info");
       return false;
     }
-    var run = function (v) {
-      var target = (v && v.stat_data && typeof v.stat_data === "object") ? v.stat_data : v;
-      target.英灵 = target.英灵 || { 名称: "", 残响之力: 0, 羁绊值: 0, 契约度: 0, 状态: "苏醒", 英灵殿: {} };
-      target.英灵.英灵殿 = target.英灵.英灵殿 || {};
-      fn(target.英灵, target);
-      return v;
-    };
-    if (typeof st.mutateVariablesSilent === "function") {
-      st.mutateVariablesSilent(run);
-    } else {
-      run(st.activeChat().variables);
-    }
+    const chat=st.activeChat(),target=window.ST.clone(chat.variables);
+    target.英灵 ||= { 名称: "", 残响之力: 0, 羁绊值: 0, 契约度: 0, 状态: "苏醒", 英灵殿: {} };
+    target.英灵.英灵殿 ||= {};
+    fn(target.英灵, target);
+    if (!await st.setChatVariables(target,chat)) return false;
     if (window.STATUS_SIDEBAR && typeof window.STATUS_SIDEBAR.refresh === "function") {
       try { window.STATUS_SIDEBAR.refresh(); } catch (e) {}
     }
     return true;
   }
 
-  function contractHero(heroName) {
+  async function contractHero(heroName) {
     var base = allHeroes().find(function (h) { return h.name === heroName; });
     if (!base) return;
-    mutateHeroVars(function (sp) {
+    const active=getActiveHero();
+    if (active?.isActive && active.name===heroName) return true;
+    const ok=await mutateHeroVars(function (sp) {
+      // 旧档只在当前英灵上记录羁绊与残响，切换前先保存真实值，含零余额。
+      if (active?.isActive) {
+        const saved=sp.英灵殿[active.name] ||= {};
+        saved.羁绊=sp.羁绊值 ?? sp.契约度 ?? saved.羁绊 ?? active.bond;
+        saved.残响之力=sp.残响之力 ?? saved.残响之力 ?? active.resonance;
+        saved.状态=sp.状态 || active.state;
+        if (sp.英灵技) saved.英灵技=sp.英灵技;
+      }
       var prev = sp.英灵殿[base.name] || {};
       var nextBond = clamp(prev.羁绊 != null ? prev.羁绊 : Math.max(base.bond || 0, 15), 0, 100);
       var nextRes = clamp(prev.残响之力 != null ? prev.残响之力 : Math.max(base.resonance || 0, 35), 0, 100);
       sp.名称 = base.name;
-      sp.状态 = "苏醒";
+      sp.状态 = prev.状态 || "苏醒";
       sp.羁绊值 = nextBond;
       sp.契约度 = nextBond;
       sp.残响之力 = nextRes;
-      sp.英灵技 = { 名称: (base.skills && base.skills[0]) || "英灵共鸣", 冷却: 0 };
-      sp.英灵殿[base.name] = Object.assign({}, prev, { 羁绊: nextBond, 残响之力: nextRes, 状态: "苏醒" });
+      sp.英灵技 = prev.英灵技 || { 名称: (base.skills && base.skills[0]) || "英灵共鸣", 冷却: 0 };
+      sp.英灵殿[base.name] = Object.assign({}, prev, { 羁绊: nextBond, 残响之力: nextRes, 状态: sp.状态 });
     });
+    if (!ok) { refreshAll(); return false; }
     var hero = getActiveHero();
     setBubble(hero.name + " 已响应你的契约呼唤，残响通道已连接。", "缔契", "banter");
     if (window.VELLUM && window.VELLUM.toast) {
       window.VELLUM.toast("已切换同行英灵", hero.name + " · 羁绊 " + hero.bond + " / 残响 " + hero.resonance, "success");
     }
     refreshAll();
+    return true;
   }
 
-  function chargeResonance(delta) {
+  async function chargeResonance(delta) {
     var hero = getActiveHero();
     if (!hero) return;
     var add = clamp(delta || 15, 1, 100);
-    mutateHeroVars(function (sp) {
+    const ok=await mutateHeroVars(function (sp) {
       if (!sp.名称) sp.名称 = hero.name;
       var curRes = clamp(sp.残响之力 != null ? sp.残响之力 : hero.resonance, 0, 100);
       var nextRes = clamp(curRes + add, 0, 100);
@@ -374,9 +379,11 @@
       sp.状态 = nextRes >= 100 && (sp.羁绊值 || hero.bond) >= 100 ? "全盛觉醒" : "苏醒";
       sp.英灵殿[sp.名称] = Object.assign({}, sp.英灵殿[sp.名称] || {}, { 残响之力: nextRes, 羁绊: clamp(sp.羁绊值 != null ? sp.羁绊值 : hero.bond, 0, 100), 状态: sp.状态 });
     });
+    if (!ok) return false;
     var after = getActiveHero();
     setBubble("残响凝聚完毕（当前 " + after.resonance + "/100），随时可以在战斗里动用。", "蓄能", "combat");
     refreshAll();
+    return true;
   }
 
   function setBubble(text, tag, kind) {
@@ -442,7 +449,7 @@
     return line;
   }
 
-  function injectActionText(text) {
+  function prepareActionText(text) {
     var battleInput = document.querySelector(".input-area textarea");
     var storyInput = document.getElementById("story-input");
     var target = (battleInput && !battleInput.disabled && battleInput.offsetParent !== null) ? battleInput : storyInput;
@@ -453,6 +460,14 @@
     var cur = String(target.value || "").trim();
     var next = cur ? (cur + "，" + text) : text;
     if (next.length > 500 && cur) { window.VELLUM?.toast("行动栏已满","请先整理现有行动，草稿已保留。","info"); return; }
+    if (target.readOnly || target.disabled) return;
+    return { target, next };
+  }
+
+  function injectActionText(text) {
+    const action = typeof text === "string" ? prepareActionText(text) : text;
+    if (!action) return;
+    const {target,next}=action;
     target.value = next;
     target.dispatchEvent(new Event("input", { bubbles: true }));
     target.focus();
@@ -461,7 +476,7 @@
   /**
    * Real Combat Integration: deduct resonance, raise bond, persist buff, write action
    */
-  function triggerCombatEcho(kind) {
+  async function triggerCombatEcho(kind) {
     var spec = ECHO_COSTS[kind];
     if (!spec) return false;
     var hero = getActiveHero();
@@ -495,34 +510,9 @@
     }
 
     var sigSkill = (hero.skills && hero.skills[0]) || spec.label;
-    var nextRes = 0, nextBond = 0;
+    const nextRes=clamp(hero.resonance - spec.cost, 0, 100);
+    const nextBond=clamp(hero.bond + spec.bondGain, 0, 100);
     var bonusVal = 2 + hero.tier.level;
-
-    var ok = mutateHeroVars(function (sp) {
-      sp.名称 = hero.name;
-      nextRes = clamp(hero.resonance - spec.cost, 0, 100);
-      nextBond = clamp(hero.bond + spec.bondGain, 0, 100);
-      sp.残响之力 = nextRes;
-      sp.羁绊值 = nextBond;
-      sp.契约度 = nextBond;
-      sp.状态 = nextBond >= 100 && nextRes >= 100 ? "全盛觉醒" : "苏醒";
-      sp.战斗增益 = {
-        类型: spec.label,
-        英灵: hero.name,
-        招式: sigSkill,
-        加成: bonusVal,
-        羁绊档位: bondTierOf(nextBond).label,
-        消耗残响: spec.cost,
-        时间: Date.now()
-      };
-      sp.英灵殿[hero.name] = Object.assign({}, sp.英灵殿[hero.name] || {}, {
-        羁绊: nextBond,
-        残响之力: nextRes,
-        状态: sp.状态
-      });
-    });
-
-    if (!ok) return false;
 
     var actionText = kind === "ultimate"
       ? "使用【英灵奥义】(" + hero.name + "·" + sigSkill + "，耗残响" + spec.cost + "，羁绊" + nextBond + ")"
@@ -530,7 +520,36 @@
         ? "使用【羁绊援护】(" + hero.name + "护佑，耗残响" + spec.cost + "，防/疗+" + (bonusVal * 4) + ")"
         : "使用【英灵残响】(" + hero.name + "共鸣，耗残响" + spec.cost + "，攻/检+" + bonusVal + ")");
 
-    injectActionText(actionText);
+    const action=prepareActionText(actionText);
+    if (!action) return false;
+    action.target.readOnly=true;
+    let ok;
+    try {
+      ok = await mutateHeroVars(function (sp) {
+        sp.名称 = hero.name;
+        sp.残响之力 = nextRes;
+        sp.羁绊值 = nextBond;
+        sp.契约度 = nextBond;
+        sp.状态 = nextBond >= 100 && nextRes >= 100 ? "全盛觉醒" : "苏醒";
+        sp.战斗增益 = {
+          类型: spec.label,
+          英灵: hero.name,
+          招式: sigSkill,
+          加成: bonusVal,
+          羁绊档位: bondTierOf(nextBond).label,
+          消耗残响: spec.cost,
+          时间: Date.now()
+        };
+        sp.英灵殿[hero.name] = Object.assign({}, sp.英灵殿[hero.name] || {}, {
+          羁绊: nextBond,
+          残响之力: nextRes,
+          状态: sp.状态
+        });
+      });
+    } finally { action.target.readOnly=false; }
+    if (!ok) return false;
+
+    injectActionText(action);
     setBubble("已响应「" + spec.label + "」！消耗残响 " + spec.cost + "，羁绊提升至 " + nextBond + "（" + bondTierOf(nextBond).label + "），指令已写入行动栏。", "战斗介入", "combat");
     if (window.VELLUM && window.VELLUM.toast) {
       window.VELLUM.toast(hero.name + " · " + spec.label, "消耗残响 " + spec.cost + " · 羁绊 +" + spec.bondGain + " · 已填入行动栏", "success");
@@ -800,13 +819,13 @@
       modalFoot.innerHTML =
         '<button class="btn btn-sm" type="button" id="hh-detail-popup">唤出小窗互动</button>' +
         '<button class="btn btn-sm btn-wax" type="button" id="hh-detail-contract">' + (hero.isActive ? "当前同行英灵" : "设为同行指引") + '</button>';
-      modalFoot.querySelector("#hh-detail-popup").onclick = function () {
-        contractHero(hero.name);
+      modalFoot.querySelector("#hh-detail-popup").onclick = async function () {
+        if (!await contractHero(hero.name)) return;
         modalMask.hidden = true;
         openPopup(hero.name);
       };
-      modalFoot.querySelector("#hh-detail-contract").onclick = function () {
-        contractHero(hero.name);
+      modalFoot.querySelector("#hh-detail-contract").onclick = async function () {
+        if (!await contractHero(hero.name)) return;
         modalMask.hidden = true;
       };
     }
@@ -1148,10 +1167,10 @@
     });
   }
 
-  function openPopup(heroName) {
+  async function openPopup(heroName) {
     if (heroName) {
       var cur = getActiveHero();
-      if (!cur || cur.name !== heroName) contractHero(heroName);
+      if ((!cur || cur.name !== heroName) && !await contractHero(heroName)) return;
     }
     uiState.popupOpen = true;
     saveUiState();

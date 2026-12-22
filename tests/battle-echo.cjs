@@ -38,5 +38,37 @@ run(async(p)=>{
    return [after,data()]
  })
  assert.deepEqual(result,[[20,87,1,60,false],[100,80,2,30,false]])
- console.log('PASS echo, item, late commit, rollback, full-width data')
+ await p.waitForSelector('iframe.evstage',{state:'detached'})
+ const storyEcho=await p.evaluate(async()=>{
+   const st=ST.store,input=document.querySelector('#story-input')
+   const snapshot=()=>[st.activeChat().variables.英灵.残响之力,input.value.length,input.readOnly]
+   input.value='走'.repeat(500)
+   const full=await HERO_HALL_UI.triggerCombatEcho('resonate'),before=snapshot()
+   input.value='出发'
+   const save=ST.saveChat
+   ST.saveChat=async()=>{throw Error('模拟磁盘写满')}
+   const failed=await HERO_HALL_UI.triggerCombatEcho('resonate'),after=snapshot()
+   ST.saveChat=save
+   const results=await Promise.all([HERO_HALL_UI.triggerCombatEcho('resonate'),HERO_HALL_UI.triggerCombatEcho('resonate')])
+   const spent=st.activeChat().variables.英灵.残响之力
+   const body=input.value
+   await HERO_HALL_UI.chargeResonance(15)
+   const stored=(await ST.getChats()).find(c=>c.id===st.activeChat().id)
+   return [full,before,failed,after,results,spent,body.startsWith('出发，使用【英灵残响】'),stored.variables.英灵.残响之力]
+ })
+ assert.deepEqual(storyEcho,[false,[100,500,false],false,[100,2,false],[true,false],80,true,95])
+ const switched=await p.evaluate(async()=>{
+  const st=ST.store,ui=HERO_HALL_UI,[a,b]=ISERIA.HEROES
+  const vars=ST.clone(st.activeChat().variables)
+  vars.英灵={名称:a.name,残响之力:0,契约度:91,状态:'沉眠',英灵技:{名称:'雷霆',冷却:2}}
+  await st.setChatVariables(vars)
+  await ui.contractHero(a.name)
+  await ui.contractHero(b.name)
+  const changed=st.activeChat().variables.英灵.名称===b.name
+  await ui.contractHero(a.name)
+  const sp=(await ST.getChats()).find(c=>c.id===st.activeChat().id).variables.英灵
+  return [changed,sp.名称===a.name,sp.羁绊值,sp.契约度,sp.残响之力,sp.状态,sp.英灵技.冷却]
+ })
+ assert.deepEqual(switched,[true,true,91,91,0,'沉眠',2])
+ console.log('PASS echo, item, late commit, rollback, full-width data, rejected drafts and failed echo saves')
 })

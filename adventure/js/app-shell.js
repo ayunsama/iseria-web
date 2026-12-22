@@ -1411,7 +1411,7 @@
               '<div class="field"><label>主模型名称</label><input name="model" value="' + esc(api.model || "") + '" placeholder="如：gemini-2.5-pro / claude-sonnet-4-5" /></div>' +
               '<div class="field" style="grid-column:1/3;"><label>Base URL（主接口地址）</label><input inputmode="url" autocomplete="off" name="baseUrl" value="' + esc(api.baseUrl || "") + '" placeholder="https://api.openai.com/v1" /></div>' +
               '<div class="field" style="grid-column:1/3;"><label>主 API Key</label><input type="password" data-1p-ignore data-lpignore="true" name="apiKey" value="' + esc(api.apiKey || "") + '" placeholder="sk-..." autocomplete="new-password" /></div>' +
-              '<div class="field"><label>温度 (Temperature)</label><input type="number" step="0.05" min="0" max="2" name="temperature" value="' + esc(api.temperature != null ? api.temperature : 0.9) + '" /></div>' +
+              '<div class="field"><label>温度（Claude 原生最高 1）</label><input type="number" step="0.01" min="0" max="2" name="temperature" value="' + esc(api.temperature != null ? api.temperature : 0.9) + '" /></div>' +
               '<div class="field"><label>思维链显示方式</label><select name="thinkingDisplay">' +
                 '<option value="fold"' + ((settings.thinkingDisplay || "fold") === "fold" ? " selected" : "") + '>默认折叠</option>' +
                 '<option value="inline"' + (settings.thinkingDisplay === "inline" ? " selected" : "") + '>展开显示</option>' +
@@ -1471,7 +1471,7 @@
         if(submit.disabled)return;
         var fd = new FormData(e.target);
         var mainUrl = String(fd.get("baseUrl") || "").trim();
-        var secUrl = String(fd.get("secBaseUrl") || "").trim() || mainUrl;
+        var secUrl = String(fd.get("secBaseUrl") || "").trim();
         if(!validUrl(mainUrl)){
           if(!fields.model.value.trim() && /^[a-z0-9._:/-]+$/i.test(mainUrl) && !mainUrl.includes("://")){
             fields.model.value=mainUrl;
@@ -1482,7 +1482,7 @@
         }
         if(!fields.model.value.trim())return invalid(fields.model,"请填写或拉取主模型名称");
         if(fields.secEnabled.checked){
-          if(!validUrl(secUrl))return invalid(fields.secBaseUrl,"请填写完整副接口地址，或留空沿用主地址");
+          if(secUrl && !validUrl(secUrl))return invalid(fields.secBaseUrl,"请填写完整副接口地址，或留空沿用主地址");
           if(!fields.secModel.value.trim())return invalid(fields.secModel,"请填写副模型名称");
         }
         var nextApi = Object.assign({}, api, {

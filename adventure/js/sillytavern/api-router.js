@@ -36,13 +36,13 @@
       const parts = [];
       if (msg.role === "tool") {
         const fn = calls.get(msg.tool_call_id);
-        parts.push(gemini ? {functionResponse:{name:fn.name,response:{result:content}}}
+        parts.push(gemini ? {functionResponse:{id:fn.geminiId,name:fn.name,response:{result:content}}}
           : {type:"tool_result",tool_use_id:msg.tool_call_id,content});
       } else if (content) parts.push(textPart(content));
       for (const call of msg.tool_calls || []) {
         const fn=call.function, args=JSON.parse(fn.arguments || "{}");
-        calls.set(call.id,fn);
-        parts.push(gemini ? {functionCall:{name:fn.name,args},thoughtSignature:call.thoughtSignature}
+        calls.set(call.id,{...fn,geminiId:call.geminiId});
+        parts.push(gemini ? {functionCall:{id:call.geminiId,name:fn.name,args},thoughtSignature:call.thoughtSignature}
           : {type:"tool_use",id:call.id,name:fn.name,input:args});
       }
       if (!parts.length) continue;
@@ -68,7 +68,8 @@
       headers["anthropic-version"]="2023-06-01";
       headers["anthropic-dangerous-direct-browser-access"]="true";
       payload={model,messages:rows.map(r=>({role:r.role,content:r.parts})),
-        max_tokens:body.max_tokens || 8192,stream:!!body.stream,temperature:body.temperature};
+        max_tokens:body.max_tokens || 8192,stream:!!body.stream,
+        temperature:body.temperature == null ? undefined : Math.min(1, Math.max(0, body.temperature))};
       if(system.length) payload.system=system.join("\n\n");
       if(defs?.length) payload.tools=defs.map(d=>({name:d.name,description:d.description,input_schema:d.parameters}));
     }
@@ -77,7 +78,12 @@
 
   function decodeReply(json, provider) {
     if (json.error) throw Error(json.error.message || "接口返回错误");
-    if (provider !== "gemini" && provider !== "anthropic") return json;
+    if (provider !== "gemini" && provider !== "anthropic") {
+      const reason=json.choices?.[0]?.finish_reason;
+      if (reason==="length") throw Error("模型回复达到长度上限，请调整输出长度后重试");
+      if (reason==="content_filter") throw Error("接口已过滤本次回复");
+      return json;
+    }
     const candidate=json.candidates?.[0];
     const stop=candidate?.finishReason || json.stop_reason || json.delta?.stop_reason;
     if (stop==="MAX_TOKENS" || stop==="max_tokens") throw Error("模型输出超长，请调整篇幅后重试");
@@ -90,7 +96,7 @@
       if (!part.thought && !part.type?.includes("thinking") && part.text) content+=part.text;
       if (part.functionCall) {
         const fn=part.functionCall;
-        calls.push({id:fn.id || ST.uuid(),type:"function",thoughtSignature:part.thoughtSignature,
+        calls.push({id:fn.id || ST.uuid(),geminiId:fn.id,type:"function",thoughtSignature:part.thoughtSignature,
           function:{name:fn.name,arguments:JSON.stringify(fn.args || {})}});
       }
       if (part.type==="tool_use") calls.push({index:json.index,id:part.id,type:"function",
@@ -231,11 +237,13 @@
       let text='';
       const res=await streamOnce(router,{...args,messages,definitions:round<3?args.tools.tools:null,
         onChunk:delta=>text+=delta,
-        onTools:parts=>parts.forEach((part,i)=>{
-          const k=part.index??i;
+        onTools:(parts,provider)=>parts.forEach((part,i)=>{
+          // Gemini 分帧发出完整调用。OpenAI、Claude 则按索引拼接同一调用的参数片段。
+          const k=provider==="gemini" ? part.id : part.index??i;
           if(!calls.has(k)) calls.set(k,{id:'',type:'function',function:{name:'',arguments:''}});
           const call=calls.get(k);
           if(part.id) call.id=part.id;
+          if(part.geminiId) call.geminiId=part.geminiId;
           if(part.thoughtSignature)call.thoughtSignature=part.thoughtSignature;
           call.function.name+=part.function?.name||'';
           call.function.arguments+=part.function?.arguments||'';
@@ -293,10 +301,8 @@
     function accept(raw) {
       const json=decodeReply(raw,callRes.provider);
       var choice = (json.choices || [])[0] || {};
-      if (choice.finish_reason==="length") throw Error("模型回复达到长度上限，请调整输出长度后重试");
-      if (choice.finish_reason==="content_filter") throw Error("接口已过滤本次回复");
       const toolCalls=(choice.delta || choice.message)?.tool_calls;
-      if(toolCalls?.length && args.onTools) args.onTools(toolCalls);
+      if(toolCalls?.length && args.onTools) args.onTools(toolCalls,callRes.provider);
       var delta = (choice.delta || choice.message || {}).content || choice.text;
       if (typeof delta === "string" && delta) { full += delta; onChunk(delta); }
     }
