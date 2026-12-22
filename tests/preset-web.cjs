@@ -15,10 +15,16 @@ const result=await p.evaluate(async()=>{
 let st=ST.store;VELLUM.closeCreationGate();st.state.settings.api.apiKey='test'
 const r={};const old=ST.assemblePrompt
 ST.assemblePrompt=o=>{r.preset=o.preset.name;r.order=o.preset.settings.prompts?.length;return old(o)}
-ST.sendStream=async(_,a)=>{let t=a.messages.map(x=>x.content).join('\n');r.size=t.length;r.legacy=t.includes('七步完整展开');r.format=t.includes('网页叙事规范');r.count=t.split('网页叙事规范').length-1;throw Error('test')}
+ST.sendStream=async(_,a)=>{let t=a.messages.map(x=>x.content).join('\n');r.size=t.length;r.legacy=t.includes('七步完整展开');r.format=t.includes('伊瑟利亚 Web 叙事核心协议');r.count=t.split('伊瑟利亚 Web 叙事核心协议').length-1;throw Error('test')}
 await st.sendGameMessage("出发");
 const x=st.activePreset(),g=ST.PRESET_PROFILE.singles.find(g=>g.key==="view")
-r.swap=g.items.every(it=>ST.webPreset(x,{presetProfile:{singles:{view:it.id}}}).settings.prompts[0].content.includes(it.name))
+r.swap=g.items.every(it=>{
+ const prompt=ST.webPreset(x,{presetProfile:{singles:{view:it.id}}}).settings.prompts[0].content
+ return g.items.every(choice=>{
+  const rule=x.settings.prompts.find(p=>p.identifier===choice.id)?.content.trim()
+  return rule && prompt.includes(rule)===(it===choice)
+ })
+})
 const custom={settings:{prompts:[]}};r.kept=ST.webPreset(custom,{})===custom
 return r
 })

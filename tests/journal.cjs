@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(process.argv[2]||__dirname+'/adventure'),original=process.argv[3]||root+'/js';
+const root=path.resolve(process.argv[2]||__dirname+'/../adventure'),original=process.argv[3]||root+'/js';
 global.window=global;global.document={addEventListener(){}};global.ST={};
 for(const f of ['visual-assets','region','people','world-map','expedition','world-preview','journal']){
 const file=f==='journal'?root+'/js/journal.js':original+'/'+(!process.argv[3]&&['region','people'].includes(f)?'sillytavern/':'')+f+'.js';
@@ -32,7 +32,7 @@ assert.equal(J.snapshot(null).logs.length,0);assert.equal(J.level(g,{世界:{日
 console.log('PASS 30 gods, 21 flags, 11 map IDs, tiers, ambiguous names, snapshots and alternate timeline');
 const nav=Array.from({length:11},(_,i)=>({dataset:{ij:String(i)},classList:{toggle(){}},click(){this.onclick()}}));
 const search={value:''},result={value:'18'},output={querySelectorAll(){return []},querySelector(){return result}};
-const container={querySelectorAll(){return nav},querySelector(s){return s==='input'?search:s==='#ij-list'?output:nav[0]}};
+const container={querySelectorAll(){return nav},querySelector(s){return s==='.ij-search-input'?search:s==='#ij-list'?output:{style:{}}}};
 const host={querySelectorAll(){return []},querySelector(s){return s==='#ij'?container:null}};
 global.Image=class{decode(){return Promise.resolve()}};
 ST.store={activeChat:()=>chat};
@@ -42,9 +42,9 @@ const shellState={atlasTab:'map',atlasRegion:'world'};
 const render=new Function('shellState','getStore','esc',source.slice(start,end)+';return renderAtlas;')(shellState,()=>ST.store,String);
 render(host);assert(host.innerHTML.includes('assets/banners/albion.webp'));
 shellState.atlasTab='journal';render(host);
-assert(output.innerHTML.includes('solion.png'));
+assert(output.innerHTML.includes('solion.webp'));
 v.世界.世界见闻={动态新闻:{和约:{内容:'两国停战'}}};
 v.世界.当前地点='蔷薇镇';v.前传DLC=false;
-for(const el of nav){el.click();assert(output.innerHTML);if(el===nav[10])assert(result.innerHTML.includes('活跃战线'));if(el===nav[9])assert(output.innerHTML.includes('只读'));if(el===nav[7])assert(output.innerHTML.includes('停战'));if(el===nav[8])assert(output.innerHTML.includes('石桥镇'))}
+for(const el of nav){el.click();assert(output.innerHTML);if(el===nav[10])assert(result.textContent.includes('活跃战线'));if(el===nav[9])assert(output.innerHTML.includes('只读'));if(el===nav[7])assert(output.innerHTML.includes('停战'));if(el===nav[8])assert(output.innerHTML.includes('石桥镇'))}
 shellState.atlasTab='map';shellState.atlasRegion='albion';render(host);assert(host.innerHTML.includes('蔷薇镇'));
 console.log('PASS atlas render and 11 journal views with simulated DOM');

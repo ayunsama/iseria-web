@@ -120,7 +120,7 @@ run(async(p)=>{
  await p.evaluate(()=>{
    const v={主角:{init:40,基础状态:{HP:{当前:313,最大:313}}},敌人:{魔王奥姆尼斯:{阶段:2}}}
    window.ch={id:'fixture',variables:v,messages:[{id:'battle',role:'assistant'}]}
-   window.ST={store:{activeChat:()=>ch,queueOnceSystemPrompt:()=>{ch.commits=(ch.commits||0)+1}}}
+   window.ST={store:{activeChat:()=>ch,commitBattle:(_,next)=>{ch.variables=next;ch.commits=(ch.commits||0)+1;return true}}}
    window.Expedition={encounter:()=>({body:'⚔ 战斗轮\n<enemy_data>\n[名称|魔王·奥姆尼斯]\n[HP|480/480]\n[防御值|20]\n</enemy_data>'})}
    ISERIA_BATTLE.mount(root)
  })

@@ -260,11 +260,12 @@
       ? '<div class="empty-box">尚无历史楼层。</div>'
       : msgs.map(function (m, idx) {
           var txt = String((m.parsed && m.parsed.maintext) || m.content || "").replace(/\s+/g, " ").trim();
-          return '<div class="bag-edit-row" style="align-items:flex-start;">' +
-            '<div style="flex:1;min-width:0;"><strong>第 ' + (idx + 1) + ' 楼 · ' + (m.role === "user" ? "旅人" : "叙事") + '</strong>' +
+          return '<div class="bag-edit-row" style="align-items:flex-start;flex-wrap:wrap;">' +
+            '<div style="flex:1;min-width:min(220px,100%);overflow-wrap:anywhere"><strong>第 ' + (idx + 1) + ' 楼 · ' + (m.role === "user" ? "旅人" : "叙事") + '</strong>' +
             '<div style="font-size:12px;color:var(--ink-2);margin-top:3px;">' + esc(txt.slice(0, 120)) + (txt.length > 120 ? "…" : "") + '</div></div>' +
-            '<div style="display:flex;gap:5px;flex-shrink:0;">' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
               '<button class="btn btn-sm" data-hedit="' + idx + '" type="button">导演室改写</button>' +
+              '<button class="btn btn-sm" data-hbranch="' + idx + '" type="button">另存分支</button>' +
               '<button class="btn btn-sm" data-hback="' + idx + '" type="button">回档至此</button>' +
             '</div></div>';
         }).join("");
@@ -276,10 +277,21 @@
         if (window.DIRECTOR_ROOM) window.DIRECTOR_ROOM.askToEditFloor(Number(b.getAttribute("data-hedit")));
       });
     });
+    m.body.querySelectorAll("[data-hbranch]").forEach(function (b) {
+      b.onclick = async function () {
+        const row = msgs[Number(b.dataset.hbranch)];
+        if (store.activeChat() !== chat || !row?.id)
+          return window.VELLUM.toast("无法另存", "请重新打开历史记录，确认楼层有效。", "warn");
+        if (await store.branchFromMessage(row.id)) window.VELLUM.closeModal();
+      };
+    });
     m.body.querySelectorAll("[data-hback]").forEach(function (b) {
       b.addEventListener("click", async function () {
         var idx = Number(b.getAttribute("data-hback"));
-        await store.rollbackTo(idx);
+        if (!msgs[idx]?.id) return window.VELLUM.toast("无法回档", "旧楼层缺少消息标识。", "warn");
+        if (!confirm("回到第 " + (idx+1) + " 楼的存档快照？后续进度和未记录在快照中的修改将丢失。可取消后选择「另存分支」。")) return;
+        if (!await store.rollbackTo(msgs[idx].id,chat)) return;
+        ST.journeyUI?.latest();
         window.VELLUM.closeModal();
         window.VELLUM.toast("已回档", "已回退至第 " + (idx + 1) + " 楼。", "info");
       });
@@ -625,13 +637,53 @@
     var histBtn = document.getElementById("btn-story-history");
     if (histBtn) histBtn.addEventListener("click", openHistoryModal);
     var regenBtn = document.getElementById("btn-story-regen");
-    if (regenBtn) regenBtn.addEventListener("click", function () { store.regenerateLast(); });
+    if (regenBtn) regenBtn.addEventListener("click", function () {
+      if (activeBattle && !confirm("重新生成会离开当前战斗并丢失本场操作。仍要继续吗？")) return;
+      store.regenerateLast();
+    });
     var stopBtn = document.getElementById("btn-story-stop");
     if (stopBtn) stopBtn.addEventListener("click", function () { store.abortStream(); });
 
     var form = document.getElementById("story-form");
     var inp = document.getElementById("story-input");
     if (form && inp) {
+      // Unsent text belongs to its journey. Keep it in this tab only.
+      const drafts = new Map(), unsent = new Map();
+      const recovery = document.createElement("button");
+      recovery.type="button";
+      recovery.className="btn btn-sm";
+      recovery.id="recover-action";
+      recovery.hidden=true;
+      recovery.textContent="恢复上次未发出的行动";
+      form.before(recovery);
+      recovery.onclick=()=>{
+        const failed=unsent.get(owner);
+        if (!failed) return;
+        const other=inp.value;
+        inp.value=failed;
+        if (other) {
+          unsent.set(owner,other);
+          recovery.textContent="切换到另一份草稿";
+        } else {
+          unsent.delete(owner);
+          recovery.hidden=true;
+        }
+        inp.focus();
+      };
+      let owner = store.activeChat()?.id;
+      store.subscribe(function () {
+        const id=store.activeChat()?.id;
+        if (owner === id) return;
+        if (owner && inp.value) drafts.set(owner,inp.value);
+        else drafts.delete(owner);
+        for (const cache of [drafts,unsent]) {
+          for (const old of cache.keys()) if (!store.state.chats.some(c=>c.id===old)) cache.delete(old);
+        }
+        recovery.hidden=!unsent.has(id);
+        recovery.textContent="恢复上次未发出的行动";
+        owner=id;
+        inp.value=drafts.get(id)||"";
+      });
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         var text = inp.value.trim();
@@ -644,9 +696,20 @@
           window.VELLUM.toast("尚未配置模型接口", "请在「更多」的模型接口或「设置」中填写 API Key。", "info");
           return;
         }
+        if (activeBattle && !confirm("当前战斗还未结算，直接推进剧情会离开战斗并丢失本场操作。仍要继续吗？")) return;
         ST.journeyUI?.latest();
+        const id=owner, original=inp.value;
         inp.value = "";
-        store.sendGameMessage(text).then(function (ok) { if (!ok && !inp.value) inp.value = text; });
+        store.sendGameMessage(text).then(function (ok) {
+          if (ok) return;
+          if (owner !== id) drafts.set(id, original);
+          else if (!inp.value) inp.value=original;
+          else if (inp.value!==original) {
+            unsent.set(id,original);
+            recovery.textContent="恢复上次未发出的行动";
+            recovery.hidden=false;
+          }
+        });
       });
     }
   }

@@ -9,6 +9,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  if(u.host!=='test.local'||!f.startsWith(dir+path.sep)||!fs.existsSync(f))return r.abort();
  return r.fulfill({path:f});
  });
+ await p.addInitScript(()=>{Math.random=()=>0.55})
  await p.goto('https://test.local/index.html');await p.waitForFunction(()=>window.ST?.store?.state.initialized,null,{timeout:20000});
 p.setDefaultTimeout(10000)
 const cases=await p.evaluate(()=>{

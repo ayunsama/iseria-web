@@ -21,7 +21,7 @@ async function run(test){
    群体回春:{类型:'神术',目标:'友方全体',消耗SP:2,effects:[{type:'heal',value:2},{type:'regen',value:4,turns:2}]}
  }}},同伴:{甲:stats(),乙:stats()}}
  const ch=window.ch={id:'a',variables:v,messages:[{id:'battle',role:'assistant'}]}
- window.ST={store:{activeChat:()=>ch,queueOnceSystemPrompt:()=>{ch.count=(ch.count||0)+1;ch.messages[0].battleReport=v.$flags.战斗结果}}}
+ window.ST={store:{activeChat:()=>ch,commitBattle:(_,next)=>{ch.variables=next;ch.count=(ch.count||0)+1;ch.messages[0].battleReport=next.$flags.战斗结果;return true}}}
  window.Expedition={encounter:()=>({body:'⚔️战斗轮\n<enemy_data>\n'+['首领','乙怪','丙怪','丁怪','戊怪','己怪'].map(n=>'[名称|'+n+']\n[HP|100/100]\n[防御值|10]').join('\n')+'\n</enemy_data>'})}
  ISERIA_BATTLE.mount(root)
  })

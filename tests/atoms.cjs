@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const source=require('fs').readFileSync(__dirname+'/../adventure/impact.html','utf8')
-const protection=require('node:vm').runInNewContext('('+source.slice(source.indexOf('function protection('),source.indexOf('let ward;'))+')')
+const protection=require('node:vm').runInNewContext(require('fs').readFileSync(__dirname+'/../adventure/js/battle-affixes.js','utf8')+'\n;('+source.slice(source.indexOf('function protection('),source.indexOf('let ward;'))+')')
 const w=protection({shield_regen:6,dmg_reduce:50,dmg_cap_pct:25,reflect:50,revive:1,revivePct:30})
 const u={max:40,h:40}
 w.refresh();w.refresh();assert.equal(w.shield,6)

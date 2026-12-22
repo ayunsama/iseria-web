@@ -14,7 +14,7 @@
     return '';
   }
   function validate(v){
-    for(const field of [v.世界,v.主角,v.主角?.基础状态,v.主角?.资产与能力]){
+    for(const field of [v?.世界,v?.主角,v?.主角?.基础状态,v?.主角?.资产与能力]){
       if(!field||typeof field!=='object'||Array.isArray(field))throw Error('回合数据结构异常，已保留原存档');
     }
     for(const k of ['HP','MP','SP','信仰之池']){
@@ -23,6 +23,11 @@
       if(typeof bar!=='object'||Array.isArray(bar)||[bar.当前,bar.最大].some(x=>x!=null&&!Number.isFinite(Number(x))))throw Error(k+' 资源栏异常');
     }
   }
+  ST.validateManualVariables=function(v){
+    validate(v);
+    if (!v.主角.基础属性 || typeof v.主角.基础属性!=="object" || Array.isArray(v.主角.基础属性))
+      throw Error("请保留主角基础属性对象");
+  };
   ST.settleTurn=function(chat,withUser,fin,chapterList){
     const prior=ST.people.normalize(withUser.variables);
     const parsed=fin.parsed;

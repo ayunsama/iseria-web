@@ -19,15 +19,11 @@ await p.route('**/*',r=>{
  return r.fulfill({path:f});
 });
 await p.goto(local?require('url').pathToFileURL(dir).href:'https://test.local/');await p.waitForFunction(()=>window.ST?.store?.state.initialized);
-const assets=await p.evaluate(()=>ST.store.state.assets);check('载入世界书和预设',assets.worldbookEntries===369&&assets.preset,assets);
+const assets=await p.evaluate(()=>ST.store.state.assets);check('载入世界书和预设',assets.worldbookEntries===Object.keys(require("../adventure/data/card39.json").entries).length&&assets.preset,assets);
 
 let prompts=0; p.on('dialog',async d=>{prompts++;await d.accept()});
 const f=p.frameLocator('#creation-iframe');
 await f.locator('#iz-workbench').waitFor();
-if(width===1280){
- await f.locator('#open-btn-9').click();
- await f.getByRole('button',{name:'应用开场'}).click();
-}
 await f.locator('#cc-name').fill('验收旅人');
 if(width===390){
  const skills=await f.locator("body").evaluate(async el=>{const w=el.ownerDocument.defaultView,d=w.document;w.generateRaw=async()=>JSON.stringify([{n:"落雷",lvl:1,d:"测试技能"}]);d.getElementById("cjc-job-name").value="雷术师";d.getElementById("cjc-desc").value="呼唤雷电";await w.generateCustomJobTree();await new Promise(r=>setTimeout(r,100));d.getElementById("equip-career").click();return [d.getElementById("cjc-tree").textContent,d.getElementById("cc-class").value,d.getElementById("cjc-status").textContent]});check("skill cards",skills[0].includes("落雷")&&skills[1]==="雷术师",skills)
@@ -47,7 +43,7 @@ await p.click('#btn-enter-iseria')
 await p.waitForTimeout(600)
 console.log(await p.evaluate(()=>[calls.length,document.querySelector('#cg-status').textContent,ST.store.activeChat().messages.length,ST.store.activeChat().contract?.scene?.slice(0,20)]))
 check('model',await p.evaluate(()=>calls.length===1&&calls[0].includes('验收旅人')&&ST.store.activeChat().messages.length===2))
-check('scene',await p.evaluate(x=>ST.store.activeChat().contract?.scene===(x===1280?ISERIA.OPENINGS[8].text:''),width))
+check('free opening',await p.evaluate(()=>ST.store.activeChat().contract?.scene===''))
 await p.click('#story-saves')
 await p.click('#save-slot')
 await p.waitForFunction(()=>ST.store.state.chats.length===2)

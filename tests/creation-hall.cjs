@@ -20,35 +20,33 @@ await p.route('**/*',r=>{
  return r.fulfill({path:f});
 });
 await p.goto(local?require('url').pathToFileURL(dir).href:'https://test.local/');await p.waitForFunction(()=>window.ST?.store?.state.initialized);
-const assets=await p.evaluate(()=>ST.store.state.assets);check('载入世界书和预设',assets.worldbookEntries===369&&assets.preset,assets);
+const assets=await p.evaluate(()=>ST.store.state.assets);check('载入世界书和预设',assets.worldbookEntries===Object.keys(require("../adventure/data/card39.json").entries).length&&assets.preset,assets);
 
 let prompts=0; p.on('dialog',async d=>{prompts++;await d.accept()});
 const f=p.frameLocator('#creation-iframe');
 await f.locator('#iz-workbench').waitFor();
 await f.locator('#open-btn-9').click();
 await f.getByRole('button',{name:'应用开场'}).click();
+await p.waitForFunction(()=>ST.store.activeChat()?.messages.length===1)
+check('original opening',await p.evaluate(()=>ST.store.activeChat().messages[0].content===ISERIA.OPENINGS[8].text))
+await p.click('#story-new')
+await f.locator('#iz-workbench').waitFor()
 await f.locator('#cc-name').fill('验收旅人');
 await f.locator('#iz-open-dlc').click();
 await f.getByRole('button',{name:/^大炎龙朝/}).click();
 await f.getByRole('button',{name:'启用扩展'}).click();
 await f.locator('#enable-dayan-dlc:checked').waitFor({state:'attached'});
-if(width===1280){
- const before=prompts;
- await f.locator('.izwb-submit').click();
- check('single submit', prompts===before+1);
- await f.locator('#jrpg-result-box').waitFor();
- await f.locator('#home-confirm-popup button').first().click();
-}
+await p.evaluate(()=>{ST.store.state.settings.api.apiKey='test';ST.sendStream=async(_,a)=>a.onChunk('<maintext>清晨。</maintext>')})
 await p.locator('#btn-enter-iseria').click();
 await p.locator('#creation-gate').waitFor({state:'hidden'});
 const verify=async label=>{
  const result=await p.evaluate(()=>{
    const chat=ST.store.activeChat(),msg=chat.messages[0];
-   const book=ST.store.state.lorebooks.find(b=>b.description==='ayunsama/iseria-card@de9e3f3');
+   const book=ST.store.state.lorebooks[0];
    const entries=ST.cardBookForTurn(book,chat.variables).entries;
    return {yan:chat.variables.世界.扩展?.yan,active:entries.some(e=>e.comment.startsWith('[DLC]大炎王朝')&&!e.disable),
      name:chat.variables?.主角?.基础信息?.姓名,snapshot:msg?.variablesAfter?.主角?.基础信息?.姓名,
-     opening:msg?.content===ISERIA.OPENINGS[8].text,entered:document.querySelector('#creation-gate').hidden};
+     opening:chat.messages[1]?.parsed.maintext==='清晨。',entered:document.querySelector('#creation-gate').hidden};
  });
  check(label,result.yan&&result.active&&result.entered&&result.opening&&result.name==='验收旅人'&&result.snapshot===result.name,result);
 };

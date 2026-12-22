@@ -4,11 +4,20 @@
 
 ```sh
 npm install --no-save --package-lock=false playwright-core@1.62.1
-BROWSER_PATH=/usr/bin/chromium node tests/adventure.cjs
+export BROWSER_PATH=/usr/bin/chromium
+node tests/web-interactions.cjs
+node tests/contract.cjs
+node tests/creation-hall.cjs
+node tests/model-protocols.cjs
+node tests/link.cjs
+node tests/mobile-layout.cjs
+node tests/level-points.cjs
 node tests/long-journey.cjs
 ```
 
-浏览器按桌面 1280 和移动 390 两个宽度运行，每端 259 项。拦截外部请求，使用模拟的模型、云端与联机响应。使用独立浏览器上下文，不操作玩家真实存档。任何失败均返回非零状态。覆盖角色、开局、装备、技能、战报、模拟演武、英灵、职业、家族、工坊、预设、工具调用、地图、账本、回档及备份。
+当前网页从 `adventure/index.html` 启动。浏览器回归通过隔离的 Playwright 页面加载本地源码，模型请求使用模拟响应。具体范围和结果见 [Web 交互与存档审查](WEB-AUDIT.md)。
+
+旧版 `tests/adventure.cjs` 仍保留对旧界面 `TAVERN`、旧场景渲染器及世界书数量的断言。当前界面使用 `VELLUM`，完整执行旧脚本会中断。请勿将其用作当前网页的唯一验收依据。
 
 长期测试调用正式回合结算器，生成 1000 个回合、2000 个楼层和 50 次重放。序列化再读回，核验各历史用户楼层的流水、身份、物品及货币。只衡量合成数据的逻辑和大小，不衡量真实网络、完整长篇正文和 IndexedDB 千次落盘延迟。
 

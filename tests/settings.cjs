@@ -38,6 +38,7 @@ await p.goto('about:blank');await p.goto('https://test.local/');await p.waitForF
 await p.click('#modal-close')
 const old=await p.evaluate(()=>ST.store.activeChat().id)
 p.on('dialog',d=>d.accept())
+if(await p.isVisible('#gate-more'))await p.click('#gate-more summary')
 await p.click('#gate-new')
 await p.waitForFunction(id=>ST.store.activeChat().id!==id,old)
 await p.waitForSelector('#creation-iframe')

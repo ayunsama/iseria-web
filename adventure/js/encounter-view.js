@@ -276,14 +276,15 @@ window.ISERIA_BATTLE={
   scene,phaseNum,foes,mate,party,hero:v.主角,heroAvatar,ledger,
   skills:EncounterView.skills(v.主角),
   consumables:EncounterView.extractConsumables(v.主角),
-  commit(r){
+  async commit(r){
   const live=st.activeChat();
   const liveFloor=live?.messages?.at(-1);
   if(submitted||!r?.settled||r.scope!=='story'||!frame.isConnected||live?.id!==ch.id||liveFloor?.id!==floor.id||liveFloor.battleReport)return;
   submitted=true
-  const lv=live.variables||v;
+  try {
+  const lv=structuredClone(live.variables||v);
   if(ledger?.spent){
-   const sp=lv.英灵
+   const sp=lv.英灵??={}
    const roster=sp.英灵殿??={}
    const rec=roster[ledger.name]??={}
    const current=sp.名称===ledger.name
@@ -328,8 +329,14 @@ window.ISERIA_BATTLE={
      king.已被击败=r.omnis.phase===3
    }
   }
+  if(!await st.commitBattle(live,lv)) throw Error("战报尚未写入");
   if(ledger)ledger.spent=ledger.gain=0
-  st.queueOnceSystemPrompt('combat_end_'+floor.id,'战斗结束');
+  return true;
+  } catch(err) {
+    submitted=false;
+    st.showToast("战斗结算未保存，已保留战果。请稍后再点「返回正文」重试。","danger");
+    return false;
+  }
   }
  };
  frame.src='impact.html?v=43';host.append(bar,frame);

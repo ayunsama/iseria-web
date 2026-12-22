@@ -36,6 +36,15 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  await f.getByRole('button',{name:/确认施放/}).click({timeout:2500})
  await f.waitForFunction(()=>document.querySelector('main>div>canvas'),null,{timeout:2000})
  assert.equal(await f.evaluate(()=>BattleFX.resolve(learned[0]).form),'slash')
+ // Simulate a full device. The player must be able to retry without paying twice.
+ await p.evaluate(()=>{window.save=ST.saveChat;ST.saveChat=async()=>{throw Error('quota')}})
+ await f.getByText(/返回正文/).click({timeout:5000})
+ await p.waitForFunction(()=>ST.store.state.toast?.message.includes('战斗结算未保存'))
+ assert.deepStrictEqual(await p.evaluate(()=>{
+  ST.saveChat=window.save
+  const c=ST.store.activeChat()
+  return [c.variables.主角.基础状态.SP.当前,!!c.messages.at(-1).battleReport,c.oncePrompts?.length||0]
+ }),[9,false,0])
  await f.getByText(/返回正文/).click({timeout:5000})
  await p.waitForTimeout(650);
  const result=await p.evaluate(async()=>{
