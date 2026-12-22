@@ -2153,7 +2153,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                 <div class="jrpg-grid-3">
                     <div>
                         <label class="jrpg-cc-label">角色姓名</label>
-                        <input type="text" class="jrpg-cc-input" id="cc-name" placeholder="你的名字...">
+                        <input type="text" class="jrpg-cc-input" id="cc-name" readonly placeholder="你的名字...">
                     </div>
                     <div>
                         <label class="jrpg-cc-label">性别</label>
@@ -17406,6 +17406,12 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important;height:auto!impo
 <script src="../js/creation-hall/components/story-plates.js?v=49"></script>
 <script src="../js/creation-hall/components/atlas.js?v=49"></script>
 <link rel="stylesheet" href="../js/creation-hall/components/manuscript.css?v=51">
-<script>document.addEventListener('DOMContentLoaded', () => window.IseriaCreationWorkbench.mount());</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // The atlas moves live controls. Accept typing only after the final field is in place.
+  try { window.IseriaCreationWorkbench.mount(); }
+  finally { document.getElementById('cc-name').readOnly = false; }
+});
+</script>
 <link rel="stylesheet" href="../css/mobile-hall.css?v=1">
 </body></html>

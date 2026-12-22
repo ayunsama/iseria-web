@@ -301,14 +301,10 @@
           continue;
         }
         var idx = Number(u.message_id);
-        if (!isNaN(idx) && idx >= 0 && idx < ch.messages.length) {
-          if (typeof u.message === "string" && st.updateMessageMaintext) {
-            await st.updateMessageMaintext(idx, u.message);
-          }
-          if (typeof u.is_hidden === "boolean") {
-            ch.messages[idx].is_hidden = u.is_hidden;
-            await window.ST.saveChat(ch);
-          }
+        if (Number.isInteger(idx) && ch.messages[idx] &&
+            (typeof u.message === "string" || typeof u.is_hidden === "boolean")) {
+          if (!await st.updateFloorFields(ch,idx,u.message,u.is_hidden)) return false;
+          ch = st.activeChat();
         }
       }
       emit("MESSAGE_UPDATED");

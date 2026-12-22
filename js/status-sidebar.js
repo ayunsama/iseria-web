@@ -533,14 +533,15 @@
     m.body.querySelector("#sb-raw-save").addEventListener("click", async function () {
       try {
         var parsed = JSON.parse(m.body.querySelector("#sb-raw-json").value);
-        await store.setChatVariables(parsed, chat);
+        window.ST.validateManualVariables(parsed);
+        if (!await store.setChatVariables(parsed, chat)) return;
         if (window.ST_HOST_BRIDGE) window.ST_HOST_BRIDGE.eventEmit("VARIABLE_UPDATE_ENDED");
         if (window.VELLUM.syncHeader) window.VELLUM.syncHeader();
         window.VELLUM.closeModal();
         toast("变量树已更新", "整棵存档状态已同步。", "success");
         if (sbState.lastMount && document.body.contains(sbState.lastMount)) render(sbState.lastMount);
       } catch (e) {
-        toast("JSON 解析失败", e.message, "danger");
+        toast("变量未保存", e.message, "danger");
       }
     });
   }

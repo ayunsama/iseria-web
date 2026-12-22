@@ -319,31 +319,11 @@
   function makeCallModel(apiSettings) {
     return async function (messages) {
       /* 兼容两种入参：整个 settings（{ api, secondary }）或平铺的 api 端点对象 */
-      var root = apiSettings || {};
-      var s = root.api ? root : { api: root, secondary: root.secondary };
-      var api = s.api || {};
-      var useSec = !!(s.secondary && s.secondary.enabled && s.secondary.baseUrl);
-      var order = useSec
-        ? [{ baseUrl: s.secondary.baseUrl, apiKey: s.secondary.apiKey, model: s.secondary.model }, { baseUrl: api.baseUrl, apiKey: api.apiKey, model: api.model }]
-        : [{ baseUrl: api.baseUrl, apiKey: api.apiKey, model: api.model }];
-      var lastErr = null;
-      for (var i = 0; i < order.length; i++) {
-        var ep = order[i];
-        if (!ep.baseUrl || !ep.apiKey) continue;
-        try {
-          var res = await fetch(String(ep.baseUrl).replace(/\/$/, "") + "/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + (ep.apiKey || "") },
-            body: JSON.stringify({ model: ep.model, messages: messages, temperature: 0.2 })
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          var data = await res.json();
-          var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-          if (!text) throw new Error("空回复");
-          return String(text);
-        } catch (e) { lastErr = e; }
-      }
-      throw lastErr || new Error("没有可用的 API 端点");
+      const root=apiSettings||{};
+      const api=root.api ? {...root.api,secondary:root.api.secondary||root.secondary} : root;
+      const msg=await ST.requestAuxiliary(api,{messages,temperature:0.2});
+      if (!msg.content) throw Error("空回复");
+      return String(msg.content);
     };
   }
 

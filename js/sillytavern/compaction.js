@@ -322,57 +322,9 @@ window.ST = window.ST || {};
   };
 
   /* ---------------- 模型调用（副 API 优先，失败回落主 API） ---------------- */
-  function resolveEndpoint(apiSettings, cfg) {
-    var api = apiSettings || {};
-    var sec = api.secondary || {};
-    var useSec = !!sec.enabled;
-    var base = useSec ? sec : api;
-    return {
-      target: useSec ? "secondary" : "primary",
-      /* 次 API 的地址/密钥留空时回落主接口 —— 只填主接口也能跑压缩 */
-      baseUrl: String(base.baseUrl || api.baseUrl || "").replace(/\/$/, ""),
-      apiKey: base.apiKey || api.apiKey || "",
-      model: cfg.summaryModel || base.model || api.model || ""
-    };
-  }
-
-  async function callOnce(ep, body, timeoutMs) {
-    var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 60000);
-    try {
-      var res = await fetch(ep.baseUrl + "/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (ep.apiKey || "") },
-        body: JSON.stringify(Object.assign({ model: ep.model }, body)),
-        signal: ctrl.signal
-      });
-      if (!res.ok) {
-        var t = "";
-        try { t = (await res.text()).slice(0, 200); } catch (e) { /* ignore */ }
-        throw new Error("HTTP " + res.status + (t ? " · " + t : ""));
-      }
-      var data = await res.json();
-      var msg = data && data.choices && data.choices[0] && data.choices[0].message;
-      if (!msg) throw new Error("响应结构异常");
-      return msg;
-    } finally { clearTimeout(timer); }
-  }
-
   function makeDefaultCallModel(apiSettings, cfg) {
-    return async function (messages) {
-      var ep = resolveEndpoint(apiSettings, cfg);
-      var body = { messages: messages, temperature: Number(cfg.temperature) || 0.3, stream: false };
-      try {
-        return await callOnce(ep, body, (apiSettings && apiSettings.timeout) || 60000);
-      } catch (err) {
-        if (ep.target === "secondary") {
-          var pri = { baseUrl: String(apiSettings.baseUrl || "").replace(/\/$/, ""), apiKey: apiSettings.apiKey || "", model: cfg.summaryModel || apiSettings.model };
-          body.model = pri.model;
-          return await callOnce(pri, body, (apiSettings && apiSettings.timeout) || 60000);
-        }
-        throw err;
-      }
-    };
+    return messages=>ST.requestAuxiliary(apiSettings,
+      {messages,temperature:Number(cfg.temperature)||0.3},cfg.summaryModel);
   }
 
   /* ---------------- 对外：压缩器 ---------------- */

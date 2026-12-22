@@ -176,7 +176,7 @@
       if (busy()) return;
       return writeJourney(()=>insertChat(name,options));
     }
-    async function insertChat(name,options){
+    async function insertChat(name,options,initial){
       options = options || {};
       var s = state.settings || ST.DEFAULT_SETTINGS;
       var chat = {
@@ -191,11 +191,23 @@
         createdAt: Date.now(),
         updatedAt: Date.now()
       };
+      if (initial) Object.assign(chat, initial);
       await ST.saveChat(chat);
       state.chats = state.chats.concat([chat]);
       activate(chat.id);
       notify();
       return chat.id;
+    }
+    // Never overwrite a signed contract or an existing journey with the trial template.
+    async function startTrial(variables, opening, expected) {
+      if (busy() || expected !== activeChat()) return false;
+      const trial = {
+        name: "测试旅人 · 林登镇演武", variables,
+        messages: [{...opening, id:ST.uuid(), timestamp:Date.now(), variablesAfter:ST.clone(variables)}]
+      };
+      if (!expected || expected.contract || expected.messages.length || expected.customOpening)
+        return writeJourney(()=>insertChat(trial.name, {}, trial));
+      return updateActiveChat(trial,expected);
     }
     function seedVariables() {
       /* Schema 树为唯一真源（stat_data 结构，供 <UpdateVariable> JSONPatch 作用），
@@ -298,20 +310,24 @@
       var compaction=chat.compaction && chat.compaction.coveredCount<=idx+1 ? chat.compaction : null;
       const retained=(chat.oncePrompts||[]).filter(x=>!/^battle:|^combat_end_/.test(x.id));
       const queued=target.role==='user'?target.battlePrompts:target.battlePrompt?[target.battlePrompt]:[];
-      return {oncePrompts:retained.concat(queued||[]),messages:chat.messages.slice(0,idx+1),variables:ST.clone(vars),
+      const messages=chat.messages.slice(0,idx+1);
+      const turns=messages.filter(m=>m.role==="assistant").length;
+      const worldTicks=(chat.worldTicks||[]).filter(t=>t.turn<=turns);
+      return {oncePrompts:retained.concat(queued||[]),messages,worldTicks,variables:ST.clone(vars),
         ledgers:ST.clone(ledgers||null),compaction:ST.clone(compaction),agentState:null,
         memoryKey:idx>=chat.messages.length-2 && compaction ? (chat.memoryKey||chat.id) : ST.uuid()};
     }
-    async function rollbackTo(messageId) {
+    async function rollbackTo(messageId, expected) {
       if (busy()) return;
       var chat = activeChat(); if (!chat) return;
+      if (expected && chat !== expected) { showToast("旅途已更新，请重新打开历史记录", "warn"); return false; }
       var idx = chat.messages.findIndex(function (m) { return m.id === messageId; });
-      if (idx < 0) return;
+      if (idx < 0) { showToast("找不到所选楼层", "warn"); return false; }
       var patch=checkpoint(chat,idx);
       if (!patch) { showToast("旧楼层没有可恢复的快照，已保留当前进度","warn"); return; }
-      await updateActiveChat(patch);
+      return updateActiveChat(patch,chat);
     }
-    async function jumpToFloor(messageId) { await rollbackTo(messageId); }
+    async function jumpToFloor(messageId) { return rollbackTo(messageId); }
     async function branchFromMessage(messageId, name) {
       if (busy()) return;
       var chat = activeChat(); if (!chat) return null;
@@ -330,6 +346,12 @@
       branch.ledgers=patch.ledgers;
       branch.oncePrompts=ST.clone(patch.oncePrompts);
       branch.compaction=patch.compaction;
+      branch.worldTicks=ST.clone(patch.worldTicks);
+      if (chat.contract) {
+        branch.contract=ST.clone(chat.contract);
+        branch.customOpening=chat.customOpening;
+        branch.openingSent=chat.openingSent;
+      }
       branch.messages=ST.clone(branch.messages);
       return writeJourney(async()=>{
       await ST.saveChat(branch);
@@ -481,9 +503,10 @@
       return true;
     }
     function abortStream() {
-      if (!streamController) return;
+      if (!streamController) return false;
       abortFlag = true;
       streamController.abort();
+      return true;
     }
 
     function isDemo() {
@@ -584,11 +607,9 @@
         { role: "user", content: q }
       ];
       try {
-        var router = ST.createApiRouter(state.settings.api);
-        var res = await router.call("story", { messages: messages, temperature: 0.7, max_tokens: 700, stream: false });
-        if (!res || !res.response || !res.response.ok) return { error: "HTTP " + (res && res.response ? res.response.status : "?") };
-        var data = await res.response.json();
-        var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        const api=state.settings.api;
+        const msg=await ST.requestModelMessage(ST.modelEndpoint(api),{messages,temperature:0.7,max_tokens:700},api.timeout||60000);
+        const text=msg.content;
         if (!text) return { error: "叙述者没有回答" };
         return { text: String(text).trim(), narrator: narrator ? narrator.name : "" };
       } catch (e) {
@@ -636,6 +657,7 @@
       }
 
       var origin = chat;
+      const startingVariables = chat.variables;
       if (opts.retryIndex != null) {
         var rewind = checkpoint(chat,opts.retryIndex);
         if (!rewind) throw new Error("此旧存档缺少回合前快照");
@@ -650,7 +672,7 @@
         variables:ST.clone(chat.variables),compaction:ST.clone(chat.compaction),updatedAt:Date.now()});
       function checkTurn() {
         if (signal.aborted) throw new Error("已停止");
-        if (activeChat() !== origin) throw new Error("当前进度已改变，请重新发送");
+        if (activeChat() !== origin || origin.variables !== startingVariables) throw new Error("当前进度已改变，请重新发送");
       }
       // 辅助模型的旧实现不接收信号。停止后立即释放界面并丢弃迟到的结果。
       function waitForTask(task) {
@@ -835,6 +857,8 @@
 
         checkTurn();
         var first = opts.kind==="opening" && chat.contract;
+        var useCardDice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3");
+        var showDice = !!state.settings.agent?.dicePoolEnabled;
         var asm = ST.assemblePrompt({
           userInput: first ? [userText,first.profile,first.scene ? "玩家主动选择的开场背景："+first.scene : "自由开局。以档案里的年龄、职业、身份与时代开场，禁止擅自套用婴儿转生。",
             "以当前角色档案为准，直接写一段有具体困境的可交互剧情，提供可立即执行的不同选择。不要复述档案或替玩家决定行动。"].join("\n") : userText,
@@ -851,9 +875,8 @@
           agentTailInfo: agentTailInjection,
           compactionVolumes: chronicleVolumes,
           memoryContext: memoryContext,
-          /* 骰池：默认不注入（改为让模型写 {{roll 1d20}}，显示时掷值，省 token）。
-             需要旧行为可在「设置 → Agent」里打开「注入预掷骰池」。 */
-          dicePool: (state.settings.agent && state.settings.agent.dicePoolEnabled) ? buildDicePool() : "",
+          // 正式卡在下方附上与回合结算同源的骰表，避免同时发送另一套独立点数。
+          dicePool: showDice && !useCardDice ? buildDicePool() : "",
           turnClosing: [buildTurnClosing(),...(withUser.variables.$workshop?.规则||[])].join("\n"),
           ledgerDigest: buildLedgerDigest(withUser),
           /* 预设策展：内置 5.2 预设已将活人感/西幻红线/静态 Schema 全量编入稳定前缀 webStory，
@@ -862,7 +885,7 @@
           presetVars: ST.presetVars ? ST.presetVars(state.settings) : null
         });
           checkTurn();
-          var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
+          var dice = useCardDice ? ST.roundDice() : null;
           // 统一将末尾动态补充合并至最后一条尾部 system 消息，避免碎片化多条 system 并默认不再注入旧版 739 字战斗骰池
           function appendTailSystem(txt) {
             var s = String(txt || "").trim();
@@ -874,7 +897,7 @@
               asm.messages.splice(-1, 0, { role: "system", content: s });
             }
           }
-          if (dice && state.settings.agent && state.settings.agent.dicePoolEnabled) {
+          if (dice && showDice) {
             appendTailSystem(ST.diceInstructions(dice) + "\n脚本宏已处理的数值禁止再写入变量补丁。");
           }
           // 内置 Web 预设 5.2 已把技能 Schema 移入稳定前缀（web-static-schema），仅对外部自定义预设在尾部兜底注入
@@ -917,12 +940,13 @@
           var tools = enableStoryTools ? ST.storyTools(withUser.variables, visibleHistory) : null;
           ST.noteRequestSize?.(chat.id,asm.messages);
           setStage(2, "story", "叙事生成中", "正在等待流式正文…");
-          await ST.sendStream(router, {
+          await waitForTask(ST.sendStream(router, {
             task: "story", tools,
             messages: asm.messages,
             sampling: samplingParams(state.settings),
             signal: signal,
             onRetry: function (info) {
+              if (signal.aborted) return;
               setStage(2, "story", "接口限流，自动重试中", "HTTP " + info.status + " · " + (info.waitMs / 1000).toFixed(1) + "s 后第 " + info.attempt + "/" + info.maxRetries + " 次重试", true);
             },
             onChunk: function (delta) {
@@ -931,7 +955,7 @@
                 feedChunk(delta);
               }
             }
-          });
+          }));
       } catch (e) { checkTurn(); throw e; }
       checkTurn();
       var fin = finishStream(withUser, dice);
@@ -973,11 +997,12 @@
           try {
             /* 关键：前缀原样复用（缓存继续命中），修正指令只追加在最后一条 */
             checkTurn();
-            await ST.sendStream(router, {
+            await waitForTask(ST.sendStream(router, {
               task: "story", tools,
               messages: asm.messages.concat([{ role: "user", content: correction }]),
               signal: signal, onChunk: function (delta) { if (!signal.aborted) feedChunk(delta); }
-            });
+            }));
+            checkTurn();
             var fin2 = finishStream(withUser, dice);
             /* 只有「格式完整」的重生成才采用。
                实测坑：重生成若丢掉 <maintext> 标签，模型的自述/规划文本会变成裸文本混进正文，
@@ -1005,7 +1030,7 @@
 
       /* ---------- 变量更新副 API 管线（assist 补漏 / offload 全权托管） ---------- */
       var varApiMode = (state.settings.api && state.settings.api.varUpdateMode) || "assist";
-      var secEnabled = !!(state.settings.api && state.settings.api.secondary && state.settings.api.secondary.enabled && state.settings.api.secondary.apiKey);
+      var secEnabled = !!(state.settings.api?.secondary?.enabled && ST.modelEndpoint(state.settings.api,true).apiKey);
       var mainRawUv = fin.parsed && fin.parsed.unknown && fin.parsed.unknown.UpdateVariable;
       const mainOps = mainRawUv ? ST.parseUpdateVariable(mainRawUv).ops : [];
       const mainOpsCount = mainOps.length;
@@ -1247,7 +1272,7 @@
       var nextStat = (res && res.stat_data) ? res.stat_data : wrapper.stat_data;
       chat.variables = nextStat;
       chat.updatedAt = Date.now();
-      ST.saveChat(chat).catch(function (e) { console.warn("[战斗轮] 静默落盘失败：", e); });
+      ST.saveChat(chat).catch(function () { showToast("角色变更尚未保存，请检查存储空间，暂勿刷新。","danger"); });
       silentListeners.forEach(function (fn) { try { fn(nextStat); } catch (e) {} });
       if (window.APP && window.APP.applyGameVariables) {
         try { window.APP.applyGameVariables(nextStat); } catch (e) {}
@@ -1258,15 +1283,8 @@
     function queueOnceSystemPrompt(id, content, role) {
       var chat = activeChat();
       if (!chat || !content) return;
-      if (/^combat_end_/.test(id) && window.EncounterView && chat.variables?.$flags?.战斗结果) {
-        const floor=chat.messages.at(-1);
-        if (floor?.role!=='assistant' || !window.Expedition.encounter(floor)) return;
-        const item=window.EncounterView.result(chat,chat.variables.$flags.战斗结果);
-        id=item.id; content=item.content;
-        floor.battleReport=ST.clone(chat.variables.$flags.战斗结果);
-        floor.variablesAfter=ST.clone(chat.variables);
-        floor.battlePrompt=item;
-      }
+      if (/^combat_end_/.test(id) && window.EncounterView && chat.variables?.$flags?.战斗结果)
+        return commitBattle(chat,chat.variables);
       var list = Array.isArray(chat.oncePrompts) ? chat.oncePrompts.slice() : [];
       list = list.filter(function (x) { return x && x.id !== id; });
       list.push({ id: id || ST.uuid(), role: role || "system", content: String(content) });
@@ -1274,6 +1292,17 @@
       if (String(id).startsWith('battle:')) notify();
       chat.updatedAt = Date.now();
       ST.saveChat(chat).catch(function () { showToast("战报保存失败，请勿刷新页面","danger"); });
+    }
+    // The report, resources, checkpoint and one-shot prompt must survive or fail together.
+    function commitBattle(chat, variables) {
+      const floor = chat?.messages.at(-1), report = variables?.$flags?.战斗结果;
+      if (!report || floor?.role !== "assistant" || floor.battleReport || !window.Expedition.encounter(floor)) return false;
+      const item = window.EncounterView.result(chat,report);
+      const messages = chat.messages.slice();
+      messages[messages.length-1] = {...floor,battleReport:ST.clone(report),
+        battlePrompt:item,variablesAfter:ST.clone(variables)};
+      const oncePrompts = (chat.oncePrompts||[]).filter(p=>p.id!==item.id).concat(item);
+      return updateActiveChat({variables,messages,oncePrompts},chat);
     }
     /** 向正文流插入一条标准原卡开战楼层（用于测试或随时切入原版战斗轮） */
     async function appendBattleFloor(rawBattleMessage) {
@@ -1288,38 +1317,35 @@
         variablesAfter: ST.clone(chat.variables || ST.initialStatData()),
         apiUsed: "battle-trigger"
       };
-      var next = Object.assign({}, chat, {
-        messages: chat.messages.concat([msg]),
-        updatedAt: Date.now()
-      });
-      await ST.saveChat(next);
-      state.chats = state.chats.map(function (c) { return c.id === next.id ? next : c; });
-      notify();
-      return msg;
+      return await updateActiveChat({messages:chat.messages.concat([msg])}, chat) ? msg : false;
     }
 
     /** 世界意识·导演室高权限：直接改写指定楼层正文并原子落盘 */
-    async function updateMessageMaintext(floorIdx, newText) {
-      var chat = activeChat();
-      if (!chat || !Array.isArray(chat.messages)) return false;
-      var idx = Number(floorIdx);
-      if (isNaN(idx) || idx < 0 || idx >= chat.messages.length) return false;
-      var msgs = chat.messages.slice();
-      var old = msgs[idx];
-      var parsed = Object.assign({}, old.parsed || {}, {
-        maintext: String(newText || ""),
-        maintextHtml: "",
-        maintextRolled: ""
-      });
-      msgs[idx] = Object.assign({}, old, {
-        content: String(newText || ""),
-        parsed: parsed
-      });
-      var next = Object.assign({}, chat, { messages: msgs, updatedAt: Date.now() });
-      await ST.saveChat(next);
-      state.chats = state.chats.map(function (c) { return c.id === next.id ? next : c; });
-      notify();
-      return true;
+    function updateFloor(chat,idx,text,hidden) {
+      if (!Number.isInteger(idx) || !chat.messages[idx]) return false;
+      const messages=chat.messages.slice(), item={...messages[idx]};
+      if (typeof hidden === "boolean") item.is_hidden = hidden;
+      if (typeof text === "string") {
+        item.content=text;
+        item.parsed={...item.parsed,maintext:text,maintextHtml:"",maintextRolled:""};
+      }
+      messages[idx]=item;
+      return messages;
+    }
+
+    function updateMessageMaintext(floorIdx, newText, expected) {
+      return applyDirectorEdit(expected || activeChat(), Number(floorIdx), newText);
+    }
+
+    function applyDirectorEdit(chat, idx, text, variables) {
+      if (!chat) return false;
+      const patch = {};
+      if (idx != null) {
+        patch.messages=updateFloor(chat,idx,String(text ?? ""));
+        if (!patch.messages) return false;
+      }
+      if (variables) patch.variables = ST.clone(variables);
+      return Object.keys(patch).length > 0 && updateActiveChat(patch, chat);
     }
 
     function isBaseReward(op) {
@@ -1403,6 +1429,17 @@
       }
       ST.applyVolume(draft, cres.volume, decision.toIndexExclusive);
 
+      // 若攒够合并阈值顺手合并上一级
+      var mplan = compactor.mergePlan(draft);
+      if (mplan) {
+        var mres = await compactor.merge(draft);
+        if (mres && mres.ok) ST.applyMerge(draft, mres.plan, mres.merged);
+      }
+
+      // Only the summary belongs to this task. Never restore a stale copy of messages or stats.
+      if (!await updateActiveChat({compaction:draft.compaction},chat))
+        return {ok:false,reason:"存档已变化或保存失败，请重新生成摘要"};
+
       // 同步入库 L3 长期记忆
       if (typeof ST.createMemory === "function") {
         try {
@@ -1414,17 +1451,6 @@
         } catch (e) { console.warn("[MEMORY] 手动入库跳过:", e); }
       }
 
-      // 若攒够合并阈值顺手合并上一级
-      var mplan = compactor.mergePlan(draft);
-      if (mplan) {
-        var mres = await compactor.merge(draft);
-        if (mres && mres.ok) ST.applyMerge(draft, mres.plan, mres.merged);
-      }
-
-      draft.updatedAt = Date.now();
-      await ST.saveChat(draft);
-      state.chats = state.chats.map(function (c) { return c.id === draft.id ? draft : c; });
-      notify();
       return { ok: true, volume: cres.volume };
     }
 
@@ -1432,14 +1458,15 @@
     async function resetCompaction() {
       var chat = activeChat();
       if (!chat) return false;
-      var next = Object.assign({}, chat, {
-        compaction: { levels: { vols: [], chapters: [], epochs: [] }, coveredCount: 0, turnsCovered: 0, updatedAt: Date.now() },
-        updatedAt: Date.now()
-      });
-      await ST.saveChat(next);
-      state.chats = state.chats.map(function (c) { return c.id === next.id ? next : c; });
-      notify();
-      return true;
+      return updateActiveChat({
+        compaction: { levels: { vols: [], chapters: [], epochs: [] }, coveredCount: 0, turnsCovered: 0, updatedAt: Date.now() }
+      }, chat);
+    }
+
+    function saveWorldTick(chat,tick) {
+      const live = activeChat();
+      if (!live || live.id !== chat.id || live.messages !== chat.messages || live.worldTicks !== chat.worldTicks) return false;
+      return updateActiveChat({worldTicks:(live.worldTicks || []).concat([tick]).slice(-12)},live);
     }
 
     /** Agent 2：按回合间隔或日期推进在后台静默推演世界动态与 NPC 自主行动 */
@@ -1454,13 +1481,7 @@
       if (!dateChanged && turnNo % every !== 0) return;
       ST.worldTickAgent.run(chatObj, (state.settings && state.settings.api) || {}, false).then(async function (res) {
         if (!res || !res.ok || !res.tick) return;
-        var live = state.chats.filter(function (c) { return c.id === chatObj.id; })[0];
-        if (!live) return;
-        var nextTicks = (live.worldTicks || []).concat([res.tick]).slice(-12);
-        var updated = Object.assign({}, live, { worldTicks: nextTicks, updatedAt: Date.now() });
-        await ST.saveChat(updated);
-        state.chats = state.chats.map(function (c) { return c.id === updated.id ? updated : c; });
-        notify();
+        if (!saving && !restoring && !state.isSending) await saveWorldTick(chatObj,res.tick);
       }).catch(function () {});
     }
 
@@ -1470,12 +1491,7 @@
       if (!chat || !ST.worldTickAgent) return { ok: false, reason: "世界演化代理未就绪" };
       var res = await ST.worldTickAgent.run(chat, (state.settings && state.settings.api) || {}, true);
       if (!res || !res.ok || !res.tick) return res || { ok: false, reason: "推演失败" };
-      var live = activeChat() || chat;
-      var nextTicks = (live.worldTicks || []).concat([res.tick]).slice(-12);
-      var updated = Object.assign({}, live, { worldTicks: nextTicks, updatedAt: Date.now() });
-      await ST.saveChat(updated);
-      state.chats = state.chats.map(function (c) { return c.id === updated.id ? updated : c; });
-      notify();
+      if (!await saveWorldTick(chat,res.tick)) return {ok:false,reason:"旅途已更新或保存失败，未写入本次推演"};
       return { ok: true, tick: res.tick };
     }
 
@@ -1498,7 +1514,7 @@
           state.chats.push(slot);notify();return true;
         });
       },
-      createChat: createChat, selectChat: selectChat, removeChat: removeChat,
+      startTrial: startTrial, createChat: createChat, selectChat: selectChat, removeChat: removeChat,
       sendMessage: sendGameMessage,
       editMessage: editMessage, deleteMessage: deleteMessage,
       rollbackTo: rollbackTo, jumpToFloor: jumpToFloor, branchFromMessage: branchFromMessage,
@@ -1506,8 +1522,13 @@
       updateSettings: updateSettings, setChatVariables: setChatVariables,
       mutateVariablesSilent: mutateVariablesSilent,
       onVariablesSilent: onVariablesSilent,
-      queueOnceSystemPrompt: queueOnceSystemPrompt,
-      updateMessageMaintext: updateMessageMaintext,
+      queueOnceSystemPrompt: queueOnceSystemPrompt, commitBattle,
+      updateMessageMaintext: updateMessageMaintext, applyDirectorEdit,
+      updateFloorFields: (chat,idx,text,hidden)=>{
+        const messages=updateFloor(chat,idx,text,hidden);
+        return messages && updateActiveChat({messages},chat);
+      },
+      saveDirectorPlan: (chat,plan)=>updateActiveChat({directorPlan:ST.clone(plan)},chat),
       runCompactionNow: runCompactionNow,
       resetCompaction: resetCompaction,
       runWorldTickNow: runWorldTickNow,

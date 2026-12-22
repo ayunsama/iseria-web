@@ -170,12 +170,13 @@
       if (pq) pq.onclick = quickTestStart;
       var pb = body.querySelector("#pending-browse");
       if (pb) pb.onclick = closeCreationGate;
-    }else body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=58" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
+    }else body.innerHTML = '<iframe class="cg-iframe" id="creation-iframe" src="orig/creation-hall.html?v=59" title="伊瑟利亚 3.9 原卡创角大厅"></iframe>';
     if(!pending) window.bindContract(body.querySelector("iframe"));
     gate.hidden = false;
   }
 
   function closeCreationGate() {
+    if (drawerLayout.matches) setPaneVisible(false);
     var gate = document.getElementById("creation-gate");
     var body = document.getElementById("cg-body");
     shellState.creationOpen = false;
@@ -198,7 +199,10 @@
       if(!chat || chat.messages.length){report("请从存档开启新旅途，原进度已保留。");return}
       var win=document.getElementById("creation-iframe")?.contentWindow;
       if(win){
-        if(!win.submitCC || win.submitCC(true)!==true){report("请补全角色信息后再签约。");return}
+        if(win.document.readyState==="loading" || !win.submitCC){
+          report("正在加载创角工作台，请稍后再签约。");return
+        }
+        if(win.submitCC(true)!==true){report("请补全角色信息后再签约。");return}
         var current=store.activeChat();
         if(current.id!==chat.id)return;
         var op=window.ISERIA.OPENINGS[shellState.pendingOpeningSwipe-1];
@@ -213,9 +217,24 @@
         openSettingsModal("api");return
       }
       report(window.ST.getBackendKind()==="memory"?"临时模式 · 刷新将丢失进度，正在生成第一幕…":"契约已保存 · 正在生成第一幕…");
+      let stopped=false;
+      const stop=document.createElement("button");
+      stop.className="btn btn-sm";
+      stop.type="button";
+      stop.id="cg-stop";
+      stop.textContent="停止生成";
+      stop.onclick=()=>{
+        stopped=store.abortStream();
+        stop.disabled=true;
+        stop.textContent=stopped?"正在停止…":"正在保存…";
+      };
+      status.append(" ",stop);
       if(!await store.sendGameMessage("依照我的契约，开始第一幕。",{kind:"opening"})){
-        report("开局未完成，契约已保留。请检查模型设置，重试无需重新创角。");return
+        report(stopped?"已停止，契约已保存。点击「继续开局」即可重试。":"开局未完成，契约已保留。请检查模型设置，重试无需重新创角。");
+        if(stopped)enter.textContent="继续开局";
+        return
       }
+      stop.remove();
       closeCreationGate();syncHeader();
       window.ST_HOST_BRIDGE?.eventEmit("VARIABLE_UPDATE_ENDED");
     }catch(e){report("开局失败，请检查角色资料与本地存储后重试。");console.error(e)}
@@ -291,6 +310,7 @@
     setRailActive(shellState.activePane);
   }
 
+  const drawerLayout=matchMedia("(max-width:768px), (max-width:1024px) and (max-height:510px)");
   function setPaneVisible(visible) {
     shellState.paneVisible = !!visible;
     applyPaneLayout();
@@ -344,8 +364,16 @@
       return;
     }
 
+    // The previous pane can still receive a store notification or finish a request.
+    // Give each mount its own DOM lifetime so it cannot repaint its successor.
+    if (meta.custom === "director" || meta.custom === "status") {
+      const mount = document.createElement("div");
+      mount.style.display = "contents";
+      body.appendChild(mount);
+      if (meta.custom === "director") body.classList.add("is-flush");
+      body = mount;
+    }
     if (meta.custom === "director") {
-      body.classList.add("is-flush");
       if (window.DIRECTOR_ROOM && window.DIRECTOR_ROOM.render) {
         window.DIRECTOR_ROOM.render(body);
       }
@@ -658,7 +686,7 @@
     var resetBtn = host.querySelector("#btn-reset-comp");
     if (resetBtn) {
       resetBtn.addEventListener("click", async function () {
-        await store.resetCompaction();
+        if (!await store.resetCompaction()) return;
         toast("已清空摘要卷", "所有原始对话楼层均完整保留，可随时重新提炼。", "info");
         renderStructuredSummary(host);
       });
@@ -1162,11 +1190,10 @@
     const [filter,list] = panel.children;
     let request, models = [];
     function resolveTarget() {
-      const provider = secondary ? "openai" : fields.provider.value;
-      const ownUrl = url.value.trim();
-      const raw = ownUrl || fields.baseUrl.value.trim();
-      const ownKey = key.value.trim();
-      const secret = ownKey || (secondary && !ownUrl ? fields.apiKey.value.trim() : "");
+      const raw = url.value.trim() || fields.baseUrl.value.trim();
+      const shared = raw.replace(/\/+$/,"") === fields.baseUrl.value.trim().replace(/\/+$/,"");
+      const provider = shared ? fields.provider.value : "openai";
+      const secret = key.value.trim() || (shared ? fields.apiKey.value.trim() : "");
       return { provider, raw, secret };
     }
     function parseBaseUrl(raw) {
@@ -1320,25 +1347,10 @@
       testBtn.disabled = true;
       testBtn.textContent = "测试中…";
       try {
-        let basePath = endpoint.pathname.replace(/\/+$/,"").replace(/\/(chat\/completions|messages|models)$/,"");
-        let reqUrl, reqHeaders, reqBody;
-        if(provider==="anthropic"){
-          endpoint.pathname = (basePath || "/v1") + "/messages";
-          reqUrl = endpoint.href;
-          reqHeaders = { "Content-Type":"application/json", Accept:"application/json", "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true", "x-api-key":secret };
-          reqBody = JSON.stringify({ model: modelId, max_tokens: 4, messages: [{ role: "user", content: "hi" }] });
-        } else if(provider==="gemini"){
-          endpoint.pathname = (basePath || "/v1beta") + "/models/" + encodeURIComponent(modelId) + ":generateContent";
-          reqUrl = endpoint.href;
-          reqHeaders = { "Content-Type":"application/json", Accept:"application/json", "x-goog-api-key":secret };
-          reqBody = JSON.stringify({ contents: [{ role: "user", parts: [{ text: "hi" }] }], generationConfig: { maxOutputTokens: 4 } });
-        } else {
-          endpoint.pathname = (basePath || "/v1") + "/chat/completions";
-          reqUrl = endpoint.href;
-          reqHeaders = { "Content-Type":"application/json", Accept:"application/json", Authorization: "Bearer " + secret };
-          reqBody = JSON.stringify({ model: modelId, messages: [{ role: "user", content: "hi" }], max_tokens: 4 });
-        }
-        const res = await fetch(reqUrl, { method: "POST", headers: reqHeaders, body: reqBody, signal: ctrl.signal, redirect: "follow", credentials: "omit", cache: "no-store" });
+        const {url:reqUrl,...requestOptions}=ST.modelRequest(
+          {provider,baseUrl:endpoint.href,apiKey:secret,model:modelId},
+          {messages:[{role:"user",content:"hi"}],max_tokens:4,stream:false});
+        const res = await fetch(reqUrl, {...requestOptions,method:"POST",signal:ctrl.signal,credentials:"omit",cache:"no-store"});
         if(request!==ctrl)return;
         if(res.ok){
           status.style.color = "var(--forest, #2f6b48)";
@@ -1419,7 +1431,7 @@
                 '<option value="offload"' + (varMode === "offload" ? " selected" : "") + '>全权副 API 托管（每回合正文后强制交由副 API 结算变量，解放主叙事模型）</option>' +
                 '<option value="off"' + (varMode === "off" ? " selected" : "") + '>关闭（仅由主模型自行输出变量更新）</option>' +
               '</select></div>' +
-              '<div class="field" style="grid-column:1/3;"><label>副 API Base URL（OpenAI 兼容地址）</label><input autocomplete="off" name="secBaseUrl" value="' + esc(sec.baseUrl || "") + '" placeholder="https://api.openai.com/v1（留空则沿用主地址）" /></div>' +
+              '<div class="field" style="grid-column:1/3;"><label>副 API 地址（同址沿用主协议，异址使用 OpenAI 兼容协议）</label><input autocomplete="off" name="secBaseUrl" value="' + esc(sec.baseUrl || "") + '" placeholder="https://api.openai.com/v1（留空则沿用主地址）" /></div>' +
               '<div class="field"><label>副 API Key</label><input type="password" data-1p-ignore data-lpignore="true" name="secApiKey" value="' + esc(sec.apiKey || "") + '" placeholder="sk-..." autocomplete="new-password" /></div>' +
               '<div class="field"><label>副 API 模型名称</label><input name="secModel" value="' + esc(sec.model || "") + '" placeholder="如：gemini-2.5-flash / deepseek-chat" /></div>' +
             '</div>' +
@@ -1566,7 +1578,7 @@
             if (res && res.ok) toast("世界演化已更新", "远方势力动态与暗线已静默写入存档。", "success");
             else toast("未能推演", (res && res.reason) || "请先配置主或副 API Key。", "info");
           } finally {
-            renderSettingsContent(host);
+            if (tickBtn.isConnected) renderSettingsContent(host);
           }
         });
       }
@@ -1959,11 +1971,9 @@
     var st = getStore();
     if (!st) { closeCreationGate(); return; }
     var ch = st.activeChat();
-    if (!ch && typeof st.createChat === "function") {
-      await st.createChat("测试旅人 · 林登镇演武");
-      ch = st.activeChat();
+    if (shellState.entering || st.state.isSending) {
+      toast("正在生成", "请等待生成结束后再开启测试旅途", "warn"); return;
     }
-    if (!ch) { closeCreationGate(); return; }
     var demoOpening = [
       "清晨的薄雾笼罩着阿尔比恩王国南部的林登镇。木石酒馆的门帘被推开，湿冷的风裹着麦芽酒与草药的香气扑面而来。",
       "<npc_data>\n[姓名|黛芙妮]\n[种族|人类]\n[性别|女]\n[年龄|18岁]\n[等级|3]\n[等阶|普通]\n[职业|乡间药剂师 / 见习炼金师]\n[所属势力|无固定（暂驻林登镇）]\n[HP|34/34]\n[MP|24/24]\n[防御值|11]\n[先攻修正|+2]\n[移速|30尺]\n[好感度|50]\n[态度|友善但拘谨]\n[属性|力量8|敏捷13|体质12|智力18|感知17|魅力12]\n[攻击|炼金投掷瓶|远程/魔法|+5|1d6火焰/麻痹]\n[能力|调药·治疗药水: MP2，恢复2d4+3 HP]\n[能力|调药·解毒剂: MP2，解除普通毒素]\n[能力|草药直觉(被动): 野外辨识药用植物感知检定优势]\n[外貌|亚麻色长发以旧发带束起，洗得发白的碎花围裙，指尖留有淡绿色草药渍。]\n[性格|谨慎细腻、说话轻声，对药理极度专注，心软却坚持以药方解决问题。]\n[背景|出身王国乡间药剂师世家，携母亲的旧药箱与故乡配方羊皮纸外出历练。]\n[装备|旧木药箱、草药种子袋、故乡药方羊皮纸]\n</npc_data>",
@@ -1972,8 +1982,7 @@
       "> ⚖️ **命运双骰**｜希望骰 `2d12 = 18` · 绝望骰 `2d12 = 11` → **【希望胜出】**"
     ].join("\n\n");
 
-    ch.name = "测试旅人 · 林登镇演武";
-    ch.contract = false;
+
     var apply = function (wrapper) {
       var v = (wrapper && wrapper.stat_data) ? wrapper.stat_data : wrapper;
       v.世界 = Object.assign({}, v.世界 || {}, {
@@ -2091,11 +2100,8 @@
       return wrapper;
     };
 
-    if (typeof st.mutateVariablesSilent === "function") st.mutateVariablesSilent(apply);
-    else apply(ch.variables);
-
-    ch.messages = [{
-      id: "quick_test_open",
+    const sample = apply(window.ST.initialStatData());
+    const opening = {
       role: "assistant",
       content: demoOpening,
       parsed: {
@@ -2106,14 +2112,12 @@
           "打开世界地图查看林登镇建筑分布"
         ]
       }
-    }];
-    if (window.ST && window.ST.saveChat) {
-      try { await window.ST.saveChat(ch); } catch (e) {}
-    }
+    };
+    if (!await st.startTrial(sample, opening, ch)) return;
     closeCreationGate();
     if (window.HERO_HALL_UI && window.HERO_HALL_UI.refresh) window.HERO_HALL_UI.refresh();
     if (window.STATUS_SIDEBAR && window.STATUS_SIDEBAR.refresh) window.STATUS_SIDEBAR.refresh();
-    if (typeof st.openModal === "function") { try { st.openModal("quick_test_open"); } catch (e) {} }
+
     if (window.STORY_UI && window.STORY_UI.render) window.STORY_UI.render();
     toast("已载入测试模板", "测试旅人（Lv.3 游侠）· 雷恩同行（羁绊62 / 残响55）· 含示例 NPC、任务与检定卡！", "success", 4200);
   }
@@ -2185,7 +2189,25 @@
     });
 
     // 启动默认直接在右侧 35% 挂载「世界意识 · 导演室」
-    openPane("director", true);
+    if (drawerLayout.matches) setPaneVisible(false);
+    else openPane("director", true);
+    drawerLayout.addEventListener("change", event=>{
+      if (event.matches) setPaneVisible(false);
+    });
+    const store=getStore();
+    let activeId=store.activeChat()?.id;
+    store.subscribe(()=>{
+      const id=store.activeChat()?.id;
+      if(activeId===id)return;
+      const previous=activeId;
+      activeId=id;
+      if(!previous)return;
+      // Static map, summary and arena views take a snapshot at mount time.
+      if (["atlas","summary","arena"].includes(shellState.activePane)) {
+        if (shellState.paneVisible) openPane(shellState.activePane,true);
+        else cleanupPaneMount();
+      }
+    });
   }
 
   window.VELLUM = {

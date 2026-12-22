@@ -80,6 +80,14 @@
     ]
   };
 
+  const initialState=window.ST.clone(state);
+  let journeyId;
+  function syncJourney() {
+    const id=getStore()?.activeChat()?.id;
+    if (journeyId===id) return;
+    journeyId=id;
+    state=window.ST.clone(initialState);
+  }
   function getStore() { return window.ST && window.ST.store; }
   function toast(title, msg, type) {
     if (window.VELLUM && window.VELLUM.toast) window.VELLUM.toast(title, msg, type);
@@ -127,19 +135,13 @@
 
   function getPlan(chat, vars) {
     if (!chat) return defaultPlan(vars, 0);
-    if (!chat.directorPlan) {
-      chat.directorPlan = defaultPlan(vars, (chat.messages && chat.messages.length) || 0);
-    }
-    return chat.directorPlan;
+    return window.ST.clone(chat.directorPlan || defaultPlan(vars, (chat.messages || []).length));
   }
 
   async function savePlan(chat, plan) {
-    if (!chat) return;
-    chat.directorPlan = plan;
-    var store = getStore();
-    if (store && typeof store.saveChat === "function") {
-      await store.saveChat(chat);
-    }
+    if (chat && await getStore().saveDirectorPlan(chat,plan)) return true;
+    renderIntoCurrentMount();
+    return false;
   }
 
   /* ---------------- 导演剧本注入正文叙事引擎 ---------------- */
@@ -260,6 +262,7 @@
   /** 执行阶段叙事推演（支持 API 智能推演与本地兜底） */
   async function runNarrativeDeduction() {
     if (state.deduceBusy) return;
+    const session=state;
     var store = getStore();
     var chat = store && store.activeChat();
     if (!chat) {
@@ -278,7 +281,7 @@
     if (!hasApi) {
       var localRes = buildHeuristicDeduction(chat, vars, plan);
       Object.assign(plan, localRes);
-      await savePlan(chat, plan);
+      if (!await savePlan(chat, plan)) return;
       toast("本地沙盘推演完成", "命运骰 " + dice.roll + "（" + dice.label + "），已生成大纲、冲突与难点预警。", "success");
       renderIntoCurrentMount();
       return;
@@ -352,36 +355,37 @@
       if (Array.isArray(parsed.bottlenecks) && parsed.bottlenecks.length) plan.bottlenecks = parsed.bottlenecks.slice(0, 4);
       if (Array.isArray(parsed.npcMoves)) plan.npcMoves = parsed.npcMoves.slice(0, 4);
       plan.updatedAtFloor = msgs.length;
-      await savePlan(chat, plan);
+      if (!await savePlan(chat, plan)) return;
       toast("阶段叙事推演完成", "命运骰 " + dice.roll + " · " + dice.label, "success");
     } catch (err) {
       var fallback = buildHeuristicDeduction(chat, vars, plan);
       Object.assign(plan, fallback);
-      await savePlan(chat, plan);
+      if (!await savePlan(chat, plan)) return;
       toast("已转为本地沙盘推演", "模型输出未解析为 JSON：" + String((err && err.message) || err).slice(0, 40), "info");
     } finally {
-      state.deduceBusy = false;
-      renderIntoCurrentMount();
+      session.deduceBusy = false;
+      if (state===session) renderIntoCurrentMount();
     }
   }
 
   /** 高权限原子落盘：正文改写 + 数值/时空 + 行囊增删 + 装备穿卸 + JSONPatch */
-  async function applyDirectorOps(ops) {
+  async function applyDirectorOps(ops, request) {
     var store = getStore();
     if (!store || !ops) return [];
     var chat = store.activeChat();
-    if (!chat) return [];
+    if (!chat || (request && chat !== request.chat)) throw Error("旅途已变更，本次裁决未写入");
     var summary = [];
+    let floorIndex = null;
 
     if (ops.editFloor && typeof ops.editFloor.newMaintext === "string") {
-      var idx = ops.editFloor.floorIndex;
+      var idx = Number(ops.editFloor.floorIndex ?? -1);
       if (idx == null || idx < 0) {
         for (var i = chat.messages.length - 1; i >= 0; i--) {
           if (chat.messages[i].role === "assistant") { idx = i; break; }
         }
       }
       if (idx >= 0 && idx < chat.messages.length) {
-        await store.updateMessageMaintext(idx, ops.editFloor.newMaintext);
+        floorIndex = idx;
         summary.push("改写第 " + (idx + 1) + " 楼正文");
       }
     }
@@ -494,9 +498,13 @@
         }
       }
 
-      await store.setChatVariables(nextVars, store.activeChat());
     }
-
+    if (hasVarOps) window.ST.validateManualVariables(nextVars);
+    if (hasVarOps || floorIndex != null) {
+      if (!await store.applyDirectorEdit(chat, floorIndex, ops.editFloor?.newMaintext, nextVars))
+        throw Error("写入未完成，请检查存档后重试");
+      if (request) request.chat = store.activeChat();
+    }
     if (summary.length) notifyHostSync();
     return summary;
   }
@@ -529,7 +537,7 @@
     return null;
   }
 
-  function buildDirectorAgentTools(traceLog, opsSummaryLog) {
+  function buildDirectorAgentTools(traceLog, opsSummaryLog, request) {
     var store = getStore();
     var defs = [
       { type: "function", function: { name: "list_floors", description: "列出当前存档所有或近期正文楼层的索引、角色与前 100 字摘录。", parameters: { type: "object", properties: { limit: { type: "number" } } } } },
@@ -542,6 +550,7 @@
     ];
 
     async function execute(name, args) {
+      if (store.activeChat() !== request.chat) throw Error("旅途已变更，已停止裁决");
       args = args || {};
       var chat = store && store.activeChat();
       if (!chat) return JSON.stringify({ ok: false, error: "无活跃存档" });
@@ -590,14 +599,14 @@
         return JSON.stringify({ total: hits.length, matches: hits.slice(0, 10) });
       }
       if (name === "edit_floor") {
-        var resEdit = await applyDirectorOps({ editFloor: { floorIndex: args.floorIndex, newMaintext: args.newMaintext } });
+        var resEdit = await applyDirectorOps({ editFloor: { floorIndex: args.floorIndex, newMaintext: args.newMaintext } }, request);
         resEdit.forEach(function (x) { opsSummaryLog.push(x); });
         traceLog.push("edit_floor(#" + (Number(args.floorIndex) >= 0 ? (Number(args.floorIndex) + 1) : "最新") + ")");
         if (window.ST && typeof window.ST.pushAgentLog === "function") window.ST.pushAgentLog("directorAgent", "edit_floor → " + resEdit.join(" · "), msgs.length);
         return JSON.stringify({ ok: true, applied: resEdit });
       }
       if (name === "mutate_game_state") {
-        var resMut = await applyDirectorOps(args);
+        var resMut = await applyDirectorOps(args, request);
         resMut.forEach(function (x) { opsSummaryLog.push(x); });
         traceLog.push("mutate_state(" + resMut.length + "项)");
         if (window.ST && typeof window.ST.pushAgentLog === "function") window.ST.pushAgentLog("directorAgent", "mutate_game_state → " + resMut.join(" · "), msgs.length);
@@ -621,12 +630,18 @@
   async function sendDirectorPrompt(userText) {
     var q = String(userText || "").trim();
     if (!q || state.busy) return;
+    const session=state;
     state.log.push({ role: "user", text: q });
     state.prefillPrompt = "";
 
     var local = tryLocalQuickCommand(q);
     if (local) {
-      var done = await applyDirectorOps(local.ops);
+      try { var done = await applyDirectorOps(local.ops); }
+      catch (e) {
+        state.log.push({role:"world", text:e.message});
+        renderIntoCurrentMount();
+        return;
+      }
       state.log.push({ role: "world", text: local.reply, ops: done });
       renderIntoCurrentMount();
       if (done.length) toast("世界意识已执行", done.join(" · "), "success");
@@ -681,7 +696,8 @@
       var raw = "";
       var traceLog = [];
       var executed = [];
-      var directorTools = useToolAgent ? buildDirectorAgentTools(traceLog, executed) : null;
+      const request = {chat};
+      var directorTools = useToolAgent ? buildDirectorAgentTools(traceLog, executed, request) : null;
 
       await window.ST.sendStream(router, {
         task: "story",
@@ -693,25 +709,29 @@
         onChunk: function (d) { raw += d; }
       });
 
+      if (state !== session) return;
+      if (store.activeChat() !== request.chat) throw Error("旅途已变更，已忽略过期的裁决结果");
       var m = raw.match(/<DIRECTOR_OPS>([\s\S]*?)<\/DIRECTOR_OPS>/i);
       var replyText = raw.replace(/<DIRECTOR_OPS>[\s\S]*?<\/DIRECTOR_OPS>/gi, "").trim() || "世界意识已领会并执行你的裁定。";
       if (m) {
         try {
           var cleanJson = m[1].trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
           var parsedOps = JSON.parse(cleanJson);
-          var extraDone = await applyDirectorOps(parsedOps);
+          var extraDone = await applyDirectorOps(parsedOps, request);
           extraDone.forEach(function (x) { executed.push(x); });
         } catch (parseErr) {
-          replyText += "\n（兜底操控指令解析失败：" + parseErr.message + "）";
+          replyText += "\n（裁决指令未执行：" + parseErr.message + "）";
         }
       }
+      if (state !== session) return;
       state.log.push({ role: "world", text: replyText, ops: executed, trace: traceLog });
       if (executed.length) toast("世界意识已改写", executed.join(" · "), "success");
     } catch (e) {
+      if (state !== session) return;
       state.log.push({ role: "world", text: "与世界意识通道连接中断：" + String((e && e.message) || e) });
     } finally {
-      state.busy = false;
-      renderIntoCurrentMount();
+      session.busy = false;
+      if (state===session) renderIntoCurrentMount();
     }
   }
 
@@ -951,6 +971,7 @@
   }
 
   function render(container) {
+    syncJourney();
     lastMountEl = container;
     var store = getStore();
     if (store && typeof store.subscribe === "function" && !container.__ndSubbed) {
@@ -958,20 +979,14 @@
       var unsub = store.subscribe(function () {
         if (!document.body.contains(container)) { unsub(); container.__ndSubbed = false; return; }
         var ch = store.activeChat && store.activeChat();
-        var tv = ch && ch.variables && ch.variables.$flags && ch.variables.$flags.紧张度 && ch.variables.$flags.紧张度.当前值;
-        var loc = ch && ch.variables && ch.variables.世界 && (ch.variables.世界.当前地点 || ch.variables.世界.当前位置);
-        var key = String(tv) + "|" + String(loc) + "|" + ((ch && ch.messages && ch.messages.length) || 0);
-        if (container.__ndLastKey !== key) {
-          container.__ndLastKey = key;
+        if (container.__directorChat !== ch) {
           render(container);
         }
       });
     }
     var chat = store && store.activeChat();
     var vars = ensureTree(window.ST ? window.ST.clone((chat && chat.variables) || window.ST.initialStatData()) : {});
-    var tenNow = (vars.$flags && vars.$flags.紧张度 && vars.$flags.紧张度.当前值);
-    var locNow = (vars.世界 && (vars.世界.当前地点 || vars.世界.当前位置)) || "";
-    container.__ndLastKey = String(tenNow) + "|" + String(locNow) + "|" + ((chat && chat.messages && chat.messages.length) || 0);
+    container.__directorChat = chat;
     var plan = getPlan(chat, vars);
 
 
@@ -1034,7 +1049,7 @@
       if (lockEl) {
         lockEl.addEventListener("change", async function () {
           plan.lockedToStory = !!lockEl.checked;
-          await savePlan(chat, plan);
+          if (!await savePlan(chat, plan)) return;
           toast(plan.lockedToStory ? "已锁入正文引擎" : "已暂停注入", plan.lockedToStory ? "下轮生成将遵循叙事导演大纲与冲突路线。" : "正文将脱离导演大纲自由演化。", "info");
           render(container);
         });
@@ -1043,20 +1058,20 @@
       if (rhythmEl) {
         rhythmEl.addEventListener("change", async function () {
           plan.rhythm = rhythmEl.value;
-          await savePlan(chat, plan);
+          if (!await savePlan(chat, plan)) return;
         });
       }
       var seqEl = container.querySelector("#nd-seq");
       if (seqEl) {
         seqEl.addEventListener("change", async function () {
           plan.sequence = Number(seqEl.value) || 1;
-          await savePlan(chat, plan);
+          if (!await savePlan(chat, plan)) return;
         });
       }
       container.querySelectorAll("[data-set-stage]").forEach(function (node) {
         node.addEventListener("click", async function () {
           plan.stage = node.getAttribute("data-set-stage");
-          await savePlan(chat, plan);
+          if (!await savePlan(chat, plan)) return;
           render(container);
         });
       });
@@ -1068,7 +1083,7 @@
       if (saveNoteBtn && noteTa) {
         saveNoteBtn.addEventListener("click", async function () {
           plan.directorNote = noteTa.value.trim();
-          await savePlan(chat, plan);
+          if (!await savePlan(chat, plan)) return;
           toast("导演批注已保存", plan.lockedToStory ? "已并入正文叙事提示。" : "已记录在案。", "success");
         });
       }
@@ -1078,7 +1093,7 @@
           if (!item) return;
           plan.directorNote = (plan.directorNote ? plan.directorNote + "\n" : "") + "应对「" + item.risk + "」：" + item.counter;
           plan.lockedToStory = true;
-          await savePlan(chat, plan);
+          if (!await savePlan(chat, plan)) return;
           toast("已采纳破局指令", "已自动写入导演批注并锁入正文引擎。", "success");
           render(container);
         });
@@ -1114,7 +1129,7 @@
     if (saveProse) {
       saveProse.addEventListener("click", async function () {
         var txt = container.querySelector("#dc-adv-prose-txt").value;
-        await store.updateMessageMaintext(state.selectedFloor, txt);
+        if (!await store.updateMessageMaintext(state.selectedFloor, txt, chat)) return;
         notifyHostSync();
         toast("正文已改写", "第 " + (state.selectedFloor + 1) + " 楼正文已同步落盘。", "success");
       });
@@ -1124,11 +1139,12 @@
       saveJson.addEventListener("click", async function () {
         try {
           var obj = JSON.parse(container.querySelector("#dc-adv-json-txt").value);
-          await store.setChatVariables(obj, chat);
+          window.ST.validateManualVariables(obj);
+          if (!await store.setChatVariables(obj, chat)) return;
           notifyHostSync();
           toast("变量树已保存", "整棵存档变量已更新并同步至原卡模块。", "success");
         } catch (err) {
-          toast("JSON 格式有误", err.message, "danger");
+          toast("变量未保存", err.message, "danger");
         }
       });
     }
@@ -1155,6 +1171,7 @@
   }
 
   function askToEditFloor(floorIdx) {
+    syncJourney();
     var idx = Number(floorIdx);
     state.mode = "decree";
     state.selectedFloor = isNaN(idx) ? -1 : idx;

@@ -814,61 +814,11 @@ window.ST = window.ST || {};
   }
 
   /* ---------------- 模型调用（副 API 优先，失败回落主 API） ---------------- */
-  function resolveEndpoint(apiSettings, cfg) {
-    var api = apiSettings || {};
-    var sec = api.secondary || {};
-    var useSecondary = !!sec.enabled;
-    var base = useSecondary ? sec : api;
-    return {
-      target: useSecondary ? "secondary" : "primary",
-      /* 次 API 的地址/密钥留空时回落主接口 —— 只填主接口也能跑 Agent */
-      baseUrl: String(base.baseUrl || api.baseUrl || "").replace(/\/$/, ""),
-      apiKey: base.apiKey || api.apiKey || "",
-      model: cfgGet(cfg, "model") || base.model || api.model || ""
-    };
-  }
-
-  async function callOnce(ep, body, timeoutMs) {
-    var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 60000);
-    try {
-      var res = await fetch(ep.baseUrl + "/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (ep.apiKey || "") },
-        body: JSON.stringify(Object.assign({ model: ep.model }, body)),
-        signal: ctrl.signal
-      });
-      if (!res.ok) {
-        var t = "";
-        try { t = (await res.text()).slice(0, 300); } catch (e) { /* ignore */ }
-        throw new Error("HTTP " + res.status + (t ? " · " + t : ""));
-      }
-      var data = await res.json();
-      var msg = data && data.choices && data.choices[0] && data.choices[0].message;
-      if (!msg) throw new Error("模型响应结构异常");
-      return msg;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
   function makeDefaultCallModel(apiSettings, cfg) {
-    return async function (messages, tools) {
-      var ep = resolveEndpoint(apiSettings, cfg);
-      var body = { messages: messages, temperature: Number(cfgGet(cfg, "temperature")), stream: false };
-      if (tools && tools.length) { body.tools = tools; body.tool_choice = "auto"; }
-      try {
-        return await callOnce(ep, body, (apiSettings && apiSettings.timeout) || 60000);
-      } catch (err) {
-        // 副 API 挂了就回落主 API，避免因为副 API 配置问题卡住整局
-        if (ep.target === "secondary") {
-          var pri = { baseUrl: String((apiSettings.baseUrl || "")).replace(/\/$/, ""), apiKey: apiSettings.apiKey || "", model: cfgGet(cfg, "model") || apiSettings.model };
-          log(cfg, "fallback", "副 API 失败，回落主 API：" + err.message);
-          body.model = pri.model;
-          return await callOnce(pri, body, (apiSettings && apiSettings.timeout) || 60000);
-        }
-        throw err;
-      }
+    return function (messages, tools) {
+      const body = {messages, temperature:Number(cfgGet(cfg,"temperature"))};
+      if (tools?.length) { body.tools=tools; body.tool_choice="auto"; }
+      return ST.requestAuxiliary(apiSettings,body,cfgGet(cfg,"model"));
     };
   }
 
