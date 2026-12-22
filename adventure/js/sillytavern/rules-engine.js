@@ -108,7 +108,7 @@
   /* ---------------- 角色结构守卫 ---------------- */
   function ensureActorShape(actor) {
     if (!actor || typeof actor !== "object") return false;
-    if (!actor.基础属性 || typeof actor.基础属性 !== "object") actor.基础属性 = {};
+    if (!actor.基础属性 || Array.isArray(actor.基础属性) || typeof actor.基础属性 !== "object") actor.基础属性 = {};
     var b = actor.基础状态 || (actor.基础状态 = {});
     if (!b.HP || typeof b.HP !== "object") b.HP = { 当前: 0, 最大: 0 };
     if (!b.MP || typeof b.MP !== "object") b.MP = { 当前: 0, 最大: 0 };
@@ -262,7 +262,7 @@
      [mvu_update] 规则：主角的总等级 / 升级所需 / HP·MP·SP 最大值 由脚本全权管理；
      待分配职业等级 / 未分配点数 / 各职业技能点「只能减少严禁增加」。
      AI 写了也会被丢弃，随后由本引擎按规则重新发放 —— 否则界面与叙事会出现两套等级。 */
-  function gateProtagonist(curr, prev, log) {
+  function gateActorGrowth(curr, prev, log) {
     if (!prev || typeof prev !== "object") return;
     if (!ensureActorShape(curr) || !ensureActorShape(prev)) return;
     var cb = curr.基础状态, pb = prev.基础状态;
@@ -282,21 +282,33 @@
     /* [mvu_update]：经验值.当前「绝对禁止直接写入」——入账/清零/升级扣减全归脚本。
        凡与上一回合快照不符的写入一律回滚到旧值，随后由 settleExp 按申报重新入账、
        autoLevelUpFromExp 负责扣减。少了这条，AI 一句直写就能把经验清零或凭空塞满。 */
-    if (cb.经验值 && pb.经验值 && typeof cb.经验值.当前 === "number" && typeof pb.经验值.当前 === "number") {
+    if (cb.经验值 && pb.经验值 && pb.经验值.当前 != null) {
       var before = pb.经验值.当前, after = cb.经验值.当前;
       if (after !== before) {
         cb.经验值.当前 = before;
         log.push("拦截：AI 试图改写 经验值.当前（" + before + " → " + after + "），脚本托管，已回滚");
       }
     }
-    if (num(curr.基础属性.未分配点数, 0) > num(prev.基础属性.未分配点数, 0)) {
-      log.push("拦截：AI 试图增加 未分配点数，只能由升级发放，已回滚");
-      curr.基础属性.未分配点数 = prev.基础属性.未分配点数;
+    // An omitted balance or stale model snapshot must not erase unspent points.
+    // Only actual six-stat increases spend the pre-turn balance. Job cost is applied in processActor.
+    const old=prev.基础属性, attrs=curr.基础属性;
+    const available=Math.max(0,safeParseInt(old.未分配点数,0));
+    const keys=ATTR_KEYS;
+    let cost=0;
+    for(const key of keys){
+      if(old[key]==null)continue;
+      if(attrs[key]==null)attrs[key]=old[key];
+      const diff=Number(attrs[key])-Number(old[key]);
+      if(!Number.isInteger(diff)||diff<0||Number(attrs[key])>30)attrs[key]=old[key];
+      else { attrs[key]=Number(attrs[key]); cost+=diff; }
     }
-    if (num(cb.待分配职业等级, 0) > num(pb.待分配职业等级, 0)) {
-      log.push("拦截：AI 试图增加 待分配职业等级，只能由升级发放，已回滚");
-      cb.待分配职业等级 = pb.待分配职业等级;
+    if(cost>available){
+      for(const key of keys)if(old[key]!=null)attrs[key]=old[key];
+      log.push('属性分配超过回合开始时的购点余额，已取消本次分配');
+      cost=0;
     }
+    curr.基础属性.未分配点数=available-cost;
+    cb.待分配职业等级=Math.max(0,safeParseInt(pb.待分配职业等级,0));
     Object.keys(cb.职业信息 || {}).forEach(function (jn) {
       var cj = cb.职业信息[jn];
       var pj = (pb.职业信息 || {})[jn];
@@ -814,11 +826,18 @@
     var vars = nextVars;
     if (!vars || typeof vars !== "object") return { vars: nextVars, log: log, levelUps: 0 };
     var levelUps = 0;
+    const rewards=[];
+    function settleLevel(actor,label){
+      const before=safeParseInt(actor.基础属性?.未分配点数,0);
+      const count=autoLevelUpFromExp(actor,label,log);
+      if(count)rewards.push({label,count,level:actor.基础状态.总等级,points:actor.基础属性.未分配点数-before});
+      levelUps+=count;
+    }
     try {
       if (vars.主角 && typeof vars.主角 === "object") {
-        gateProtagonist(vars.主角, prevVars && prevVars.主角, log);
+        gateActorGrowth(vars.主角, prevVars && prevVars.主角, log);
         settleExp(vars.主角, true, log);
-        levelUps += autoLevelUpFromExp(vars.主角, "主角", log);
+        settleLevel(vars.主角,"主角");
         processActor(vars.主角, prevVars && prevVars.主角, "主角", log);
         ensureFaithPool(vars.主角, log);
         var rest=settleRest(vars, log);
@@ -830,8 +849,9 @@
         Object.keys(vars.同伴).forEach(function (name) {
           var a = vars.同伴[name];
           if (!a || typeof a !== "object") return;
+          gateActorGrowth(a, prevVars?.同伴?.[name], log);
           settleExp(a, false, log);
-          levelUps += autoLevelUpFromExp(a, "同伴:" + name, log);
+          settleLevel(a,"同伴·"+name);
           processActor(a, prevVars && prevVars.同伴 && prevVars.同伴[name], "同伴:" + name, log);
           ensureFaithPool(a, log);
           clampVitals(a, log);
@@ -845,7 +865,7 @@
     function applyWorld(){ if(ST.applyCardRules) ST.applyCardRules(vars, floor || 0); }
     if (vars.主角 && vars.主角.资产与能力) settleEconomy(prevVars, vars, log, applyWorld);
     else applyWorld();
-    return { vars: vars, log: log, levelUps: levelUps, rest: rest || null };
+    return { vars: vars, log: log, levelUps: levelUps, rewards: rewards, rest: rest || null };
   };
 
   /* ---------------- 权威骰子（世界书：骰值必须由脚本给出，模型不得自编） ---------------- */
@@ -875,7 +895,7 @@
     JOB_GROWTH: JOB_GROWTH,
     RANK_LEVELS: RANK_LEVELS,
     settleExp: settleExp,
-    gateProtagonist: gateProtagonist,
+    gateProtagonist: gateActorGrowth,
     autoLevelUpFromExp: autoLevelUpFromExp,
     clampVitals: clampVitals,
     /* 信仰之池 */

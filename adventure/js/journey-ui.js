@@ -28,6 +28,8 @@
       const old=name(from.装备栏?.[k]),now=name(to.装备栏?.[k]);
       if(old!==now)add("ability",k,now?"装备 "+now:"卸下 "+old);
     }
+    diff("growth","属性购点",a.基础属性?.未分配点数??0,b.基础属性?.未分配点数??0);
+    diff("growth","待分配职业等级",a.基础状态?.待分配职业等级??0,b.基础状态?.待分配职业等级??0);
     for(const k of ["HP","MP","SP","信仰之池","经验值","总等级"]){
       const val=p=>p.基础状态?.[k]?.当前??p.基础状态?.[k];
       diff(k==="经验值"||k==="总等级"?"growth":k==="信仰之池"?"divine":"status",k,val(a),val(b));

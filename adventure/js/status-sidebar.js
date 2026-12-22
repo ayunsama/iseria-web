@@ -505,8 +505,8 @@
     var chat = store.activeChat();
     if (!chat) return;
     var next = ensureTree(window.ST.clone(chat.variables || window.ST.initialStatData()));
-    mutator(next);
-    await store.setChatVariables(next, chat);
+    if (mutator(next) === false) return;
+    if (!await store.setChatVariables(next, chat)) return;
     if (window.ST_HOST_BRIDGE) window.ST_HOST_BRIDGE.eventEmit("VARIABLE_UPDATE_ENDED");
     if (window.VELLUM && window.VELLUM.syncHeader) window.VELLUM.syncHeader();
     if (okMsg) toast("状态栏已同步", okMsg, "success");
@@ -1635,6 +1635,7 @@
 
     if (sbState.tab === "growth") {
       var exp = bs.经验值 || { 当前: 0, 升级所需: 200 };
+      var jobs = cleanKeys(bs.职业信息).filter(name => bs.职业信息[name] && typeof bs.职业信息[name] === "object");
       var freePts = Number(pc.基础属性.未分配点数) || 0;
       var attrKeys = ["力量", "敏捷", "体质", "智力", "感知", "魅力"];
       return (
@@ -1663,6 +1664,16 @@
               '</div>';
             }).join("") +
           '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-head"><span class="card-title">职业成长</span><span class="tag">可分配 ' + esc(bs.待分配职业等级 || 0) + '</span></div>' +
+          (jobs.length ? jobs.map(function (name) {
+            var job = bs.职业信息[name];
+            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)">' +
+              '<span><b>' + esc(name) + ' · Lv.' + esc(job.等级 || 0) + '</b>　技能点 ' + esc(job.技能点 || 0) + '</span>' +
+              (bs.待分配职业等级 >= 1 ? '<button type="button" class="micro-btn" style="width:auto;min-height:40px;padding:0 12px" data-sf-job="' + esc(name) + '">提升 1 级</button>' : '') +
+            '</div>';
+          }).join("") : '尚无可分配的职业') +
         '</div>'
       );
     }
@@ -1853,6 +1864,17 @@
           else if (op === "inc") p.当前 = Math.min(p.最大 || 9999, (Number(p.当前) || 0) + 5);
           else if (op === "dec") p.当前 = Math.max(0, (Number(p.当前) || 0) - 5);
         });
+      });
+    });
+
+    container.querySelectorAll("[data-sf-job]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var name = button.dataset.sfJob;
+        mutateVars(function (v) {
+          var next = window.ST.spendJobPoint(v, name);
+          if (!next) return false;
+          v.主角 = next.主角;
+        }, name + " 提升 1 级");
       });
     });
 
