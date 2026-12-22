@@ -231,7 +231,7 @@
       status.append(" ",stop);
       if(!await store.sendGameMessage("依照我的契约，开始第一幕。",{kind:"opening"})){
         report(stopped?"已停止，契约已保存。点击「继续开局」即可重试。":"开局未完成，契约已保留。请检查模型设置，重试无需重新创角。");
-        if(stopped)enter.textContent="继续开局";
+        if(stopped){ enter.textContent="继续开局"; openCreationGate(); }
         return
       }
       stop.remove();

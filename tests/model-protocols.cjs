@@ -51,8 +51,24 @@ require("../adventure/js/sillytavern/api-router.js")
   }
   assert.equal((await ST.requestAuxiliary(settings,{messages})).content,'已完成')
   assert.equal(ST.modelEndpoint({...settings,secondary:{baseUrl:'https://separate.test'}},true).apiKey,'')
-  console.log("PASS",provider)
+   console.log("PASS",provider)
  }
+ // malformed native tool arguments must be downgraded instead of crashing the next request.
+ for(const provider of ['anthropic','gemini']){
+   const malformed=ST.modelRequest({provider,baseUrl:'https://mock.test/',model:'m',apiKey:'k'},{
+     messages:[{role:'assistant',content:null,tool_calls:[{id:'bad',function:{name:'find',arguments:'{"broken":'}}]},{role:'tool',tool_call_id:'bad',content:'参数无法解析'}]
+   })
+   assert.doesNotThrow(()=>JSON.parse(malformed.body))
+ }
+ // auxiliary fallback restores the primary model name.
+ const fallback={provider:'openai',baseUrl:'https://primary.test/v1',model:'primary-model',apiKey:'p',
+   secondary:{enabled:true,baseUrl:'https://secondary.test/v1',model:'secondary-model',apiKey:'s'}}
+ let seen=[]
+ const auxFetch=async(url,opts)=>{seen.push([url,JSON.parse(opts.body).model]);if(seen.length===1)return new Response('down',{status:503});return Response.json({choices:[{message:{content:'ok'}}]})}
+ global.fetch=auxFetch
+ assert.equal((await ST.requestAuxiliary(fallback,{messages:[]},'override')).content,'ok')
+ assert.deepEqual(seen,[['https://secondary.test/v1/chat/completions','override'],['https://primary.test/v1/chat/completions','primary-model']])
+ console.log('PASS malformed native tool JSON and auxiliary model fallback')
  // Gemini may send complete, parallel function calls in separate SSE events.
  const gem={provider:"gemini",baseUrl:"https://mock.test/",model:"demo",apiKey:"key"}
  const actions=[],payloads=[]

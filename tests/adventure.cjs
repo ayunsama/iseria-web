@@ -136,6 +136,13 @@ const mods=await p.evaluate(async()=>{
  const opening=mod('开局',{开局名:'北地',初始地点:'雪原',初始任务:['启程'],初始属性:{力量:13}});
  const v=ST.workshop.apply(base,[dlc,spirit,opening],true);
  out.custom=v.主角.任务.启程.状态==='进行中'&&v.世界.当前位置==='雪原'&&v.主角.基础属性.力量===13;
+ const shell=mod('英灵',{名称:'苍穹骑士',初始残响之力:8});
+ await s.updateSettings({workshop:[{...shell,enabled:true}]});
+ await s.createChat('英灵模组空壳');
+ await s.startWithOpening('op1',{英灵:{名称:'',状态:'沉睡'}},'测试契约');
+ out.spiritShell=s.activeChat().variables.英灵?.名称==='苍穹骑士';
+ await s.updateSettings({workshop:[]});
+ await s.createChat('模组测试继续');
  out.dlc=v.世界.天气==='雪'&&v.$workshop.规则.includes('测试规则');
  out.spirit=v.英灵.残响之力===8&&v.英灵.名称==='守夜人';
  try{ST.workshop.apply(base,[dlc,dlc]);}catch(e){out.conflict=base.世界.天气!=='雪';}
@@ -156,7 +163,7 @@ const mods=await p.evaluate(async()=>{
  ST.sendStream=send;s.state.settings.api=api;s.state.settings.agent=agent;
  await s.createChat('继续检查');return out;
 });
-for(const [k,label] of Object.entries({loaded:'导入工坊物品',kept:'停用不破坏存档',off:'停用后新档隔离',custom:'开局模组',dlc:'DLC 世界覆盖',spirit:'英灵初始值',conflict:'模组冲突回滚',delta:'落库增量恢复',branch:'增量分支',remove:'删除基点保留账本',rollback:'压缩账本回档'}))check(label,mods[k]);
+for(const [k,label] of Object.entries({loaded:'导入工坊物品',kept:'停用不破坏存档',off:'停用后新档隔离',custom:'开局模组',dlc:'DLC 世界覆盖',spirit:'英灵初始值',spiritShell:'创角空壳不覆盖英灵模组',conflict:'模组冲突回滚',delta:'落库增量恢复',branch:'增量分支',remove:'删除基点保留账本',rollback:'压缩账本回档'}))check(label,mods[k]);
 const release=await p.evaluate(async()=>{
  const s=ST.store,out={},list=ISERIA.OPENINGS.filter(o=>!o.legacy);
  out.preset=ST.isBuiltinPreset(s.activePreset())&&s.activePreset().settings.prompts.some(x=>x.identifier==='web-core-protocol');
@@ -345,11 +352,19 @@ const combat = await p.evaluate(async()=>{
   const actor=ST.initialStatData().主角;
   actor.基础状态.HP={当前:'7',最大:-1};ST.RULES.clampVitals(actor,[]);
   result.invalid=actor.基础状态.HP.最大===0&&actor.基础状态.HP.当前===0;
+  const badHost=document.createElement('div');
+  await ST.store.createChat('无效敌情');
+  await ST.store.setChatVariables(ST.initialStatData());
+  const badChat=ST.store.activeChat();
+  badChat.messages.push({id:'invalid-battle-floor',role:'assistant',content:'【战斗开始】\n<enemy_data>[名称|幽影][HP|0/50][防御值|10]</enemy_data>',parsed:{maintext:'【战斗开始】\n<enemy_data>[名称|幽影][HP|0/50][防御值|10]</enemy_data>'},variablesAfter:ST.clone(badChat.variables)});
+  const badHandle=window.ISERIA_BATTLE.mount(badHost);
+  result.invalidBattle=badHandle?.mounted===false&&!badHost.querySelector('iframe.evstage');
+  await ST.store.createChat('无效敌情后续');
   s.state.settings.api=savedAPI;s.state.settings.agent=savedAgent;ST.sendStream=send;
   await s.createChat('后续检查');
   return result;
 });
-for(const [key,name] of Object.entries({missing:'未知血量不判零',slash:'斜线血量',bounds:'敌方血量边界',damage:'真实回合扣血',multi:'多名敌方登场',reroll:'重生成替换战报',rewind:'战斗回档',zero:'零血与昏迷',recover:'治疗恢复',clear:'普通剧情清除战场',boss:'魔王实际血量',resume:'切换旅途恢复战场',invalid:'负上限归零'}))check(name,combat[key]);
+for(const [key,name] of Object.entries({missing:'未知血量不判零',slash:'斜线血量',bounds:'敌方血量边界',damage:'真实回合扣血',multi:'多名敌方登场',reroll:'重生成替换战报',rewind:'战斗回档',zero:'零血与昏迷',recover:'治疗恢复',clear:'普通剧情清除战场',boss:'魔王实际血量',resume:'切换旅途恢复战场',invalid:'负上限归零',invalidBattle:'无效敌情不锁死正文'}))check(name,combat[key]);
 const divine=await p.evaluate(async()=>{
  const s=ST.store, pc=()=>s.activeChat().variables.主角, out={};
  const v=ST.initialStatData(), a=v.主角, b=a.基础状态;
@@ -701,6 +716,37 @@ check('通过存档切回角色',await p.evaluate(()=>ST.store.activeChat().vari
   return [stage,performance.now()-start,before===JSON.stringify(s.activeChat()),!s.state.isSending]
  });
  check('审查中停止不入库并及时解锁',cancelled[0]==='review'&&cancelled[1]<650&&cancelled[2]&&cancelled[3],cancelled);
+const agentRetry=await p.evaluate(async()=>{
+  const s=ST.store, oldAgent=ST.createAgent, oldSend=ST.sendStream;
+  const oldAPI=ST.clone(s.state.settings.api), oldConfig=s.state.settings.agent;
+  const previousId=s.activeChat().id;
+  await s.createChat('Agent重试基线');
+  const vars=ST.initialStatData();vars.主角.资产与能力.货币=100;await s.setChatVariables(vars);
+  Object.assign(s.state.settings.api,{apiKey:'mock',model:'mock'});
+  s.state.settings.agent={enabled:true,review:true,reviewRetry:true,reviewEveryTurns:1,storyTools:true,compaction:'off',memory:'off',ledgerEnabled:false};
+  let sends=0;
+  const prose='这是一次足够完整的重生成正文，用于验证 Agent 预处理后的变量快照会被保留，同时首次工具调用的交易副作用不会在重试时重复叠加。'.repeat(3);
+  ST.createAgent=()=>({
+    prepareWorldInfo:async({variables})=>{
+      const next=ST.clone(variables);next.主角.资产与能力.货币=110;
+      return {variables:next,patches:[{path:'/主角/资产与能力/货币'}],entries:[],ids:[],headIds:[],headCount:0,headText:'',tailText:''};
+    },
+    reviewOutput:async()=>({ok:false,violations:['测试审查问题']}),
+    buildCorrection:()=> '请修正测试问题并完整输出正文。'
+  });
+  ST.sendStream=async(_,request)=>{
+    sends++;
+    const trade=request.tools?.tools?.find(t=>t.function.name==='iseria_execute_trade_or_craft');
+    if(!trade)throw Error('重试工具未创建');
+    await request.tools.execute(trade.function.name,{action:'buy',item_name:'药草',quantity:1,total_price:20});
+    request.onChunk('<maintext>'+prose+'</maintext>');return {};
+  };
+  try { await s.sendGameMessage('购买药草'); }
+  finally { ST.createAgent=oldAgent;ST.sendStream=oldSend;s.state.settings.api=oldAPI;s.state.settings.agent=oldConfig; }
+  return {money:s.activeChat().variables.主角.资产与能力.货币,sends,previousId};
+});
+check('Agent重试保留预处理变量且交易只结算一次',agentRetry.money===90&&agentRetry.sends===2,agentRetry);
+await p.evaluate(id=>ST.store.selectChat(id),agentRetry.previousId);
  const exported=await p.evaluate(async()=>{
    const s=ST.store, backup=await ST.exportAllData();
    const v=ST.clone(s.activeChat().variables);v.主角.基础信息.姓名='临时';await s.setChatVariables(v);

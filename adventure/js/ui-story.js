@@ -540,8 +540,15 @@
           message: mRaw,
           during_streaming: false
         });
-        activeBattle = { key: battleKey, handle: handle, hostEl: bHost };
-        return;
+        if (handle && handle.mounted !== false) {
+          activeBattle = { key: battleKey, handle: handle, hostEl: bHost };
+          return;
+        }
+        bHost.remove();
+        card.innerHTML = "";
+        activeBattle = null;
+        hasBattleNow = false;
+        mIsBattle = false;
       }
 
       var thinkTxt = (m.parsed && m.parsed.thinking) || "";

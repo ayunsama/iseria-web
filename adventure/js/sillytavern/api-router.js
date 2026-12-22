@@ -40,7 +40,9 @@
           : {type:"tool_result",tool_use_id:msg.tool_call_id,content});
       } else if (content) parts.push(textPart(content));
       for (const call of msg.tool_calls || []) {
-        const fn=call.function, args=JSON.parse(fn.arguments || "{}");
+        const fn=call.function;
+        let args={};
+        try { const parsed=JSON.parse(fn.arguments || "{}"); if(parsed && typeof parsed==="object" && !Array.isArray(parsed)) args=parsed; } catch (_) { /* malformed tool JSON is reported to the tool loop */ }
         calls.set(call.id,{...fn,geminiId:call.geminiId});
         parts.push(gemini ? {functionCall:{id:call.geminiId,name:fn.name,args},thoughtSignature:call.thoughtSignature}
           : {type:"tool_use",id:call.id,name:fn.name,input:args});
@@ -122,7 +124,7 @@
     const useSecondary = api.secondary?.enabled;
     for (const secondary of useSecondary ? [true,false] : [false]) {
       const ep=ST.modelEndpoint(api,secondary);
-      if(model)ep.model=model;
+      if(model && secondary)ep.model=model;
       if(!ep.apiKey && secondary)continue;
       if(!ep.apiKey || !ep.baseUrl)throw Error("未配置模型接口");
       try { return await ST.requestModelMessage(ep,body,api.timeout||60000); }
