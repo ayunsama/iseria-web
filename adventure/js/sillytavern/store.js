@@ -857,6 +857,8 @@
 
         checkTurn();
         var first = opts.kind==="opening" && chat.contract;
+        var useCardDice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3");
+        var showDice = !!state.settings.agent?.dicePoolEnabled;
         var asm = ST.assemblePrompt({
           userInput: first ? [userText,first.profile,first.scene ? "玩家主动选择的开场背景："+first.scene : "自由开局。以档案里的年龄、职业、身份与时代开场，禁止擅自套用婴儿转生。",
             "以当前角色档案为准，直接写一段有具体困境的可交互剧情，提供可立即执行的不同选择。不要复述档案或替玩家决定行动。"].join("\n") : userText,
@@ -873,9 +875,8 @@
           agentTailInfo: agentTailInjection,
           compactionVolumes: chronicleVolumes,
           memoryContext: memoryContext,
-          /* 骰池：默认不注入（改为让模型写 {{roll 1d20}}，显示时掷值，省 token）。
-             需要旧行为可在「设置 → Agent」里打开「注入预掷骰池」。 */
-          dicePool: (state.settings.agent && state.settings.agent.dicePoolEnabled) ? buildDicePool() : "",
+          // 正式卡在下方附上与回合结算同源的骰表，避免同时发送另一套独立点数。
+          dicePool: showDice && !useCardDice ? buildDicePool() : "",
           turnClosing: [buildTurnClosing(),...(withUser.variables.$workshop?.规则||[])].join("\n"),
           ledgerDigest: buildLedgerDigest(withUser),
           /* 预设策展：内置 5.2 预设已将活人感/西幻红线/静态 Schema 全量编入稳定前缀 webStory，
@@ -884,7 +885,7 @@
           presetVars: ST.presetVars ? ST.presetVars(state.settings) : null
         });
           checkTurn();
-          var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
+          var dice = useCardDice ? ST.roundDice() : null;
           // 统一将末尾动态补充合并至最后一条尾部 system 消息，避免碎片化多条 system 并默认不再注入旧版 739 字战斗骰池
           function appendTailSystem(txt) {
             var s = String(txt || "").trim();
@@ -896,7 +897,7 @@
               asm.messages.splice(-1, 0, { role: "system", content: s });
             }
           }
-          if (dice && state.settings.agent && state.settings.agent.dicePoolEnabled) {
+          if (dice && showDice) {
             appendTailSystem(ST.diceInstructions(dice) + "\n脚本宏已处理的数值禁止再写入变量补丁。");
           }
           // 内置 Web 预设 5.2 已把技能 Schema 移入稳定前缀（web-static-schema），仅对外部自定义预设在尾部兜底注入
