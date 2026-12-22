@@ -12,25 +12,36 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  await p.addInitScript(()=>{Math.random=()=>0.55})
  await p.goto('https://test.local/index.html#preset-review');await p.waitForFunction(()=>window.ST?.store?.state.initialized,null,{timeout:7000});
 await p.waitForSelector('#builtin-review[open] pre',{timeout:4000})
-assert((await p.innerText('#builtin-review pre')).includes('【猫神接续本轮】'))
+assert.equal(await p.locator('.pm-row').count(),43)
+assert(!(await p.innerText('#builtin-review pre')).includes('猫神'))
+p.once('dialog',d=>d.accept('新条目'))
+await p.click('.pm [data-add]')
+await p.fill('.pm textarea','独立自建')
+await p.click('.pm [data-first]')
+assert((await p.innerText('#builtin-review pre')).startsWith('独立自建'))
+await p.locator('.pm-row button').first().dragTo(p.locator('.pm-row button').nth(2))
+assert((await p.locator('.pm-row button').nth(2).innerText()).includes('新条目'))
+await p.click('.pm [data-last]')
+assert((await p.innerText('#builtin-review pre')).endsWith('独立自建'))
+p.once('dialog',d=>d.accept())
+await p.click('.pm [data-del]')
+await p.fill('.pm textarea','【伊瑟利亚 Web 叙事核心协议】测试标记 <maintext><选项栏>')
+await p.click('.pm [data-down]')
+await p.click('.pm button[type=submit]')
+await p.waitForFunction(()=>ST.store.state.settings.presetProfile?.modules?.order?.[1]==='web-core-protocol')
+await p.reload()
+await p.waitForSelector('#builtin-review pre')
+const source=await p.innerText('#builtin-review pre')
+assert(source.startsWith('【语言与篇幅】')&&source.includes('测试标记'))
 await p.click('#modal-close')
-const source=process.env.MEOW_FILE?JSON.parse(fs.readFileSync(process.env.MEOW_FILE,'utf8')):{prompts:[{name:'召唤术',content:'|小猫之神|测试'}]}
 const result=await p.evaluate(async source=>{
 let st=ST.store;VELLUM.closeCreationGate();st.state.settings.api.apiKey='test'
-const extra=ST.catPrompt(source,"")
-if(extra.includes("soliumbra_reply")||!extra.includes("|小猫之神|"))throw Error("import")
-if(source.prompts.length>1)for(const style of ['正常','更舒缓','色色！']){
- if(ST.catPrompt(source,style).length<=extra.length)throw Error(style)
-}
-
 const r={};const old=ST.assemblePrompt
 ST.assemblePrompt=o=>{r.preset=o.preset.name;r.order=o.preset.settings.prompts?.length;return old(o)}
-ST.sendStream=async(_,a)=>{let t=a.messages.map(x=>x.content).join('\n');r.extra=!t.includes(extra)&&t.startsWith('【小猫之神')&&t.includes('【创作自由与后果】')&&t.split('【猫神接续本轮】').length===2&&t.includes('<options>');r.size=t.length;r.legacy=t.includes('七步完整展开');r.format=t.includes('伊瑟利亚 Web 叙事核心协议');r.count=t.split('伊瑟利亚 Web 叙事核心协议').length-1;throw Error('test')}
+ST.sendStream=async(_,a)=>{let t=a.messages.map(x=>x.content).join('\n');r.extra=t.includes('测试标记')&&!t.includes('猫神')&&t.includes('【本回合硬性格式锚点】');r.size=t.length;r.legacy=t.includes('七步完整展开');r.format=t.includes('伊瑟利亚 Web 叙事核心协议');r.count=t.split('伊瑟利亚 Web 叙事核心协议').length-1;throw Error('test')}
 await st.sendGameMessage("出发");
 const x=st.activePreset(),g=ST.PRESET_PROFILE.singles.find(g=>g.key==="view")
-const off=ST.webPreset(x,{presetProfile:{toggles:{'cat-host':false,'cat-turn':false},singles:{intimacy:'cat-direct'},extraPrompt:extra}})
-const body=off.settings.prompts[0].content
-r.switches=!off.turnReminder&&!body.includes('【小猫之神')&&body.includes(extra)&&body.includes('坦率写出欲望')&&!body.includes('承接次日')
+r.switches=ST.webPreset(x,st.state.settings).settings.prompts[0].content===source
 r.swap=g.items.every(it=>{
  const prompt=ST.webPreset(x,{presetProfile:{singles:{view:it.id}}}).settings.prompts[0].content
  return g.items.every(choice=>{

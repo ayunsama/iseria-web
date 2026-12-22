@@ -1,14 +1,13 @@
-/* 伊瑟利亚 Web 端叙事偏好与预设编译器（v5.5）。
+/* 伊瑟利亚 Web 端叙事偏好与预设编译器（v5.6）。
    内置 data/preset-web.json 为 Web 专精版，全部静态规则编译为稳定前缀 webStory，
    最大化跨轮 Prompt Cache（KV 缓存）复用率；用户导入的外部自定义 ST 预设原样保留。 */
 (function (ST) {
   "use strict";
 
-  var BUILTIN_VERSION = "5.5";
+  var BUILTIN_VERSION = "5.6";
 
   /* ---------- 单选组：每组只能选一个 ---------- */
   var SINGLES = [
-    { key: "intimacy", label: "亲密尺度", desc: "仅适用于自愿互动的成年角色", items: [{"id":"cat-fade","name":"含蓄留白","chars":43,"on":true},{"id":"cat-warm","name":"温柔细腻","chars":61,"on":false},{"id":"cat-slow","name":"舒缓慢热","chars":59,"on":false},{"id":"cat-direct","name":"坦率热烈","chars":90,"on":false}] },
     {
       key: "tone", label: "叙事基调", desc: "决定整场冒险的情绪底色",
       items: [
@@ -72,7 +71,6 @@
 
   /* ---------- 开关组（Web 端精炼策展） ---------- */
   var TOGGLES = [
-    { key: "cat", label: "小猫之神 · 主持规则", items: [{"id":"cat-host","name":"小猫之神 · 召唤术","chars":198,"on":true},{"id":"cat-freedom","name":"自由演绎 · 放开剧情尺度","chars":220,"on":true},{"id":"cat-cast","name":"活人感 · 配角与离场动向","chars":181,"on":true},{"id":"cat-turn","name":"回合衔接 · 落笔前校准","chars":127,"on":true}] },
     {
       key: "guard", label: "文风护栏与机制", items: [
         { id: "web-fuck-hlm", name: "抑古风 · 强西幻（fuck红楼梦）", chars: 727, on: true },
@@ -99,7 +97,6 @@
   ];
 
   var SINGLE_DEFAULT = {
-    intimacy: "cat-fade",
     tone: "b9c5535c-7060-4a06-a42c-f91792d8d267",
     style: "53d054cf-6383-433f-91ff-f097bd6ce0a8",
     view: "5a71024b-9315-4f47-842a-00de20f4744d",
@@ -209,7 +206,7 @@
   /** 估算当前 Web 内置预设编译后的总字符数 */
   ST.presetCharCount = function (settings) {
     var enabled = ST.presetEnabled(settings);
-    var n = 3080 + (settings?.presetProfile?.extraPrompt?.length || 0); // web-core-protocol + web-static-schema + 篇幅头
+    var n = 2720; // web-core-protocol + web-static-schema + 篇幅头
     SINGLES.forEach(function (g) {
       g.items.forEach(function (it) { if (enabled[it.id]) n += it.chars || 0; });
     });
@@ -219,77 +216,49 @@
     return n;
   };
 
-  /** 判断是否为内置 Web 预设（兼容升级过渡期的 5.1 / 5.3） */
+  /** 判断是否为内置 Web 预设（兼容升级过渡期的 5.1） */
   ST.isBuiltinPreset = function (preset) {
-    return !!(preset && (preset.builtinVersion === BUILTIN_VERSION || preset.builtinVersion === "5.4" || preset.builtinVersion === "5.3" || preset.builtinVersion === "5.1"));
+    return !!(preset && ([BUILTIN_VERSION,"5.5","5.4","5.3","5.2","5.1"].includes(preset.builtinVersion)));
   };
 
-  /** 仅编译内置 Web 预设；用户导入的自定义外部 ST 预设保持原样不动 */
-  ST.webPreset = function (preset, settings) {
+  // 编译和编辑共用同一份条目顺序。只在偏好中保存差异，不改写原件。
+  ST.promptModules = function(preset, settings) {
+    const nv = narrativeOf(settings);
+    const profile = settings?.presetProfile || {};
+    const draft = profile.modules || {};
+    const source = new Map((preset.settings?.prompts || []).map(p => [p.identifier,p]));
+    const rows = new Map();
+    function add(id,group,enabled,kind,content,name) {
+      const base = source.get(id);
+      if (!base && content == null) return;
+      const original = content ?? base.content;
+      const changed = draft.text?.[id];
+      rows.set(id,{id,group,kind,name:name || base.name,original,
+        text:typeof changed === "string" ? changed : original,
+        enabled:kind === "fixed" ? draft.enabled?.[id] !== false : enabled});
+    }
+    if(profile.extraPrompt) add("extra","自定义",true,"fixed",profile.extraPrompt,"旧版附加提示词");
+    add("web-core-protocol","协议",true,"fixed");
+    add("length","篇幅",true,"fixed","【语言与篇幅】使用{语言}，正文约 {最少} 至 {最多} 字（对白占比参考 {对白}）。","语言与篇幅");
+    for(const g of SINGLES) for(const it of g.items)
+      add(it.id,g.label,nv.style[g.key]===it.id,"single_"+g.key);
+    for(const g of TOGGLES) for(const it of g.items)
+      add(it.id,g.label,nv.toggles[it.id],"tog_"+it.id);
+    add("web-static-schema","协议",true,"fixed");
+    for(const p of source.values()) if(!rows.has(p.identifier) && !p.identifier.startsWith("cat-") && p.identifier!=="web-catgod-format")
+      add(p.identifier,"其他",true,"fixed");
+    for(const p of draft.custom || []) if(/^local-/.test(p.id))add(p.id,"自定义",true,"fixed","",p.name);
+    const order = new Set([...(draft.order || []),...rows.keys()]);
+    return Array.from(order,id=>rows.get(id)).filter(Boolean);
+  };
+
+  ST.webPreset = function(preset,settings) {
     if (!ST.isBuiltinPreset(preset)) return preset;
-    var nv = narrativeOf(settings);
-    var rawPrompts = (preset.settings && preset.settings.prompts) || [];
-    var source = new Map(rawPrompts.map(function (p) { return [p.identifier, p]; }));
-
-    var chosen = SINGLES.map(function (g) {
-      return g.items.find(function (x) { return x.id === nv.style[g.key]; }) || g.items[0];
-    });
-    var enabled = TOGGLES.reduce(function (acc, g) {
-      return acc.concat(g.items.filter(function (it) { return nv.toggles[it.id]; }));
-    }, []);
-
-    var blocks = [];
-    const catRules = new Set(["cat-host", "cat-freedom", "cat-cast", "cat-turn"]);
-    const activeRule = id => nv.toggles[id] ? source.get(id)?.content?.trim() : "";
-    for (const id of ["cat-host", "cat-freedom", "cat-cast"]) {
-      const rule = activeRule(id);
-      if (rule) blocks.push(rule);
-    }
-    var coreRule = source.get("web-core-protocol");
-    if (coreRule && coreRule.content) {
-      blocks.push(coreRule.content.trim());
-    } else {
-      // 极少数未完成迁移的旧缓存兜底核心规范
-      blocks.push([
-        "【伊瑟利亚 Web 叙事核心协议】依据世界书、当前档案和已发生剧情续写。保留人物独立动机、防超游、防全知与时间线单向推进。",
-        "正文包在 <maintext>…</maintext> 内；场景变化时开头写 <scene location=\"地点\" time=\"时段\" mood=\"氛围\"></scene>；对白用 <称呼|神态>台词</称呼>；非战斗回合在 </maintext> 后输出 <选项栏>（3~4 行无编号行动）；掷骰一律写 {{roll 1d20}}。"
-      ].join("\n"));
-    }
-
-    var formatRule = source.get("web-catgod-format");
-    if (formatRule?.content) blocks.push(formatRule.content.trim());
-    const extra = settings?.presetProfile?.extraPrompt;
-    if (typeof extra === "string" && extra.trim()) blocks.unshift(extra.trim());
-
-    blocks.push(
-      "【语言与篇幅】使用" + nv.output.language + "，正文约 " + nv.output.minChars + " 至 " + nv.output.maxChars +
-      " 字（对白占比参考 " + nv.output.dialogue + "）。"
-    );
-
-    chosen.concat(enabled).forEach(function (item) {
-      if (catRules.has(item.id)) return;
-      var rule = source.get(item.id);
-      if (!rule || !rule.content) return;
-      var text = String(rule.content).trim();
-      if (text.indexOf("{{") >= 0 && typeof ST.replaceMacros === "function") {
-        var vars = {};
-        var prose = ST.replaceMacros(text, {}, vars);
-        text = Object.keys(vars)
-          .filter(function (k) { return k !== "参考书籍" && k !== "参考文风"; })
-          .map(function (k) { return vars[k]; })
-          .concat(prose)
-          .join("\n")
-          .replace(/^治疗方式[：:]\s*/gm, "")
-          .trim();
-      }
-      if (text) blocks.push(text);
-    });
-
-    var schemaRule = source.get("web-static-schema");
-    if (schemaRule && schemaRule.content) {
-      blocks.push(schemaRule.content.trim());
-    }
-
+    const output = narrativeOf(settings).output;
+    const vars = {"语言":output.language,"最少":output.minChars,"最多":output.maxChars,"对白":output.dialogue};
+    const blocks = ST.promptModules(preset,settings).filter(r=>r.enabled).map(r=>
+      r.text.trim().replace(/{(语言|最少|最多|对白)}/g,(_,key)=>vars[key])
+    ).filter(Boolean);
     var compiledCore = {
       identifier: "webStory",
       role: "system",
@@ -306,7 +275,6 @@
       "chatHistory"
     ];
     return Object.assign({}, preset, {
-      turnReminder: activeRule("cat-turn") || "",
       settings: Object.assign({}, preset.settings, {
         prompts: [compiledCore],
         prompt_order: anchors.map(function (identifier) { return { identifier: identifier, enabled: true }; })

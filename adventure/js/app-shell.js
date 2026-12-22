@@ -1387,7 +1387,7 @@
         [
           { k: "api", l: "主/副 API 接口" },
           { k: "agent", l: "Agent 模式" },
-          { k: "preset", l: "预设策展" },
+          { k: "preset", l: "提示词管理" },
           { k: "lore", l: "世界书 (" + ((s.lorebooks[0] && s.lorebooks[0].entries && s.lorebooks[0].entries.length) || 0) + ")" },
           { k: "saves", l: "旅途存档 (" + (s.chats || []).length + ")" }
         ].map(function (t) {
@@ -1653,7 +1653,7 @@
               (prof.singles || []).map(function (grp) {
                 var picked = curSingles[grp.key] || (grp.items[0] && grp.items[0].id);
                 return '<div class="field"><label>' + esc(grp.label) + ' <span style="font-weight:400;color:var(--ink-3);">· ' + esc(grp.desc || "") + '</span></label>' +
-                  '<select name="single_' + esc(grp.key) + '">' +
+                  '<select name="single_' + esc(grp.key) + '"><option value="off">停用此组</option>' +
                     (grp.items || []).map(function (it) {
                       return '<option value="' + esc(it.id) + '"' + (it.id === picked ? " selected" : "") + '>' + esc(it.name) + '</option>';
                     }).join("") +
@@ -1673,7 +1673,7 @@
                 }).join("") +
               '</div></div>';
           }).join("") +
-          '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;"><button class="btn btn-sm" type="button" id="restore-preset">恢复默认预设</button><button class="btn btn-wax" type="submit">保存预设策展</button></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;"><button class="btn btn-sm" type="button" id="restore-preset">恢复默认预设</button><button class="btn btn-wax" type="submit">保存预设</button></div>' +
         '</form>';
 
       const presetForm=host.querySelector("#st-preset-form");
@@ -1713,7 +1713,7 @@
           maxChars: maxChars,
           dialogue: String(fd.get("outDialogue") || curOut.dialogue || "60%")
         });
-        return {...curProfile,extraPrompt:fd.get("extraPrompt") ?? curProfile.extraPrompt,singles:nextSingles,toggles:nextToggles,output:nextOutput};
+        return {...curProfile,modules:presetForm.moduleDraft || curProfile.modules,singles:nextSingles,toggles:nextToggles,output:nextOutput};
       }
       ST.bindPresetReview(presetForm,store,readProfile,()=>renderSettingsContent(host));
       presetForm.addEventListener("submit",async function(e){

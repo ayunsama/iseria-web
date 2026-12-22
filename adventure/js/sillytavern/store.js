@@ -531,11 +531,9 @@
 
     /* 回合尾部极简硬锚点（~420字）：所有同伴/神术/休息/家族/产业/技能静态 Schema
        均已上移至 preset-web.json 稳定前缀（100% 复用 KV 缓存），尾部仅留最易遗忘的 4 条格式硬锁。 */
-    function buildTurnClosing(preset) {
+    function buildTurnClosing() {
       return "【本回合硬性格式锚点】\n" +
-        (["5.4", "5.5"].includes(preset?.builtinVersion)
-          ? "1. <game> 内依次写 <maintext> 正文、非战斗时的 <options>（三个独立的 <option>）、<summary> 场记和 <UpdateVariable>，最后关闭 </game>。\n"
-          : "1. 正文用 <maintext>，非战斗时附 <选项栏>（3~4 行无编号行动）。\n") +
+        "1. 正文必须包在 <maintext>…</maintext> 内；非战斗回合在 </maintext> 后输出 <选项栏>（3~4 行无编号行动）。\n" +
         "2. <UpdateVariable> JSONPatch 必含 /世界/日期 推进（禁写不存在的 /世界/时间）；有战斗/收获/劳作必申报基础经验，主线推进时同步更新 /主线/阶段 与 /主线/目标。\n" +
         "3. 需要掷骰的判定一律写 {{roll:1d20}} 或 {{roll:2d12}}，严禁自编骰面或提及「骰子池」。\n" +
         "4. 【怪物面板与 Web 即时战场触发协议（强制）】\n" +
@@ -549,6 +547,7 @@
         "   严禁输出「### 战斗开始」「📍 战场态势」「可用资源」「请指示本回合行动」等文字跑团格式；仅首领敌人标「首领」；收到战后战报时只续写后果与战利品，勿重复扣血。";
     }
 
+    ST.turnClosingText = buildTurnClosing;
     /* 采样参数（设置 · 叙事偏好 → 采样）：卡里是 temperature 1.01 / presence 0.5 /
        max_tokens 60000。60000 大多数端点直接 400，这里按 settings 给的值发，
        默认 8192；用户可在面板改回卡值（若端点支持）。 */
@@ -881,7 +880,7 @@
           memoryContext: memoryContext,
           // 正式卡在下方附上与回合结算同源的骰表，避免同时发送另一套独立点数。
           dicePool: showDice && !useCardDice ? buildDicePool() : "",
-          turnClosing: [ST.isBuiltinPreset?.(preset) ? compiledPreset.turnReminder : "",buildTurnClosing(preset),...(withUser.variables.$workshop?.规则||[])].filter(Boolean).join("\n"),
+          turnClosing: [buildTurnClosing(),...(withUser.variables.$workshop?.规则||[])].filter(Boolean).join("\n"),
           ledgerDigest: buildLedgerDigest(withUser),
           /* 预设策展：内置 5.4 预设已将活人感/西幻红线/静态 Schema 全量编入稳定前缀 webStory，
              不再挂载已废弃且与 Web 战场冲突的旧 narratorText / WEB_OUTPUT_CONTRACT。 */

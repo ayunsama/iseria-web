@@ -1,0 +1,27 @@
+.pm{background:#fbf5e7;color:#382e26;border:1px solid #cbb997;border-radius:12px;padding:14px;min-width:0}
+.pm header,.pm-actions,.pm-find,.pm-row{display:flex;align-items:center;gap:6px}
+.pm header,.pm-actions{flex-wrap:wrap}
+.pm header span{margin-right:auto;font-size:12px;color:#795738}
+.pm button{cursor:pointer;border:1px solid #cdbda1;border-radius:6px;background:#fffaf0;font:inherit;font-size:13px;padding:7px;color:inherit}
+.pm button:disabled{opacity:.4;cursor:default}
+.pm button[type=submit]{background:#823829;color:white}
+.pm-grid{display:grid;grid-template-columns: 42% minmax(0,1fr);gap:12px;margin:12px 0}
+.pm-grid>*{min-width:0}
+.pm-list,.pm pre{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.pm-list{height:260px;margin-top:6px}
+.pm-row{padding:3px 6px;border-radius:6px;border-bottom:1px solid #dfd3bb}
+.pm-row button{background:none;border:none;text-align:left;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-row.chosen{background:#214d47;color:#fff9e7}
+.pm-row:not(.chosen):hover{background:#eee2ca}
+.pm input[type=checkbox]{width:17px;height:17px;accent-color:#a05032;flex:none}
+.pm label{font-size:12px;white-space:nowrap}
+.pm textarea,.pm input[type=search]{min-width:0;width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.55;padding:8px;border:1px solid #c8b594;border-radius:6px;background:#fffdf7;color:#31281e}
+.pm textarea{height:214px;resize:vertical;margin:6px 0}
+.pm small{display:block;color:#786045;font-size:12px}
+.pm summary{cursor:pointer;font-weight:bold;padding:8px 0;border-top:1px solid #ddcfb4}
+.pm pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 system-ui;max-height:29vh;background:#f1e9d7;padding:10px;margin:0 0 8px}
+@media(max-width:680px){.pm{padding:8px}.pm-grid{grid-template-columns:100%}.pm-list{height:150px}.pm textarea{height:145px}.pm button{min-height:34px}.pm-row{padding:1px 4px}}
+
+.pm-row.target{outline:2px dashed #ae6839;outline-offset:-2px}
+.pm-row button{cursor:grab}
+.pm-actions button{padding:6px 5px}
