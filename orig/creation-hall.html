@@ -13617,7 +13617,8 @@ var msgText =
             var RACE_MODS = (typeof RACE_MODS !== 'undefined') ? RACE_MODS : {};
             var mods = (info.种族 && RACE_MODS[info.种族]) ? RACE_MODS[info.种族] : { str:0, dex:0, con:0, int:0, wis:0, cha:0 };
             var map = { str:'力量', dex:'敏捷', con:'体质', int:'智力', wis:'感知', cha:'魅力' };
-            var initPoints = 20;
+            var initPoints = getMaxPoints(parseInt(state.总等级, 10) || 1);
+            document.getElementById('cc-max-points').innerText = initPoints;
             var used = 0;
             for (var k in map) {
                 var final = parseInt(attrs[map[k]], 10);

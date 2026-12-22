@@ -1007,7 +1007,8 @@
       var varApiMode = (state.settings.api && state.settings.api.varUpdateMode) || "assist";
       var secEnabled = !!(state.settings.api && state.settings.api.secondary && state.settings.api.secondary.enabled && state.settings.api.secondary.apiKey);
       var mainRawUv = fin.parsed && fin.parsed.unknown && fin.parsed.unknown.UpdateVariable;
-      var mainOpsCount = mainRawUv && ST.parseUpdateVariable ? (ST.parseUpdateVariable(mainRawUv).ops || []).length : 0;
+      const mainOps = mainRawUv ? ST.parseUpdateVariable(mainRawUv).ops : [];
+      const mainOpsCount = mainOps.length;
       var shouldRunVarApi = false;
       if (varApiMode === "offload") shouldRunVarApi = true;
       else if (varApiMode === "assist" && secEnabled && mainOpsCount === 0) shouldRunVarApi = true;
@@ -1019,7 +1020,11 @@
           var varRes = await waitForTask(runSecondaryVariableUpdater(withUser, userText, fin, router, signal));
           if (varRes && varRes.ops && varRes.ops.length) {
             fin.parsed.unknown = fin.parsed.unknown || {};
-            fin.parsed.unknown.UpdateVariable = JSON.stringify(varRes.ops);
+            // Keep an explicit primary EXP declaration if the secondary only reports other changes.
+            // One replace per path wins even if both models report the same reward.
+            const seen = new Set(varRes.ops.map(op=>op.path));
+            const missing = mainOps.filter(op=>isBaseReward(op)&&!seen.has(op.path));
+            fin.parsed.unknown.UpdateVariable = '<JSONPatch>'+JSON.stringify(missing.concat(varRes.ops))+'</JSONPatch>';
             varApiUsed = varRes.targetUsed || "secondary";
           }
         } catch (varErr) {
@@ -1043,8 +1048,12 @@
 
       state.lastRuleLog=ruled.log;
       state.faithRestNote=ruled.rest?.gain>0 ? ruled.rest : null;
-      if(rejected.length)showToast("本回合已保存，跳过 "+rejected.length+" 条无效更新","warn");
-      else if(ruled.levelUps)showToast("等级提升 ×"+ruled.levelUps,"success");
+      if(ruled.levelUps){
+        const rewards=ruled.rewards.map(r=>r.label+' 升至 Lv.'+r.level+' · 属性购点 +'+r.points+' · 职业等级额度 +'+r.count);
+        if(rejected.length)rewards.push('跳过 '+rejected.length+' 条无效更新');
+        showToast(rewards.join('；'),rejected.length?'warn':'success');
+      }
+      else if(rejected.length)showToast("本回合已保存，跳过 "+rejected.length+" 条无效更新","warn");
       else if(varApiUsed === "secondary")showToast("本回合已生成 · 副 API 已同步变量","success");
       else if(fin.parsed.maintext)showToast("本回合已生成","success");
       /* ---- 账本（方案C）：世界/物品/剧情流水为纯函数同步抽取；人物书记官异步后台 ---- */
@@ -1313,6 +1322,11 @@
       return true;
     }
 
+    function isBaseReward(op) {
+      return op?.op === "replace" && /^\/(主角|同伴\/[^/]+)\/基础状态\/经验值\/基础获取$/.test(op.path)
+        && Number.isSafeInteger(op.value) && op.value > 0;
+    }
+
     /** 副 API 独立变量提取器：根据本轮正文与当前变量快照输出严格 JSONPatch 数组 */
     async function runSecondaryVariableUpdater(chatDraft, userText, fin, router, signal) {
       var varsSnap = JSON.stringify({
@@ -1326,8 +1340,8 @@
         "你是《伊瑟利亚大陆》的独立变量结算器。只根据【本回合玩家行动】与【本回合叙事正文】中明确发生的事实，输出严格的 RFC 6902 JSONPatch 数组。",
         "严格约束：",
         "1. 只输出一个合法 JSON 数组（例如 [{\"op\":\"replace\",\"path\":\"/世界/当前地点\",\"value\":\"...\"}]），禁止任何解释、Markdown 代码块或多余文字；若本轮无变量变化则输出 []。",
-        "2. 仅更新正文明确发生变化的字段：世界日期/地点、主角 HP/MP/SP/货币/物品栏/装备栏/技能/任务、同伴与主要NPC状态或好感。",
-        "3. 严禁修改 /$flags、经验值、总等级或脚本托管字段；所有路径必须以 / 开头。"
+        "2. 仅更新正文明确发生变化的字段：世界日期/地点、主角 HP/MP/SP/货币/物品栏/装备栏/技能/任务、主角和同伴的基础经验奖励、同伴与主要NPC状态或好感。",
+        "3. 仅在明确获得经验时，按角色合计本轮基础经验，用 replace 写入 /主角/基础状态/经验值/基础获取 或 /同伴/姓名/基础状态/经验值/基础获取，值为正整数，不计算资质。禁止修改经验余额、等级、未分配点数、待分配职业等级、技能点或 /$flags。"
       ].join("\n");
       var usr = "【当前变量快照】\n" + varsSnap + "\n\n【玩家行动】\n" + String(userText || "") + "\n\n【本回合正文】\n" + mainProse;
 
@@ -1352,10 +1366,11 @@
       var safeOps = arr.filter(function (op) {
         if (!op || typeof op !== "object" || typeof op.path !== "string") return false;
         if (!/^(add|replace|remove)$/.test(op.op)) return false;
-        if (/\$flags|经验值|总等级/.test(op.path)) return false;
+        if (isBaseReward(op)) return true;
+        if (/\$flags|经验值|总等级|未分配点数|待分配职业等级|技能点/.test(op.path)) return false;
         return op.path.charAt(0) === "/";
       });
-      return { ops: safeOps, targetUsed: targetUsed };
+      return { ops: safeOps.map(op=>op.op==='add'?{...op,op:'insert'}:op), targetUsed: targetUsed };
     }
 
     /** 手动立即触发一次结构化上下文摘要（走副 API 优先，自动入库 L3 记忆并写盘） */
