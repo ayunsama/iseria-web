@@ -50,13 +50,13 @@
 
   function isLegacyBuiltinPreset(p) {
     if (!p) return false;
-    if (p.builtinVersion === "5.3" || p.builtinVersion === "5.2" || p.builtinVersion === "5.1" || p.builtinVersion === "4.7") return true;
+    if (p.builtinVersion === "5.4" || p.builtinVersion === "5.3" || p.builtinVersion === "5.2" || p.builtinVersion === "5.1" || p.builtinVersion === "4.7") return true;
     return !!LEGACY_BUILTIN_NAMES[String(p.name || "").trim()];
   }
 
-  /** 安装最新 Web 专精预设（v5.4），并将旧内置预设（4.7 / 5.1 / 5.2 / 5.3）平滑升级替换，同时完整保留用户自定义外部预设 */
+  /** 安装最新 Web 专精预设（v5.5），并将旧内置预设（4.7 / 5.1 / 5.2 / 5.3）平滑升级替换，同时完整保留用户自定义外部预设 */
   ST.installPresetWeb = async function (state, update) {
-    var targetVer = ST.BUILTIN_PRESET_VERSION || "5.4";
+    var targetVer = ST.BUILTIN_PRESET_VERSION || "5.5";
     var title = "伊瑟利亚 Web 专属预设 " + targetVer;
     var existing = state.presets.find(function (p) { return p.builtinVersion === targetVer; });
     var legacies = state.presets.filter(function (p) { return p !== existing && isLegacyBuiltinPreset(p); });

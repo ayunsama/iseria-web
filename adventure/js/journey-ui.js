@@ -155,16 +155,21 @@
 
   ST.bindPresetReview=function(form,store,readProfile,refresh){
     const info=form.querySelector("#preset-info"),reset=form.querySelector("#restore-preset");
-    const settings=store.state.settings,preset=store.activePreset(),builtin=ST.isBuiltinPreset ? ST.isBuiltinPreset(preset) : (preset?.builtinVersion==="5.4"||preset?.builtinVersion==="5.3"||preset?.builtinVersion==="5.2"||preset?.builtinVersion==="5.1");
+    const settings=store.state.settings,preset=store.activePreset(),builtin=ST.isBuiltinPreset ? ST.isBuiltinPreset(preset) : (preset?.builtinVersion==="5.5"||preset?.builtinVersion==="5.3"||preset?.builtinVersion==="5.2"||preset?.builtinVersion==="5.1");
+    let review;
     if(builtin){
       const box=document.createElement("details");
       box.className="card";
-      box.innerHTML='<summary>附加提示词 · 小猫之神</summary>'+
-        '<p>先选风格，再读取 Meowssiah JSON。仅提取召唤术和所选文风，替换下方草稿。保存后文本会随剧情请求发送给模型。清空并保存即可停用。</p>'+
+      box.innerHTML='<summary>附加提示词 · 可选导入原版召唤术</summary>'+
+        '<p>已内置改写版小猫之神。无需导入即可使用。若要额外叠加原文，先选风格，再读取 Meowssiah JSON。仅提取召唤术和所选文风，替换下方草稿。保存后文本会随剧情请求发送给模型。清空并保存即可停用。</p>'+
         '<select aria-label="导入风格"><option value="">仅召唤术</option><option>正常</option><option>更舒缓</option><option>色色！</option></select>'+
         '<input type="file" accept=".json" aria-label="读取小猫之神预设" style="max-width:100%">'+
         '<textarea name="extraPrompt" aria-label="附加提示词" rows="8" style="width:100%;box-sizing:border-box"></textarea><small role="status"></small>';
-      info.after(box);
+      review=document.createElement("details");
+      review.id="builtin-review";
+      review.className="card";
+      review.innerHTML='<summary>小猫之神 × 伊瑟利亚 · 审查内置提示词</summary><p>随下方偏好实时更新，保存后生效。此处不含世界书、存档和玩家输入。</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.7;max-height:45vh;overflow:auto"></pre>';
+      info.after(review,box);
       const area=box.querySelector("textarea"),status=box.querySelector("small");
       area.value=settings.presetProfile?.extraPrompt||"";
       box.querySelector("input").onchange=async e=>{
@@ -181,7 +186,8 @@
     function preview(){
       const profile=readProfile(),config={...settings,presetProfile:profile};
       const compiled=ST.webPreset(preset,config);
-      const text=activeText(compiled);
+      const text=[activeText(compiled),builtin && compiled.turnReminder].filter(Boolean).join("\n");
+      if(review)review.querySelector("pre").textContent="〔固定前缀〕\n"+activeText(compiled)+(compiled.turnReminder?"\n\n〔历史之后 · 回合提醒〕\n"+compiled.turnReminder:"");
       const notes=[];
       if(!builtin){
         notes.push("自定义预设只检查启用条目，显示宏展开前长度。");
@@ -211,9 +217,9 @@
     preview();
     reset.onclick=async()=>{
       const defaults=ST.PRESET_PROFILE.narrativeOf({});
-      const builtinPreset=store.state.presets.find(p=>ST.isBuiltinPreset ? ST.isBuiltinPreset(p) : (p.builtinVersion==="5.4"||p.builtinVersion==="5.3"||p.builtinVersion==="5.2"||p.builtinVersion==="5.1"));
-      if(!builtinPreset)return window.VELLUM.toast("没有内置预设","请检查 Web 预设 5.4 资源是否完整","warn");
-      if(!confirm("恢复内置 Web 预设 5.4 的默认叙事偏好？自定义预设原件、接口和存档均会保留。"))return;
+      const builtinPreset=store.state.presets.find(p=>ST.isBuiltinPreset ? ST.isBuiltinPreset(p) : (p.builtinVersion==="5.5"||p.builtinVersion==="5.3"||p.builtinVersion==="5.2"||p.builtinVersion==="5.1"));
+      if(!builtinPreset)return window.VELLUM.toast("没有内置预设","请检查 Web 预设 5.5 资源是否完整","warn");
+      if(!confirm("恢复内置 Web 预设 5.5 的默认叙事偏好？自定义预设原件、接口和存档均会保留。"))return;
       reset.disabled=true;
       try{
         await store.updateSettings({activePresetId:builtinPreset.id,presetProfile:{singles:defaults.style,toggles:defaults.toggles,output:defaults.output},

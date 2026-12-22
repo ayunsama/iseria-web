@@ -1,13 +1,14 @@
-/* 伊瑟利亚 Web 端叙事偏好与预设编译器（v5.4）。
+/* 伊瑟利亚 Web 端叙事偏好与预设编译器（v5.5）。
    内置 data/preset-web.json 为 Web 专精版，全部静态规则编译为稳定前缀 webStory，
    最大化跨轮 Prompt Cache（KV 缓存）复用率；用户导入的外部自定义 ST 预设原样保留。 */
 (function (ST) {
   "use strict";
 
-  var BUILTIN_VERSION = "5.4";
+  var BUILTIN_VERSION = "5.5";
 
   /* ---------- 单选组：每组只能选一个 ---------- */
   var SINGLES = [
+    { key: "intimacy", label: "亲密尺度", desc: "仅适用于自愿互动的成年角色", items: [{"id":"cat-fade","name":"含蓄留白","chars":43,"on":true},{"id":"cat-warm","name":"温柔细腻","chars":61,"on":false},{"id":"cat-slow","name":"舒缓慢热","chars":59,"on":false},{"id":"cat-direct","name":"坦率热烈","chars":90,"on":false}] },
     {
       key: "tone", label: "叙事基调", desc: "决定整场冒险的情绪底色",
       items: [
@@ -71,6 +72,7 @@
 
   /* ---------- 开关组（Web 端精炼策展） ---------- */
   var TOGGLES = [
+    { key: "cat", label: "小猫之神 · 主持规则", items: [{"id":"cat-host","name":"小猫之神 · 召唤术","chars":198,"on":true},{"id":"cat-freedom","name":"自由演绎 · 放开剧情尺度","chars":220,"on":true},{"id":"cat-cast","name":"活人感 · 配角与离场动向","chars":181,"on":true},{"id":"cat-turn","name":"回合衔接 · 落笔前校准","chars":127,"on":true}] },
     {
       key: "guard", label: "文风护栏与机制", items: [
         { id: "web-fuck-hlm", name: "抑古风 · 强西幻（fuck红楼梦）", chars: 727, on: true },
@@ -97,6 +99,7 @@
   ];
 
   var SINGLE_DEFAULT = {
+    intimacy: "cat-fade",
     tone: "b9c5535c-7060-4a06-a42c-f91792d8d267",
     style: "53d054cf-6383-433f-91ff-f097bd6ce0a8",
     view: "5a71024b-9315-4f47-842a-00de20f4744d",
@@ -218,7 +221,7 @@
 
   /** 判断是否为内置 Web 预设（兼容升级过渡期的 5.1 / 5.3） */
   ST.isBuiltinPreset = function (preset) {
-    return !!(preset && (preset.builtinVersion === BUILTIN_VERSION || preset.builtinVersion === "5.3" || preset.builtinVersion === "5.1"));
+    return !!(preset && (preset.builtinVersion === BUILTIN_VERSION || preset.builtinVersion === "5.4" || preset.builtinVersion === "5.3" || preset.builtinVersion === "5.1"));
   };
 
   /** 仅编译内置 Web 预设；用户导入的自定义外部 ST 预设保持原样不动 */
@@ -236,6 +239,12 @@
     }, []);
 
     var blocks = [];
+    const catRules = new Set(["cat-host", "cat-freedom", "cat-cast", "cat-turn"]);
+    const activeRule = id => nv.toggles[id] ? source.get(id)?.content?.trim() : "";
+    for (const id of ["cat-host", "cat-freedom", "cat-cast"]) {
+      const rule = activeRule(id);
+      if (rule) blocks.push(rule);
+    }
     var coreRule = source.get("web-core-protocol");
     if (coreRule && coreRule.content) {
       blocks.push(coreRule.content.trim());
@@ -258,6 +267,7 @@
     );
 
     chosen.concat(enabled).forEach(function (item) {
+      if (catRules.has(item.id)) return;
       var rule = source.get(item.id);
       if (!rule || !rule.content) return;
       var text = String(rule.content).trim();
@@ -296,6 +306,7 @@
       "chatHistory"
     ];
     return Object.assign({}, preset, {
+      turnReminder: activeRule("cat-turn") || "",
       settings: Object.assign({}, preset.settings, {
         prompts: [compiledCore],
         prompt_order: anchors.map(function (identifier) { return { identifier: identifier, enabled: true }; })

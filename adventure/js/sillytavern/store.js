@@ -533,7 +533,7 @@
        均已上移至 preset-web.json 稳定前缀（100% 复用 KV 缓存），尾部仅留最易遗忘的 4 条格式硬锁。 */
     function buildTurnClosing(preset) {
       return "【本回合硬性格式锚点】\n" +
-        (preset?.builtinVersion === "5.4"
+        (["5.4", "5.5"].includes(preset?.builtinVersion)
           ? "1. <game> 内依次写 <maintext> 正文、非战斗时的 <options>（三个独立的 <option>）、<summary> 场记和 <UpdateVariable>，最后关闭 </game>。\n"
           : "1. 正文用 <maintext>，非战斗时附 <选项栏>（3~4 行无编号行动）。\n") +
         "2. <UpdateVariable> JSONPatch 必含 /世界/日期 推进（禁写不存在的 /世界/时间）；有战斗/收获/劳作必申报基础经验，主线推进时同步更新 /主线/阶段 与 /主线/目标。\n" +
@@ -862,11 +862,12 @@
         var first = opts.kind==="opening" && chat.contract;
         var useCardDice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3");
         var showDice = !!state.settings.agent?.dicePoolEnabled;
+        const compiledPreset = ST.webPreset ? ST.webPreset(preset,state.settings) : preset;
         var asm = ST.assemblePrompt({
           userInput: first ? [userText,first.profile,first.scene ? "玩家主动选择的开场背景："+first.scene : "自由开局。以档案里的年龄、职业、身份与时代开场，禁止擅自套用婴儿转生。",
             "以当前角色档案为准，直接写一段有具体困境的可交互剧情，提供可立即执行的不同选择。不要复述档案或替玩家决定行动。"].join("\n") : userText,
           history: visibleHistory,
-          preset: ST.webPreset ? ST.webPreset(preset,state.settings) : preset,
+          preset: compiledPreset,
           lorebooks: activeLorebooks,
           userName: state.settings.userName,
           characterName: state.settings.characterName,
@@ -880,7 +881,7 @@
           memoryContext: memoryContext,
           // 正式卡在下方附上与回合结算同源的骰表，避免同时发送另一套独立点数。
           dicePool: showDice && !useCardDice ? buildDicePool() : "",
-          turnClosing: [buildTurnClosing(preset),...(withUser.variables.$workshop?.规则||[])].join("\n"),
+          turnClosing: [ST.isBuiltinPreset?.(preset) ? compiledPreset.turnReminder : "",buildTurnClosing(preset),...(withUser.variables.$workshop?.规则||[])].filter(Boolean).join("\n"),
           ledgerDigest: buildLedgerDigest(withUser),
           /* 预设策展：内置 5.4 预设已将活人感/西幻红线/静态 Schema 全量编入稳定前缀 webStory，
              不再挂载已废弃且与 Web 战场冲突的旧 narratorText / WEB_OUTPUT_CONTRACT。 */
