@@ -339,7 +339,7 @@ window.ISERIA_BATTLE={
   }
   }
  };
- frame.src='impact.html?v=45';host.append(bar,frame);
+ frame.src='impact.html?v=46';host.append(bar,frame);
  try{window.EncounterView&&typeof window.EncounterView==='object'&&(window.EncounterView._setFrame?.(frame));}catch{}
  return {mounted:true,updateContext(){},unmount(){if(window.EncounterView.liveFrame()===frame.contentWindow)window.EncounterView._setFrame(null);frame.remove()}};
  }

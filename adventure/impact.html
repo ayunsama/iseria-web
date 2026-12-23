@@ -298,7 +298,7 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 <link rel="stylesheet" href="css/battle-omnis.css?v=2">
 <link rel="stylesheet" href="css/battle-status.css">
 <link rel="stylesheet" href="css/battle-mixer.css">
-<link rel="stylesheet" href="css/battle-hierarchy.css?v=2">
+<link rel="stylesheet" href="css/battle-hierarchy.css?v=3">
 <div id=game><header><div class=row><img id=flag alt=""><div><strong id=title>伊瑟利亚</strong><small>ISERIA　 /　断钟之夜</small></div></div><nav><button id=sound type="button">开启声音</button><button id=mixer type="button" aria-label="音乐与音效" title="音乐与音效"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5h3m4 0h9M2 15h9m4 0h3"/><circle cx="7" cy="5" r="2"/><circle cx="13" cy="15" r="2"/></svg></button><button id=fast onclick="speed()">1×</button><button onclick="help()">规则</button><button onclick="reset()">重来</button></nav></header><main id=view></main></div>
 <dialog id=dlg></dialog>
 <dialog id="battle-mix" aria-labelledby="mix-title">
@@ -325,11 +325,11 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 <script src="js/legend-affixes.js?v=1"></script>
 <script src="js/battle-affixes.js?v=1"></script>
 <script src="js/battle-status.js?v=2"></script>
-<script src="js/battle-hud.js?v=4"></script>
+<script src="js/battle-hud.js?v=5"></script>
 <script src="js/battle-omnis.js?v=2"></script>
-<script src="js/battle-tactics.js?v=6"></script>
+<script src="js/battle-tactics.js?v=7"></script>
 <script src="js/battle-rules.js?v=6"></script>
-<script src="js/field-party.js?v=11"></script>
+<script src="js/field-party.js?v=12"></script>
 <script>
 const art={"0":"assets/battle/demo/0.webp","1":"assets/battle/demo/1.webp","2":"assets/battle/demo/2.webp","3":"assets/battle/demo/3.webp","axe":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5oiY5panPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKC0zNCkgc2NhbGUoMC45MSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNMTAgMzBMNDAgMThMNjUgMjZMODYgMTZROTkgNDAgODMgNjJMNjEgNDRMMzkgMzlMMTkgNDdaIiBmaWxsPSIjZjE3YzY4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTQ2IDlINTdMNTMgOTNINDNaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTgwIDI1TDc3IDQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","bg":"assets/battle/demo/bg.webp","boot":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5oiY5peXPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTI0IDE1UTQ2IDQgNjggMThMOTEgMTVMNzkgMzVMOTEgNThRNjQgNjYgNTAgNTRMMjQgNTdaIiBmaWxsPSIjZjE3YzY4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTE2IDhIMjZWOTJIMTZaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTM4IDI1TDU3IDMzTDcyIDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","face0":"assets/battle/demo/face0.webp","face1":"assets/battle/demo/face1.webp","face2":"assets/battle/demo/face2.webp","face3":"assets/battle/demo/face3.webp","flag":"assets/battle/demo/flag.webp","mana":"assets/battle/demo/mana.webp","potion":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+55aX5Lyk6I2vPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NCA0NSkgcm90YXRlKDApIHNjYWxlKDAuODcpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTM2IDEwSDY0VjQyQTI5IDI3IDAgMSAxIDM2IDQyWiIgZmlsbD0iIzgwYzY5MiIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIvPjxwYXRoIGQ9Ik0zMSAxOEg2OVYzMEgzMVpNMjQgNjFRNDQgNTEgNzYgNjFRNzggOTAgNTAgODlRMjIgOTAgMjQgNjFaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTM0IDYzVjcwIiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwIDY5KSByb3RhdGUoMCkgc2NhbGUoMC40OCkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgODhDLTI4IDM0IDI1IC02IDUwIDI4Qzc1IC02IDEyOCAzNCA1MCA4OFoiIGZpbGw9IiM4MGM2OTIiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48cGF0aCBkPSJNMzkgNTBMNTAgMzRMNjEgNTBMNTAgNzBaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTIyIDM5UTIyIDI4IDMxIDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","r0":"assets/battle/glyph/r0.webp","r1":"assets/battle/glyph/r1.webp","r10":"assets/battle/glyph/r10.webp","r11":"assets/battle/glyph/r11.webp","r12":"assets/battle/glyph/r12.webp","r13":"assets/battle/glyph/r13.webp","r14":"assets/battle/glyph/r14.webp","r15":"assets/battle/glyph/r15.webp","r16":"assets/battle/glyph/r16.webp","r17":"assets/battle/glyph/r17.webp","r18":"assets/battle/glyph/r18.webp","r19":"assets/battle/glyph/r19.webp","r2":"assets/battle/glyph/r2.webp","r20":"assets/battle/glyph/r20.webp","r21":"assets/battle/glyph/r21.webp","r22":"assets/battle/glyph/r22.webp","r23":"assets/battle/glyph/r23.webp","r24":"assets/battle/glyph/r24.webp","r25":"assets/battle/glyph/r25.webp","r26":"assets/battle/glyph/r26.webp","r27":"assets/battle/glyph/r27.webp","r28":"assets/battle/glyph/r28.webp","r29":"assets/battle/glyph/r29.webp","r3":"assets/battle/glyph/r3.webp","r30":"assets/battle/glyph/r30.webp","r31":"assets/battle/glyph/r31.webp","r4":"assets/battle/glyph/r4.webp","r5":"assets/battle/glyph/r5.webp","r6":"assets/battle/glyph/r6.webp","r7":"assets/battle/glyph/r7.webp","r8":"assets/battle/glyph/r8.webp","r9":"assets/battle/glyph/r9.webp","shield":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5ZyG55u+PC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNDAiIGZpbGw9IiM3OWJmZWIiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSIzMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTFhYzU1IiBzdHJva2Utd2lkdGg9IjQuNSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwIDUwKSByb3RhdGUoMCkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgMTlsMi44IDQgLTIuOCA0IC0yLjggLTRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwIDUwKSByb3RhdGUoNDUpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTUwIDE5bDIuOCA0IC0yLjggNCAtMi44IC00WiIgZmlsbD0iI2ZmZTU5OCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDkwKSBzY2FsZSgxKSB0cmFuc2xhdGUoLTUwIC01MCkiPjxwYXRoIGQ9Ik01MCAxOWwyLjggNCAtMi44IDQgLTIuOCAtNFoiIGZpbGw9IiNmZmU1OTgiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSIxLjciLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAgNTApIHJvdGF0ZSgxMzUpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTUwIDE5bDIuOCA0IC0yLjggNCAtMi44IC00WiIgZmlsbD0iI2ZmZTU5OCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDE4MCkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgMTlsMi44IDQgLTIuOCA0IC0yLjggLTRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwIDUwKSByb3RhdGUoMjI1KSBzY2FsZSgxKSB0cmFuc2xhdGUoLTUwIC01MCkiPjxwYXRoIGQ9Ik01MCAxOWwyLjggNCAtMi44IDQgLTIuOCAtNFoiIGZpbGw9IiNmZmU1OTgiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSIxLjciLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAgNTApIHJvdGF0ZSgyNzApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTUwIDE5bDIuOCA0IC0yLjggNCAtMi44IC00WiIgZmlsbD0iI2ZmZTU5OCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDMxNSkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgMTlsMi44IDQgLTIuOCA0IC0yLjggLTRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9nPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjE1IiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","sun":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+5Zyj54mpPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKDApIHNjYWxlKDEpIHRyYW5zbGF0ZSgtNTAgLTUwKSI+PHBhdGggZD0iTTM4IDlINjJWMzhIOTFWNjJINjJWOTFIMzhWNjJIOVYzOEgzOFoiIGZpbGw9IiM4MGM2OTIiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48cGF0aCBkPSJNNTAgMjdMNTYgNDRMNzMgNTBMNTYgNTZMNTAgNzNMNDQgNTZMMjcgNTBMNDQgNDRaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo=","sword":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgc3Ryb2tlPSIjNDkzNzQ3IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48dGl0bGU+6ZW/5YmRPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCA1MCkgcm90YXRlKC0zNCkgc2NhbGUoMC45MSkgdHJhbnNsYXRlKC01MCAtNTApIj48cGF0aCBkPSJNNTAgNkw1OSAyNEw1NSA2N0g0NUw0MSAyNFoiIGZpbGw9IiNmMTdjNjgiIHN0cm9rZT0iIzQ5Mzc0NyIgc3Ryb2tlLXdpZHRoPSI0LjUiLz48cGF0aCBkPSJNMjUgNjBMNTAgNjVMNzUgNjBMNzEgNzNMNTUgNzBMNTQgOTJINDZMNDUgNzBMMjkgNzNaIiBmaWxsPSIjZmZlNTk4IiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PHBhdGggZD0iTTUwIDE3VjU3TTQ2IDc4SDU0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0OTM3NDciIHN0cm9rZS13aWR0aD0iNC41Ii8+PC9nPjwvc3ZnPgo="},$=s=>document.getElementById(s),view=$('view'),dlg=$('dlg'),pic=i=>'<img class="icoimg" src="'+art[i]+'" alt="">';
 document.body.style.setProperty('--bg','url('+art.bg+')');$('flag').src=art.flag;
@@ -372,9 +372,14 @@ function legal(i){if(i===4&&Omnis.locked)return false;if(cfg&&![0,3,4].includes(
 }
 function meters(a){
  const fee=a===hero&&!busy&&page===2?expenses[action]:null
+ const incDmg=(cfg&&phase==='fight'&&!busy&&isAlly(a.id)&&a.h>0)?Math.min(a.h,Tactics.incomingDmg(a.id)):0
  function line(k,n,max,c){
  if(!max)return "";const minus=fee?.[0]===k?fee[1]:0
- return '<div class="res" style="--ink:'+c+'"><b>'+k+'</b><div class="track"><i style="width:'+100*n/max+'%"></i>'+(minus?'<em style="right:'+100*(1-n/max)+'%;width:'+100*minus/max+'%"></em>':'')+'</div><strong>'+(minus?n+'→'+(n-minus):n+'/'+max)+'</strong></div>'
+ const dmg=k==='HP'?incDmg:0
+ const pct=100*n/max
+ const ghost=minus?'<em style="right:'+(100-pct)+'%;width:'+100*minus/max+'%"></em>':dmg?'<span class="ghost-dmg" style="left:'+Math.max(0,pct-100*dmg/max)+'%;width:'+100*dmg/max+'%"></span>':''
+ const valTxt=minus?n+'→'+(n-minus):dmg?n+'/'+max+' <i class="delta-dmg">-'+dmg+'</i>':n+'/'+max
+ return '<div class="res" style="--ink:'+c+'"><b>'+k+'</b><div class="track"><i style="width:'+pct+'%"></i>'+ghost+'</div><strong>'+valTxt+'</strong></div>'
  }
  return '<div class="resgrid">'+line('HP',a.h,a.max,'#f08470')+(cfg&&phase==='fight'?BattleStatus.strip(a):'')+line('MP',a.mp,a.mpMax??(a===hero?16:12),'#66cafa')+(a.sp!=null?line('SP',a.sp,a.spMax??12,'#73deb0'):'')+(a.faith!=null?line('信仰',a.faith,a.faithMax??16,'#ffd373'):'')+'</div>'
 }
@@ -426,64 +431,145 @@ function optionsFor(mode){
  return weapons.map((w,i)=>block(w[0],i,i===2?'双手':'主手','1D'+w[2]+' + '+w[3],w[4]+'　·　命中 +'+w[1]+(i!==weapon?'（武器差值 '+num(w[1]-weapons[weapon][1])+'）':''),weapon===i?'已装备':'',i,'#b6d7ee')).concat(
  equips.map((e,i)=>block(e[0],3+i,'副手',e[2],i?'强化武器和法术命中，替换盾牌。':'抵御来袭的攻击，替换护符。',weapon===2?'双手占用':gear===i?'已装备':'',3+i,'#f0c481')))
 }
+let _palMode='skills',_palSel=null,_palPatient=1
 function renderSkillBadges(badges,chip=false){
  if(!badges||!badges.length)return ''
  const base=chip?'dlg-chip ':'sk-tag '
  return badges.map(b=>'<span class="'+base+(b.cls||'')+'">'+b.text+'</span>').join('')
 }
+function heroResBar(fees){
+ const feeMap={}
+ for(const [k,n] of (fees||[]))feeMap[k]=(feeMap[k]||0)+n
+ const rows=[]
+ if(hero.sp!=null&&hero.spMax)rows.push(['SP',hero.sp,hero.spMax,feeMap.sp||0,'sp'])
+ if(hero.mp!=null&&hero.mpMax)rows.push(['MP',hero.mp,hero.mpMax,feeMap.mp||0,'mp'])
+ if(hero.faith!=null&&hero.faithMax)rows.push(['信仰',hero.faith,hero.faithMax,feeMap.faith||0,'faith'])
+ if(!rows.length)return ''
+ return '<div class="rm-res-bars">'+rows.map(([lbl,cur,max,spend,cls])=>{
+   const pct=Math.max(0,Math.min(100,cur/max*100))
+   const spW=spend?Math.min(pct,spend/max*100):0
+   return '<div class="rm-res-mini is-'+cls+'"><div class="rm-res-top"><span>'+lbl+'</span><b>'+cur+'/'+max+(spend?' <em class="delta-spend">-'+spend+'</em>':'')+'</b></div><div class="rm-res-trk"><i style="width:'+pct+'%"></i>'+(spW>0?'<span class="ghost-spend" style="left:'+Math.max(0,pct-spW)+'%;width:'+spW+'%"></span>':'')+'</div></div>'
+ }).join('')+'</div>'
+}
+function renderSkillInspector(mode,o){
+ if(!o)return '<div class="dlg-empty"><b>暂无对应技艺</b>当前分类下没有可查看的招式。</div>'
+ const isCustom=o.id>=100
+ const raw=isCustom?learned[o.id-100]:null
+ const isOff=raw?raw.atoms.some(e=>['damage','burn','bleed','poison'].includes(e.type)):![5,6,9].includes(o.id)
+ const isAoE=raw?!!raw.aoe:[5,6,9].includes(o.id)
+ const canRaise=raw?raw.atoms.some(e=>e.type==='heal'):o.id===5
+ const choosePatient=raw&&!isOff&&!isAoE&&/(友方单体|队友|ally)/.test(raw.target)
+ const healAmt=raw?(raw.atoms.find(e=>e.type==='heal')?.value||0):0
+ const pool=allies().filter(i=>!units[i].dead&&(canRaise||units[i].h))
+ if(!pool.includes(_palPatient))_palPatient=pool.includes(1)?1:(pool[0]??1)
+ const tgtName=isOff?(isAoE?'全体存活敌人':(units[target]?.n.split('·')[0]||'敌方目标')):(isAoE?'全队成员':(units[_palPatient]?.n.split('·')[0]||hero.n))
+ const patientPicker=choosePatient?'<div class="rm-tp-head"><span>选择施放对象（预览血条涨落）</span><select id="patient" aria-label="治疗目标" style="display:none">'+pool.map(i=>'<option value="'+i+'" '+(i===_palPatient?'selected':'')+'>'+units[i].n+'</option>').join('')+'</select></div><div class="rm-tp-grid">'+pool.map(i=>{
+   const u=units[i],pct=u.max?u.h/u.max*100:0
+   const gain=healAmt?Math.min(u.max-u.h,healAmt):0,gPct=u.max?gain/u.max*100:0
+   return '<button type="button" class="rm-tp-btn'+(i===_palPatient?' sel':'')+'" onmouseenter="setPalPatient('+i+')" onclick="setPalPatient('+i+')"><img src="'+(art['face'+i]||'')+'" alt=""><span class="rm-tp-info"><span class="rm-tp-top"><b>'+u.n.split('·')[0]+'</b><em>'+u.h+'/'+u.max+(gain?' <i>+'+gain+'</i>':'')+'</em></span><span class="rm-tp-trk"><i style="width:'+pct+'%"></i>'+(gPct>0?'<span class="ghost-heal" style="left:'+pct+'%;width:'+gPct+'%"></span>':'')+'</span></span></button>'
+ }).join('')+'</div>':''
+ const cdTxt=raw?(hero.cds?.[raw.name]>0?'冷却中 · 剩 '+hero.cds[raw.name]+' 轮':raw.cooldown>0?raw.cooldown+' 轮':'无冷却'):'无冷却'
+ const canCast=!o.reason&&!busy&&phase==='fight'&&(!isCustom||!raw?.passive)
+ const castAction=isCustom?'cast('+o.id+')':'applyPresetSkill(\''+mode+'\','+o.id+')'
+ const castLabel=o.reason?o.reason:isCustom&&raw?.passive?'被动常驻生效':'确认施放 · '+o.title+' ›'
+ return '<div class="rm-effect-hero">'+
+   '<small>核心效果 · '+(isOff?(isAoE?'群体敌方':'单体目标'):tgtName)+'</small>'+
+   '<strong>'+(o.note||'战斗技艺')+'</strong>'+
+ '</div>'+
+ '<div class="rm-insp-head">'+glyph(o.icon)+
+   '<div class="rm-insp-meta"><h3>'+o.title+'</h3><div class="sk-tags"><span class="sk-tag">'+o.type+'</span>'+renderSkillBadges(o.badges,false)+'</div></div>'+
+ '</div>'+
+ '<div class="rm-meta-strip">'+
+   '<div class="rm-meta-cell"><span>消耗</span><b>'+(o.cost||'无消耗')+'</b></div>'+
+   '<div class="rm-meta-cell"><span>冷却</span><b>'+cdTxt+'</b></div>'+
+   '<div class="rm-meta-cell"><span>目标</span><b>'+tgtName+'</b></div>'+
+ '</div>'+
+ patientPicker+
+ '<div class="dlg-actions"><button type="button" onclick="dlg.close()">返回战场</button><button type="button" class="gold" '+(canCast?'':'disabled')+' onclick="'+castAction+'">'+castLabel+'</button></div>'
+}
+function setPalPatient(id){
+ _palPatient=id
+ const sel=$('patient');if(sel)sel.value=String(id)
+ const list=optionsFor(_palMode),o=list.find(x=>x.id===_palSel)||list[0]
+ const box=$('sk-insp');if(box&&o)box.innerHTML=renderSkillInspector(_palMode,o)
+}
+function previewSkill(mode,id){
+ _palSel=id
+ const list=optionsFor(mode),o=list.find(x=>x.id===id)
+ if(!o)return
+ const box=$('sk-insp');if(box)box.innerHTML=renderSkillInspector(mode,o)
+ const res=$('sk-res');if(res)res.innerHTML=heroResBar(o.fees)
+ dlg.querySelectorAll('.tray .folio').forEach(el=>el.classList.toggle('is-sel',Number(el.dataset.id)===id))
+}
+function applyPresetSkill(mode,id){
+ const o=optionsFor(mode).find(x=>x.id===id)
+ if(!dlg.open||!o||o.reason||busy||phase!=='fight')return
+ dlg.close();aim=0;choose(id)
+}
 function openPalette(mode,filter=0){
  const prep=mode==='prep',skill=mode==='skills'||mode==='divine',items=mode==='items'
  if(!prep&&(busy||phase!=='fight'))return
- const detail=prep?'开战前可自由更换装备':skill?'选择招式后确认行动':'换装与用药共享本轮附赠动作'
- const meta=prep?weapons[weapon][0]+'　/　'+off():skill&&cfg?'按角色存档结算':skill?'体力 '+hero.sp+'/12　魔力 '+hero.mp+'/16　信仰 '+hero.faith+'/16':bonus?'本轮可用 1 次':'本轮已用'
- const groups=cfg?['全部',...new Set(optionsFor(mode).map(o=>o.type))]:['全部','战技','魔法','神术','英灵']
- const tabs=mode==='skills'?'<div class="school">'+groups.map((g,i)=>'<button aria-pressed="'+(filter===i)+'" onclick="openPalette(&quot;skills&quot;,'+i+')">'+g+'</button>').join('')+'</div>':''
- const tiles=optionsFor(mode).filter(o=>!filter||o.type.startsWith(groups[filter])).map(o=>{
- const reason=o.reason||(!prep&&!skill&&!bonus?'行动已用':'')
- const tagRow=o.badges?.length?'<span class="sk-tags">'+renderSkillBadges(o.badges,false)+'</span>':''
- return '<button class="folio" style="--tone:'+o.tint+'" '+(reason?'disabled':'')+' onclick="pickRelic(\''+mode+'\','+o.id+')">'+glyph(o.icon)+'<span class="statline"><small>'+o.type+'</small><b>'+o.title+'</b></span><strong>'+o.cost+'</strong>'+tagRow+'<span class="trait">'+o.note+'</span><span class="tip">'+(reason|| (skill?'选择招式':items?'使用药剂':'装备'))+'</span></button>'
+ _palMode=mode
+ const allOpts=optionsFor(mode)
+ if(skill){
+   const groups=cfg?['全部',...new Set(allOpts.map(o=>o.type))]:['全部','战技','魔法','神术','英灵']
+   const filtered=allOpts.filter(o=>!filter||o.type.startsWith(groups[filter]))
+   const active=filtered.find(o=>o.id===_palSel)||filtered.find(o=>!o.reason)||filtered[0]
+   _palSel=active?.id??null
+   const tabs=mode==='skills'?'<div class="school">'+groups.map((g,i)=>'<button aria-pressed="'+(filter===i)+'" onclick="openPalette(&quot;skills&quot;,'+i+')">'+g+'</button>').join('')+'</div>':''
+   const tiles=filtered.map(o=>{
+     const raw=o.id>=100?learned[o.id-100]:null
+     const cdLeft=raw?hero.cds?.[raw.name]||0:0
+     const keyTag=raw?.aoe?'<span class="sk-tag is-aoe">群体</span>':raw?.cooldown&&!cdLeft?'<span class="sk-tag is-cd">CD '+raw.cooldown+'</span>':''
+     const rightTxt=cdLeft>0?'<strong class="is-cd-txt">冷却 '+cdLeft+' 轮</strong>':raw?.passive?'<strong class="is-dim-txt">'+(o.reason||'常驻')+'</strong>':'<strong>'+(o.cost||'无消耗')+'</strong>'
+     const isSel=active&&active.id===o.id
+     return '<button class="folio rm-skill-row'+(isSel?' is-sel':'')+(o.reason?' is-dim':'')+'" data-id="'+o.id+'" style="--tone:'+o.tint+'" onmouseenter="previewSkill(\''+mode+'\','+o.id+')" onclick="pickRelic(\''+mode+'\','+o.id+')">'+glyph(o.icon)+'<span class="rm-row-main"><b class="rm-row-title">'+o.title+'</b>'+keyTag+'</span>'+rightTxt+'</button>'
+   }).join('')
+   modal(mode==='divine'?'神术祈愿':'战斗技艺',
+     '<div class="rm-md">'+
+       '<div class="rm-pane rm-pane-left" id="sk-insp">'+renderSkillInspector(mode,active)+'</div>'+
+       '<div class="rm-pane rm-pane-right">'+
+         '<div class="rm-list-head">'+tabs+'<div id="sk-res">'+heroResBar(active?.fees)+'</div></div>'+
+         '<div class="tray rm-tray-list">'+(tiles||'<div class="dlg-empty"><b>暂无对应技艺</b>当前分类下没有招式。</div>')+'</div>'+
+       '</div>'+
+     '</div>'
+   )
+   dlg.scrollTop=0
+   return
+ }
+ const detail=prep?'开战前可自由更换装备':'换装与用药共享本轮附赠动作'
+ const meta=prep?weapons[weapon][0]+'　/　'+off():bonus?'本轮可用 1 次':'本轮已用'
+ const tiles=allOpts.map(o=>{
+ const reason=o.reason||(!prep&&!bonus?'行动已用':'')
+ return '<button class="folio" style="--tone:'+o.tint+'" '+(reason?'disabled':'')+' onclick="pickRelic(\''+mode+'\','+o.id+')">'+glyph(o.icon)+'<span class="statline"><small>'+o.type+'</small><b>'+o.title+'</b></span><strong>'+o.cost+'</strong><span class="trait">'+o.note+'</span><span class="tip">'+(reason||(items?'使用药剂':'装备'))+'</span></button>'
  }).join('')
- modal(prep?'战前整备':mode==='divine'?'神术祈愿':skill?'战斗技艺':items?'随身药剂':'武装切换','<div class="caption">'+detail+'<b>'+meta+'</b></div>'+tabs+'<div class="tray">'+(tiles||'暂无对应技艺')+'</div>'+(prep?'<button class="gold done" onclick="dlg.close()">完成整备</button>':''))
+ modal(prep?'战前整备':items?'随身药剂':'武装切换','<div class="caption">'+detail+'<b>'+meta+'</b></div><div class="tray">'+(tiles||'暂无可用项')+'</div>'+(prep?'<button class="gold done" onclick="dlg.close()">完成整备</button>':''))
  dlg.scrollTop=0
 }
 function pickRelic(mode,id){
  if(id>=100){
    const o=customList()[id-100];
-   if(!o||o.reason)return;
-   const raw=learned[id-100];
-   const isOff=raw.atoms.some(e=>['damage','burn','bleed','poison'].includes(e.type));
-   const isAoE=!!raw.aoe;
-   const canRaise=raw.atoms.some(e=>e.type==='heal')
-   const choosePatient=!isOff&&!isAoE&&/(友方单体|队友|ally)/.test(raw.target)
-   const tgtName=choosePatient?'<select id="patient" aria-label="治疗目标">'+allies().filter(i=>!units[i].dead&&(canRaise||units[i].h)).map(i=>'<option value="'+i+'" '+(i===1?'selected':'')+'>'+units[i].n+' '+units[i].h+'/'+units[i].max+'</option>').join('')+'</select>':isOff?(isAoE?'全体存活敌人':(units[target]?.n||'敌方目标')):(isAoE?'全队成员':hero.n);
-   const typeCls=raw.isUltimate?'is-ult':raw.passive?'is-passive':o.type==='神术'?'is-divine':o.type==='魔法'?'is-magic':''
-   modal('确认施放技艺',
-     '<div class="dlg-cast">'+
-       '<div class="dlg-cast-card">'+glyph(o.icon)+
-         '<div class="dlg-cast-body">'+
-           '<h3>'+o.title+'</h3>'+
-           '<p>'+o.note+'</p>'+
-           '<div class="dlg-meta-row">'+
-             '<span class="dlg-chip '+typeCls+'">'+o.type+'</span>'+
-             renderSkillBadges(o.badges,true)+
-             '<span class="dlg-chip is-cost">消耗 · '+o.cost+'</span>'+
-             '<span class="dlg-chip is-tgt">目标 · '+tgtName+'</span>'+
-           '</div>'+
-         '</div>'+
-       '</div>'+
-       '<div class="dlg-actions">'+
-         '<button type="button" onclick="openPalette(\''+mode+'\')">返回技艺列表</button>'+
-         '<button type="button" class="gold" onclick="cast('+id+')">确认施放 ›</button>'+
-       '</div>'+
-     '</div>'
-   );
+   if(!o)return;
+   if(dlg.open&&$('sk-insp')){
+     previewSkill(mode,id);
+     return;
+   }
+   if(o.reason)return;
+   _palSel=id;
+   modal('确认施放技艺',renderSkillInspector(mode,o));
    return;
  }
  const o=optionsFor(mode).find(x=>x.id===id)
- if(!dlg.open||!o||o.reason)return
+ if(!dlg.open||!o)return
+ if(mode==='skills'||mode==='divine'){
+   if($('sk-insp')){previewSkill(mode,id);return}
+   if(!o.reason&&!busy&&phase==='fight'){dlg.close();aim=0;choose(id)}
+   return
+ }
+ if(o.reason)return
  if(mode==='prep'&&phase==='intro'){if(id<3)weapon=id;else gear=id-3;kit();loadout();return}
  if(busy||phase!=='fight')return
- if(mode==='skills'||mode==='divine'){dlg.close();aim=0;choose(id)}else useItem(id)
+ useItem(id)
 }
 
 let notice='',lastImpact=''
@@ -539,7 +625,10 @@ function menu(p,desc,u){
  }else{
    commands=btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('极境','arcMenu()',false,'r24')+btn('物品','bag(true)',false,'r7')+btn('装备','bag(false)',false,'r0')+btn('战术','tactics()',!mates.length,'r3')+btn('交涉','parley()',false,'r15')+btn('逃跑','choose(4)',false,'r14')
  }
- const memberCards=squad.map(a=>'<div class="member '+(a===hero?'is-hero ':'')+(cfg&&Tactics.targetOf(a.id)?'marked ':'')+(u===a?'now ':'')+(a.stood&&a.h===1?'bs-lit':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b title="'+a.n+'">'+(cfg?a.n.split('·')[0]:a.n)+(cfg&&Tactics.state.cover?.to===a.id?' · 援护':'')+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(cfg?'':((a===hero?ward:a.ward)?.shield?'盾 '+(a===hero?ward:a.ward).shield+' · ':'')+(tags(a)?tags(a)+' ':''))+(a!==hero?'自动 · '+(a.strategy||strategy):auto?'托管':'手动')+'</small></b>'+(cfg?BattleHUD.stance(a):'')+meters(a)+'</div>').join('')
+ const memberCards=squad.map(a=>{
+   const isLocked=cfg&&!busy&&Tactics.targetOf(a.id)
+   return '<div class="member '+(a===hero?'is-hero ':'')+(cfg&&Tactics.targetOf(a.id)?'marked ':'')+(u===a?'now ':'')+(a.stood&&a.h===1?'bs-lit':'')+'" id=u'+a.id+'>'+(isLocked?'<span class="member-lock" aria-hidden="true">◎ 锁定</span>':'')+'<img src="'+art['face'+a.id]+'"><b title="'+a.n+'">'+(cfg?a.n.split('·')[0]:a.n)+(cfg&&Tactics.state.cover?.to===a.id?' · 援护':'')+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(cfg?'':((a===hero?ward:a.ward)?.shield?'盾 '+(a===hero?ward:a.ward).shield+' · ':'')+(tags(a)?tags(a)+' ':''))+(a!==hero?'自动 · '+(a.strategy||strategy):auto?'托管':'手动')+'</small></b>'+(cfg?BattleHUD.stance(a):'')+meters(a)+'</div>'
+ }).join('')
  const planText=!mates.length?'独自作战':mates.length===1?(mates[0].n+' · '+forecast(mates[0])):(mates.length+' 名同伴同场参战 · 点击「战术」下达独立指令')
  return '<div class=windows><div class="cmd '+(busy?'is-busy ':'')+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class="party'+(isSquad?' is-squad':'')+'"><div class="party-list">'+memberCards+'</div><div class=footer><span>'+weapons[weapon][0]+(cfg?' · 命中 +'+(hero.hitBonus??7):' · '+off())+'</span><button onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ '+planText+(cfg?'':bonus?' · 可换装或用药':' · 已用附赠动作')+'</div></div></div>'
 }
