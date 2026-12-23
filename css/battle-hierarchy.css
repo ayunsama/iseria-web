@@ -1,0 +1,492 @@
+/* ============================================================
+   Battle Visual Hierarchy, Noise Reduction & Eye-Flow Guidance
+   70% Stage Focus / 20% Primary Command Deck / 10% Ambient HUD
+   ============================================================ */
+
+/* 1. Compact embedded header & reclaim vertical breathing room */
+body.is-tactical header{
+  height:42px;
+  padding:4px 14px;
+  background:linear-gradient(180deg,#0b1019f5,#080c14f0);
+  border-bottom:1px solid rgba(176,143,86,.24);
+}
+body.is-tactical header img#flag{width:26px;border-radius:3px;opacity:.85}
+body.is-tactical header strong{font-size:14px;letter-spacing:1.2px;color:#ead7b0}
+body.is-tactical header small{display:none}
+body.is-tactical header nav{gap:6px}
+body.is-tactical header button{
+  padding:4px 9px;
+  font-size:12px;
+  border-color:rgba(165,138,85,.35);
+  color:#d7cab0;
+}
+
+.tactical .field{
+  height:calc(100dvh - 284px);
+  min-height:360px;
+}
+.tactical .windows,
+.tactical .windows:has(.is-squad){
+  height:242px;
+  grid-template-columns:minmax(310px,33%) minmax(0,1fr);
+  gap:8px;
+  padding:6px 10px 8px;
+  background:linear-gradient(180deg,#070b12,#0a101a);
+}
+
+/* 2. Floating translucent Fate Rail (no heavy solid bar slicing the scene) */
+.tactical .fate-rail{
+  height:36px;
+  padding:4px 14px;
+  gap:10px;
+  background:linear-gradient(180deg,rgba(9,11,18,.82),rgba(9,11,18,.48) 72%,transparent);
+  border-bottom:1px solid rgba(182,148,88,.22);
+  backdrop-filter:blur(6px);
+  font-size:11.5px;
+}
+.tactical .fate-track{grid-template-columns:auto minmax(42px,106px);gap:6px}
+.tactical .fate-track i{height:5px;box-shadow:0 0 0 1px rgba(166,134,77,.35)}
+.tactical .fate-rail button,
+.tactical .fate-rail .doom{
+  padding:3px 9px;
+  font-size:11.5px;
+  border-radius:999px;
+}
+.tactical .fate-rail .doom b{font-size:13.5px}
+.tactical .fate-rail .gambit:not(:disabled){
+  border-color:#ffdb88;
+  background:linear-gradient(135deg,#78521f,#3b2514);
+  box-shadow:0 0 14px rgba(255,208,104,.42);
+  animation:guideGold 2s ease-in-out infinite;
+}
+
+/* 3. Order pill & auto-receding action ribbon */
+.tactical .order{
+  top:44px;
+  left:14px;
+  padding:3px 9px;
+  gap:5px;
+  background:rgba(8,13,22,.72);
+  border:1px solid rgba(176,143,86,.32);
+  border-radius:999px;
+  backdrop-filter:blur(5px);
+}
+.tactical .order img{width:25px;height:25px}
+.tactical .order em{font-size:11px;letter-spacing:.05em}
+.tactical .order span{font-size:11px;color:#d6c6a2}
+
+.tactical .ribbon{
+  top:44px;
+  right:14px;
+  padding:4px 11px;
+  border-radius:6px;
+  border:1px solid rgba(182,148,88,.34);
+  background:rgba(10,15,24,.84);
+  backdrop-filter:blur(5px);
+  transition:opacity .25s ease,transform .25s ease;
+}
+.tactical .ribbon.is-idle{
+  opacity:.58;
+  border-color:rgba(157,135,89,.2);
+  background:rgba(9,13,21,.56);
+  box-shadow:none;
+}
+.tactical .ribbon.is-idle:hover{opacity:.95}
+
+/* 4. Declutter side Boss rails so the center boss commands 70% stage focus */
+.tactical .om-rail{
+  top:88px;
+  left:14px;
+  width:184px;
+  gap:5px;
+}
+.tactical .om-rail.compact{
+  top:84px;
+  left:50%;
+  width:min(720px,96%);
+  transform:translateX(-50%);
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
+}
+.tactical .om-rail.compact .om-seal{padding:4px 7px;gap:6px}
+.tactical .om-rail.compact .om-seal .relic{width:30px;height:30px}
+.tactical .om-rail.compact~.om-lane{top:134px}
+.tactical .om-seal{
+  padding:5px 8px 5px 5px;
+  gap:7px;
+  background:rgba(11,13,21,.64);
+  border:1px solid rgba(176,143,86,.28);
+  backdrop-filter:blur(4px);
+  box-shadow:none;
+  transition:border-color .18s,background .18s,transform .18s;
+}
+.tactical .om-seal:hover{
+  background:rgba(22,20,30,.9);
+  border-color:#f0cf86;
+  transform:translateX(2px);
+}
+.tactical .om-seal .relic{width:32px;height:32px;border-color:rgba(196,164,104,.4)}
+.tactical .om-seal b{font-size:12px;line-height:1.3;color:#ecd29d}
+.tactical .om-seal small{font-size:10.5px;line-height:1.35;color:#aebbc8}
+.tactical .om-seal.armed{
+  background:linear-gradient(110deg,rgba(48,18,28,.9),rgba(102,32,32,.86));
+  border-color:#ff8f74;
+  box-shadow:0 0 16px rgba(224,72,54,.45);
+}
+
+.tactical .om-recent{
+  top:88px;
+  right:14px;
+  width:176px;
+  padding:8px 10px;
+  gap:2px;
+  background:rgba(10,13,20,.58);
+  border:1px solid rgba(166,134,77,.24);
+  backdrop-filter:blur(4px);
+  opacity:.72;
+  transition:opacity .2s;
+}
+.tactical .om-recent:hover{opacity:1}
+.tactical .om-recent small{font-size:10px}
+.tactical .om-recent b{font-size:12.5px}
+.tactical .om-recent span{font-size:11px;line-height:1.45;color:#b8c5d2}
+
+/* 5. Give center enemy stage commanding presence */
+.tactical .enemy-lane{
+  inset:78px 14% 6px;
+}
+.tactical .tell{
+  padding:4px 14px;
+  font-size:12px;
+  border-radius:999px;
+  background:linear-gradient(90deg,rgba(18,10,14,.78),rgba(66,24,26,.92),rgba(18,10,14,.78));
+  border:1px solid rgba(235,134,104,.62);
+  box-shadow:0 4px 14px rgba(0,0,0,.45);
+}
+.tactical .foe-stats{
+  background:linear-gradient(180deg,rgba(12,15,23,.82),rgba(18,16,22,.92));
+  border:1px solid rgba(182,148,88,.48);
+  border-radius:8px;
+  padding:6px 11px 5px;
+  gap:4px;
+  backdrop-filter:blur(5px);
+}
+.tactical .chosen .foe-stats{
+  border-color:#f0ce84;
+  box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 16px rgba(235,196,112,.18);
+}
+.tactical .foe-title{font-size:14.5px;letter-spacing:.03em}
+
+/* 6. Two-Tier Command Deck (4 Primary Cards + 6 Compact Utility Pills) */
+.tactical .cmd{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:7px;
+  padding:9px 10px;
+  border:1px solid rgba(182,148,88,.48);
+  background:linear-gradient(155deg,#121a28f5,#0a0f19fa);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.08),0 8px 24px rgba(0,0,0,.45);
+  border-radius:8px;
+  transition:opacity .22s ease,filter .22s ease;
+}
+.tactical .cmd.is-busy{
+  opacity:.38;
+  filter:saturate(.55);
+}
+.tactical .cmd.confirm{
+  display:grid;
+  grid-template-columns:1fr;
+  grid-template-rows:repeat(4,1fr);
+  gap:6px;
+}
+.tactical .cmd.confirm button{
+  justify-content:center;
+  border:1px solid rgba(182,148,88,.42);
+  border-radius:6px;
+  background:linear-gradient(135deg,#1b273a,#101724);
+}
+.tactical .cmd.confirm button:first-child{
+  background:linear-gradient(180deg,#b88c3e,#7d591f);
+  border-color:#ffe4a0;
+  color:#fff8e6;
+  font-weight:700;
+}
+
+.cmd-primary{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  flex:1;
+}
+.cmd-primary button{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  padding:8px 10px;
+  border:1px solid rgba(176,143,86,.42);
+  border-radius:7px;
+  background:linear-gradient(145deg,#1a2638,#0f1724);
+  text-align:left;
+  letter-spacing:0;
+  transition:border-color .16s,transform .14s,box-shadow .18s,background .16s;
+}
+.cmd-primary button:first-child{
+  background:linear-gradient(145deg,#253349,#131d2c);
+  color:#f8ebd2;
+}
+.cmd-primary button:hover:not(:disabled){
+  background:linear-gradient(145deg,#2c3c52,#182334);
+  border-color:#f2d28a;
+  color:#fff4d8;
+  transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.cmd-primary button img.icoimg{
+  width:28px;
+  height:28px;
+  margin:0;
+  flex:none;
+  border-radius:6px;
+  border:1px solid rgba(196,164,104,.55);
+  background:#090f18;
+}
+.cmd-copy{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:1px;
+}
+.cmd-copy b{
+  font:700 14.5px/1.15 Georgia,"Noto Serif CJK SC",serif;
+  color:#f7ebd0;
+  letter-spacing:.06em;
+}
+.cmd-copy small{
+  font:500 10.5px/1.2 system-ui;
+  color:#98abbd;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.cmd-key{
+  position:absolute;
+  top:4px;
+  right:6px;
+  font:700 10px/1 system-ui;
+  color:rgba(218,195,148,.45);
+}
+
+/* Eye-flow tactical guidance highlights */
+.cmd-primary button.is-counter{
+  border-color:#74e4d0;
+  background:linear-gradient(145deg,#173a42,#0f2029);
+  box-shadow:0 0 16px rgba(102,226,204,.28),inset 0 0 0 1px rgba(130,245,224,.22);
+  animation:guideTeal 1.8s ease-in-out infinite;
+}
+.cmd-primary button.is-counter .cmd-copy small{color:#8df3e0;font-weight:700}
+
+.cmd-primary button.is-burst{
+  border-color:#ffb668;
+  background:linear-gradient(145deg,#452919,#211517);
+  box-shadow:0 0 16px rgba(255,164,78,.32),inset 0 0 0 1px rgba(255,204,136,.2);
+  animation:guideGold 1.7s ease-in-out infinite;
+}
+.cmd-primary button.is-burst .cmd-copy small{color:#ffd28c;font-weight:700}
+
+.cmd-primary button.is-ult-ready{
+  border-color:#f4cf7a;
+  background:linear-gradient(145deg,#4a3619,#1e1818);
+  box-shadow:0 0 18px rgba(244,207,122,.32);
+  animation:guideGold 2s ease-in-out infinite;
+}
+.cmd-primary button.is-ult-ready .cmd-copy b{color:#ffebba}
+.cmd-primary button.is-ult-ready .cmd-copy small{color:#f8d98b;font-weight:700}
+
+.cmd-primary button.is-ult-idle{
+  opacity:.74;
+  border-color:rgba(130,115,88,.26);
+}
+
+@keyframes guideGold{
+  0%,100%{box-shadow:0 0 10px rgba(244,207,122,.22)}
+  50%{box-shadow:0 0 22px rgba(244,207,122,.54)}
+}
+@keyframes guideTeal{
+  0%,100%{box-shadow:0 0 10px rgba(102,226,204,.2)}
+  50%{box-shadow:0 0 22px rgba(102,226,204,.55)}
+}
+
+/* Secondary utility strip */
+.cmd-utils{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:4px;
+  padding-top:6px;
+  border-top:1px solid rgba(176,143,86,.2);
+}
+.cmd-utils button{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:4px 2px;
+  border:1px solid rgba(140,124,96,.22);
+  border-radius:5px;
+  background:rgba(13,20,31,.72);
+  font:600 10.5px/1.15 system-ui;
+  color:#b3c0cd;
+  letter-spacing:0;
+}
+.cmd-utils button:first-child{background:rgba(13,20,31,.72);color:#b3c0cd}
+.cmd-utils button:hover:not(:disabled){
+  background:#223044;
+  border-color:rgba(229,197,126,.65);
+  color:#f9e8c3;
+}
+.cmd-utils button img.icoimg{
+  width:16px;
+  height:16px;
+  margin:0;
+  border:0;
+  opacity:.85;
+}
+
+/* 7. Decluttered Party Panel (clear HP priority, thin secondary MP/SP bars) */
+.tactical .party{
+  border:1px solid rgba(182,148,88,.42);
+  background:linear-gradient(155deg,#101724f5,#090e18fa);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.06),0 8px 24px rgba(0,0,0,.42);
+  border-radius:8px;
+  padding:8px 11px 6px;
+}
+.tactical .party .member{
+  border:1px solid rgba(157,135,89,.24);
+  background:linear-gradient(125deg,rgba(19,29,44,.78),rgba(11,17,28,.86));
+  border-radius:7px;
+  padding:6px 8px;
+  transition:border-color .18s,transform .18s,box-shadow .18s,opacity .18s;
+}
+.tactical .party .member:not(.now):not(.marked){opacity:.88}
+.tactical .party .member.is-hero{
+  border-left:3px solid #e6c278;
+}
+.tactical .party .member.now{
+  opacity:1;
+  border-color:#f2d186;
+  background:linear-gradient(125deg,rgba(48,37,22,.88),rgba(18,26,40,.92));
+  box-shadow:0 4px 16px rgba(242,209,134,.18);
+  transform:translateY(-1px);
+}
+.tactical .party .member b small{
+  font-size:10px;
+  color:#8f9fae;
+  opacity:.85;
+}
+/* Emphasize HP bar; slim down secondary MP/SP bars to cut visual noise */
+.tactical .member .res{font-size:11px}
+.tactical .member .res:first-child .track{height:7px}
+.tactical .member .res:not(:first-child) .track{height:4px;opacity:.82}
+.tactical .member .res:not(:first-child){font-size:10px;color:#8fa6bb}
+.tactical .member .res:not(:first-child) strong{color:#c9d7e4;font-weight:500}
+
+.tactical .party .footer{
+  border-top:1px solid rgba(176,143,86,.2);
+  padding-top:4px;
+  margin-top:4px;
+  font-size:12px;
+  color:#c8b68e;
+}
+.tactical .party .footer button{
+  padding:3px 10px;
+  border-radius:5px;
+  border:1px solid rgba(176,143,86,.32);
+  background:rgba(18,26,40,.75);
+  font-size:11.5px;
+  color:#e4d3af;
+}
+.tactical .party .footer button:hover{border-color:#f0cf86;color:#fff4d8}
+
+/* Softer threat lines so they guide without slicing text */
+#threat-lines{opacity:.64}
+
+@media(max-width:1100px){
+  .tactical .enemy-lane{inset:78px 4% 6px}
+  .cmd-utils{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cmd-utils button{flex-direction:row;gap:4px;padding:3px 4px}
+  .cmd-utils button img.icoimg{width:14px;height:14px}
+}
+@media(max-width:1000px),(max-height:675px){
+  .tactical .om-rail{
+    top:84px;
+    left:50%;
+    width:min(720px,96%);
+    transform:translateX(-50%);
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:5px;
+  }
+  .tactical .om-rail .om-seal{padding:4px 6px;gap:6px}
+  .tactical .om-rail .om-seal .relic{width:30px;height:30px}
+  .tactical .om-rail .om-seal b{font-size:12px}
+  .tactical .om-rail~.om-lane{top:134px}
+  .tactical .om-recent{display:none}
+}
+@media(max-width:740px){
+  .tactical .field{
+    height:calc(100dvh - 328px);
+    min-height:290px;
+  }
+  .tactical .order{
+    top:40px;
+    left:8px;
+    max-width:calc(100% - 16px);
+    padding:2px 7px;
+  }
+  .tactical .ribbon{
+    top:40px;
+    right:8px;
+    max-width:52%;
+    font-size:11px;
+    padding:3px 7px;
+  }
+  .tactical .ribbon.is-idle{display:none}
+  .tactical .om-rail{
+    top:76px;
+    left:50%;
+    transform:translateX(-50%);
+    width:calc(100% - 12px);
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px;
+  }
+  .tactical .om-seal{padding:3px 4px;gap:4px}
+  .tactical .om-seal .relic{width:26px;height:26px}
+  .tactical .om-seal b{font-size:11px}
+  .tactical .om-seal em{display:none}
+  .tactical .om-seal small{font-size:9.5px;line-height:1.25}
+  .tactical .om-rail~.om-lane{
+    top:118px;
+    left:4px;
+    right:4px;
+    bottom:4px;
+    grid-template-columns:repeat(var(--count),minmax(130px,1fr));
+    grid-template-rows:minmax(0,1fr);
+  }
+  .tactical .windows,
+  .tactical .windows:has(.is-squad){
+    height:286px;
+    grid-template-columns:36% minmax(0,1fr);
+    gap:4px;
+    padding:4px;
+  }
+  .cmd-primary{grid-template-columns:1fr;gap:4px}
+  .cmd-primary button{padding:5px 6px;gap:5px}
+  .cmd-primary button img.icoimg{width:20px;height:20px}
+  .cmd-copy b{font-size:12px}
+  .cmd-copy small,.cmd-key{display:none}
+  .cmd-utils{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding-top:4px}
+  .cmd-utils button{font-size:10px;padding:3px 1px}
+  .cmd-utils button img.icoimg{display:none}
+}
