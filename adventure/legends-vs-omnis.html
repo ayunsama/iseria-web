@@ -21,18 +21,18 @@
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.45 "Noto Serif SC","Songti SC",system-ui,sans-serif;overflow:hidden}
   .wrap{display:flex;flex-direction:column;height:100%}
   .topbar{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-    padding:8px 14px;background:linear-gradient(180deg,#181f30,#101522);
-    border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.45);z-index:10;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:5px 12px;background:linear-gradient(180deg,#151c2c,#0d121d);
+    border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.45);z-index:10;
   }
-  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
   .brand-crest{
-    width:34px;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--gold-dim);
+    width:28px;height:28px;border-radius:6px;overflow:hidden;border:1px solid var(--gold-dim);
     background:#090d15;flex:none;display:grid;place-items:center;
   }
   .brand-crest img{width:100%;height:100%;object-fit:cover;object-position:top}
-  .brand h1{margin:0;font-size:15px;letter-spacing:.04em;color:var(--gold);white-space:nowrap}
-  .brand small{display:block;font-size:11px;color:var(--muted)}
+  .brand h1{margin:0;font-size:14px;letter-spacing:.04em;color:var(--gold);white-space:nowrap}
+  .brand small{display:none}
   .phases{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .pbtn{
     appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
@@ -53,10 +53,7 @@
   }
   .cbtn:hover{border-color:var(--gold);color:var(--gold)}
   .cbtn.is-gold{background:linear-gradient(180deg,#a67c33,#7a551c);border-color:#e8c77a;color:#fff7e0;font-weight:700}
-  .roster-strip{
-    display:flex;align-items:center;gap:10px;padding:6px 14px;background:#0d121d;
-    border-bottom:1px solid #8f774833;overflow-x:auto;font-family:system-ui,sans-serif;
-  }
+  .roster-strip{display:none}
   .chip{
     display:inline-flex;align-items:center;gap:7px;padding:3px 9px 3px 4px;border-radius:999px;
     background:#151d2c;border:1px solid #8f774844;white-space:nowrap;font-size:11.5px;
@@ -492,7 +489,7 @@
       }
     };
     oldFrame.replaceWith(frame);
-    frame.src = "impact.html?v=43&p=" + phaseNum + "&t=" + Date.now();
+    frame.src = "impact.html?v=44&p=" + phaseNum + "&t=" + Date.now();
   }
 
   document.getElementById("phase-tabs").addEventListener("click", e => {

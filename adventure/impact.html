@@ -298,6 +298,7 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 <link rel="stylesheet" href="css/battle-omnis.css?v=2">
 <link rel="stylesheet" href="css/battle-status.css">
 <link rel="stylesheet" href="css/battle-mixer.css">
+<link rel="stylesheet" href="css/battle-hierarchy.css?v=1">
 <div id=game><header><div class=row><img id=flag alt=""><div><strong id=title>伊瑟利亚</strong><small>ISERIA　 /　断钟之夜</small></div></div><nav><button id=sound type="button">开启声音</button><button id=mixer type="button" aria-label="音乐与音效" title="音乐与音效"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5h3m4 0h9M2 15h9m4 0h3"/><circle cx="7" cy="5" r="2"/><circle cx="13" cy="15" r="2"/></svg></button><button id=fast onclick="speed()">1×</button><button onclick="help()">规则</button><button onclick="reset()">重来</button></nav></header><main id=view></main></div>
 <dialog id=dlg></dialog>
 <dialog id="battle-mix" aria-labelledby="mix-title">
@@ -393,7 +394,7 @@ function banner(u,desc){
    icon=[12,8,9,13,14,10,11,21,16,26][action]
    if(cost)extra='−'+cost[1]+' '+cost[0]
  }else if(/治愈|晨祷|恢复/.test(text)){tone='#8fecbd';icon=10}
- return '<div class="ribbon" role="status" style="--tone:'+tone+'">'+glyph(icon)+'<b>'+label+'</b><div>'+text+'</div>'+(extra?'<strong>'+extra+'</strong>':'')+'</div>'
+ return '<div class="ribbon'+(!busy&&page!==2?' is-idle':'')+'" role="status" style="--tone:'+tone+'">'+glyph(icon)+'<b>'+label+'</b><div>'+text+'</div>'+(extra?'<strong>'+extra+'</strong>':'')+'</div>'
 }
 function offensive(){return action<3||action===7||action===8}
 function preview(){let w=weapons[weapon],magic=action===2||action===8,bonusHit=(magic?7:w[1])+(gear===1&&weapon!==2?2:0),dc=ac(units[target])+aim*4-Relics.hit(hero,aim),n=action===0?1:2,sides=magic?8:w[2],plus=magic?3:w[3]+(weapon===2&&action===1?4:0),multi=(action===2||(!magic&&weapon===1)?2:1)*(aim?1.5:1);if(cfg&&action===0&&fieldParty.roll())[n,sides,plus]=fieldParty.roll();if(action===7){sides=6;plus=4;bonusHit+=2}if(action===8){n=3;sides=6;plus=2}return{bonusHit,dc,n,sides,plus,multi,chance:Tactics.empowered()?100:Math.max(5,Math.min(95,(21+bonusHit-dc)*5))}}
@@ -500,10 +501,38 @@ function menu(p,desc,u){
  const squad=[hero,...mates].filter(a=>!a.absent)
  const isSquad=squad.length>=3
  const btn=(s,f,d=false,icon='')=>'<button '+(busy||d?'disabled':'')+' onclick="'+f+'">'+(icon?pic(icon):'')+s+'</button>'
- let commands=page===3?btn('破甲斩　5 SP','choose(1)',!legal(1),'axe')+btn('圣光矢　6 MP','choose(2)',!legal(2),'sun')+btn('返回','page=0;paint()'):page!==2?btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('极境','arcMenu()',false,'r24')+btn('物品',cfg?'fieldParty.itemMenu()':'bag(true)',false,'r7')+btn('装备',cfg?'fieldParty.gearMenu()':'bag(false)',false,'r0')+btn('战术','tactics()',!cfg&&!mates.length,'r3')+(cfg?btn('敌情','scout()',false,'r15'):btn('交涉','parley()',false,'r15'))+btn(Omnis.locked?'禁逃':'逃跑','choose(4)',Omnis.locked,'r14'):btn('确认'+moves[action],'act()',!legal(action))+(offensive()?btn(aim?'瞄准头部':'瞄准躯干','aim=1-aim;paint()')+btn('切换目标','target=enemies()[(enemies().indexOf(target)+1)%enemies().length]??target;paint()',enemies().length<2):'')+btn('返回','page=0;action=aim=0;paint()')
- const memberCards=squad.map(a=>'<div class="member '+(cfg&&Tactics.targetOf(a.id)?'marked ':'')+(u===a?'now ':'')+(a.stood&&a.h===1?'bs-lit':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b title="'+a.n+'">'+(cfg?a.n.split('·')[0]:a.n)+(cfg&&Tactics.state.cover?.to===a.id?' · 援护':'')+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(cfg?'':((a===hero?ward:a.ward)?.shield?'盾 '+(a===hero?ward:a.ward).shield+' · ':'')+(tags(a)?tags(a)+' ':''))+(a!==hero?'自动 · '+(a.strategy||strategy):auto?'托管':'手动')+'</small></b>'+(cfg?BattleHUD.stance(a):'')+meters(a)+'</div>').join('')
+ let commands
+ if(page===3){
+   commands=btn('破甲斩　5 SP','choose(1)',!legal(1),'axe')+btn('圣光矢　6 MP','choose(2)',!legal(2),'sun')+btn('返回','page=0;paint()')
+ }else if(page===2){
+   commands=btn('确认'+moves[action],'act()',!legal(action))+(offensive()?btn(aim?'瞄准头部':'瞄准躯干','aim=1-aim;paint()')+btn('切换目标','target=enemies()[(enemies().indexOf(target)+1)%enemies().length]??target;paint()',enemies().length<2):'')+btn('返回','page=0;action=aim=0;paint()')
+ }else if(cfg){
+   const canCounter=!busy&&Tactics.targetOf(1)
+   const tgtFoe=units[target]
+   const isBurst=!busy&&tgtFoe&&Tactics.broken(tgtFoe)
+   const ultReady=!busy&&(arts.some((_,i)=>{const s=arcSkill(i);return s&&!used[i]&&!arcIssue(s)})||customList().some((o,i)=>learned[i]&&!learned[i].passive&&arcIndex(learned[i])<0&&learned[i].isUltimate&&!o.reason))
+   const pbtn=(key,title,sub,fn,d,icon,cls='')=>'<button aria-label="'+title+'" class="'+cls+'" '+(busy||d?'disabled':'')+' onclick="'+fn+'">'+pic(icon)+'<span class="cmd-copy"><b>'+title+'</b><small>'+sub+'</small></span><span class="cmd-key">'+key+'</span></button>'
+   commands=
+     '<div class="cmd-primary">'+
+       pbtn('1','攻击',isBurst?'破防 ×1.5 斩击':'稳健斩击 · 削韧','choose(0)',false,'r12',isBurst?'is-burst':'')+
+       pbtn('2','技能',isBurst?'破防爆发窗口!':'战技与法术','skills()',false,'r8',isBurst?'is-burst':'')+
+       pbtn('3','防御',canCounter?'完美反制 + 反击!':'防 +4 · 回 SP','choose(3)',false,'r13',canCounter?'is-counter':'')+
+       pbtn('4','极境',ultReady?'奥义就绪 · 施放!':'奥义与权能','arcMenu()',false,'r24',ultReady?'is-ult-ready':'is-ult-idle')+
+     '</div>'+
+     '<div class="cmd-utils">'+
+       btn('神术','divineMenu()',false,'r10')+
+       btn('物品','fieldParty.itemMenu()',false,'r7')+
+       btn('装备','fieldParty.gearMenu()',false,'r0')+
+       btn('战术','tactics()',false,'r3')+
+       btn('敌情','scout()',false,'r15')+
+       btn(Omnis.locked?'禁逃':'逃跑','choose(4)',Omnis.locked,'r14')+
+     '</div>'
+ }else{
+   commands=btn('攻击','choose(0)',false,'r12')+btn('技能','skills()',false,'r8')+btn('防御','choose(3)',false,'r13')+btn('神术','divineMenu()',false,'r10')+btn('极境','arcMenu()',false,'r24')+btn('物品','bag(true)',false,'r7')+btn('装备','bag(false)',false,'r0')+btn('战术','tactics()',!mates.length,'r3')+btn('交涉','parley()',false,'r15')+btn('逃跑','choose(4)',false,'r14')
+ }
+ const memberCards=squad.map(a=>'<div class="member '+(a===hero?'is-hero ':'')+(cfg&&Tactics.targetOf(a.id)?'marked ':'')+(u===a?'now ':'')+(a.stood&&a.h===1?'bs-lit':'')+'" id=u'+a.id+'><img src="'+art['face'+a.id]+'"><b title="'+a.n+'">'+(cfg?a.n.split('·')[0]:a.n)+(cfg&&Tactics.state.cover?.to===a.id?' · 援护':'')+(a.guard?' ⛨':!a.h?' 倒地':'')+'<small>'+(cfg?'':((a===hero?ward:a.ward)?.shield?'盾 '+(a===hero?ward:a.ward).shield+' · ':'')+(tags(a)?tags(a)+' ':''))+(a!==hero?'自动 · '+(a.strategy||strategy):auto?'托管':'手动')+'</small></b>'+(cfg?BattleHUD.stance(a):'')+meters(a)+'</div>').join('')
  const planText=!mates.length?'独自作战':mates.length===1?(mates[0].n+' · '+forecast(mates[0])):(mates.length+' 名同伴同场参战 · 点击「战术」下达独立指令')
- return '<div class=windows><div class="cmd '+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class="party'+(isSquad?' is-squad':'')+'"><div class="party-list">'+memberCards+'</div><div class=footer><span>'+weapons[weapon][0]+(cfg?'':' · '+off())+'</span><button onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ '+planText+(cfg?'':bonus?' · 可换装或用药':' · 已用附赠动作')+'</div></div></div>'
+ return '<div class=windows><div class="cmd '+(busy?'is-busy ':'')+(page===3?'arts':page===2?'confirm':'')+'">'+commands+'</div><div class="party'+(isSquad?' is-squad':'')+'"><div class="party-list">'+memberCards+'</div><div class=footer><span>'+weapons[weapon][0]+(cfg?' · 命中 +'+(hero.hitBonus??7):' · '+off())+'</span><button onclick="toggleAuto()" >'+(auto?'取消托管':'主角托管')+'</button><button onclick="showLog()">战报</button></div><div class=plan>✧ '+planText+(cfg?'':bonus?' · 可换装或用药':' · 已用附赠动作')+'</div></div></div>'
 }
 function paint(){if(cfg&&phase==='fight'){fieldParty.update();Tactics.refresh();cfg.onState?.(units)}renderBattle();BattleHUD.refresh();if(phase==='fight')BattleScene.score();aura(document.querySelector('.edict canvas'))}
 function renderBattle(){if(phase!=='fight')return;if(!living(target))target=enemies()[0]??2;
@@ -1052,5 +1081,5 @@ window.setBattleArt=(lead,mates)=>{
  for(const a of activeCompanions())if(mates[a.index])art[a.id]=art['face'+a.id]=a.avatar=mates[a.index]
  if(phase==='fight')paint()
 }
-if(cfg){document.querySelector('header small').textContent='ISERIA　 /　遭遇战';$('fast').textContent='2×';document.querySelector('[onclick="reset()"]')?.remove();weapon=gear=0;weapons[0][0]="基础攻击";rate=2;start()}else intro()
+if(cfg){document.body.classList.add('is-tactical');document.querySelector('header small').textContent='ISERIA　 /　遭遇战';$('fast').textContent='2×';document.querySelector('[onclick="reset()"]')?.remove();weapon=gear=0;weapons[0][0]="基础攻击";rate=2;start()}else intro()
 </script></html>
