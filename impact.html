@@ -298,7 +298,7 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 <link rel="stylesheet" href="css/battle-omnis.css?v=2">
 <link rel="stylesheet" href="css/battle-status.css">
 <link rel="stylesheet" href="css/battle-mixer.css">
-<link rel="stylesheet" href="css/battle-hierarchy.css?v=1">
+<link rel="stylesheet" href="css/battle-hierarchy.css?v=2">
 <div id=game><header><div class=row><img id=flag alt=""><div><strong id=title>伊瑟利亚</strong><small>ISERIA　 /　断钟之夜</small></div></div><nav><button id=sound type="button">开启声音</button><button id=mixer type="button" aria-label="音乐与音效" title="音乐与音效"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5h3m4 0h9M2 15h9m4 0h3"/><circle cx="7" cy="5" r="2"/><circle cx="13" cy="15" r="2"/></svg></button><button id=fast onclick="speed()">1×</button><button onclick="help()">规则</button><button onclick="reset()">重来</button></nav></header><main id=view></main></div>
 <dialog id=dlg></dialog>
 <dialog id="battle-mix" aria-labelledby="mix-title">
@@ -325,9 +325,9 @@ dialog::backdrop{background:rgba(3,7,16,.78);backdrop-filter:blur(6px)}
 <script src="js/legend-affixes.js?v=1"></script>
 <script src="js/battle-affixes.js?v=1"></script>
 <script src="js/battle-status.js?v=2"></script>
-<script src="js/battle-hud.js?v=3"></script>
+<script src="js/battle-hud.js?v=4"></script>
 <script src="js/battle-omnis.js?v=2"></script>
-<script src="js/battle-tactics.js?v=5"></script>
+<script src="js/battle-tactics.js?v=6"></script>
 <script src="js/battle-rules.js?v=6"></script>
 <script src="js/field-party.js?v=11"></script>
 <script>
@@ -426,6 +426,11 @@ function optionsFor(mode){
  return weapons.map((w,i)=>block(w[0],i,i===2?'双手':'主手','1D'+w[2]+' + '+w[3],w[4]+'　·　命中 +'+w[1]+(i!==weapon?'（武器差值 '+num(w[1]-weapons[weapon][1])+'）':''),weapon===i?'已装备':'',i,'#b6d7ee')).concat(
  equips.map((e,i)=>block(e[0],3+i,'副手',e[2],i?'强化武器和法术命中，替换盾牌。':'抵御来袭的攻击，替换护符。',weapon===2?'双手占用':gear===i?'已装备':'',3+i,'#f0c481')))
 }
+function renderSkillBadges(badges,chip=false){
+ if(!badges||!badges.length)return ''
+ const base=chip?'dlg-chip ':'sk-tag '
+ return badges.map(b=>'<span class="'+base+(b.cls||'')+'">'+b.text+'</span>').join('')
+}
 function openPalette(mode,filter=0){
  const prep=mode==='prep',skill=mode==='skills'||mode==='divine',items=mode==='items'
  if(!prep&&(busy||phase!=='fight'))return
@@ -435,7 +440,8 @@ function openPalette(mode,filter=0){
  const tabs=mode==='skills'?'<div class="school">'+groups.map((g,i)=>'<button aria-pressed="'+(filter===i)+'" onclick="openPalette(&quot;skills&quot;,'+i+')">'+g+'</button>').join('')+'</div>':''
  const tiles=optionsFor(mode).filter(o=>!filter||o.type.startsWith(groups[filter])).map(o=>{
  const reason=o.reason||(!prep&&!skill&&!bonus?'行动已用':'')
- return '<button class="folio" style="--tone:'+o.tint+'" '+(reason?'disabled':'')+' onclick="pickRelic(\''+mode+'\','+o.id+')">'+glyph(o.icon)+'<span class="statline"><small>'+o.type+'</small><b>'+o.title+'</b></span><strong>'+o.cost+'</strong><span class="trait">'+o.note+'</span><span class="tip">'+(reason|| (skill?'选择招式':items?'使用药剂':'装备'))+'</span></button>'
+ const tagRow=o.badges?.length?'<span class="sk-tags">'+renderSkillBadges(o.badges,false)+'</span>':''
+ return '<button class="folio" style="--tone:'+o.tint+'" '+(reason?'disabled':'')+' onclick="pickRelic(\''+mode+'\','+o.id+')">'+glyph(o.icon)+'<span class="statline"><small>'+o.type+'</small><b>'+o.title+'</b></span><strong>'+o.cost+'</strong>'+tagRow+'<span class="trait">'+o.note+'</span><span class="tip">'+(reason|| (skill?'选择招式':items?'使用药剂':'装备'))+'</span></button>'
  }).join('')
  modal(prep?'战前整备':mode==='divine'?'神术祈愿':skill?'战斗技艺':items?'随身药剂':'武装切换','<div class="caption">'+detail+'<b>'+meta+'</b></div>'+tabs+'<div class="tray">'+(tiles||'暂无对应技艺')+'</div>'+(prep?'<button class="gold done" onclick="dlg.close()">完成整备</button>':''))
  dlg.scrollTop=0
@@ -444,11 +450,13 @@ function pickRelic(mode,id){
  if(id>=100){
    const o=customList()[id-100];
    if(!o||o.reason)return;
-   const isOff=learned[id-100].atoms.some(e=>['damage','burn','bleed','poison'].includes(e.type));
-   const isAoE=!!learned[id-100].aoe;
-   const canRaise=learned[id-100].atoms.some(e=>e.type==='heal')
-   const choosePatient=!isOff&&!isAoE&&/(友方单体|队友|ally)/.test(learned[id-100].target)
+   const raw=learned[id-100];
+   const isOff=raw.atoms.some(e=>['damage','burn','bleed','poison'].includes(e.type));
+   const isAoE=!!raw.aoe;
+   const canRaise=raw.atoms.some(e=>e.type==='heal')
+   const choosePatient=!isOff&&!isAoE&&/(友方单体|队友|ally)/.test(raw.target)
    const tgtName=choosePatient?'<select id="patient" aria-label="治疗目标">'+allies().filter(i=>!units[i].dead&&(canRaise||units[i].h)).map(i=>'<option value="'+i+'" '+(i===1?'selected':'')+'>'+units[i].n+' '+units[i].h+'/'+units[i].max+'</option>').join('')+'</select>':isOff?(isAoE?'全体存活敌人':(units[target]?.n||'敌方目标')):(isAoE?'全队成员':hero.n);
+   const typeCls=raw.isUltimate?'is-ult':raw.passive?'is-passive':o.type==='神术'?'is-divine':o.type==='魔法'?'is-magic':''
    modal('确认施放技艺',
      '<div class="dlg-cast">'+
        '<div class="dlg-cast-card">'+glyph(o.icon)+
@@ -456,8 +464,9 @@ function pickRelic(mode,id){
            '<h3>'+o.title+'</h3>'+
            '<p>'+o.note+'</p>'+
            '<div class="dlg-meta-row">'+
-             '<span class="dlg-chip">'+o.type+'</span>'+
-             '<span class="dlg-chip">消耗 · '+o.cost+'</span>'+
+             '<span class="dlg-chip '+typeCls+'">'+o.type+'</span>'+
+             renderSkillBadges(o.badges,true)+
+             '<span class="dlg-chip is-cost">消耗 · '+o.cost+'</span>'+
              '<span class="dlg-chip is-tgt">目标 · '+tgtName+'</span>'+
            '</div>'+
          '</div>'+
@@ -720,7 +729,8 @@ function arcMenu(){
   if(!raw||raw.passive||arcIndex(raw)>=0||!raw.isUltimate)return ''
   const reason=o.reason
   const col=raw.type==='权能'?'#8eeaff':raw.type==='规则'?'#dab3ff':'#ffd484'
-  return '<button class="arc" style="--ink:'+col+'" onclick="pickRelic(\'skills\','+o.id+')" '+(reason?'disabled':'')+'>'+glyph(o.icon)+'<span><b>'+clean(raw.type)+'　'+o.title+(raw.aoe?' · 群体':'')+'</b><small>'+o.note+'</small></span><em>'+(reason||o.cost||'施放')+'</em></button>'
+  const tagRow=o.badges?.length?'<span class="sk-tags">'+renderSkillBadges(o.badges,false)+'</span>':''
+  return '<button class="arc" style="--ink:'+col+'" onclick="pickRelic(\'skills\','+o.id+')" '+(reason?'disabled':'')+'>'+glyph(o.icon)+'<span><b>'+clean(raw.type)+'　'+o.title+'</b>'+tagRow+'<small>'+o.note+'</small></span><em>'+(reason||o.cost||'施放')+'</em></button>'
  }).join('')
  const allCards=presetCards+ultCards
  return modal('极境 · 奥义与权能',allCards?'<div class="dlg-subbar"><span>占用本轮主行动 · 附带全屏星轨演出</span><b>极境技艺</b></div>'+allCards:'<div class="dlg-empty"><b>尚未习得极境技艺</b>在旅途中领悟奥义、权能或法则后，将在此开启星轨仪式。</div>')
@@ -830,7 +840,7 @@ function bot(){
    const options=customList().filter(o=>!o.reason&&!learned[o.id-100].isUltimate)
    const low=hero.h*3<hero.max
    const heal=low&&options.find(o=>learned[o.id-100].atoms.some(e=>e.type==='heal'))
-   const attack=options.filter(o=>BattleRules.hostile(learned[o.id-100])&&!/此招失效|已解析 · 免疫|绝对晶壁/.test(o.note))
+   const attack=options.filter(o=>BattleRules.hostile(learned[o.id-100])&&!/此招失效|已解析 · 免疫|绝对晶壁/.test(o.note+' '+(o.warn||'')))
    const choice=heal||attack.find(o=>learned[o.id-100].aoe&&enemies().length>1)||attack[0]
    if(choice){pickRelic('skills',choice.id);if(dlg.open)return cast(choice.id)}
  }else if(hero.h<=24&&inventory[0]&&bonus)useItem(5)
@@ -997,12 +1007,36 @@ function validAtoms(s){
  return Array.isArray(s.atoms)&&s.atoms.length>0&&s.atoms.length<=8&&s.atoms.every(e=>e&&
  (s.passive?['last_stand','true_dmg_aura','stat_amp','lifesteal','shield_regen','dmg_cap_pct','revive','self_regen','reflect','dmg_reduce']:['execute','damage','heal','lifesteal','burn','bleed','poison','regen']).includes(e.type)&&(e.type!=='revive'||(e.value<=5&&Number.isInteger(e.value2)&&e.value2>=1&&e.value2<=100))&&Number.isInteger(e.value)&&e.value>0&&e.value<=(['execute','stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?100:9999))&&(s.passive||s.atoms.some(e=>!['execute','lifesteal'].includes(e.type))&&(!s.atoms.some(e=>['execute','lifesteal'].includes(e.type))||s.atoms.some(e=>e.type==='damage')))
 }
+function skillTagList(s,ok,warn){
+ const out=[],seen=new Set()
+ const push=(text,cls)=>{if(seen.has(text))return;seen.add(text);out.push({text,cls})}
+ if(s.aoe)push('群体','is-aoe')
+ else if(!s.passive){
+   const isAllyTgt=ok&&!s.atoms.some(e=>['damage','burn','bleed','poison'].includes(e.type))
+   push(isAllyTgt?'友方单体':'单体',isAllyTgt?'is-heal':'is-single')
+ }
+ const cdLeft=hero.cds?.[s.name]||0
+ if(cdLeft>0)push('冷却中 · '+cdLeft+'轮','is-cd-active')
+ else if(s.cooldown>0)push('冷却 '+s.cooldown+' 轮','is-cd')
+ if(s.condition?.hp_percent_below)push('HP<'+s.condition.hp_percent_below+'%','is-cond')
+ if(ok){
+   const fxMap={burn:['灼烧','is-fire'],bleed:['流血','is-bleed'],poison:['中毒','is-poison'],regen:['回春','is-heal'],self_regen:['回春','is-heal'],lifesteal:['吸血','is-bleed'],execute:['斩杀','is-ult'],shield_regen:['护盾','is-divine'],last_stand:['不屈','is-ult'],revive:['复活','is-divine'],dmg_reduce:['减伤','is-cd'],dmg_cap_pct:['限伤','is-cd'],reflect:['反伤','is-aoe'],true_dmg_aura:['真伤光环','is-aoe']}
+   let count=0
+   for(const e of s.atoms){
+     const m=fxMap[e.type]
+     if(m&&count<3){push(m[0],m[1]);count++}
+   }
+ }
+ if(warn)push(warn,'is-warn')
+ return out
+}
 function customList(){
  return learned.map((s,i)=>{
  const fees=Omnis.fees(hero,s)
  const ok=validAtoms(s)
- const note=ok?(s.condition?'生命低于 '+s.condition.hp_percent_below+'% 时 · ':'')+(s.aoe?'[群体] ':'')+(s.cooldown?'[冷却 '+s.cooldown+' 轮] ':'')+s.atoms.map(e=>rules[e.type]+' '+(e.type==='damage'&&s.dice?s.dice[0]+'d'+s.dice[1]+(s.dice[2]?'+'+s.dice[2]:''):e.value)+(e.type in ongoing?' × '+e.turns+' 轮':'')+(e.type==='revive'?' · 回复 '+e.value2+'% HP':'')+(['execute','stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
- return {title:clean(s.name),type:s.passive?'被动':s.type==='技能'?'战技':clean(s.type),icon:BattleSigils.pick(s),cost:fees.length?fees.map(([k,n])=>(k==='faith'?'信仰':k.toUpperCase())+' '+n).join(' + '):clean(s.cost),note:[note,Omnis.warning(hero,s)].filter(Boolean).join(' · '),id:100+i,tint:s.isUltimate?'#ffd484':s.passive?'#98e3b8':'#9edcff',fees,reason:arcIndex(s)>=0?'请在极境中施放':s.missingCost?'消耗未注明':!ok?'效果未适配':s.passive?(s.atoms.some(e=>e.type==='last_stand')?(ward.standReady?'待触发':'已用尽'):enabled(s,hero)?'生效中':'未触发'):feeIssue(s)}
+ const warn=Omnis.warning(hero,s)
+ const note=ok?s.atoms.map(e=>rules[e.type]+' '+(e.type==='damage'&&s.dice?s.dice[0]+'d'+s.dice[1]+(s.dice[2]?'+'+s.dice[2]:''):e.value)+(e.type in ongoing?' × '+e.turns+' 轮':'')+(e.type==='revive'?' · 回复 '+e.value2+'% HP':'')+(['execute','stat_amp','dmg_cap_pct','reflect','lifesteal','dmg_reduce'].includes(e.type)?'%':'')).join(' · '):clean(s.effect)
+ return {title:clean(s.name),type:s.passive?'被动':s.type==='技能'?'战技':clean(s.type),icon:BattleSigils.pick(s),cost:fees.length?fees.map(([k,n])=>(k==='faith'?'信仰':k.toUpperCase())+' '+n).join(' + '):clean(s.cost),note,warn,badges:skillTagList(s,ok,warn),id:100+i,tint:s.isUltimate?'#ffd484':s.passive?'#98e3b8':'#9edcff',fees,reason:arcIndex(s)>=0?'请在极境中施放':s.missingCost?'消耗未注明':!ok?'效果未适配':s.passive?(s.atoms.some(e=>e.type==='last_stand')?(ward.standReady?'待触发':'已用尽'):enabled(s,hero)?'生效中':'未触发'):feeIssue(s)}
  })
 }
 async function cast(id){

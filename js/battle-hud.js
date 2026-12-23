@@ -65,12 +65,21 @@ const BattleHUD=(()=>{
      return '<div>'+stance(a)+'<b>'+a.n+'</b>'+covers+'</div>'
    }).join('')+'</div><p class="fp-note">每人每轮可换阵一次，影响之后的点名。前锋可消耗一次附赠动作，替队友承受下次锁定的单体攻击并反击。防御可反制已锁定的攻击。</p>'
  }
+ function renderTell(a){
+   if(!a.h)return '<span class="tell is-dead">已击败</span>'
+   const info=Tactics.threatInfo(a)
+   const cls='tell is-'+info.kind+(a.charging||a.order?.mv.ultimate?' casting':'')
+   const kindTag=info.kind==='ult'?'<span class="tell-kind is-ult">奥义</span>':info.kind==='aoe'?'<span class="tell-kind is-aoe">群攻</span>':info.kind==='charge'?'<span class="tell-kind is-charge">蓄力</span>':info.kind==='special'?'<span class="tell-kind is-special">异变</span>':''
+   const lead=info.next?'<span class="tell-lead">下轮</span>':''
+   const meta=(info.dmg||info.target||info.interruptNeed)?'<span class="tell-meta">'+(info.dmg?'<em class="tell-dmg">'+info.dmg+'</em>':'')+(info.target?'<span class="tell-tgt">'+info.target+'</span>':'')+(info.interruptNeed?'<span class="tell-brk">破蓄 '+info.interruptNeed+'</span>':'')+'</span>':''
+   return '<span class="'+cls+'">'+lead+kindTag+'<b class="tell-name">'+info.name+'</b>'+meta+'</span>'
+ }
  function enemy(a){
    const selected=a.id===target,br=Tactics.broken(a)
    const hint=a.h?Tactics.threat(a):'已击败'
    const poise=a.poiseMax?'<span class="poise '+(br?'is-broken':'')+'"><i style="--segments:'+a.poiseMax+';--value:'+a.poise/a.poiseMax*100+'%"></i><b>'+(br?'破防 ×1.5 · '+(a.brokenUntil-round+1)+' 轮':'韧性 '+a.poise+'/'+a.poiseMax)+'</b></span>':''
    return '<button class="foe-card '+(!a.h?'fallen':selected?'chosen':'')+'" id="u'+a.id+'" title="'+a.n+' · '+hint+'" onclick="focusUnit('+a.id+')" aria-pressed="'+selected+'">'+
-   '<span class="tell '+(a.charging||a.order?.mv.ultimate?'casting':'')+'">'+hint+'</span>'+
+   renderTell(a)+
    '<span class="figure">'+OmnisUI.circle(a)+pic(a.id)+'</span><span class="foe-stats">'+
    '<span class="foe-title">'+(selected?'◆ ':'')+a.n+'</span>'+
    '<span class="foe-hp">'+bar(a.h,a.max,'#de6958')+'<b>'+a.h+' / '+a.max+'</b></span>'+poise+

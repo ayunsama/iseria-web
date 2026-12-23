@@ -151,17 +151,207 @@ body.is-tactical header button{
 .tactical .om-recent b{font-size:12.5px}
 .tactical .om-recent span{font-size:11px;line-height:1.45;color:#b8c5d2}
 
-/* 5. Give center enemy stage commanding presence */
+/* 5. Give center enemy stage commanding presence & structured Intent Pill */
 .tactical .enemy-lane{
   inset:78px 14% 6px;
 }
 .tactical .tell{
-  padding:4px 14px;
-  font-size:12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:4px 11px;
+  font:500 12px/1.25 system-ui;
   border-radius:999px;
-  background:linear-gradient(90deg,rgba(18,10,14,.78),rgba(66,24,26,.92),rgba(18,10,14,.78));
-  border:1px solid rgba(235,134,104,.62);
-  box-shadow:0 4px 14px rgba(0,0,0,.45);
+  background:linear-gradient(180deg,rgba(14,16,25,.88),rgba(23,16,22,.92));
+  border:1px solid rgba(208,136,104,.48);
+  box-shadow:0 5px 16px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,232,205,.08);
+  backdrop-filter:blur(6px);
+  max-width:min(96%,420px);
+}
+.tactical .tell.is-aoe{
+  border-color:rgba(222,126,188,.58);
+  background:linear-gradient(180deg,rgba(22,14,28,.9),rgba(46,20,38,.92));
+}
+.tactical .tell.is-ult,
+.tactical .tell.casting{
+  border-color:rgba(255,154,96,.8);
+  background:linear-gradient(180deg,rgba(36,14,18,.92),rgba(74,24,22,.94));
+  box-shadow:0 5px 18px rgba(0,0,0,.55),0 0 16px rgba(242,102,62,.32);
+}
+.tactical .tell.is-charge{
+  border-color:rgba(244,196,106,.75);
+  background:linear-gradient(180deg,rgba(30,22,12,.92),rgba(60,40,16,.92));
+}
+.tactical .tell.is-stun,
+.tactical .tell.is-dead{
+  border-color:rgba(146,162,184,.36);
+  background:rgba(14,19,29,.76);
+  color:#a8b8c8;
+  box-shadow:0 3px 10px rgba(0,0,0,.35);
+}
+.tactical .tell.is-heal{
+  border-color:rgba(110,214,164,.52);
+  background:linear-gradient(180deg,rgba(12,24,22,.88),rgba(18,42,36,.9));
+}
+.tell-lead{
+  padding:1px 6px;
+  border-radius:999px;
+  font:600 10px/1.3 system-ui;
+  letter-spacing:.04em;
+  color:#9fb0c2;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(168,186,204,.22);
+  flex:none;
+}
+.tell-kind{
+  padding:1px 6px;
+  border-radius:999px;
+  font:700 10px/1.3 system-ui;
+  letter-spacing:.04em;
+  flex:none;
+}
+.tell-kind.is-aoe{color:#f4c6ff;background:rgba(170,84,214,.28);border:1px solid rgba(214,132,255,.45)}
+.tell-kind.is-ult{color:#ffe2a8;background:rgba(224,78,48,.34);border:1px solid rgba(255,150,104,.55)}
+.tell-kind.is-charge{color:#ffe6a8;background:rgba(214,158,52,.28);border:1px solid rgba(244,200,104,.5)}
+.tell-kind.is-special{color:#c4e6ff;background:rgba(76,148,214,.28);border:1px solid rgba(132,196,255,.45)}
+.tell-name{
+  font:700 12.5px/1.25 Georgia,"Noto Serif CJK SC",serif;
+  color:#fbf0d9;
+  letter-spacing:.03em;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.tell-meta{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding-left:7px;
+  margin-left:1px;
+  border-left:1px solid rgba(226,192,138,.24);
+  flex:none;
+}
+.tell-dmg{
+  font:700 12px/1.2 system-ui;
+  font-variant-numeric:tabular-nums;
+  color:#ffae8a;
+  font-style:normal;
+}
+.tell.is-ult .tell-dmg{color:#ffd08a}
+.tell-tgt{
+  font:600 11px/1.2 system-ui;
+  color:#9fe2f2;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(72,158,186,.16);
+  border:1px solid rgba(132,212,232,.26);
+}
+.tell-brk{
+  font:700 10.5px/1.2 system-ui;
+  color:#ffe19c;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(218,142,46,.24);
+  border:1px solid rgba(245,190,94,.45);
+}
+
+/* Skill & Arcana Semantic Badges (AOE / CD / Effect / Warning) */
+.sk-tags{
+  grid-column:2/-1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin:1px 0 2px;
+}
+.arc .sk-tags{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 3px;flex:none}
+.arc .sk-tag{flex:none}
+.sk-tag{
+  display:inline-flex;
+  align-items:center;
+  padding:1px 7px;
+  border-radius:999px;
+  font:600 10.5px/1.35 system-ui;
+  letter-spacing:.02em;
+  background:rgba(16,26,40,.9);
+  border:1px solid rgba(154,172,194,.3);
+  color:#c2d0de;
+  white-space:nowrap;
+}
+.sk-tag.is-aoe,.dlg-chip.is-aoe{
+  background:rgba(116,62,174,.28);
+  border-color:rgba(196,136,255,.58);
+  color:#ebd0ff;
+}
+.sk-tag.is-single,.dlg-chip.is-single{
+  background:rgba(28,40,56,.72);
+  border-color:rgba(146,166,190,.3);
+  color:#aebfcf;
+}
+.sk-tag.is-cd,.dlg-chip.is-cd{
+  background:rgba(36,74,104,.34);
+  border-color:rgba(112,184,232,.5);
+  color:#a8dcff;
+}
+.sk-tag.is-cd-active,.dlg-chip.is-cd-active{
+  background:rgba(146,42,38,.36);
+  border-color:rgba(255,134,116,.65);
+  color:#ffc2b4;
+}
+.sk-tag.is-ult,.dlg-chip.is-ult{
+  background:rgba(154,106,30,.32);
+  border-color:rgba(248,208,116,.62);
+  color:#ffe7a8;
+}
+.sk-tag.is-fire,.dlg-chip.is-fire{
+  background:rgba(168,62,28,.3);
+  border-color:rgba(255,146,96,.55);
+  color:#ffc8a6;
+}
+.sk-tag.is-bleed,.dlg-chip.is-bleed{
+  background:rgba(154,34,54,.32);
+  border-color:rgba(244,114,136,.55);
+  color:#ffbac6;
+}
+.sk-tag.is-poison,.dlg-chip.is-poison{
+  background:rgba(56,124,62,.3);
+  border-color:rgba(136,222,126,.52);
+  color:#c2f5b8;
+}
+.sk-tag.is-heal,.dlg-chip.is-heal{
+  background:rgba(34,116,92,.3);
+  border-color:rgba(114,228,186,.5);
+  color:#b6f6dc;
+}
+.sk-tag.is-divine,.dlg-chip.is-divine{
+  background:rgba(132,114,52,.28);
+  border-color:rgba(240,218,136,.52);
+  color:#fbf0bc;
+}
+.sk-tag.is-magic,.dlg-chip.is-magic{
+  background:rgba(40,94,142,.3);
+  border-color:rgba(122,198,255,.5);
+  color:#bde4ff;
+}
+.sk-tag.is-passive,.dlg-chip.is-passive{
+  background:rgba(36,104,76,.3);
+  border-color:rgba(126,220,174,.5);
+  color:#b8f0d4;
+}
+.sk-tag.is-cond,.dlg-chip.is-cond{
+  background:rgba(134,88,36,.3);
+  border-color:rgba(236,184,104,.5);
+  color:#f9ddb0;
+}
+.sk-tag.is-warn,.dlg-chip.is-warn{
+  background:rgba(164,34,34,.38);
+  border-color:rgba(255,116,102,.7);
+  color:#ffc4bc;
+}
+.dlg-chip.is-cost{
+  background:rgba(126,96,42,.24);
+  border-color:rgba(222,188,116,.52);
+  color:#f6dea4;
 }
 .tactical .foe-stats{
   background:linear-gradient(180deg,rgba(12,15,23,.82),rgba(18,16,22,.92));
@@ -474,6 +664,17 @@ body.is-tactical header button{
     grid-template-columns:repeat(var(--count),minmax(130px,1fr));
     grid-template-rows:minmax(0,1fr);
   }
+  .tactical .tell{
+    gap:4px;
+    padding:3px 7px;
+    font-size:10.5px;
+    flex-wrap:wrap;
+    border-radius:8px;
+  }
+  .tell-name{font-size:11px}
+  .tell-meta{padding-left:5px;gap:4px}
+  .tell-dmg{font-size:10.5px}
+  .tell-tgt,.tell-lead,.tell-kind{font-size:9.5px;padding:1px 4px}
   .tactical .windows,
   .tactical .windows:has(.is-squad){
     height:286px;

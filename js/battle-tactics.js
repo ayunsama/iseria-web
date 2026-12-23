@@ -75,6 +75,24 @@ const Tactics=(()=>{
    const aim=targets.length>1?'× '+targets.length+' 人':'→ '+(units[targets[0]]?.n.split('·')[0]||'—')
    return prefix+risk+clean(mv.name)+' · '+(projected(n)+(mv.echo?mv.ultimate?3:2:0)+(mv.rage?2:0))+'–'+(projected(n*s)+(mv.echo?mv.ultimate?18:12:0)+(mv.rage?16:0))+' '+aim+(u.charging?' · 打断还需 '+Math.max(0,u.limit-u.startHP+u.h):'')
  }
+ function threatInfo(u){
+   const {mv,targets,when}=u.order
+   const next=when>round
+   if(mv.rift)return {next,kind:'special',name:'兽潮裂隙',dmg:'',target:'召唤援军',interruptNeed:0}
+   if(mv.concept)return {next,kind:'ult',name:'概念湮灭',dmg:'感知 DC26',target:'全队判定',interruptNeed:0}
+   if(mv.skip)return {next,kind:'stun',name:'眩晕 · 跳过',dmg:'',target:'',interruptNeed:0}
+   if(mv.charge)return {next,kind:'charge',name:'蓄力奥义',dmg:'1 轮后释放',target:'',interruptNeed:0}
+   if(mv.echo?.heal&&!mv.ultimate)return {next,kind:'heal',name:clean(mv.name),dmg:'自愈',target:'',interruptNeed:0}
+   if(mv.ultimate&&u.omnis===3)return {next,kind:'ult',name:'终焉万骸归葬',dmg:'敏捷 DC26',target:'全队判定',interruptNeed:0}
+   const [n,s,f=0]=mv.dice||u.atkDice||[2,8,4+u.stage*2]
+   const projected=v=>Math.max(1,Math.min(round<=until?4:Infinity,Math.floor((v+f)*(mv.scale||1)*(duel?1.5:1))))
+   const minD=projected(n)+(mv.echo?mv.ultimate?3:2:0)+(mv.rage?2:0)
+   const maxD=projected(n*s)+(mv.echo?mv.ultimate?18:12:0)+(mv.rage?16:0)
+   const kind=mv.ultimate?'ult':mv.aoe>1?'aoe':'attack'
+   const targetLabel=targets.length>1?'×'+targets.length+' 人':'▸ '+(units[targets[0]]?.n.split('·')[0]||'—')
+   const interruptNeed=u.charging?Math.max(0,u.limit-u.startHP+u.h):0
+   return {next,kind,name:clean(mv.name),dmg:minD+'–'+maxD,target:targetLabel,interruptNeed}
+ }
  function targetOf(id){
    return enemies().some(i=>units[i].order?.targets.includes(id))
  }
@@ -263,5 +281,5 @@ const Tactics=(()=>{
  const melee=(a,s)=>a.row&&(!s||['战技','技能'].includes(s.type))&&!/箭|弓|射击|飞刀|投掷|远程/.test(s?.name||'')?(a.row==='rear'?.5:1.15):1
  const vulnerable=u=>broken(u)?1.5:1
  const protectionLoss=u=>(broken(u)?6:0)+(u.thermalUntil>=round?4:0)
- return {start,join,refresh,threat,targetOf,actable,guard,cover,toggle,resolve,counter,impact,interrupt,phaseChange,radiance,assist,onRound,spend,empowered,crit,melee,vulnerable,broken,protectionLoss,gain,get state(){return state}}
+ return {start,join,refresh,threat,threatInfo,targetOf,actable,guard,cover,toggle,resolve,counter,impact,interrupt,phaseChange,radiance,assist,onRound,spend,empowered,crit,melee,vulnerable,broken,protectionLoss,gain,get state(){return state}}
 })()
