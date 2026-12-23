@@ -209,46 +209,82 @@ const fieldParty=(()=>{
    if(pool)out.push('<span class="fp-chip" title="'+pool[key]+'">✦ '+key+'</span>')
    return out.join('')
  }
+ let _selItem=0,_hoverGear=-1,_selSlot='主手'
+ function gearPreviewHtml(){
+   const curDef=defense(cfg.hero,eq)
+   const curHit=hitBonusOf(cfg.hero,eq)
+   const curAtk=clean(eq.主手?.面板效果?.攻击力||'1d8+4')
+   const cand=_hoverGear>=0?options[_hoverGear]:null
+   const nextEq=cand?{...eq,[cand.slot]:cand.item}:eq
+   const nextDef=defense(cfg.hero,nextEq)
+   const nextHit=hitBonusOf(cfg.hero,nextEq)
+   const nextAtk=clean(nextEq.主手?.面板效果?.攻击力||'1d8+4')
+   const diffRow=(lbl,oldV,newV)=>{
+     const d=newV-oldV
+     const cls=d>0?'is-up':d<0?'is-down':''
+     return '<div class="rm-diff-row"><span>'+lbl+'</span><em>'+oldV+'</em><i>→</i><b class="'+cls+'">'+newV+(d?' ('+(d>0?'+':'')+d+')':'')+'</b></div>'
+   }
+   const showItem=cand?cand.item:eq[_selSlot]
+   const affixKey=showItem?.传奇词条
+   const affixPool=Object.values(LegendAffixes).find(p=>typeof affixKey==='string'&&Object.hasOwn(p,affixKey))
+   const effText=affixPool?'✦ '+affixKey+'：'+affixPool[affixKey]:showItem?.物品名?(itemChips(showItem)?'已附带面板数值加成':'常驻装备，无额外词条'):'当前槽位为空，悬停右侧备选装备预览属性变化'
+   return '<div class="rm-effect-hero">'+
+       '<small>'+(cand?'换装预览 · '+clean(cand.name):'当前着装 · '+_selSlot)+'</small>'+
+       '<strong>'+clean(showItem?.物品名||'空槽位')+'</strong>'+
+       '<p>'+effText+'</p>'+
+     '</div>'+
+     '<div class="rm-equip-hero">'+
+       '<img src="'+(art.face1||'')+'" alt="">'+
+       '<div><h3>'+clean(hero.n)+'</h3><small>悬停右侧备选装备预览绿升红降 Diff</small></div>'+
+     '</div>'+
+     '<div class="rm-diff-table">'+
+       diffRow('防御值',curDef,nextDef)+
+       diffRow('主手命中',curHit,nextHit)+
+       '<div class="rm-diff-row"><span>主手骰面</span><em>'+curAtk+'</em><i>→</i><b class="'+(nextAtk!==curAtk?'is-gold':'')+'">'+nextAtk+'</b></div>'+
+     '</div>'+
+     '<div class="dlg-actions"><button type="button" onclick="dlg.close()">返回战场</button></div>'
+ }
+ function hoverGear(idx,slot){
+   if(slot)_selSlot=slot
+   _hoverGear=idx
+   const box=$('fp-gear-insp')
+   if(box)box.innerHTML=gearPreviewHtml()
+ }
  function gearMenu(){
    if(busy||phase!=='fight')return
    ensureStyle()
-   const wName=clean(eq.主手?.物品名||'基础攻击')
-   const wAtk=clean(eq.主手?.面板效果?.攻击力||'1d8+4')
-   const bar='<div class="fp-bar">'+
-     '<span class="fp-kpi">当前防御 <b>'+hero.def+'</b></span>'+
-     '<span class="fp-kpi">主手命中 <b>+'+(hero.hitBonus??7)+'</b></span>'+
-     '<span class="fp-kpi">主手武器 <b>'+wName+' ('+wAtk+')</b></span>'+
-     '<span class="fp-kpi '+(bonus?'is-ready':'is-off')+'">附赠动作 <b>'+(bonus?'可用':'已用')+'</b></span>'+
-   '</div>'
+   _hoverGear=-1
    const rows=slots.map(k=>{
      const it=eq[k],filled=!!(it&&it.物品名)
      const meta=tierOf(filled?it.品阶:'普通')
      const nm=filled?clean(it.物品名):'空槽'
-     const chips=filled?(itemChips(it)||'<span class="fp-chip">仅展示</span>'):''
-     return '<div class="fp-slot '+(filled?'is-filled':'is-empty')+'" style="--fp-c:'+(filled?meta.c:'#5a6570')+';--fp-bg:'+(filled?meta.bg:'#0c141f')+'">'+
+     return '<button type="button" class="rm-slot-row'+(k===_selSlot?' is-sel':'')+(filled?'':' is-empty')+'" onmouseenter="fieldParty.hoverGear(-1,\''+k+'\')" onclick="fieldParty.hoverGear(-1,\''+k+'\')">'+
+       '<span class="rm-slot-k">'+k+'</span>'+
        '<img src="'+slotIconMap[k]+'" alt="">'+
-       '<div class="fp-slot-body">'+
-         '<div class="fp-slot-top"><span>'+k+'</span><i class="fp-rank">'+clean(meta.lbl)+'</i></div>'+
-         '<b class="fp-slot-name" title="'+nm+'">'+nm+'</b>'+
-         '<div class="fp-slot-stat">'+chips+'</div>'+
-       '</div>'+
-     '</div>'
+       '<b class="rm-slot-v" style="color:'+(filled?meta.c:'#7c8894')+'">'+nm+'</b>'+
+       '<span class="rm-slot-s">'+(filled?(armor(it)?'防 +'+armor(it):it.面板效果?.攻击力?clean(it.面板效果.攻击力):''):'')+'</span>'+
+     '</button>'
    }).join('')
    const buttons=options.map(({slot,name,item},i)=>{
      const meta=tierOf(item.品阶)
      const equippedNow=eq[slot]?.物品名===name
      const disabled=!bonus||equippedNow
-     return '<button class="fp-opt" style="--fp-c:'+meta.c+';--fp-bg:'+meta.bg+'" '+(disabled?'disabled':'')+' onclick="fieldParty.equip('+i+')">'+
+     return '<button type="button" class="fp-opt rm-gear-cand" '+(disabled?'disabled':'')+' onmouseenter="fieldParty.hoverGear('+i+',\''+slot+'\')" onmouseleave="fieldParty.hoverGear(-1,\''+slot+'\')" onclick="fieldParty.equip('+i+')">'+
        '<img src="'+slotIconMap[slot]+'" alt="">'+
-       '<span><strong>'+clean(name)+'</strong><small><i class="fp-rank">'+clean(meta.lbl)+'</i><span>'+slot+'</span>'+itemChips(item)+(equippedNow?'<em>· 已着装</em>':'')+'</small></span>'+
+       '<span class="rm-row-main"><strong style="color:'+meta.c+'">'+clean(name)+'</strong><small>'+slot+(equippedNow?' · 已着装':'')+'</small></span>'+
+       '<span class="rm-gear-stat">'+(item.面板效果?.攻击力?clean(item.面板效果.攻击力):'')+(armor(item)?' 防+'+armor(item):'')+'</span>'+
      '</button>'
    }).join('')
-   modal('装备 · 防御 '+hero.def,
-     bar+
-     '<div class="fp-grid">'+rows+'</div>'+
-     '<div class="fp-sec-h"><span>可替换装备</span><small>'+(options.length?options.length+' 件可用':'无')+'</small></div>'+
-     (buttons?'<div class="fp-opts">'+buttons+'</div>':'<div class="fp-empty">当前行囊没有可替换装备</div>')+
-     '<div class="fp-note">换装消耗本轮附赠动作，战斗结算时保存回存档。</div>'
+   modal('武装切换 · '+(bonus?'附赠动作可用':'本轮附赠已用'),
+     '<div class="rm-md">'+
+       '<div class="rm-pane rm-pane-left" id="fp-gear-insp">'+gearPreviewHtml()+'</div>'+
+       '<div class="rm-pane rm-pane-right">'+
+         '<div class="fp-sec-h"><span>当前装备槽位</span><small>悬停查看词条</small></div>'+
+         '<div class="rm-slot-list">'+rows+'</div>'+
+         '<div class="fp-sec-h" style="margin-top:8px"><span>可替换装备</span><small>'+(options.length?options.length+' 件可用 · 点击换装':'无')+'</small></div>'+
+         (buttons?'<div class="rm-tray-list">'+buttons+'</div>':'<div class="fp-empty">当前行囊没有可替换装备</div>')+
+       '</div>'+
+     '</div>'
    )
  }
  function equip(i){
@@ -258,24 +294,72 @@ const fieldParty=(()=>{
    chronicle(hero.n+' 换装 · '+clean(o.name));dlg.close();paint()
  }
  const useful=c=>[['hp','h','max'],['mp','mp','mpMax'],['sp','sp','spMax'],['faith','faith','faithMax']].some(([key,v,m])=>c[key]>0&&hero[v]!=null&&hero[v]<hero[m])
+ function itemInspectorHtml(idx){
+   const c=consumables[idx]
+   if(!c)return '<div class="dlg-empty"><b>行囊暂无可用战斗补给</b>在旅途中购买疗伤药、星露或圣水后即可在此随时饮用。</div>'
+   const out=c.qty<=0,full=!useful(c)
+   const reason=out?'已用尽':!bonus?'本轮附赠已用':full?'状态已满':''
+   const icon=c.mp>0&&!c.hp?6:c.faith>0&&!c.hp?27:5
+   const effParts=[]
+   if(c.hp>0)effParts.push('+'+c.hp+' HP')
+   if(c.mp>0)effParts.push('+'+c.mp+' MP')
+   if(c.sp>0)effParts.push('+'+c.sp+' SP')
+   if(c.faith>0)effParts.push('+'+c.faith+' 信仰')
+   const barRow=(lbl,cur,max,gain,cls)=>{
+     if(!max)return ''
+     const pct=Math.max(0,Math.min(100,cur/max*100))
+     const realGain=gain>0?Math.min(max-cur,gain):0
+     const gPct=realGain/max*100
+     return '<div class="rm-prev-bar is-'+cls+'"><div class="rm-res-top"><span>'+lbl+'</span><b>'+cur+'/'+max+(realGain>0?' <em class="delta-heal">+'+realGain+'</em>':'')+'</b></div><div class="rm-res-trk"><i style="width:'+pct+'%"></i>'+(gPct>0?'<span class="ghost-heal" style="left:'+pct+'%;width:'+gPct+'%"></span>':'')+'</div></div>'
+   }
+   return '<div class="rm-effect-hero">'+
+       '<small>即时效果 · 饮用预演</small>'+
+       '<strong>'+(effParts.join(' · ')||clean(c.desc))+'</strong>'+
+       '<p>'+clean(c.desc)+'</p>'+
+     '</div>'+
+     '<div class="rm-insp-head">'+glyph(icon)+
+       '<div class="rm-insp-meta"><h3>'+clean(c.name)+'</h3><div class="sk-tags"><span class="sk-tag">持有 × '+c.qty+'</span><span class="sk-tag">附赠动作</span></div></div>'+
+     '</div>'+
+     '<div class="rm-item-preview-card">'+
+       '<img src="'+(art.face1||'')+'" alt="">'+
+       '<div class="rm-item-preview-bars">'+
+         '<b>'+clean(hero.n)+' · 预备回复进度条</b>'+
+         barRow('HP',hero.h,hero.max,c.hp||0,'hp')+
+         (hero.mp!=null&&hero.mpMax?barRow('MP',hero.mp,hero.mpMax,c.mp||0,'mp'):'')+
+         (hero.sp!=null&&hero.spMax?barRow('SP',hero.sp,hero.spMax,c.sp||0,'sp'):'')+
+         (hero.faith!=null&&hero.faithMax?barRow('信仰',hero.faith,hero.faithMax,c.faith||0,'faith'):'')+
+       '</div>'+
+     '</div>'+
+     '<div class="dlg-actions"><button type="button" onclick="dlg.close()">返回战场</button><button type="button" class="gold" '+(reason?'disabled':'')+' onclick="fieldParty.useConsumable('+idx+')">'+(reason||'立即使用 ›')+'</button></div>'
+ }
+ function previewItem(idx){
+   _selItem=idx
+   const box=$('fp-item-insp');if(box)box.innerHTML=itemInspectorHtml(idx)
+   dlg.querySelectorAll('.tray .folio').forEach((el,k)=>el.classList.toggle('is-sel',k===idx))
+ }
  function itemMenu(){
    if(busy||phase!=='fight')return
-   const sub='<div class="dlg-subbar"><span>使用药剂消耗本轮附赠动作 · 战后同步扣除存档数量</span><b>'+(bonus?'附赠动作可用':'本轮附赠已用')+'</b></div>'
+   const defIdx=consumables.findIndex(c=>c.qty>0&&useful(c))
+   _selItem=defIdx>=0?defIdx:0
    const tiles=consumables.map((c,i)=>{
-     const out=c.qty<=0
-     const full=!useful(c)
-     const reason=out?'已用尽':!bonus?'本轮附赠已用':full?'状态已满':''
+     const out=c.qty<=0,full=!useful(c)
+     const reason=out?'已用尽':!bonus?'附赠已用':full?'已满':''
      const icon=c.mp>0&&!c.hp?6:c.faith>0&&!c.hp?27:5
-     const tone=c.hp>0?'#ff9580':c.mp>0?'#7ec8ff':'#ffd580'
-     return '<button class="folio" style="--tone:'+tone+'" '+(reason?'disabled':'')+' onclick="fieldParty.useConsumable('+i+')">'+
+     return '<button type="button" class="folio rm-skill-row'+(i===_selItem?' is-sel':'')+(reason?' is-dim':'')+'" onmouseenter="fieldParty.previewItem('+i+')" onclick="fieldParty.previewItem('+i+')">'+
        glyph(icon)+
-       '<span class="statline"><small>消耗品</small><b>'+clean(c.name)+'</b></span>'+
-       '<strong>× '+c.qty+'</strong>'+
-       '<span class="trait">'+clean(c.desc)+'</span>'+
-       '<span class="tip">'+(reason||'立即使用')+'</span>'+
+       '<span class="rm-row-main"><b class="rm-row-title">'+clean(c.name)+'</b></span>'+
+       '<strong class="rm-item-cnt">: '+c.qty+'</strong>'+
      '</button>'
    }).join('')
-   modal('随身药剂与补给',sub+(tiles?'<div class="tray">'+tiles+'</div>':'<div class="dlg-empty"><b>行囊暂无可用战斗补给</b>在旅途中购买疗伤药、星露或圣水后即可在此随时饮用。</div>'))
+   modal('随身背包 · '+(bonus?'附赠动作可用':'本轮附赠已用'),
+     '<div class="rm-md">'+
+       '<div class="rm-pane rm-pane-left" id="fp-item-insp">'+itemInspectorHtml(_selItem)+'</div>'+
+       '<div class="rm-pane rm-pane-right">'+
+         '<div class="fp-sec-h"><span>随身补给清单</span><small>悬停左侧即刻预演血条涨落</small></div>'+
+         '<div class="tray rm-tray-list">'+(tiles||'<div class="dlg-empty"><b>行囊空空如也</b>暂无可用消耗品。</div>')+'</div>'+
+       '</div>'+
+     '</div>'
+   )
  }
  function useConsumable(i){
    const c=consumables[i]
@@ -454,5 +538,5 @@ const fieldParty=(()=>{
    r.companion=roster.map(u=>u.n).join('、')||null
  }
 
- return {init,gearMenu,equip,itemMenu,useConsumable,reserves,squadPanel,setStrategy,swap,plan,move,update,onRoundStart,finish,roll:()=>dice(eq?.主手)}
+ return {init,gearMenu,hoverGear,equip,itemMenu,previewItem,useConsumable,reserves,squadPanel,setStrategy,swap,plan,move,update,onRoundStart,finish,roll:()=>dice(eq?.主手)}
 })()

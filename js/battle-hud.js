@@ -71,7 +71,21 @@ const BattleHUD=(()=>{
    const cls='tell is-'+info.kind+(a.charging||a.order?.mv.ultimate?' casting':'')
    const kindTag=info.kind==='ult'?'<span class="tell-kind is-ult">奥义</span>':info.kind==='aoe'?'<span class="tell-kind is-aoe">群攻</span>':info.kind==='charge'?'<span class="tell-kind is-charge">蓄力</span>':info.kind==='special'?'<span class="tell-kind is-special">异变</span>':''
    const lead=info.next?'<span class="tell-lead">下轮</span>':''
-   const meta=(info.dmg||info.target||info.interruptNeed)?'<span class="tell-meta">'+(info.dmg?'<em class="tell-dmg">'+info.dmg+'</em>':'')+(info.target?'<span class="tell-tgt">'+info.target+'</span>':'')+(info.interruptNeed?'<span class="tell-brk">破蓄 '+info.interruptNeed+'</span>':'')+'</span>':''
+   const ids=info.targetIds||[]
+   const liveAll=livingAllies().length
+   let tgtHtml=''
+   if(ids.length&&liveAll>1&&ids.length>=liveAll){
+     tgtHtml='<span class="tell-all">全体 '+ids.length+' 人</span>'
+   }else if(ids.length){
+     tgtHtml='<span class="tell-avatars">'+ids.map(id=>{
+       const u=units[id],src=art['face'+id]||u?.avatar||''
+       const nm=u?u.n.split('·')[0]:''
+       return src?'<img class="tell-ava" src="'+src+'" alt="'+nm+'" title="锁定 '+nm+'">':'<span class="tell-tgt">▸ '+nm+'</span>'
+     }).join('')+'</span>'
+   }else if(info.target){
+     tgtHtml='<span class="tell-tgt">'+info.target+'</span>'
+   }
+   const meta=(info.dmg||tgtHtml||info.interruptNeed)?'<span class="tell-meta">'+(info.dmg?'<em class="tell-dmg">'+info.dmg+'</em>':'')+tgtHtml+(info.interruptNeed?'<span class="tell-brk">破蓄 '+info.interruptNeed+'</span>':'')+'</span>':''
    return '<span class="'+cls+'">'+lead+kindTag+'<b class="tell-name">'+info.name+'</b>'+meta+'</span>'
  }
  function enemy(a){
