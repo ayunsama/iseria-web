@@ -1053,7 +1053,7 @@
       });
       return (
         '<div class="card sf-read sf-equipment">' +
-          '<div class="card-head"><span class="card-title">九槽装备栏</span><span class="tag">' + cleanKeys(eqs).length + ' 已着装</span><button type="button" class="sf-to-skills">技能 '+glyph('down')+'</button></div>' +
+          '<div class="card-head"><span class="card-title">九槽装备栏</span><span class="tag">' + cleanKeys(eqs).length + ' 已着装</span></div>' +
           '<div class="sf-equipment-grid">' +
             slots.map(function (sl) {
               var rawIt = eqs[sl];
@@ -1908,13 +1908,6 @@
       if (nm && nm.trim()) mutateVars(function (v) { v.主角.基础状态.自身状态[nm.trim()] = { 说明: "手动添加" }; }, "已添加状态");
     });
 
-    const toSkills=view.querySelector(".sf-to-skills");
-    if(toSkills) toSkills.onclick=()=>{
-      const skill=view.querySelector(".sf-skill-list");
-      if(!skill)return;
-      skill.focus({preventScroll:true});
-      container.scrollTop+=skill.getBoundingClientRect().top-container.getBoundingClientRect().top-view.querySelector(".sf-nav").offsetHeight-10;
-    };
     var qBag = container.querySelector("#sb-bag-q");
     if (qBag) qBag.addEventListener("input", function () { const start=qBag.selectionStart;
       sbState.bagSearch=qBag.value;render(container);

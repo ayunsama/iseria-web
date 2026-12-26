@@ -13,10 +13,15 @@
 
   var sceneBannerCollapsed = false;
 
-  /* 角色名 → 本地高清立绘（优先统一视觉资产调度中心） */
+  /* 角色名 → 本地高清立绘（优先 ComfyUI 实时绘像缓存，再回落统一视觉资产调度中心） */
   function findAvatar(name, ctx) {
     var n = String(name || "").trim();
     if (!n) return "";
+    if (window.IseriaComfyStudio && typeof window.IseriaComfyStudio.isEnabled === "function" && window.IseriaComfyStudio.isEnabled()) {
+      var stChat = window.ST && window.ST.store && window.ST.store.activeChat && window.ST.store.activeChat();
+      var comfyAv = window.IseriaComfyStudio.resolvePortraitOverride((stChat && stChat.id) || "global", n);
+      if (comfyAv) return comfyAv;
+    }
     if (window.ISERIA_VISUALS && typeof window.ISERIA_VISUALS.resolvePersonAvatar === "function") {
       var u = window.ISERIA_VISUALS.resolvePersonAvatar(n);
       if (u && !u.includes("/svg/")) return u;
@@ -131,9 +136,13 @@
       var nearBefore = (beforeSegs[beforeSegs.length - 1] || "").trim();
       var av = findAvatar(who.trim(), { before: nearBefore, speech: String(speech || "").trim(), mood: String(mood || "").trim() });
       var isSvgIcon = av && /\.svg(?:\?|$)/i.test(av);
-      var avHtml = av
+      var comfyOn = !!(window.IseriaComfyStudio && window.IseriaComfyStudio.isEnabled && window.IseriaComfyStudio.isEnabled());
+      var avInner = av
         ? '<img class="dlg-av' + (isSvgIcon ? ' is-relic' : '') + '" src="' + esc(av) + '" alt="' + esc(who.trim()) + '"' + (isSvgIcon ? ' style="object-fit:contain;padding:6px;background:radial-gradient(circle,#2f445c,#141d28);border-color:#d8b363;"' : '') + ' />'
         : '<div class="dlg-av-mono">' + esc(who.trim().slice(0, 1)) + '</div>';
+      var avHtml = comfyOn
+        ? '<span class="dlg-av-wrap">' + avInner + '<button type="button" class="comfy-av-btn" data-comfy-portrait="' + esc(who.trim()) + '" data-comfy-mood="' + esc(String(mood || "").trim()) + '" data-comfy-speech="' + esc(String(speech || "").trim().slice(0, 140)) + '" title="使用本地 ComfyUI 为「' + esc(who.trim()) + '」实时绘像">✦</button></span>'
+        : avInner;
       return block(
         '<div class="dlg-row">' + avHtml +
           '<div style="flex:1;min-width:0;"><div class="dlg-who">' + esc(who.trim()) +
@@ -396,8 +405,9 @@
 
     // 等长改写、切换思考显示及场景变化也要刷新。流式帧不序列化历史。
     var world = (chat && chat.variables) || {};
+    var comfyEnabled = !!(window.IseriaComfyStudio && window.IseriaComfyStudio.isEnabled && window.IseriaComfyStudio.isEnabled());
     var fp = streaming ? "streaming" : JSON.stringify([
-      chat && chat.id, msgs.length, userName, thinkMode, sceneBannerCollapsed,
+      chat && chat.id, msgs.length, userName, thinkMode, sceneBannerCollapsed, comfyEnabled,
       world.世界, world.$flags && world.$flags.紧张度,
       visibleMsgs.map(function (m) {
         var p = m.parsed || {};
@@ -462,7 +472,10 @@
             '</span>' +
           '</div>' +
         '</div>' +
-        '<button class="sb-toggle" id="btn-toggle-scene-banner" type="button">' + (sceneBannerCollapsed ? "展开画幅" : "收起画幅") + '</button>' +
+        '<div class="comfy-scene-bar">' +
+          (comfyEnabled ? '<button class="comfy-chip" id="btn-comfy-scene-banner" type="button" title="调用本地 ComfyUI 根据当前地点与剧情实时生成场景图">✦ 实时绘景</button>' : '') +
+          '<button class="sb-toggle" id="btn-toggle-scene-banner" type="button">' + (sceneBannerCollapsed ? "展开画幅" : "收起画幅") + '</button>' +
+        '</div>' +
       '</div>';
     scrollEl.appendChild(bannerEl);
 
@@ -586,6 +599,23 @@
         paintStory();
       });
     }
+    var comfyBannerBtn = scrollEl.querySelector("#btn-comfy-scene-banner");
+    if (comfyBannerBtn) {
+      comfyBannerBtn.addEventListener("click", function () {
+        if (window.IseriaComfyStudio) window.IseriaComfyStudio.triggerSceneWorkbench();
+      });
+    }
+    scrollEl.querySelectorAll("[data-comfy-portrait]").forEach(function (btn) {
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (!window.IseriaComfyStudio) return;
+        window.IseriaComfyStudio.triggerPortraitWorkbench(
+          btn.getAttribute("data-comfy-portrait"),
+          btn.getAttribute("data-comfy-mood") || "",
+          btn.getAttribute("data-comfy-speech") || ""
+        );
+      });
+    });
 
     scrollEl.querySelectorAll("[data-hero-whisper]").forEach(function (cardEl) {
       cardEl.addEventListener("click", function () {
@@ -743,6 +773,12 @@
         if (window.ST_HOST_BRIDGE) window.ST_HOST_BRIDGE.eventEmit("MESSAGE_RECEIVED");
       }
     });
+    if (window.IseriaComfyStudio && typeof window.IseriaComfyStudio.subscribe === "function") {
+      window.IseriaComfyStudio.subscribe(function () {
+        lastRenderedFingerprint = "";
+        paintStory();
+      });
+    }
     await store.loadAll();
     if (window.ISERIA_ORIG && typeof window.ISERIA_ORIG.prewarmHeroSpirit === "function") {
       window.ISERIA_ORIG.prewarmHeroSpirit();

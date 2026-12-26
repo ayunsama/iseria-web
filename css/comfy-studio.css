@@ -1,0 +1,202 @@
+/* ============================================================
+   Iseria ComfyUI Live Image Studio Styles
+   Blends seamlessly into both bright vellum and dark scene modes.
+   ============================================================ */
+
+.comfy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(190, 148, 75, 0.55);
+  background: rgba(251, 246, 234, 0.9);
+  color: var(--ink-0);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 150ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.comfy-chip:hover:not(:disabled) {
+  border-color: var(--wax);
+  color: var(--wax);
+  box-shadow: 0 3px 10px rgba(153, 115, 54, 0.2);
+}
+.comfy-chip:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.comfy-chip.is-busy::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: comfySpin 0.8s linear infinite;
+}
+
+.story-pane:not([data-reader="scroll"]) .comfy-chip {
+  background: rgba(20, 38, 33, 0.86);
+  color: #f3d69a;
+  border-color: rgba(226, 188, 114, 0.48);
+}
+.story-pane:not([data-reader="scroll"]) .comfy-chip:hover:not(:disabled) {
+  background: rgba(34, 62, 53, 0.94);
+  border-color: #ffe3aa;
+  color: #fff3d1;
+}
+
+#placeLine .comfy-scene-bar {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sb-bar .comfy-scene-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Portrait redraw trigger on dialogue avatar */
+.dlg-av-wrap {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+.comfy-av-btn {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #e7c27c;
+  background: linear-gradient(135deg, #273e36, #13221d);
+  color: #f8dfa3;
+  font-size: 11px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 160ms ease, transform 160ms ease, background 160ms ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+}
+.dlg-row:hover .comfy-av-btn,
+.dlg-row:focus-within .comfy-av-btn,
+.comfy-av-btn.is-busy {
+  opacity: 1;
+  transform: scale(1);
+}
+.comfy-av-btn:hover {
+  background: linear-gradient(135deg, #962920, #6c1c16);
+  color: #fff3d1;
+}
+@media (max-width: 1024px) {
+  .comfy-av-btn {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
+/* Settings Tab & Prompt Workbench */
+.comfy-status-line {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--vellum-0);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-1);
+}
+.comfy-status-line[data-tone="ok"] {
+  border-color: rgba(46, 107, 74, 0.45);
+  background: rgba(46, 107, 74, 0.09);
+  color: var(--sage);
+}
+.comfy-status-line[data-tone="error"] {
+  border-color: rgba(150, 41, 32, 0.45);
+  background: rgba(150, 41, 32, 0.08);
+  color: var(--wax);
+}
+
+.comfy-cors-tip {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(153, 115, 54, 0.09);
+  border: 1px dashed var(--line-strong);
+  font-size: 12px;
+  color: var(--ink-1);
+  line-height: 1.65;
+}
+.comfy-cors-tip code {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(41, 30, 20, 0.08);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  word-break: break-all;
+}
+
+.comfy-wf-area {
+  width: 100%;
+  min-height: 155px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  padding: 9px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: var(--vellum-1);
+  color: var(--ink-0);
+  resize: vertical;
+}
+
+.comfy-preview-box {
+  margin-top: 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--vellum-0);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.comfy-preview-box img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  background: #141918;
+}
+.comfy-preview-meta {
+  padding: 8px 11px;
+  font-size: 12px;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.comfy-mode-switch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.comfy-mode-switch button {
+  flex: 1;
+}
+
+@keyframes comfySpin {
+  to { transform: rotate(360deg); }
+}

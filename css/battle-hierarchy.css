@@ -881,6 +881,7 @@ dialog:has(.school) .tray .folio.rm-skill-row img.relic{
     gap:4px;
     padding:4px;
   }
+  .tactical .party .member{padding:3px 4px}
   .cmd-primary{grid-template-columns:1fr;gap:4px}
   .cmd-primary button{padding:5px 6px;gap:5px}
   .cmd-primary button img.icoimg{width:20px;height:20px}
@@ -892,4 +893,72 @@ dialog:has(.school) .tray .folio.rm-skill-row img.relic{
   .rm-md{grid-template-columns:1fr;max-height:76vh;overflow-y:auto}
   .rm-slot-list{grid-template-columns:1fr}
   .tell-ava{width:16px;height:16px}
+}
+
+/* ============================================================
+   Immersive Tactical Feedback & Command Polish
+   ============================================================ */
+@keyframes cmdSheen {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+@keyframes chosenPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(242, 209, 134, 0.45), 0 8px 24px rgba(242, 209, 134, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(255, 224, 150, 0.78), 0 10px 30px rgba(242, 209, 134, 0.3);
+  }
+}
+@keyframes mdReveal {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.tactical .cmd-primary button,
+.tactical .cmd-utils button {
+  position: relative;
+  overflow: hidden;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background 160ms ease, box-shadow 180ms ease;
+}
+.tactical .cmd-primary button::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 232, 178, 0.2), transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+.tactical .cmd-primary button:hover:not(:disabled)::after {
+  opacity: 1;
+  animation: cmdSheen 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tactical .cmd-primary button:active:not(:disabled),
+.tactical .cmd-utils button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.tactical .foe-card {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease, box-shadow 220ms ease;
+}
+.tactical .foe-card.chosen .foe-stats {
+  animation: chosenPulse 2.4s ease-in-out infinite;
+}
+.tactical .foe-card:hover:not(.fallen) {
+  transform: translateY(-2px);
+}
+.tactical .foe-hp .bar i,
+.tactical .member .track i {
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tactical .rm-md {
+  animation: mdReveal 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactical .foe-card.chosen .foe-stats,
+  .tactical .cmd-primary button:hover::after,
+  .tactical .rm-md {
+    animation: none !important;
+  }
 }

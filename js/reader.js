@@ -6,9 +6,9 @@
  let mode=0,size=18,chat,world,remember=new Map(),hits=new Map()
  try{mode=Number(localStorage.iseriaReader)||0;size=Number(localStorage.iseriaText)||18}catch{}
  const roles=[
- ['老药剂|药师','apothecary_old'],['炼金','alchemist_f'],['面包','baker'],['强盗|盗匪','bandit_m'],['吟游|诗人','bard'],['酒保','barkeep_old'],['乞丐','beggar'],['主教','bishop_normal bishop_fat'],['黑市','blackmarket'],['屠夫','butcher'],['管家','butler'],['队长','captain'],['书记|文员','clerk'],['马车|车夫','coachman'],['工匠|铁匠','craftsman'],['弩手','crossbowman'],['矮人','dwarf_m'],['精灵','elf_f'],['农夫','farmer'],['渔夫|渔民|船夫','fisherman'],['花商|卖花','florist_girl'],['戟兵','halberdier'],['重甲','heavy_knight'],['猎人','hunter hunter_f'],['旅店|老板娘','innkeeper'],['审判官','inquisitor'],['骑士','knight_m knight_f'],['民兵','levy_militia'],['老法师','mage_old'],['法师|术士','mage_m'],['女仆','maid'],['大婶|大娘|婆子|妇人','market_auntie'],['佣兵','mercenary mercenary_m'],['矿工','miner'],['少爷|年轻贵族|贵族青年','noble noble_fop'],['贵族|伯爵|侯爵|公爵','noble_m noble_thin'],['修女','nun'],['老妇|婆婆|老太','old_woman'],['兽人','orc_m'],['小贩','peddler'],['商人|商贩|商贾','merchant merchant_fat'],['神父|神官','priest'],['前台|接待','receptionist'],['学者','scholar'],['守卫|卫兵|士兵','soldier'],['男孩','street_boy'],['酒馆女','tavern_maid'],['盗贼','thief'],['老人|村长','villager_old'],['侍者|伙计','waiter'],['洗衣','washer_girl'],['刺客','assassin_f'],['弓手','archer_soldier'],['冒险者','adventurer adventurer_m']
+ ['老药剂|药师|草药师|药草师','apothecary_old'],['炼金|炼金术士','alchemist_f'],['面包|烘焙','baker'],['强盗|盗匪|山贼|劫匪','bandit_m'],['吟游|诗人','bard'],['酒保|调酒','barkeep_old'],['乞丐|流浪汉','beggar'],['主教|大主教','bishop_normal bishop_fat'],['黑市|走私','blackmarket'],['屠夫','butcher'],['管家|执事','butler'],['队长|军官|指挥官','captain'],['书记|文员|书记官','clerk'],['马车|车夫|驭手','coachman'],['工匠|铁匠|锻造师','craftsman'],['弩手|劲弩','crossbowman'],['矮人','dwarf_m'],['精灵','elf_f'],['农夫|农人|村妇','farmer'],['渔夫|渔民|船夫','fisherman'],['花商|卖花','florist_girl'],['戟兵|长枪兵','halberdier'],['重甲|铁卫|禁卫','heavy_knight'],['猎人|猎手','hunter hunter_f'],['旅店|老板娘|掌柜','innkeeper'],['审判官|异端审判','inquisitor'],['骑士|圣骑士','knight_m knight_f'],['民兵|乡勇','levy_militia'],['老法师|大法师','mage_old'],['法师|术士|魔导士|女巫|魔女','mage_m'],['女仆|侍女','maid'],['大婶|大娘|婆子|妇人','market_auntie'],['佣兵|雇佣兵','mercenary mercenary_m'],['矿工','miner'],['少爷|年轻贵族|贵族青年|公子','noble noble_fop'],['贵族|伯爵|侯爵|公爵|男爵|子爵','noble_m noble_thin'],['修女|圣女','nun'],['老妇|婆婆|老太','old_woman'],['兽人','orc_m'],['小贩|货郎','peddler'],['商人|商贩|商贾|行商','merchant merchant_fat'],['神父|神官|牧师|修士|修道士','priest'],['前台|接待|公会接待','receptionist'],['学者|教授|研究员','scholar'],['守卫|卫兵|士兵|宪兵|哨兵','soldier'],['男孩|少年|报童','street_boy'],['酒馆女|女招待','tavern_maid'],['盗贼|窃贼|扒手','thief'],['老人|村长|老者','villager_old'],['侍者|伙计|学徒','waiter'],['洗衣','washer_girl'],['刺客|暗杀者|影刃','assassin_f'],['弓手|弓箭手|射手','archer_soldier'],['冒险者','adventurer adventurer_m']
  ]
- const extra=['女海盗|女船长','水手|海员|船员|水兵|舰员|大副|二副|三副|舵手|水手长|水手伙计','制图师','领航员|航海士','女矮人|矮人.*女','男精灵|精灵.*男','女兽人|兽人.*女','男猫|猫.*男','猫耳|猫人','狼人|狼族','女海妖|海妖.*女','海妖','女龙裔|龙裔.*女','龙裔','游侠','医师|治疗师','女铁匠|铁匠.*女','厨师','女卫兵|女守卫|守卫.*女','男花商']
+ const extra=['女海盗|女船长','水手|海员|船员|水兵|舰员|大副|二副|三副|舵手|水手长|水手伙计','制图师','领航员|航海士','女矮人|矮人.*女','男精灵|精灵.*男','女兽人|兽人.*女','男猫|猫.*男','猫耳|猫人|猫娘|猫族','狼人|狼族','女海妖|海妖.*女','海妖','女龙裔|龙裔.*女','龙裔|龙人|龙族','游侠|斥候','医师|治疗师|药医','女铁匠|铁匠.*女','厨师|厨娘','女卫兵|女守卫|守卫.*女','男花商']
  roles.unshift(...extra.map((pattern,i)=>[pattern,'extra'+i]))
  const racePortraits=[
    [/蜥蜴(?:人|族|裔|兽)?|蜥裔|蜥族/,'lizard',/鳞片|竖瞳|骨刃长矛|尾巴扫过/,{m:['lizard_m'],f:['lizard_f'],all:['lizard_m','lizard_f']}],
@@ -57,9 +57,13 @@
      :'assets/roles/'+id+'.jpg?v=3'
  }
  function avatar(name,base,ctx){
+   const rawSpeaker=String(name||'').trim()
+   if(chat&&rawSpeaker&&window.IseriaComfyStudio?.isEnabled?.()){
+     const comfyFace=window.IseriaComfyStudio.resolvePortraitOverride(chat.id,rawSpeaker)
+     if(comfyFace)return comfyFace
+   }
    if(!chat||base&&!base.includes('/svg/'))return base
    // 非人形/器物/低语/系统/无名声源：严禁回落到面包师/商贩等路人头像
-   const rawSpeaker=String(name||'').trim()
    if(/门钥|界钥|秘钥|圣钥|钥匙/.test(rawSpeaker))return 'assets/codex/svg/items/37-key.svg'
    if(/圆盘|罗盘|星盘|水晶|宝珠|核心|主控|系统|虚空|星穹/.test(rawSpeaker))return 'assets/codex/svg/gear/52-orb.svg'
    if(/圣剑|古剑|魔剑|断剑|神兵|器灵/.test(rawSpeaker))return 'assets/codex/svg/gear/05-sword.svg'
@@ -154,7 +158,12 @@
    }
    chat=active
    world=displayWorld||chat?.variables?.世界||{}
-   const src=scene(world)
+   const locFull=(world.当前位置?(world.当前位置+' · '):'')+(world.当前地点||'未知境域')
+   const comfyScene=chat&&window.IseriaComfyStudio?.resolveSceneOverride?.(chat.id,locFull)
+   const src=comfyScene||scene(world)
+   if(chat&&!comfyScene&&window.IseriaComfyStudio?.maybeAutoGenerateScene){
+     window.IseriaComfyStudio.maybeAutoGenerateScene(chat,world,locFull)
+   }
    if(pane.dataset.scene!==src){
      pane.dataset.scene=src
      $('landscape').src=src
@@ -162,7 +171,21 @@
    const indoor=/(酒馆|酒吧|旅店|旅馆|客栈|卧房|客房|卧室|店|铺|室|厅|书房|教堂|地牢|洞|图书馆|王宫|公会|宅邸|矿井|墓穴)/.test(world.当前地点||world.当前位置)
    pane.dataset.weather=indoor?'':/雪/.test(world.天气)?'snow':/雨|雷/.test(world.天气)?'rain':''
    pane.dataset.hour=/夜|凌晨/.test(world.时间)?'night':/黄昏|傍晚|日落/.test(world.时间)?'dusk':''
-   $('placeLine').textContent=[world.当前地点||world.当前位置||'未定区域',world.时间,world.天气,world.sceneMood].filter(Boolean).join('　·　')
+   const placeText=[world.当前地点||world.当前位置||'未定区域',world.时间,world.天气,world.sceneMood].filter(Boolean).join('　·　')
+   const pl=$('placeLine')
+   pl.textContent=placeText
+   if(window.IseriaComfyStudio?.isEnabled?.()){
+     const bar=document.createElement('span')
+     bar.className='comfy-scene-bar'
+     const btn=document.createElement('button')
+     btn.type='button'
+     btn.className='comfy-chip'
+     btn.textContent=comfyScene?'✦ 重绘场景':'✦ ComfyUI 绘景'
+     btn.title='调用本地 ComfyUI 根据当前地点与剧情实时生成场景图'
+     btn.onclick=()=>window.IseriaComfyStudio.triggerSceneWorkbench()
+     bar.appendChild(btn)
+     pl.appendChild(bar)
+   }
    return src
  }
  function apply(){
