@@ -320,24 +320,37 @@ html[data-motion="elegant"] #motion-ambient-canvas {
 
 /* ---------------- Reading Dialog Motion Selector ---------------- */
 .motion-row {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed rgba(210, 178, 116, 0.32);
+  padding: 12px 13px;
+  margin-bottom: 11px;
+  border-radius: 10px;
+  background: rgba(255, 244, 218, 0.04);
+  border: 1px solid rgba(212, 178, 112, 0.18);
 }
 .motion-row-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
   font-size: 13px;
+  font-weight: 600;
+  color: #f1deb5;
+}
+.motion-row-head small {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(212, 178, 112, 0.16);
+  border: 1px solid rgba(212, 178, 112, 0.32);
+  color: #f3d79b;
+  font-size: 11px;
+  font-weight: 600;
 }
 .motion-pills {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .motion-pills button {
-  flex: 1;
   font-size: 13px;
 }
 
