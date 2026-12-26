@@ -2,7 +2,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const read=name=>fs.readFileSync(__dirname+'/../adventure/'+name,'utf8')
 const demo=read('legends-vs-omnis.html'),impact=read('impact.html')
-const source=impact.slice(impact.indexOf('<script>')+8,impact.indexOf("if(cfg){document.querySelector('header small')"))
+const source=impact.slice(impact.indexOf('<script>')+8,impact.lastIndexOf("if(cfg){"))
 const node={style:{setProperty(){}},close(){this.open=false},showModal(){this.open=true}}
 const cfg={},sandbox={console,window:{frameElement:{config:cfg}},document:{getElementById:()=>node,body:node,addEventListener(){}},parent:{},Image:class{},matchMedia:()=>({matches:true}),BattleScene:{close(){},voice(){},init(){}},BattleHUD:{ring:()=>false},setTimeout:fn=>queueMicrotask(fn),assert}
 const context=vm.createContext(sandbox)

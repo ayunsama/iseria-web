@@ -99,7 +99,7 @@
       badge.textContent = op ? ("已选开场白：「" + op.name + "」") : "自由定制开局";
     }
     if (op) {
-      toast("已选定命运起点", "开场白「" + op.name + "」已就绪，完成后点右上角【踏入伊瑟利亚】即可启程。", "info", 3200);
+      toast("已选定命运起点", "开场白「" + op.name + "」已就绪，完成后点右上角【签订契约】即可启程。", "info", 3200);
     }
   }
 
@@ -1387,6 +1387,7 @@
         [
           { k: "api", l: "主/副 API 接口" },
           { k: "agent", l: "Agent 模式" },
+          { k: "comfy", l: "ComfyUI 画坊" },
           { k: "preset", l: "提示词管理" },
           { k: "lore", l: "世界书 (" + ((s.lorebooks[0] && s.lorebooks[0].entries && s.lorebooks[0].entries.length) || 0) + ")" },
           { k: "saves", l: "旅途存档 (" + (s.chats || []).length + ")" }
@@ -1947,6 +1948,15 @@
           renderSettingsContent(host);
         });
       });
+    } else if (shellState.settingsTab === "comfy") {
+      if (window.IseriaComfyStudio && typeof window.IseriaComfyStudio.renderSettingsTab === "function") {
+        window.IseriaComfyStudio.renderSettingsTab(host, tabsHtml, {
+          toast: toast,
+          rerender: function () { renderSettingsContent(host); }
+        });
+      } else {
+        host.innerHTML = tabsHtml + '<div class="empty-box">ComfyUI 画坊模块尚未加载，请刷新页面重试。</div>';
+      }
     }
 
     host.querySelectorAll("[data-stab]").forEach(function (b) {

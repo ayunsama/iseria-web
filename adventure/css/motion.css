@@ -1,0 +1,368 @@
+/* ============================================================
+   Iseria Motion System (CSS Layer)
+   Levels on <html data-motion="off" | "elegant" | "epic">
+   Deterministic transitions, parchment folio unfolds, golden foil
+   sheen, wax-seal touch ripples, and reduced-motion fallbacks.
+   ============================================================ */
+
+:root {
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+  --motion-ease-ink: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-fast: 160ms;
+  --motion-mid: 280ms;
+  --motion-slow: 460ms;
+}
+
+/* ---------------- Bookmark Rail Sliding Indicator ---------------- */
+#bookmark-rail {
+  position: relative;
+}
+.bm-glide-pill {
+  position: absolute;
+  left: 5px;
+  top: 0;
+  width: calc(100% - 10px);
+  height: 46px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(150, 41, 32, 0.14), rgba(190, 148, 75, 0.22));
+  border: 1px solid rgba(150, 41, 32, 0.34);
+  box-shadow: 0 3px 12px rgba(150, 41, 32, 0.12), inset 0 1px 0 rgba(255, 252, 244, 0.7);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 300ms var(--motion-ease-spring),
+    width 240ms var(--motion-ease-out),
+    height 240ms var(--motion-ease-out),
+    opacity 180ms ease;
+}
+#bookmark-rail .bm-btn {
+  position: relative;
+  z-index: 1;
+  transition: transform 150ms var(--motion-ease-out), color 150ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+#bookmark-rail .bm-btn:active {
+  transform: scale(0.94);
+}
+#bookmark-rail .bm-btn .bm-ico {
+  transition: transform 220ms var(--motion-ease-spring), filter 220ms ease;
+}
+#bookmark-rail .bm-btn:hover .bm-ico,
+#bookmark-rail .bm-btn.is-active .bm-ico {
+  transform: translateY(-1px) scale(1.07);
+}
+
+@media (max-width: 1024px) {
+  .bm-glide-pill {
+    top: 4px;
+    left: 0;
+    height: calc(100% - 8px - env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------------- Companion Pane Unfold ---------------- */
+@keyframes iseriaPaneReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(10px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes iseriaDrawerRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.cp-body.is-motion-swap {
+  animation: iseriaPaneReveal var(--motion-mid) var(--motion-ease-out) both;
+}
+@media (max-width: 768px) {
+  #companion-pane:not([hidden]).is-motion-open {
+    animation: iseriaDrawerRise 240ms var(--motion-ease-out) both;
+  }
+}
+
+/* ---------------- Modal Spring Reveal ---------------- */
+@keyframes iseriaMaskFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes iseriaModalPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+#modal-mask:not([hidden]).is-motion-open {
+  animation: iseriaMaskFade 180ms ease-out both;
+}
+#modal-mask:not([hidden]).is-motion-open .modal-box {
+  animation: iseriaModalPop 280ms var(--motion-ease-spring) both;
+}
+
+/* ---------------- Story Floor Ink Entrance ---------------- */
+@keyframes iseriaFloorInk {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.floor-card.is-motion-enter {
+  animation: iseriaFloorInk 360ms var(--motion-ease-ink) both;
+}
+
+/* ---------------- Scene Backdrop Cross-Fade & Subtle Drift ---------------- */
+@keyframes iseriaSceneFade {
+  0% {
+    opacity: 0.25;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes iseriaKenBurns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.045) translate3d(-0.8%, -0.6%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+#landscape.is-scene-swap,
+.scene-banner .sb-bg.is-scene-swap {
+  animation: iseriaSceneFade 520ms var(--motion-ease-out) both;
+}
+html[data-motion="epic"] [data-reader="scene"] #landscape:not(.is-scene-swap) {
+  animation: iseriaKenBurns 36s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ---------------- Story Option Cards: Foil Sheen & Tactile Feedback ---------------- */
+@keyframes iseriaOptionRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+#story-options .opt-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 170ms var(--motion-ease-out),
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 200ms ease;
+}
+#story-options .opt-btn.is-motion-stagger {
+  animation: iseriaOptionRise 260ms var(--motion-ease-out) both;
+  animation-delay: calc(var(--stagger-i, 0) * 42ms);
+}
+#story-options .opt-btn::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: -130%;
+  width: 65%;
+  height: 120%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 236, 186, 0.04) 30%,
+    rgba(255, 238, 194, 0.24) 50%,
+    rgba(255, 236, 186, 0.04) 70%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  transition: left 520ms var(--motion-ease-out);
+}
+#story-options .opt-btn:hover::after,
+#story-options .opt-btn:focus-visible::after {
+  left: 145%;
+}
+#story-options .opt-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+#story-options .opt-btn .opt-num {
+  transition: transform 200ms var(--motion-ease-spring), box-shadow 200ms ease;
+}
+#story-options .opt-btn:hover .opt-num {
+  transform: scale(1.08);
+  box-shadow: 0 0 10px rgba(229, 195, 130, 0.45);
+}
+
+/* ---------------- Tactile Micro-Interactions: Buttons, Dialogue, Hero Whisper ---------------- */
+.btn,
+.ico-btn,
+.micro-btn,
+.opening-card {
+  transition:
+    transform 150ms var(--motion-ease-out),
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 180ms ease,
+    filter 160ms ease;
+}
+.btn:active:not(:disabled),
+.ico-btn:active:not(:disabled),
+.micro-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.btn-wax {
+  position: relative;
+  overflow: hidden;
+}
+.btn-wax:hover:not(:disabled) {
+  box-shadow: 0 5px 16px rgba(150, 41, 32, 0.28);
+}
+
+.dlg-row {
+  transition: transform 180ms var(--motion-ease-out), border-color 180ms ease, box-shadow 180ms ease;
+}
+.dlg-row:hover {
+  transform: translateX(2px);
+}
+.dlg-row .dlg-av {
+  transition: transform 220ms var(--motion-ease-spring), box-shadow 220ms ease;
+}
+.dlg-row:hover .dlg-av {
+  transform: scale(1.05);
+}
+
+.hero-whisper-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms var(--motion-ease-out), box-shadow 220ms ease, border-color 180ms ease;
+}
+.hero-whisper-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(153, 115, 54, 0.22);
+}
+
+.opening-card:hover {
+  transform: translateY(-3px);
+}
+
+/* ---------------- Wax Seal / Gold Ripple Burst ---------------- */
+.iseria-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(244, 214, 146, 0.55) 0%, rgba(190, 148, 75, 0.22) 55%, transparent 72%);
+  animation: iseriaRippleExpand 440ms var(--motion-ease-out) forwards;
+  z-index: 3;
+}
+.iseria-ripple.is-wax {
+  background: radial-gradient(circle, rgba(255, 224, 180, 0.62) 0%, rgba(181, 54, 43, 0.28) 58%, transparent 74%);
+}
+@keyframes iseriaRippleExpand {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4);
+  }
+}
+
+/* ---------------- Ambient Canvas Particle Layer (Epic Mode) ---------------- */
+#motion-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.72;
+}
+html[data-motion="off"] #motion-ambient-canvas,
+html[data-motion="elegant"] #motion-ambient-canvas {
+  display: none !important;
+}
+
+/* ---------------- Toast Slide Entrance ---------------- */
+@keyframes iseriaToastIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(14px, 0, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.toast-item {
+  animation: iseriaToastIn 240ms var(--motion-ease-spring) both;
+}
+
+/* ---------------- Reading Dialog Motion Selector ---------------- */
+.motion-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(210, 178, 116, 0.32);
+}
+.motion-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.motion-pills {
+  display: flex;
+  gap: 8px;
+}
+.motion-pills button {
+  flex: 1;
+  font-size: 13px;
+}
+
+/* ---------------- Strict Off & Reduced-Motion Overrides ---------------- */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+html[data-motion="off"] .bm-glide-pill,
+html[data-motion="off"] .iseria-ripple {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="epic"]) *,
+  html:not([data-motion="epic"]) *::before,
+  html:not([data-motion="epic"]) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  #motion-ambient-canvas {
+    display: none !important;
+  }
+}

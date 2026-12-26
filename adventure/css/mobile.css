@@ -62,4 +62,7 @@
   #story-pane #story-latest{max-width:90%}
   #creation-gate #gate-more[hidden]{display:none!important}
   #companion-pane{bottom:calc(56px + env(safe-area-inset-bottom))}
+  #placeLine{flex-wrap:wrap;row-gap:4px}
+  #placeLine .comfy-scene-bar{margin-left:auto}
+  .comfy-chip{font-size:11px;padding:2px 7px}
 }

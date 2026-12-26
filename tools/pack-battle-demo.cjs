@@ -18,7 +18,7 @@ for(const file of fs.readdirSync(path.join(root,'assets/battle/audio'))){
 let frame=read('impact.html')
  .replace(/<link rel="stylesheet" href="([^"?]+)[^"]*">/g,(_,file)=>'<style>'+read(file)+'</style>')
  .replace(/<script src="([^"?]+)[^"]*"><\/script>/g,(_,file)=>'<script>'+read(file)+'</script>')
- .replace(/fetch\(base\+'manifest.json'\).*?\n/,'manifest=parent.embeddedManifest\n')
+ .replace(/fetch\(base\+'manifest.json'\).*?\r?\n/,'manifest=parent.embeddedManifest\n')
  .replace('const url=base+entry.src','const url=parent.media[base+entry.src]')
  .replace("script.src='js/battle-fx.js?v=1'","script.src=parent.media['js/battle-fx.js']")
 let html=read('legends-vs-omnis.html')

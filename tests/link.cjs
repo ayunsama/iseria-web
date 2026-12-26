@@ -25,9 +25,10 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  const ch=st.activeChat();if(!ch)throw Error('missing chat');
  ch.variables=v;ch.messages=[{id:'intro',role:'assistant',content:'进入森林',variablesAfter:structuredClone(v)},{id:'f1',role:'assistant',content:msg,variablesAfter:structuredClone(v)}];st.openModal('linkTest');
  });
- await p.waitForTimeout(500);
- const f=p.frames()[1];console.log(p.frames().map(x=>x.url()))
- await f.waitForFunction(()=>typeof busy!=='undefined'&&!busy&&phase==='fight',null,{timeout:4000})
+ await p.waitForSelector('iframe.evstage');
+ const f=await p.locator('iframe.evstage').elementHandle().then(h=>h.contentFrame());
+ await f.waitForURL(/impact\.html/);console.log(p.frames().map(x=>x.url()))
+ await f.waitForFunction(()=>typeof busy!=='undefined'&&!busy&&phase==='fight',null,{timeout:6000,polling:100})
  await p.waitForTimeout(750);await p.screenshot({path:"/tmp/field.jpg"})
  await f.getByRole("button",{name:/技能/}).first().click({timeout:2000})
  await p.screenshot({path:'/tmp/new.jpg'})
@@ -93,11 +94,12 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
    },{hp,enemyHP})
    await p.waitForSelector('iframe.evstage')
    const f=await p.locator('iframe.evstage').elementHandle().then(h=>h.contentFrame())
+   await f.waitForURL(/impact\.html/)
    await ready(f)
    await f.evaluate(()=>{rate=8})
    return f
  }
- const ready=f=>f.waitForFunction(()=>typeof busy!=='undefined'&&!busy&&phase==='fight',null,{timeout:10000})
+ const ready=f=>f.waitForFunction(()=>typeof busy!=='undefined'&&!busy&&phase==='fight',null,{timeout:10000,polling:100})
  const settle=async(f,outcome)=>{
    await f.getByText(/返回正文/).click({timeout:10000})
    await p.waitForFunction(result=>ST.store.activeChat().messages.at(-1).battleReport?.结果===result,outcome)
