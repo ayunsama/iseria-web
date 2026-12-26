@@ -109,6 +109,10 @@
 .story-pane[data-reader=scene] .floor-card.is-user{background:linear-gradient(135deg,rgba(36,68,57,.72),rgba(20,42,35,.78));border-color:rgba(225,189,121,.34);border-left:3px solid #e7c27c;padding:12px 18px;box-shadow:0 6px 18px rgba(3,10,8,.34)}
 .story-pane[data-reader=scene] .floor-meta{padding-bottom:8px;margin-bottom:10px;border-bottom:1px dashed rgba(210,178,116,.24);letter-spacing:.06em;font-size:12px;color:#dec18a}
 .story-pane[data-reader=scene] .dlg-row{background:linear-gradient(95deg,rgba(196,154,78,.18) 0%,rgba(22,42,35,.52) 55%,rgba(14,28,24,.28) 100%);border:1px solid rgba(210,178,116,.22);border-left:3px solid #e2bc72;border-radius:10px;padding:14px 16px;margin:10px 0;box-shadow:0 6px 16px rgba(3,10,8,.28)}
+.story-pane:not([data-reader=scroll]) .hero-whisper-card{background:linear-gradient(110deg,rgba(150,41,32,.32) 0%,rgba(30,44,39,.72) 56%,rgba(15,29,25,.66) 100%);border:1px solid rgba(226,184,108,.42);border-left:3px solid #e6b868;box-shadow:0 8px 20px rgba(4,10,8,.36)}
+.story-pane:not([data-reader=scroll]) .hero-whisper-card .hw-hd{color:#f6d48e}
+.story-pane:not([data-reader=scroll]) .hero-whisper-card .hw-hd span{color:#d8b778}
+.story-pane:not([data-reader=scroll]) .hero-whisper-card .hw-body p{color:#f5ebd6}
 .story-pane[data-reader=scene] .dlg-av{box-shadow:0 0 0 2px rgba(15,32,26,.9),0 0 0 3.5px rgba(226,188,114,.62),0 4px 12px rgba(0,0,0,.45)}
 /* Differentiated game panels: Unit (slate-bronze), Quest (warm amber parchment), Check (celadon-silver), Fate (bi-polar gold/crimson) */
 .story-pane[data-reader=scene] .gp-unit{background:linear-gradient(160deg,rgba(20,38,34,.92),rgba(13,25,22,.96));border:1px solid rgba(196,166,110,.34);border-top:3px solid #b89658;border-radius:11px;box-shadow:0 12px 28px rgba(3,9,7,.46),inset 0 1px 0 rgba(255,240,200,.08);margin:14px 0}
